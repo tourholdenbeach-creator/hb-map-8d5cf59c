@@ -246,7 +246,7 @@
     return bits.filter(Boolean).join(" ").toLowerCase();
   }
 
-  function addSearchable(kind, layerName, feature, layer, latlng) {
+  function addSearchable(kind, layerName, feature, layer, latlng, opts) {
     var item = {
       kind: kind,
       layerName: layerName,
@@ -258,7 +258,7 @@
     };
     item.haystack = searchText(item);
     state.features.push(item);
-    bindPopup(layer, item);
+    if (!opts || opts.bindPopup !== false) bindPopup(layer, item);
     return item;
   }
 
@@ -551,7 +551,7 @@
       var m = L.marker(ll, { icon: parkingIcon(p), title: name + (p.location ? " — " + p.location : ""), zIndexOffset: 200 });
       m.bindPopup(html, opts);
       m.addTo(group);
-      addSearchable("parking", "Parking • " + name, f, m, ll);
+      addSearchable("parking", "Parking • " + name, f, m, ll, { bindPopup: false });
       n += 1;
     });
     state.layers.parking = group;   // off by default (Layers panel)
