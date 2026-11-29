@@ -491,6 +491,37 @@ button, input { font: inherit; }
 .brief-links { margin: 6px 0 0; font-size: 0.8rem; line-height: 1.4; }
 .brief-links a { color: var(--teal-dk); font-weight: 700; }
 
+/* SurfCAST by Otto parking (popups and Beach Brief) */
+.parking-lead { margin: 0 0 6px; font-size: 0.9rem; line-height: 1.35; }
+.parking-line { margin: 0 0 6px; font-size: 0.84rem; line-height: 1.4; color: var(--muted); }
+.parking-line strong { color: var(--navy); font-weight: 800; }
+.parking-actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin: 8px 0 8px;
+}
+.parking-btn {
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; text-decoration: none;
+  border-radius: 12px; padding: 10px 8px; min-height: 40px;
+  font-weight: 800; font-size: 0.86rem; line-height: 1.2;
+}
+.parking-btn.primary { background: var(--navy); color: var(--cream); }
+.parking-btn.pay { background: var(--teal); color: var(--cream); }
+.parking-btn:active { opacity: 0.9; }
+.leaflet-container a.parking-btn,
+.leaflet-container a.parking-btn:visited { color: var(--cream); }
+.parking-apps, .parking-links { margin: 0 0 4px; font-size: 0.8rem; line-height: 1.45; }
+.parking-apps a, .parking-links a { color: var(--teal-dk); font-weight: 700; }
+.parking-note { margin: 6px 0 8px; font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
+.parking-popup .parking-note { margin-bottom: 10px; }
+.leaflet-popup-content .parking-popup {
+  max-height: min(46vh, calc(100svh - 440px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
 .install-banner {
   position: absolute; z-index: 1260;
   left: calc(12px + var(--safe-left));
@@ -515,7 +546,7 @@ button, input { font: inherit; }
 }
 
 @media (max-width: 520px) {
-  .brief-panel { left: 8px; right: 8px; width: auto; max-height: min(38vh, 320px); }
+  .brief-panel { left: 8px; right: 8px; width: auto; max-height: min(46vh, 420px); }
   .brief-toggle { height: 38px; font-size: 0.82rem; }
   .view-chip { font-size: 0.78rem; padding: 6px 10px 6px 12px; }
   .brief-content { padding: 0 12px 10px; }
@@ -529,8 +560,9 @@ button, input { font: inherit; }
        the Android nav bar and the browser toolbar. */
     --dock: calc(76px + var(--safe-bottom));
   }
-  .toast { bottom: calc(var(--dock) + 158px); }
-  .install-banner { bottom: calc(var(--dock) + 98px); }
+  .toast { bottom: calc(var(--dock) + 280px); }
+  /* Sit above the Beach Brief tab (dock + 116px, ~36px tall) and zoom. */
+  .install-banner { bottom: calc(var(--dock) + 168px); }
   /* The Leaflet attribution is the phone "info bar" beside zoom. Keep it
      one line, and sit zoom fully above it with a 12px gap. Locate stays put. */
   .leaflet-control-attribution {

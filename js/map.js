@@ -480,6 +480,17 @@
     return fc.features.length;
   }
 
+  function parkingPopupOpts() {
+    var bar = document.querySelector(".topbar");
+    var top = 230;
+    if (bar) top = Math.max(230, Math.round(bar.getBoundingClientRect().bottom + 16));
+    return {
+      maxWidth: 340,
+      autoPanPaddingTopLeft: L.point(12, top),
+      autoPanPaddingBottomRight: L.point(12, 96)
+    };
+  }
+
   function addParking(fc) {
     var group = L.layerGroup();
     var n = 0;
@@ -489,17 +500,19 @@
       var c = p.center;
       var ll = L.latLng(c[1], c[0]);
       var m = L.marker(ll, { icon: L.divIcon({ className: "hb-divicon", html: '<div class="hb-parking">P</div>', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -11] }), title: p.name });
-      var chips = [p.kind];
+      var name = p.name || "Parking";
+      var chips = [];
+      if (p.kind && p.kind !== name) chips.push(p.kind);
       if (p.access === "permit") chips.push("Permit required");
-      if (p.fee === "no") chips.push("Free");
-      if (p.surface) chips.push(p.surface.replace("_", " "));
+      if (p.surface) chips.push(p.surface.replace(/_/g, " "));
       var html = function () {
-        return '<div class="popup"><div class="popup-kicker">Parking (OpenStreetMap)</div><h2>' + escapeHtml(p.name) + "</h2>"
-          + '<ul class="popup-chips">' + chips.map(function (x) { return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>"
-          + '<p class="popup-notes">Mapped parking area from OpenStreetMap (<a href="' + p.osm + '" target="_blank" rel="noopener">source</a>). Check posted signs for fees and rules. Beach-access parking counts are on each access.</p>'
-          + '<div class="popup-dirs"><a class="dir-btn walk" href="' + mapsDirUrl(ll.lat, ll.lng, "driving") + '" target="_blank" rel="noopener noreferrer">Driving directions</a></div></div>';
+        return window.HBParking.popupHtml({
+          name: name,
+          chips: chips,
+          dirUrl: mapsDirUrl(ll.lat, ll.lng, "driving")
+        });
       };
-      poly.bindPopup(html, { maxWidth: 320 }); m.bindPopup(html, { maxWidth: 320 });
+      poly.bindPopup(html, parkingPopupOpts()); m.bindPopup(html, parkingPopupOpts());
       poly.addTo(group); m.addTo(group); n += 1;
     });
     state.layers.parking = group;   // off by default (Layers panel)
@@ -842,6 +855,27 @@
     if (state.map) state.map.invalidateSize();
   }
 
+  /* Keep popups clear of the top bar (including the view chip) and the
+     phone dock — padding is measured at bind time, before that chip appears. */
+  function keepPopupClear(popup) {
+    var el = popup && popup.getElement && popup.getElement();
+    var bar = document.querySelector(".topbar");
+    if (!el || !bar || !state.map) return;
+    var topNeed = bar.getBoundingClientRect().bottom + 10;
+    var bottomLimit = window.innerHeight - 8;
+    var tab = document.getElementById("brief-tab");
+    if (tab && !tab.hidden) {
+      var tabTop = tab.getBoundingClientRect().top;
+      if (tabTop > 0) bottomLimit = Math.min(bottomLimit, tabTop - 8);
+    }
+    var r = el.getBoundingClientRect();
+    if (r.height < 20) return;
+    var shift = 0; /* positive = move the popup down the screen */
+    if (r.top < topNeed) shift += topNeed - r.top;
+    if (r.bottom + shift > bottomLimit) shift -= (r.bottom + shift) - bottomLimit;
+    if (Math.abs(shift) >= 2) state.map.panBy([0, -shift], { animate: false });
+  }
+
   function queryView() {
     try {
       return (new URLSearchParams(location.search).get("view") || "").toLowerCase();
@@ -1086,6 +1120,9 @@
     });
     function zoomClass() { map.getContainer().classList.toggle("z-low", map.getZoom() < 14); }
     map.on("zoomend", zoomClass); zoomClass();
+    map.on("popupopen", function (e) {
+      setTimeout(function () { keepPopupClear(e.popup); }, 320);
+    });
     var saved = null;
     try { saved = localStorage.getItem("hb-basemap"); } catch (e) { saved = null; }
     if (saved === "plain") $("bm-plain").checked = true;

@@ -1,4 +1,4 @@
-/* Today's Beach Brief: tides, NWS forecast, UV, beach-day rating, fishing window, rip current. */
+/* Today's Beach Brief: tides, NWS forecast, UV, beach-day rating, fishing window, rip current, parking. */
 (function () {
   "use strict";
 
@@ -465,9 +465,13 @@
     if (!body) return;
     lastBriefData = data || lastBriefData;
     updateTabSummary(lastBriefData);
+    var parking = (window.HBParking && window.HBParking.briefSection)
+      ? window.HBParking.briefSection()
+      : "";
     if (!data || (!data.tides && !data.forecast)) {
       body.innerHTML = '<p class="brief-error">Today’s beach brief could not be loaded. Check your connection and try again.</p>' +
-        '<p class="brief-links"><a href="' + BEACH_FORECAST_URL + '" target="_blank" rel="noopener">NWS Wilmington beach forecast</a></p>';
+        '<p class="brief-links"><a href="' + BEACH_FORECAST_URL + '" target="_blank" rel="noopener">NWS Wilmington beach forecast</a></p>' +
+        parking;
       return;
     }
     var today = nyDateStr(new Date());
@@ -476,6 +480,7 @@
     body.innerHTML = stale +
       '<section class="brief-sec"><h3>Tides</h3>' + renderTides(data, today, tomorrow) + "</section>" +
       '<section class="brief-sec"><h3>Weather</h3>' + renderWeather(data) + "</section>" +
+      parking +
       '<section class="brief-sec"><h3>Fishing window</h3>' + renderFishing(data, today, tomorrow) + "</section>" +
       '<section class="brief-sec"><h3>Rip current</h3>' + renderRip(data) + "</section>";
   }
@@ -563,6 +568,13 @@
       var el = $(id);
       if (el) el.addEventListener("click", function () { setOpen(false); });
     });
+    if (window.HBParking && window.HBParking.briefSection) {
+      var content = $("brief-content");
+      if (content) {
+        content.innerHTML = '<p class="brief-meta">Loading tides, weather and rip current info…</p>' +
+          window.HBParking.briefSection();
+      }
+    }
     var wantOpen = false;
     try {
       wantOpen = /(?:\?|&)brief=(1|open)\b/i.test(location.search);
