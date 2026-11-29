@@ -44,7 +44,7 @@ What is on the map (updated 21 Nov 2026)
 - 25 public beach accesses (shown on the dune line, as printed)
 - 7 public restrooms / porta-johns (Block Q restrooms moved per Keith;
   porta-johns stay online only)
-- Parking areas: 10 mapped lots with official SurfCAST by Otto rates, live-parking and pay links
+- Parking zones: 49 official Town of Holden Beach zones (May 2025 table) with official-map footprints, space counts, and SurfCAST by Otto rates, live-parking and pay links
   (off by default; turned on in the Beach Information view)
 
 Tap a marker for its name, address, details, and Walking / Biking

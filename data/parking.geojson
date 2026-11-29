@@ -1,7 +1,7 @@
 {
  "type": "FeatureCollection",
  "name": "parking",
- "source": "OpenStreetMap amenity=parking areas (OSM API 0.6, fetched Nov 21, 2026). Map data (c) OpenStreetMap contributors (ODbL). Beach-access parking counts come from NC DCM and are shown on each access.",
+ "source": "Town of Holden Beach official public parking zones. Attributes from the Parking Zone and Area Table, May 2025 (https://hbtownhall.com/paid-parking). Geometries from the town's official interactive parking map (https://www.scribblemaps.com/maps/view/HB-Parking/HBParking), public GeoJSON export, except zone H47 which has no official polygon west of Jordan Blvd and is marked at the west end of South Shore Drive. Space counts are from the town table only. Previous OpenStreetMap amenity=parking polygons (10 features) were replaced; a backup is in sources/parking-osm-2026-11.geojson.",
  "features": [
   {
    "type": "Feature",
@@ -10,62 +10,59 @@
     "coordinates": [
      [
       [
-       -78.2990455,
-       33.9114635
+       -78.35002356,
+       33.90678502
       ],
       [
-       -78.299027,
-       33.9112309
+       -78.35002222,
+       33.90678279
       ],
       [
-       -78.299196,
-       33.9112211
+       -78.35001686,
+       33.90672714
       ],
       [
-       -78.2991838,
-       33.9110755
+       -78.34998735,
+       33.90672714
       ],
       [
-       -78.2994919,
-       33.9110578
+       -78.34999272,
+       33.90678502
       ],
       [
-       -78.2995226,
-       33.9114249
-      ],
-      [
-       -78.2994078,
-       33.9114342
-      ],
-      [
-       -78.2992447,
-       33.9114474
-      ],
-      [
-       -78.2991116,
-       33.9114581
-      ],
-      [
-       -78.2990455,
-       33.9114635
+       -78.35002356,
+       33.90678502
       ]
      ]
     ]
    },
    "properties": {
-    "id": "osm-way-556341593",
-    "name": "Parking area",
-    "kind": "Parking area",
-    "access": "",
-    "fee": "",
-    "surface": "",
-    "operator": "",
-    "osm": "https://www.openstreetmap.org/way/556341593",
+    "id": "H09",
+    "zone": "H09",
+    "name": "Zone H09",
+    "location": "Seagull Dr",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
     "center": [
-     -78.2992746,
-     33.9113279
+     -78.3500055,
+     33.9067561
     ],
-    "layer": "parking"
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "f1fef2c025"
+    ],
+    "notes": ""
    }
   },
   {
@@ -75,54 +72,59 @@
     "coordinates": [
      [
       [
-       -78.2964619,
-       33.9116672
+       -78.34932082,
+       33.90669597
       ],
       [
-       -78.2964423,
-       33.9113337
+       -78.34932216,
+       33.9066982
       ],
       [
-       -78.2975615,
-       33.9112523
+       -78.34932216,
+       33.90672825
       ],
       [
-       -78.2975821,
-       33.9115838
+       -78.34935167,
+       33.90672825
       ],
       [
-       -78.2975061,
-       33.9115891
+       -78.34935167,
+       33.90669597
       ],
       [
-       -78.297408,
-       33.911596
-      ],
-      [
-       -78.2965227,
-       33.9116627
-      ],
-      [
-       -78.2964619,
-       33.9116672
+       -78.34932082,
+       33.90669597
       ]
      ]
     ]
    },
    "properties": {
-    "id": "osm-way-556341600",
-    "name": "Parking area",
-    "kind": "Parking area",
-    "access": "",
-    "fee": "",
-    "surface": "",
-    "operator": "",
-    "osm": "https://www.openstreetmap.org/way/556341600",
+    "id": "H10",
+    "zone": "H10",
+    "name": "Zone H10",
+    "location": "Deal Dr",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
     "center": [
-     -78.297012,
-     33.9114588
+     -78.3493362,
+     33.9067121
     ],
-    "layer": "parking"
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "1582f25176"
+    ],
+    "notes": ""
    }
   },
   {
@@ -132,42 +134,326 @@
     "coordinates": [
      [
       [
-       -78.324739,
-       33.9090222
+       -78.34846252,
+       33.90686627
       ],
       [
-       -78.3248981,
-       33.909145
+       -78.34843167,
+       33.90686627
       ],
       [
-       -78.3251842,
-       33.9091205
+       -78.34843167,
+       33.90679615
       ],
       [
-       -78.3252509,
-       33.9089744
+       -78.34846117,
+       33.90679615
       ],
       [
-       -78.324739,
-       33.9090222
+       -78.34846252,
+       33.90686627
       ]
      ]
     ]
    },
    "properties": {
-    "id": "osm-way-556341606",
-    "name": "Holden Beach Public Beach Access Parking",
-    "kind": "Parking area",
-    "access": "",
-    "fee": "",
-    "surface": "",
-    "operator": "Holden Beach Public Beach Access Parking",
-    "osm": "https://www.openstreetmap.org/way/556341606",
+    "id": "H11",
+    "zone": "H11",
+    "name": "Zone H11",
+    "location": "Seaside Dr",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Eastside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
     "center": [
-     -78.3250047,
-     33.9090714
+     -78.3484471,
+     33.9068312
     ],
-    "layer": "parking"
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "bbb046daf1"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.33660044,
+        33.90830654
+       ],
+       [
+        -78.33660044,
+        33.90827204
+       ],
+       [
+        -78.33663665,
+        33.9082687
+       ],
+       [
+        -78.33663665,
+        33.9083032
+       ],
+       [
+        -78.33660313,
+        33.90830654
+       ],
+       [
+        -78.33660044,
+        33.90830654
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.33653071,
+        33.90838223
+       ],
+       [
+        -78.33649852,
+        33.90838223
+       ],
+       [
+        -78.33649852,
+        33.90834661
+       ],
+       [
+        -78.33653071,
+        33.90834661
+       ],
+       [
+        -78.33653071,
+        33.90838223
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H14",
+    "zone": "H14",
+    "name": "Zone H14",
+    "location": "Tarpon Dr",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.3366004,
+     33.9083065
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "3001eb4abb",
+     "92831a75a9"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.33547392,
+        33.90825312
+       ],
+       [
+        -78.33546855,
+        33.90822418
+       ],
+       [
+        -78.33549806,
+        33.90821973
+       ],
+       [
+        -78.33550342,
+        33.90825201
+       ],
+       [
+        -78.33547258,
+        33.90825646
+       ],
+       [
+        -78.33547392,
+        33.90825312
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.33538138,
+        33.90832101
+       ],
+       [
+        -78.33537602,
+        33.90828651
+       ],
+       [
+        -78.33540418,
+        33.90828651
+       ],
+       [
+        -78.33540954,
+        33.90832101
+       ],
+       [
+        -78.33538138,
+        33.90832101
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H15",
+    "zone": "H15",
+    "name": "Zone H15",
+    "location": "Marlin Dr",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.3354726,
+     33.9082565
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "24d6bd2d13",
+     "cf14f87a6c"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.33427497,
+        33.90834216
+       ],
+       [
+        -78.33428302,
+        33.90837444
+       ],
+       [
+        -78.33424815,
+        33.90838112
+       ],
+       [
+        -78.33423876,
+        33.90834661
+       ],
+       [
+        -78.33427363,
+        33.90834216
+       ],
+       [
+        -78.33427497,
+        33.90834216
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.33435544,
+        33.90842675
+       ],
+       [
+        -78.33435141,
+        33.90839336
+       ],
+       [
+        -78.33437957,
+        33.9083878
+       ],
+       [
+        -78.33438494,
+        33.90842119
+       ],
+       [
+        -78.33435544,
+        33.90842453
+       ],
+       [
+        -78.33435544,
+        33.90842675
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H16",
+    "zone": "H16",
+    "name": "Zone H16",
+    "location": "Tuna Dr",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.334283,
+     33.9083744
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "e18a73d459",
+     "294dd9a29c"
+    ],
+    "notes": ""
    }
   },
   {
@@ -177,46 +463,144 @@
     "coordinates": [
      [
       [
-       -78.302869,
-       33.9172847
+       -78.33315783,
+       33.90845569
       ],
       [
-       -78.3028716,
-       33.9168683
+       -78.33312296,
+       33.90846014
       ],
       [
-       -78.3027879,
-       33.9168679
+       -78.33313503,
+       33.90851579
       ],
       [
-       -78.3027318,
-       33.9169095
+       -78.33317258,
+       33.90851134
       ],
       [
-       -78.3027295,
-       33.9172841
+       -78.33315917,
+       33.90845458
       ],
       [
-       -78.302869,
-       33.9172847
+       -78.33315783,
+       33.90845569
       ]
      ]
     ]
    },
    "properties": {
-    "id": "osm-way-1106984065",
-    "name": "Parking area",
-    "kind": "Parking area",
-    "access": "yes",
-    "fee": "",
-    "surface": "",
-    "operator": "",
-    "osm": "https://www.openstreetmap.org/way/1106984065",
+    "id": "H17",
+    "zone": "H17",
+    "name": "Zone H17",
+    "location": "Dolphin Dr",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Eastside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
     "center": [
-     -78.3028004,
-     33.9170968
+     -78.3331478,
+     33.9084852
     ],
-    "layer": "parking"
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "f1c1f71b18"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.32524129,
+        33.90910013
+       ],
+       [
+        -78.32523459,
+        33.90904893
+       ],
+       [
+        -78.32531371,
+        33.90904114
+       ],
+       [
+        -78.32531896937316,
+        33.90909345949977
+       ],
+       [
+        -78.32524129,
+        33.90910013
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.32489797,
+        33.90913797
+       ],
+       [
+        -78.3248631,
+        33.90909122
+       ],
+       [
+        -78.32523191,
+        33.90905004
+       ],
+       [
+        -78.32523978406621,
+        33.90910236728335
+       ],
+       [
+        -78.32489797,
+        33.90913797
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H20",
+    "zone": "H20",
+    "name": "Zone H20",
+    "location": "792\u2013788 Ocean Blvd W (Parcel 246BC01601)",
+    "kind": "Off-street lot",
+    "placement": "off-street",
+    "side": "In lot",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 12,
+    "hc_spaces": 2,
+    "lsv_spaces": 0,
+    "spaces_label": "12 spaces (10 standard, 2 handicap)",
+    "center": [
+     -78.325091,
+     33.9090896
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "a6d57202fc",
+     "e027a0cb30"
+    ],
+    "notes": ""
    }
   },
   {
@@ -226,62 +610,59 @@
     "coordinates": [
      [
       [
-       -78.2608634,
-       33.9145796
+       -78.30744349,
+       33.9110579
       ],
       [
-       -78.260854,
-       33.9145351
+       -78.30744483,
+       33.91105567
       ],
       [
-       -78.2608727,
-       33.9144646
+       -78.30744483,
+       33.91100448
       ],
       [
-       -78.2608546,
-       33.9144046
+       -78.30741265,
+       33.91100448
       ],
       [
-       -78.2606791,
-       33.9144297
+       -78.30741265,
+       33.9110579
       ],
       [
-       -78.2605722,
-       33.9144491
-      ],
-      [
-       -78.2605717,
-       33.9145169
-      ],
-      [
-       -78.2605239,
-       33.9145252
-      ],
-      [
-       -78.2605491,
-       33.9146253
-      ],
-      [
-       -78.2608634,
-       33.9145796
+       -78.30744349,
+       33.9110579
       ]
      ]
     ]
    },
    "properties": {
-    "id": "osm-way-1093281752",
-    "name": "Permit parking",
-    "kind": "Permit parking",
-    "access": "permit",
-    "fee": "",
-    "surface": "fine_gravel",
-    "operator": "",
-    "osm": "https://www.openstreetmap.org/way/1093281752",
+    "id": "H22",
+    "zone": "H22",
+    "name": "Zone H22",
+    "location": "Starfish Dr",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
     "center": [
-     -78.2607188,
-     33.9144907
+     -78.3074287,
+     33.9110312
     ],
-    "layer": "parking"
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "353260f4d0"
+    ],
+    "notes": ""
    }
   },
   {
@@ -291,58 +672,152 @@
     "coordinates": [
      [
       [
-       -78.2618431,
-       33.9143676
+       -78.30630624,
+       33.91114694
       ],
       [
-       -78.261827,
-       33.9142948
+       -78.3063344,
+       33.91114694
       ],
       [
-       -78.2617465,
-       33.9143079
+       -78.3063344,
+       33.9110924
       ],
       [
-       -78.2617376,
-       33.9142578
+       -78.30630355,
+       33.9110924
       ],
       [
-       -78.2614688,
-       33.9142911
+       -78.30630355,
+       33.91114694
       ],
       [
-       -78.2615393,
-       33.9144753
-      ],
-      [
-       -78.2618421,
-       33.9144249
-      ],
-      [
-       -78.2618331,
-       33.9143736
-      ],
-      [
-       -78.2618431,
-       33.9143676
+       -78.30630624,
+       33.91114694
       ]
      ]
     ]
    },
    "properties": {
-    "id": "osm-way-1093281756",
-    "name": "Permit parking",
-    "kind": "Permit parking",
-    "access": "permit",
-    "fee": "",
-    "surface": "fine_gravel",
-    "operator": "",
-    "osm": "https://www.openstreetmap.org/way/1093281756",
+    "id": "H23",
+    "zone": "H23",
+    "name": "Zone H23",
+    "location": "Lionspaw Dr",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Eastside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
     "center": [
-     -78.2616616,
-     33.9143378
+     -78.306319,
+     33.9111197
     ],
-    "layer": "parking"
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "6ba7c0d19a"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.29867672,
+        33.9118014
+       ],
+       [
+        -78.29867135,
+        33.91175131
+       ],
+       [
+        -78.2987022,
+        33.91174798
+       ],
+       [
+        -78.29870622,
+        33.91180029
+       ],
+       [
+        -78.29870756,
+        33.91180029
+       ],
+       [
+        -78.29867672,
+        33.9118014
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29879203,
+        33.91189153
+       ],
+       [
+        -78.29878669,
+        33.91183034
+       ],
+       [
+        -78.29881619,
+        33.91182811
+       ],
+       [
+        -78.29882421,
+        33.91189042
+       ],
+       [
+        -78.29879203,
+        33.91189042
+       ],
+       [
+        -78.29879203,
+        33.91189153
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H26",
+    "zone": "H26",
+    "name": "Zone H26",
+    "location": "Charlotte St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.2987867,
+     33.9118303
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "974a965dd3",
+     "6ff55d3508"
+    ],
+    "notes": ""
    }
   },
   {
@@ -352,42 +827,765 @@
     "coordinates": [
      [
       [
-       -78.2717698,
-       33.9269517
+       -78.29740650145271,
+       33.91200172
       ],
       [
-       -78.2718094,
-       33.9270592
+       -78.29737716,
+       33.91200172
       ],
       [
-       -78.2710916,
-       33.9272409
+       -78.29737046,
+       33.91194273
       ],
       [
-       -78.2710521,
-       33.9271335
+       -78.29739728,
+       33.91193716
       ],
       [
-       -78.2717698,
-       33.9269517
+       -78.29740650145271,
+       33.91200172
       ]
      ]
     ]
    },
    "properties": {
-    "id": "osm-way-1106982958",
-    "name": "Street-side parking",
-    "kind": "Street-side parking",
-    "access": "",
-    "fee": "",
-    "surface": "",
-    "operator": "",
-    "osm": "https://www.openstreetmap.org/way/1106982958",
+    "id": "H27",
+    "zone": "H27",
+    "name": "Zone H27",
+    "location": "Durham St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Eastside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
     "center": [
-     -78.2714307,
-     33.9270963
+     -78.2973885,
+     33.9119694
     ],
-    "layer": "parking"
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "d85f22b675"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.297537518,
+        33.911229414
+       ],
+       [
+        -78.297529472,
+        33.911269481
+       ],
+       [
+        -78.29741407,
+        33.91128719
+       ],
+       [
+        -78.2974087,
+        33.91124156
+       ],
+       [
+        -78.297537518,
+        33.911229414
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29725983,
+        33.91129608
+       ],
+       [
+        -78.29725581,
+        33.91125379
+       ],
+       [
+        -78.29740468,
+        33.91124378
+       ],
+       [
+        -78.29740066,
+        33.9112449
+       ],
+       [
+        -78.29740468,
+        33.91128608
+       ],
+       [
+        -78.29725983,
+        33.91129608
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.297632736,
+        33.911226076
+       ],
+       [
+        -78.297635419,
+        33.911296194
+       ],
+       [
+        -78.297591162,
+        33.911330696
+       ],
+       [
+        -78.297585797,
+        33.911262804
+       ],
+       [
+        -78.297632736,
+        33.911226076
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29714181,
+        33.91126603
+       ],
+       [
+        -78.29722094,
+        33.91126046
+       ],
+       [
+        -78.29722496,
+        33.91130387
+       ],
+       [
+        -78.29714584,
+        33.91130832
+       ],
+       [
+        -78.29714181,
+        33.91126603
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29703989,
+        33.91126826
+       ],
+       [
+        -78.29703721,
+        33.91126714
+       ],
+       [
+        -78.29713377,
+        33.9112638
+       ],
+       [
+        -78.29713913,
+        33.91130944
+       ],
+       [
+        -78.29704391,
+        33.91131389
+       ],
+       [
+        -78.29703989,
+        33.91126826
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29758706,
+        33.911335038
+       ],
+       [
+        -78.2975899841251,
+        33.91133274618364
+       ],
+       [
+        -78.29758974,
+        33.911330588
+       ],
+       [
+        -78.29759021628468,
+        33.91133256422593
+       ],
+       [
+        -78.29763534,
+        33.911297198
+       ],
+       [
+        -78.297655536,
+        33.91149653
+       ],
+       [
+        -78.29761262,
+        33.911523242
+       ],
+       [
+        -78.29761128,
+        33.911521012
+       ],
+       [
+        -78.29759034599951,
+        33.91133594532822
+       ],
+       [
+        -78.29758706,
+        33.911335038
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29686432211291,
+        33.911268187711975
+       ],
+       [
+        -78.29697552,
+        33.91126269
+       ],
+       [
+        -78.29698088,
+        33.91131166
+       ],
+       [
+        -78.29686957,
+        33.91131723
+       ],
+       [
+        -78.29686432211291,
+        33.911268187711975
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29686258928243,
+        33.91131729153233
+       ],
+       [
+        -78.29683471,
+        33.91131835
+       ],
+       [
+        -78.29682935,
+        33.91126716
+       ],
+       [
+        -78.29685616,
+        33.91126603
+       ],
+       [
+        -78.29686258928243,
+        33.91131729153233
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29664025,
+        33.91151201
+       ],
+       [
+        -78.29662952,
+        33.9113907
+       ],
+       [
+        -78.29699296,
+        33.9113651
+       ],
+       [
+        -78.29707007,
+        33.91136343
+       ],
+       [
+        -78.29751063,
+        33.91133616
+       ],
+       [
+        -78.29751063,
+        33.91133727
+       ],
+       [
+        -78.29752135,
+        33.91146303
+       ],
+       [
+        -78.29664025,
+        33.91151201
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29651670436785,
+        33.911578105070426
+       ],
+       [
+        -78.29649407,
+        33.91133282
+       ],
+       [
+        -78.29654905,
+        33.91132726
+       ],
+       [
+        -78.29656515,
+        33.91154985
+       ],
+       [
+        -78.29651670436785,
+        33.911578105070426
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29748514,
+        33.91150866
+       ],
+       [
+        -78.29744759,
+        33.91154873
+       ],
+       [
+        -78.29745027,
+        33.91154873
+       ],
+       [
+        -78.29666304,
+        33.91160215
+       ],
+       [
+        -78.2966912,
+        33.91156097
+       ],
+       [
+        -78.29748514,
+        33.91150866
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H28",
+    "zone": "H28",
+    "name": "Zone H28",
+    "location": "441 Ocean Blvd W",
+    "kind": "Off-street lot",
+    "placement": "off-street",
+    "side": "In lot",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 97,
+    "hc_spaces": 8,
+    "lsv_spaces": 0,
+    "spaces_label": "97 spaces (89 standard, 8 handicap)",
+    "center": [
+     -78.2970748,
+     33.9114141
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "89d1a609cc",
+     "919301367c",
+     "1cd924430b",
+     "e7a5fd8cce",
+     "8b1f609dd0",
+     "4e08210645",
+     "19d88d322a",
+     "ab986b9ffb",
+     "15e3f47e0c",
+     "4e0f66e2f9",
+     "sm8a925e2a"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.29622381,
+        33.91204957
+       ],
+       [
+        -78.29622381,
+        33.9120173
+       ],
+       [
+        -78.29625331,
+        33.9120173
+       ],
+       [
+        -78.29625331,
+        33.91204957
+       ],
+       [
+        -78.29622381,
+        33.91204957
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29635792,
+        33.9120173
+       ],
+       [
+        -78.29635792,
+        33.91205069
+       ],
+       [
+        -78.29632841,
+        33.91205069
+       ],
+       [
+        -78.29632841,
+        33.91201841
+       ],
+       [
+        -78.29632707,
+        33.9120173
+       ],
+       [
+        -78.29635792,
+        33.9120173
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H29",
+    "zone": "H29",
+    "name": "Zone H29",
+    "location": "Burlington St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.2963284,
+     33.912034
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "cd5da7fa07",
+     "ed260e1e5a"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.29517372,
+        33.91209632
+       ],
+       [
+        -78.29520457,
+        33.91209632
+       ],
+       [
+        -78.29520457,
+        33.91212971
+       ],
+       [
+        -78.29517372,
+        33.91212971
+       ],
+       [
+        -78.29517372,
+        33.91209632
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29507582,
+        33.91216977
+       ],
+       [
+        -78.29507582,
+        33.9121375
+       ],
+       [
+        -78.29510667,
+        33.9121375
+       ],
+       [
+        -78.29510667,
+        33.91216866
+       ],
+       [
+        -78.29510801,
+        33.91216977
+       ],
+       [
+        -78.29507582,
+        33.91216977
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H30",
+    "zone": "H30",
+    "name": "Zone H30",
+    "location": "Salisbury St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.2951737,
+     33.9121297
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "c25063ed58",
+     "723aff3b5d"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.29392784,
+        33.91223544
+       ],
+       [
+        -78.29392247,
+        33.91220205
+       ],
+       [
+        -78.29395064,
+        33.91220094
+       ],
+       [
+        -78.29395332,
+        33.91223433
+       ],
+       [
+        -78.293956,
+        33.91223544
+       ],
+       [
+        -78.29392784,
+        33.91223544
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29402306,
+        33.91223766
+       ],
+       [
+        -78.29402306,
+        33.91220205
+       ],
+       [
+        -78.29405256,
+        33.91220205
+       ],
+       [
+        -78.29405256,
+        33.91223321
+       ],
+       [
+        -78.29405524,
+        33.91223321
+       ],
+       [
+        -78.29402306,
+        33.91223766
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H31",
+    "zone": "H31",
+    "name": "Zone H31",
+    "location": "Sanford St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.2940231,
+     33.9122193
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "1e76915c50",
+     "901cd43ae5"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.2927839,
+        33.91232562
+       ],
+       [
+        -78.29277854,
+        33.91227331
+       ],
+       [
+        -78.29281072,
+        33.91226885
+       ],
+       [
+        -78.29281475,
+        33.91232228
+       ],
+       [
+        -78.2927839,
+        33.91232562
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.29287641,
+        33.91229999
+       ],
+       [
+        -78.29290726,
+        33.91229999
+       ],
+       [
+        -78.29291262,
+        33.91234785
+       ],
+       [
+        -78.29288178,
+        33.91234785
+       ],
+       [
+        -78.29287641,
+        33.91229999
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H32",
+    "zone": "H32",
+    "name": "Zone H32",
+    "location": "Raleigh St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.292877,
+     33.9123048
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "43c6a6273f",
+     "f75b2c827f"
+    ],
+    "notes": ""
    }
   },
   {
@@ -397,58 +1595,59 @@
     "coordinates": [
      [
       [
-       -78.241041,
-       33.9180126
+       -78.29172172,
+       33.91242353
       ],
       [
-       -78.2412077,
-       33.9180131
+       -78.29175659,
+       33.91242019
       ],
       [
-       -78.241208,
-       33.9179351
+       -78.29175123,
+       33.91237567
       ],
       [
-       -78.2414143,
-       33.9179358
+       -78.2917177,
+       33.91237901
       ],
       [
-       -78.2414124,
-       33.9183425
+       -78.29172306,
+       33.91242019
       ],
       [
-       -78.2413326,
-       33.9184101
-      ],
-      [
-       -78.2411111,
-       33.9184155
-      ],
-      [
-       -78.2410395,
-       33.9183344
-      ],
-      [
-       -78.241041,
-       33.9180126
+       -78.29172172,
+       33.91242353
       ]
      ]
     ]
    },
    "properties": {
-    "id": "osm-way-556341587",
-    "name": "Parking area",
-    "kind": "Parking area",
-    "access": "",
-    "fee": "",
-    "surface": "",
-    "operator": "",
-    "osm": "https://www.openstreetmap.org/way/556341587",
+    "id": "H33",
+    "zone": "H33",
+    "name": "Zone H33",
+    "location": "Fayetteville St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
     "center": [
-     -78.2412267,
-     33.9181738
+     -78.2917371,
+     33.9123996
     ],
-    "layer": "parking"
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "457f645d89"
+    ],
+    "notes": ""
    }
   },
   {
@@ -458,82 +1657,59 @@
     "coordinates": [
      [
       [
-       -78.2323539,
-       33.9155713
+       -78.2905791,
+       33.91253594
       ],
       [
-       -78.2322628,
-       33.9156557
+       -78.29061263,
+       33.91253149
       ],
       [
-       -78.2322066,
-       33.9157268
+       -78.29060727,
+       33.91248697
       ],
       [
-       -78.2320835,
-       33.9157757
+       -78.29057374,
+       33.91249142
       ],
       [
-       -78.2319443,
-       33.915809
+       -78.2905791,
+       33.91253372
       ],
       [
-       -78.2318399,
-       33.9158445
-      ],
-      [
-       -78.2317569,
-       33.915849
-      ],
-      [
-       -78.2317248,
-       33.9158156
-      ],
-      [
-       -78.2317194,
-       33.9157845
-      ],
-      [
-       -78.2319095,
-       33.9157112
-      ],
-      [
-       -78.2320085,
-       33.915649
-      ],
-      [
-       -78.2320942,
-       33.9155713
-      ],
-      [
-       -78.2321799,
-       33.9155335
-      ],
-      [
-       -78.2322736,
-       33.9155157
-      ],
-      [
-       -78.2323539,
-       33.9155713
+       -78.2905791,
+       33.91253594
       ]
      ]
     ]
    },
    "properties": {
-    "id": "osm-way-578653985",
-    "name": "The Point Parking Lot",
-    "kind": "Parking area",
-    "access": "",
-    "fee": "no",
-    "surface": "gravel",
-    "operator": "",
-    "osm": "https://www.openstreetmap.org/way/578653985",
+    "id": "H34",
+    "zone": "H34",
+    "name": "Zone H34",
+    "location": "Lumberton St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
     "center": [
-     -78.2320973,
-     33.9156835
+     -78.2905932,
+     33.9125115
     ],
-    "layer": "parking"
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "8909a3f2cf"
+    ],
+    "notes": ""
    }
   },
   {
@@ -543,42 +1719,2770 @@
     "coordinates": [
      [
       [
-       -78.2284566,
-       33.9135698
+       -78.28934931,
+       33.91271736
       ],
       [
-       -78.2284901,
-       33.9131929
+       -78.28931444,
+       33.91271958
       ],
       [
-       -78.2279844,
-       33.9131619
+       -78.28932115,
+       33.9127808
       ],
       [
-       -78.2279509,
-       33.9135389
+       -78.28935467,
+       33.91277746
       ],
       [
-       -78.2284566,
-       33.9135698
+       -78.28934931,
+       33.91271958
+      ],
+      [
+       -78.28934931,
+       33.91271736
       ]
      ]
     ]
    },
    "properties": {
-    "id": "osm-way-1178212633",
-    "name": "Parking area",
-    "kind": "Parking area",
-    "access": "",
-    "fee": "",
-    "surface": "",
-    "operator": "",
-    "osm": "https://www.openstreetmap.org/way/1178212633",
+    "id": "H35",
+    "zone": "H35",
+    "name": "Zone H35",
+    "location": "Highpoint St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
     "center": [
-     -78.2282205,
-     33.9133659
+     -78.2893346,
+     33.9127491
     ],
-    "layer": "parking"
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "01b7d87828"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.28389102,
+       33.91290544
+      ],
+      [
+       -78.28385615,
+       33.91290878
+      ],
+      [
+       -78.2838642,
+       33.91296554
+      ],
+      [
+       -78.28389906,
+       33.91296109
+      ],
+      [
+       -78.28389236,
+       33.91290656
+      ],
+      [
+       -78.28389102,
+       33.91290544
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H36",
+    "zone": "H36",
+    "name": "Zone H36",
+    "location": "Neptune St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Eastside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.2838776,
+     33.9129355
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "dfdc695914"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.26954218606544,
+       33.91471502632636
+      ],
+      [
+       -78.26950233,
+       33.91434118
+      ],
+      [
+       -78.26955195,
+       33.91433895
+      ],
+      [
+       -78.26958546,
+       33.91471176
+      ],
+      [
+       -78.26954218606544,
+       33.91471502632636
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H39",
+    "zone": "H39",
+    "name": "Zone H39",
+    "location": "Davis St, Ocean Blvd W to Brunswick Ave W",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Eastside only",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 10,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "10 spaces",
+    "center": [
+     -78.2695439,
+     33.914527
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "b32eff6fc4"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.26958547,
+       33.91501448
+      ],
+      [
+       -78.26956535,
+       33.91490986
+      ],
+      [
+       -78.26918179,
+       33.91496217
+      ],
+      [
+       -78.26919654,
+       33.91504342
+      ],
+      [
+       -78.26958547,
+       33.91501448
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H40",
+    "zone": "H40",
+    "name": "Zone H40",
+    "location": "120 Davis St",
+    "kind": "Off-street lot",
+    "placement": "off-street",
+    "side": "In lot",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 16,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "16 spaces",
+    "center": [
+     -78.2693836,
+     33.9149766
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "22ba3e452e"
+    ],
+    "notes": "Matched to the official Scribble lot-shaped polygon at the north end of Davis Street at Brunswick Avenue West, consistent with 120 Davis St. Confirm posted signs; this corner also borders zone H41."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.26908650578879,
+        33.914867397812294
+       ],
+       [
+        -78.26908657,
+        33.91486757
+       ],
+       [
+        -78.26901147,
+        33.91488204
+       ],
+       [
+        -78.26863328,
+        33.91502116
+       ],
+       [
+        -78.26852599,
+        33.91505343
+       ],
+       [
+        -78.26849783,
+        33.91502227
+       ],
+       [
+        -78.26850185,
+        33.91502116
+       ],
+       [
+        -78.26906914,
+        33.91482083
+       ],
+       [
+        -78.26907455850824,
+        33.914835360182146
+       ],
+       [
+        -78.26907048,
+        33.91482305
+       ],
+       [
+        -78.26946208,
+        33.91477186
+       ],
+       [
+        -78.26947281,
+        33.91481526
+       ],
+       [
+        -78.26908650578879,
+        33.914867397812294
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26919118,
+        33.91491765
+       ],
+       [
+        -78.26949159,
+        33.9148787
+       ],
+       [
+        -78.26950070312647,
+        33.914914346979224
+       ],
+       [
+        -78.26915095,
+        33.91496106
+       ],
+       [
+        -78.26913888,
+        33.9149299
+       ],
+       [
+        -78.26919118,
+        33.91491765
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26909596,
+        33.91493769
+       ],
+       [
+        -78.26910937,
+        33.91497553
+       ],
+       [
+        -78.26910803,
+        33.91497441
+       ],
+       [
+        -78.26880897,
+        33.91507903
+       ],
+       [
+        -78.26879555,
+        33.91505232
+       ],
+       [
+        -78.26895917,
+        33.91497887
+       ],
+       [
+        -78.26909596,
+        33.91493769
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26824704,
+        33.91498888
+       ],
+       [
+        -78.26825106,
+        33.91498776
+       ],
+       [
+        -78.2682913,
+        33.91496217
+       ],
+       [
+        -78.26843882,
+        33.91505788
+       ],
+       [
+        -78.26837176,
+        33.91506344
+       ],
+       [
+        -78.26824704,
+        33.91498888
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26855416,
+        33.91512243
+       ],
+       [
+        -78.26857025,
+        33.91516139
+       ],
+       [
+        -78.26825911,
+        33.91525153
+       ],
+       [
+        -78.26820413,
+        33.91518253
+       ],
+       [
+        -78.26855416,
+        33.91512243
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26811293539338,
+        33.91486589164571
+       ],
+       [
+        -78.26807471,
+        33.91489762
+       ],
+       [
+        -78.26803179,
+        33.91485866
+       ],
+       [
+        -78.26806934,
+        33.91482861
+       ],
+       [
+        -78.26811293539338,
+        33.91486589164571
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26814109,
+        33.91492321
+       ],
+       [
+        -78.2681887,
+        33.91488537
+       ],
+       [
+        -78.26819004,
+        33.91488315
+       ],
+       [
+        -78.26821418,
+        33.91489873
+       ],
+       [
+        -78.2681545,
+        33.91492878
+       ],
+       [
+        -78.26814109,
+        33.91492321
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26784404,
+        33.91500112
+       ],
+       [
+        -78.26803168820166,
+        33.91486085520199
+       ],
+       [
+        -78.26807203,
+        33.9148965
+       ],
+       [
+        -78.26791646,
+        33.91501336
+       ],
+       [
+        -78.26784404,
+        33.91500112
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26826338321598,
+        33.91506547341189
+       ],
+       [
+        -78.26816926,
+        33.91505788
+       ],
+       [
+        -78.268125,
+        33.91505231
+       ],
+       [
+        -78.26817865,
+        33.91502004
+       ],
+       [
+        -78.26826338321598,
+        33.91506547341189
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26767036,
+        33.91509461
+       ],
+       [
+        -78.26770926,
+        33.91511241
+       ],
+       [
+        -78.2677106,
+        33.91511241
+       ],
+       [
+        -78.26760867,
+        33.91520924
+       ],
+       [
+        -78.26757783,
+        33.91518809
+       ],
+       [
+        -78.26767036,
+        33.91509461
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H41",
+    "zone": "H41",
+    "name": "Zone H41",
+    "location": "Brunswick Ave West, Davis St to Jordan Blvd (includes restrooms)",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 44,
+    "hc_spaces": 2,
+    "lsv_spaces": 0,
+    "spaces_label": "44 spaces (42 standard, 2 handicap)",
+    "center": [
+     -78.2685393,
+     33.9150117
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "15f03afc11",
+     "a0ba5d1a1e",
+     "d98851d0f0",
+     "c5f915a1b7",
+     "2a7a8f670a",
+     "ce3ea876ca",
+     "6fec5097dd",
+     "3530aec362",
+     "57ea1d2848",
+     "80f062d071",
+     "d8cc57070f"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.26727541,
+        33.91431332
+       ],
+       [
+        -78.26733845,
+        33.91430108
+       ],
+       [
+        -78.26735856,
+        33.91436229
+       ],
+       [
+        -78.26736125,
+        33.91436229
+       ],
+       [
+        -78.26729285,
+        33.91437676
+       ],
+       [
+        -78.26727541,
+        33.91431332
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26742025,
+        33.91457041
+       ],
+       [
+        -78.26735588,
+        33.91458599
+       ],
+       [
+        -78.26730358,
+        33.91441015
+       ],
+       [
+        -78.26737063,
+        33.91439457
+       ],
+       [
+        -78.26737197,
+        33.91439568
+       ],
+       [
+        -78.26742025,
+        33.91457041
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26735587,
+        33.91458933
+       ],
+       [
+        -78.26742025,
+        33.91457375
+       ],
+       [
+        -78.2674578,
+        33.91470063
+       ],
+       [
+        -78.26739342,
+        33.91471398
+       ],
+       [
+        -78.26735587,
+        33.91458933
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26730895,
+        33.91493323
+       ],
+       [
+        -78.26719227,
+        33.91501558
+       ],
+       [
+        -78.26710912,
+        33.91476183
+       ],
+       [
+        -78.26710778,
+        33.91476072
+       ],
+       [
+        -78.2672486,
+        33.91474514
+       ],
+       [
+        -78.26730895,
+        33.91493323
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H42",
+    "zone": "H42",
+    "name": "Zone H42",
+    "location": "Jordan Blvd (Ocean Blvd W to Brunswick Ave)",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 23,
+    "hc_spaces": 2,
+    "lsv_spaces": 0,
+    "spaces_label": "23 spaces (21 standard, 2 handicap)",
+    "center": [
+     -78.2673688,
+     33.9146324
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "6196b20506",
+     "b7a2cdf210",
+     "58560bb266",
+     "63df7dab60"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.26774615,
+        33.91553422
+       ],
+       [
+        -78.26779374,
+        33.91562992
+       ],
+       [
+        -78.26783666,
+        33.9157657
+       ],
+       [
+        -78.2677696,
+        33.91578017
+       ],
+       [
+        -78.26770523,
+        33.91559765
+       ],
+       [
+        -78.26769385,
+        33.91555314
+       ],
+       [
+        -78.26774481,
+        33.91553534
+       ],
+       [
+        -78.26774615,
+        33.91553422
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.267551,
+        33.91561879
+       ],
+       [
+        -78.26759124,
+        33.91555425
+       ],
+       [
+        -78.26768735232646,
+        33.9158002
+       ],
+       [
+        -78.26768779,
+        33.9158002
+       ],
+       [
+        -78.26768914,
+        33.9158002
+       ],
+       [
+        -78.26768791600567,
+        33.915800562874225
+       ],
+       [
+        -78.26771059,
+        33.91586586
+       ],
+       [
+        -78.26765963,
+        33.9158781
+       ],
+       [
+        -78.26766097,
+        33.91587699
+       ],
+       [
+        -78.26765829,
+        33.91587699
+       ],
+       [
+        -78.26763322500794,
+        33.915816776963744
+       ],
+       [
+        -78.26763281,
+        33.9158169
+       ],
+       [
+        -78.267551,
+        33.91561879
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H43",
+    "zone": "H43",
+    "name": "Zone H43",
+    "location": "Jordan Blvd (Brunswick Ave to Pavilion)",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 24,
+    "hc_spaces": 2,
+    "lsv_spaces": 0,
+    "spaces_label": "24 spaces (22 standard, 2 handicap)",
+    "center": [
+     -78.2676563,
+     33.9157208
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "8113f127e1",
+     "ae5eb85c95",
+     "23b9238c9f"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.26788896,
+        33.91510573
+       ],
+       [
+        -78.26776156,
+        33.91521369
+       ],
+       [
+        -78.26765561,
+        33.91531719
+       ],
+       [
+        -78.26763684,
+        33.91529048
+       ],
+       [
+        -78.2678608,
+        33.91509683
+       ],
+       [
+        -78.26788494,
+        33.91510351
+       ],
+       [
+        -78.26788896,
+        33.91510573
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26787019,
+        33.91535503
+       ],
+       [
+        -78.26808074,
+        33.91517919
+       ],
+       [
+        -78.26812960079857,
+        33.91520878022566
+       ],
+       [
+        -78.26792115,
+        33.91538731
+       ],
+       [
+        -78.26787019,
+        33.91535503
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26769182,
+        33.91541736
+       ],
+       [
+        -78.26781655,
+        33.91528381
+       ],
+       [
+        -78.26799759,
+        33.91513801
+       ],
+       [
+        -78.26800966,
+        33.91514358
+       ],
+       [
+        -78.26771194,
+        33.91542849
+       ],
+       [
+        -78.26769182,
+        33.91541736
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H45",
+    "zone": "H45",
+    "name": "Zone H45",
+    "location": "Pump Station 1 South (north of bridge, between Brunswick Ave W and Jordan Blvd)",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 24,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "24 spaces",
+    "center": [
+     -78.2678832,
+     33.9152627
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "b77d8637f6",
+     "cc17c1d3c4",
+     "27397fae67"
+    ],
+    "notes": "Placed on official Scribble parking polygons along the Holden Beach Road bridge approach, north of Brunswick Avenue West and west of Jordan Boulevard, matching the table description. Pump Station 1 is not named in OSM or Nominatim."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.2672904,
+     33.9158197
+    ]
+   },
+   "properties": {
+    "id": "H47",
+    "zone": "H47",
+    "name": "Zone H47",
+    "location": "Southshore Dr, west of Jordan Blvd",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 12,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "12 spaces",
+    "center": [
+     -78.2672904,
+     33.9158197
+    ],
+    "layer": "parking",
+    "location_quality": "uncertain",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [],
+    "notes": "The official table lists 'Southshore Dr, West of Jordan Blvd' (12 on-street spaces). OSM and the town's Scribble map show South Shore Drive only east of Jordan Blvd, and no distinct official parking polygons west of Jordan. Marker is at the west end of South Shore Drive where it meets Jordan Blvd. Confirm in the field / posted signs."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.26641777,
+        33.91606063
+       ],
+       [
+        -78.26639765,
+        33.91602502
+       ],
+       [
+        -78.26712185,
+        33.91576682
+       ],
+       [
+        -78.26713392,
+        33.91578351
+       ],
+       [
+        -78.2671299,
+        33.91578796
+       ],
+       [
+        -78.26641777,
+        33.91606063
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26673495,
+        33.91600944
+       ],
+       [
+        -78.26696831,
+        33.91592264
+       ],
+       [
+        -78.26697635,
+        33.91594156
+       ],
+       [
+        -78.26674702,
+        33.91602948
+       ],
+       [
+        -78.26673495,
+        33.91600944
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26627361,
+        33.9161864
+       ],
+       [
+        -78.26659414,
+        33.91606509
+       ],
+       [
+        -78.26660307990583,
+        33.91608418022536
+       ],
+       [
+        -78.26628702,
+        33.91620643
+       ],
+       [
+        -78.26627361,
+        33.9161864
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H48",
+    "zone": "H48",
+    "name": "Zone H48",
+    "location": "Southshore Dr, Carolina Ave to Quinton St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 15,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "15 spaces",
+    "center": [
+     -78.2664386,
+     33.9161358
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "fa15b427a7",
+     "3e34f591a1",
+     "896b344640"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.26638021,
+        33.91580243
+       ],
+       [
+        -78.26636949,
+        33.91576793
+       ],
+       [
+        -78.26717013,
+        33.91560433
+       ],
+       [
+        -78.26717951,
+        33.91563438
+       ],
+       [
+        -78.26638021,
+        33.91580243
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.2664057,
+        33.9159026
+       ],
+       [
+        -78.26638826,
+        33.91586253
+       ],
+       [
+        -78.26715671,
+        33.91569559
+       ],
+       [
+        -78.2671642028431,
+        33.91571941817187
+       ],
+       [
+        -78.2664057,
+        33.9159026
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H49",
+    "zone": "H49",
+    "name": "Zone H49",
+    "location": "Carolina Ave, Southshore Dr to Quinton St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 20,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "20 spaces",
+    "center": [
+     -78.2667791,
+     33.9157012
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "b93b3581d5",
+     "740ed887ff"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.26663705,
+        33.91507793
+       ],
+       [
+        -78.26719361,
+        33.91502674
+       ],
+       [
+        -78.26720031,
+        33.91505456
+       ],
+       [
+        -78.26719897,
+        33.91505456
+       ],
+       [
+        -78.26663705,
+        33.91510576
+       ],
+       [
+        -78.26663705,
+        33.91507793
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26630982,
+        33.91510131
+       ],
+       [
+        -78.26641577,
+        33.91509352
+       ],
+       [
+        -78.26642381,
+        33.91512245
+       ],
+       [
+        -78.26631653,
+        33.91513469
+       ],
+       [
+        -78.26630982,
+        33.91510131
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.266850362,
+        33.915190436
+       ],
+       [
+        -78.266840975,
+        33.91515037
+       ],
+       [
+        -78.26722116,
+        33.91511497
+       ],
+       [
+        -78.26726542,
+        33.91515504
+       ],
+       [
+        -78.266850362,
+        33.915190436
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.266311238,
+        33.915237179
+       ],
+       [
+        -78.266305874,
+        33.915198227
+       ],
+       [
+        -78.266710887,
+        33.915159274
+       ],
+       [
+        -78.266719599,
+        33.915202899
+       ],
+       [
+        -78.266311238,
+        33.915237179
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H50",
+    "zone": "H50",
+    "name": "Zone H50",
+    "location": "Brunswick Ave East, Jordan Blvd to Quinton St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 18,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "18 spaces",
+    "center": [
+     -78.2667821,
+     33.9150925
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "98df9f1b65",
+     "4df962b38c",
+     "sm75cb4a9c",
+     "b4c90547ea"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.26609793,
+        33.91439682
+       ],
+       [
+        -78.26609256,
+        33.91434562
+       ],
+       [
+        -78.26612207,
+        33.91434562
+       ],
+       [
+        -78.26612743,
+        33.91439682
+       ],
+       [
+        -78.26609793,
+        33.91439682
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26612809,
+        33.91470953
+       ],
+       [
+        -78.26609793,
+        33.91439793
+       ],
+       [
+        -78.26613011,
+        33.91439682
+       ],
+       [
+        -78.26620829648957,
+        33.91505011820158
+       ],
+       [
+        -78.26616698,
+        33.91505454
+       ],
+       [
+        -78.26612809,
+        33.91470953
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26624611,
+        33.91532832
+       ],
+       [
+        -78.26628768,
+        33.91574901
+       ],
+       [
+        -78.26624745,
+        33.91575235
+       ],
+       [
+        -78.26619783,
+        33.91532944
+       ],
+       [
+        -78.26624611,
+        33.91532832
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H51",
+    "zone": "H51",
+    "name": "Zone H51",
+    "location": "Quinton St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "F/LSV",
+    "vehicle_label": "All vehicles and LSV",
+    "spaces": 17,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "17 spaces (15 standard, 2 LSV)",
+    "center": [
+     -78.2661901,
+     33.915049
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "2af48a8e9d",
+     "36c00f28c4",
+     "08c3d42ba0"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.26577136,
+        33.91415194
+       ],
+       [
+        -78.26574186,
+        33.91394827
+       ],
+       [
+        -78.26579751,
+        33.91394271
+       ],
+       [
+        -78.26582833041859,
+        33.914160640830126
+       ],
+       [
+        -78.26577136,
+        33.91415194
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.26582903,
+        33.91415862
+       ],
+       [
+        -78.2658297,
+        33.91416085
+       ],
+       [
+        -78.26582841878975,
+        33.91416065432665
+       ],
+       [
+        -78.26582903,
+        33.91415862
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H52",
+    "zone": "H52",
+    "name": "Zone H52",
+    "location": "114 Ocean Blvd East",
+    "kind": "Off-street lot",
+    "placement": "off-street",
+    "side": "In lot",
+    "vehicle": "HC",
+    "vehicle_label": "Handicap only",
+    "spaces": 5,
+    "hc_spaces": 5,
+    "lsv_spaces": 0,
+    "spaces_label": "5 spaces (5 handicap)",
+    "center": [
+     -78.2657858,
+     33.9140518
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "bd4dadc563"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.26043242,
+       33.9149132
+      ],
+      [
+       -78.26040426,
+       33.91491542
+      ],
+      [
+       -78.26040426,
+       33.9149733
+      ],
+      [
+       -78.26043242,
+       33.9149733
+      ],
+      [
+       -78.26043242,
+       33.91491431
+      ],
+      [
+       -78.26043242,
+       33.9149132
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H54",
+    "zone": "H54",
+    "name": "Zone H54",
+    "location": "Ferry St, north of Ocean Blvd E",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.2604183,
+     33.9149433
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "220daca709"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.26047064,
+       33.91467725
+      ],
+      [
+       -78.26048406,
+       33.91436563
+      ],
+      [
+       -78.26030032,
+       33.91437119
+      ],
+      [
+       -78.26028557,
+       33.9146817
+      ],
+      [
+       -78.26047064,
+       33.91467725
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H55",
+    "zone": "H55",
+    "name": "Zone H55",
+    "location": "Ferry St, south of Ocean Blvd E",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 15,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "15 spaces",
+    "center": [
+     -78.2603848,
+     33.9145237
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "755f8e2629"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.25998785,
+       33.91472733
+      ],
+      [
+       -78.25998651,
+       33.91472622
+      ],
+      [
+       -78.25995834,
+       33.91445244
+      ],
+      [
+       -78.25988726,
+       33.91446023
+      ],
+      [
+       -78.25991274,
+       33.9147329
+      ],
+      [
+       -78.25998785,
+       33.91472733
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H56",
+    "zone": "H56",
+    "name": "Zone H56",
+    "location": "Holden St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 10,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "10 spaces",
+    "center": [
+     -78.2599376,
+     33.9145927
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "eaa1229d20"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.25870909,
+       33.91449473
+      ],
+      [
+       -78.25871044,
+       33.91449695
+      ],
+      [
+       -78.25871044,
+       33.91471064
+      ],
+      [
+       -78.25874531,
+       33.91471064
+      ],
+      [
+       -78.25874531,
+       33.91449473
+      ],
+      [
+       -78.25870909,
+       33.91449473
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H57",
+    "zone": "H57",
+    "name": "Zone H57",
+    "location": "Ranger St, south of Ocean Blvd E",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 8,
+    "hc_spaces": 0,
+    "lsv_spaces": 8,
+    "spaces_label": "8 LSV spaces",
+    "center": [
+     -78.2587272,
+     33.9146027
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "dca1a475b6"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.2572902,
+        33.91469617
+       ],
+       [
+        -78.2572902,
+        33.91454036
+       ],
+       [
+        -78.25732507,
+        33.91454036
+       ],
+       [
+        -78.25732507,
+        33.91469729
+       ],
+       [
+        -78.25732373,
+        33.91469617
+       ],
+       [
+        -78.2572902,
+        33.91469617
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.25739213,
+        33.91473513
+       ],
+       [
+        -78.25739883,
+        33.91453146
+       ],
+       [
+        -78.2574337,
+        33.91453146
+       ],
+       [
+        -78.2574337,
+        33.914734044975525
+       ],
+       [
+        -78.25739213,
+        33.91473513
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H58",
+    "zone": "H58",
+    "name": "Zone H58",
+    "location": "Elizabeth St, south of Ocean Blvd E",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 3,
+    "hc_spaces": 0,
+    "lsv_spaces": 3,
+    "spaces_label": "3 LSV spaces",
+    "center": [
+     -78.2573954,
+     33.9146344
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "28030511d4",
+     "76d5a35b40"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.25693481,
+        33.91497442
+       ],
+       [
+        -78.25693481,
+        33.91501226
+       ],
+       [
+        -78.25689994,
+        33.91501226
+       ],
+       [
+        -78.25689994,
+        33.9149733
+       ],
+       [
+        -78.25693347,
+        33.9149733
+       ],
+       [
+        -78.25693481,
+        33.91497442
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.2568235,
+        33.91497664
+       ],
+       [
+        -78.2568235,
+        33.9150156
+       ],
+       [
+        -78.25679131,
+        33.9150156
+       ],
+       [
+        -78.25679131,
+        33.91497553
+       ],
+       [
+        -78.25682484,
+        33.91497553
+       ],
+       [
+        -78.2568235,
+        33.91497664
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H59",
+    "zone": "H59",
+    "name": "Zone H59",
+    "location": "Mullet St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.2568999,
+     33.9149944
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "423eb8a0e7",
+     "8f93e0fb17"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.25645272426706,
+       33.914791698413644
+      ],
+      [
+       -78.25629444,
+       33.91478409
+      ],
+      [
+       -78.25629444,
+       33.9145348
+      ],
+      [
+       -78.2564594,
+       33.91453813
+      ],
+      [
+       -78.25645272426706,
+       33.914791698413644
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H60",
+    "zone": "H60",
+    "name": "Zone H60",
+    "location": "220 Ocean Blvd E",
+    "kind": "Off-street lot",
+    "placement": "off-street",
+    "side": "In lot",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 12,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "12 spaces",
+    "center": [
+     -78.2563769,
+     33.9146632
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "e4ab3c357b"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.2560973,
+       33.91479522
+      ],
+      [
+       -78.25609998,
+       33.91479634
+      ],
+      [
+       -78.25611742,
+       33.91453591
+      ],
+      [
+       -78.25597392,
+       33.91453146
+      ],
+      [
+       -78.25596051,
+       33.91478966
+      ],
+      [
+       -78.2560973,
+       33.91479522
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H61",
+    "zone": "H61",
+    "name": "Zone H61",
+    "location": "Bendigo St, south of Ocean Blvd E",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 8,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "8 spaces",
+    "center": [
+     -78.256038,
+     33.9146628
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "675f9e936f"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.25519406,
+       33.91498332
+      ],
+      [
+       -78.25519406,
+       33.91504454
+      ],
+      [
+       -78.25522491,
+       33.91504454
+      ],
+      [
+       -78.25522491,
+       33.91497999
+      ],
+      [
+       -78.25519406,
+       33.91497999
+      ],
+      [
+       -78.25519406,
+       33.91498332
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H62",
+    "zone": "H62",
+    "name": "Zone H62",
+    "location": "Blockade Runner Dr",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.2552095,
+     33.9150123
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "e7a5d0d3e7"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.25452016,
+       33.91484642
+      ],
+      [
+       -78.25451748,
+       33.91484864
+      ],
+      [
+       -78.25462208,
+       33.91477742
+      ],
+      [
+       -78.25449065,
+       33.91475293
+      ],
+      [
+       -78.25442896,
+       33.91469951
+      ],
+      [
+       -78.25390325,
+       33.91457263
+      ],
+      [
+       -78.25388984,
+       33.91462606
+      ],
+      [
+       -78.2539408,
+       33.91463941
+      ],
+      [
+       -78.2539408,
+       33.91469728
+      ],
+      [
+       -78.25452016,
+       33.91484642
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H64",
+    "zone": "H64",
+    "name": "Zone H64",
+    "location": "Ocean Blvd East, McCray St to Ave A",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 20,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "20 spaces",
+    "center": [
+     -78.254256,
+     33.9147106
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "774cddc5ce"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.25384156,
+       33.91516917
+      ],
+      [
+       -78.25389252,
+       33.91516917
+      ],
+      [
+       -78.25390861,
+       33.91478855
+      ],
+      [
+       -78.25385229,
+       33.91478855
+      ],
+      [
+       -78.25384156,
+       33.91516917
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H66",
+    "zone": "H66",
+    "name": "Zone H66",
+    "location": "Ave A",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 6,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "6 spaces",
+    "center": [
+     -78.2538751,
+     33.9149789
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "b8a748b55c"
+    ],
+    "notes": "Avenue A is labeled on the town's official Scribble map but is not a named OSM way (a north\u2013south jog of McCray Street is mapped at the same location). Parking sits on the west side of that labeled street."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.25194256,
+        33.91514914
+       ],
+       [
+        -78.25194256,
+        33.91492877
+       ],
+       [
+        -78.25199352,
+        33.91492877
+       ],
+       [
+        -78.25199352,
+        33.91514468
+       ],
+       [
+        -78.25200157,
+        33.91514914
+       ],
+       [
+        -78.25194256,
+        33.91514914
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.25205121,
+        33.91515139
+       ],
+       [
+        -78.25205523,
+        33.91493548
+       ],
+       [
+        -78.25210217,
+        33.91493548
+       ],
+       [
+        -78.25210217,
+        33.91515251
+       ],
+       [
+        -78.25209546,
+        33.91515362
+       ],
+       [
+        -78.25210083,
+        33.91515251
+       ],
+       [
+        -78.25205121,
+        33.91515139
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H67",
+    "zone": "H67",
+    "name": "Zone H67",
+    "location": "Ave B",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 10,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "10 spaces",
+    "center": [
+     -78.2519935,
+     33.9150412
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "0a3bf95432",
+     "cb1fcf974b"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.2502474,
+       33.91489539
+      ],
+      [
+       -78.2502474,
+       33.91483751
+      ],
+      [
+       -78.25027691,
+       33.91483751
+      ],
+      [
+       -78.25027691,
+       33.91489539
+      ],
+      [
+       -78.2502474,
+       33.91489539
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H68",
+    "zone": "H68",
+    "name": "Zone H68",
+    "location": "Dunescape Dr, south of McCray St",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Westside only",
+    "vehicle": "LSV",
+    "vehicle_label": "Low-speed vehicles only",
+    "spaces": 2,
+    "hc_spaces": 0,
+    "lsv_spaces": 2,
+    "spaces_label": "2 LSV spaces",
+    "center": [
+     -78.2502622,
+     33.9148664
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "beff34cf99"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.24932768488172,
+       33.91500536705057
+      ],
+      [
+       -78.24932876,
+       33.91500894
+      ],
+      [
+       -78.2493274,
+       33.91500891
+      ],
+      [
+       -78.24924425,
+       33.91500557
+      ],
+      [
+       -78.24847044,
+       33.91498999
+      ],
+      [
+       -78.24847044,
+       33.91496105
+      ],
+      [
+       -78.24928449,
+       33.91498331
+      ],
+      [
+       -78.24928315,
+       33.91498331
+      ],
+      [
+       -78.24934484,
+       33.91498665
+      ],
+      [
+       -78.24934618,
+       33.91498665
+      ],
+      [
+       -78.24934753,
+       33.9149878
+      ],
+      [
+       -78.24932768488172,
+       33.91500536705057
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H69",
+    "zone": "H69",
+    "name": "Zone H69",
+    "location": "McCray St, Dunescape Dr east to Ave D",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Northside only, parallel only",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 16,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "16 spaces",
+    "center": [
+     -78.248909,
+     33.914985
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "de4ea85393"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.24848519,
+       33.91485977
+      ],
+      [
+       -78.24848519,
+       33.91459044
+      ],
+      [
+       -78.24831621,
+       33.91458376
+      ],
+      [
+       -78.2483028,
+       33.9148531
+      ],
+      [
+       -78.24848787,
+       33.914862
+      ],
+      [
+       -78.24848519,
+       33.91485977
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H71",
+    "zone": "H71",
+    "name": "Zone H71",
+    "location": "Ave D",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Both sides of street",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 16,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "16 spaces",
+    "center": [
+     -78.2483953,
+     33.9147229
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "7c334550b8"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -78.246997987,
+        33.914875477
+       ],
+       [
+        -78.24790047,
+        33.91491542
+       ],
+       [
+        -78.24790047,
+        33.91495994
+       ],
+       [
+        -78.246997987,
+        33.91492111
+       ],
+       [
+        -78.246997987,
+        33.914875477
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        -78.24847044,
+        33.91494325
+       ],
+       [
+        -78.24847044,
+        33.91498999
+       ],
+       [
+        -78.24792729,
+        33.91495994
+       ],
+       [
+        -78.24793265,
+        33.91491542
+       ],
+       [
+        -78.24847446,
+        33.91494213
+       ],
+       [
+        -78.24847044,
+        33.91494325
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H70-mccray",
+    "zone": "H70",
+    "name": "Zone H70",
+    "location": "McCray St, east of Ave D",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "Northside of street only",
+    "vehicle": "F",
+    "vehicle_label": "All vehicles",
+    "spaces": 45,
+    "hc_spaces": 0,
+    "lsv_spaces": 0,
+    "spaces_label": "45 spaces (45 standard)",
+    "center": [
+     -78.2477362,
+     33.9149327
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "0f0627a304",
+     "4f9737f1a7"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -78.246474957,
+       33.91469852
+      ],
+      [
+       -78.246474957,
+       33.914661792
+      ],
+      [
+       -78.2464749909573,
+       33.914661792
+      ],
+      [
+       -78.246474956,
+       33.91466068
+      ],
+      [
+       -78.2466357444056,
+       33.914661792
+      ],
+      [
+       -78.246638571,
+       33.914661792
+      ],
+      [
+       -78.246638571,
+       33.91474755432396
+      ],
+      [
+       -78.246643891,
+       33.91491767
+      ],
+      [
+       -78.246478983,
+       33.914917767
+      ],
+      [
+       -78.246483003,
+       33.914916657
+      ],
+      [
+       -78.24647614555406,
+       33.91469852
+      ],
+      [
+       -78.246474957,
+       33.91469852
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "H70-ave-e",
+    "zone": "H70",
+    "name": "Zone H70",
+    "location": "Ave E",
+    "kind": "On-street spaces",
+    "placement": "on-street",
+    "side": "North and east side of street",
+    "vehicle": "HC/LSV",
+    "vehicle_label": "Handicap and LSV",
+    "spaces": 10,
+    "hc_spaces": 8,
+    "lsv_spaces": 2,
+    "spaces_label": "10 spaces (8 handicap, 2 LSV)",
+    "center": [
+     -78.2465594,
+     33.9147892
+    ],
+    "layer": "parking",
+    "location_quality": "official_map",
+    "source": "Town of Holden Beach Parking Zone and Area Table, May 2025",
+    "source_map": "Town of Holden Beach official parking map (Scribble Maps HB-Parking)",
+    "source_url": "https://hbtownhall.com/paid-parking",
+    "scribble_ids": [
+     "b86d7e3f09",
+     "smdce98704",
+     "sm41e7c023"
+    ],
+    "notes": "Avenue E is not a named OSM way. Location is the official Scribble handicap / unnamed stall polygons at the east end of McCray Street by beach access PW-1 (343.5 Ocean Blvd East)."
    }
   }
  ]

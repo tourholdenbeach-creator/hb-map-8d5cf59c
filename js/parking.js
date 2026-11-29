@@ -39,7 +39,7 @@
       + " · <a" + ext(ANDROID_URL) + ">Android</a>"
       + ' · Pay by phone <a href="' + PHONE_TEL + '">' + PHONE_LABEL + "</a></p>"
       + '<p class="parking-links"><a' + ext(RULES_URL) + ">Town parking rules</a></p>"
-      + '<p class="parking-note">Rates per Town of Holden Beach; check posted signs.</p>';
+      + '<p class="parking-note">Rates per Town of Holden Beach.</p>';
   }
 
   function chipsHtml(chips) {
@@ -55,12 +55,19 @@
       ? '<div class="popup-dirs"><a class="dir-btn walk" href="' + opts.dirUrl
         + '" target="_blank" rel="noopener noreferrer">Driving directions</a></div>'
       : "";
+    var loc = opts.location
+      ? '<p class="popup-addr">' + escapeHtml(opts.location) + "</p>"
+      : "";
+    var source = opts.sourceNote
+      || "Zone info per Town of Holden Beach (May 2025 table); check posted signs.";
     return '<div class="popup parking-popup">'
-      + '<div class="popup-kicker">SurfCAST by Otto</div>'
+      + '<div class="popup-kicker">Town parking zone</div>'
       + "<h2>" + escapeHtml(opts.name || "Parking") + "</h2>"
+      + loc
       + chipsHtml(opts.chips)
       + infoHtml()
       + actionsHtml()
+      + '<p class="parking-source">' + escapeHtml(source) + "</p>"
       + dirs
       + "</div>";
   }

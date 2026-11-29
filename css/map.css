@@ -274,10 +274,17 @@ button, input { font: inherit; }
 .popup-biz b { display: block; font-size: 1.02rem; }
 .popup-biz span { display: block; font-size: 0.8rem; color: var(--muted); }
 .hb-parking {
-  width: 22px; height: 22px; border-radius: 6px; background: #2a5d9f; color: #fff; border: 2px solid #fff;
-  display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px;
-  box-shadow: 0 1px 3px rgba(8,21,40,0.45);
+  width: 30px; height: 28px; border-radius: 8px; background: #2a5d9f; color: #fff; border: 2px solid #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1; font-weight: 900; box-shadow: 0 1px 3px rgba(8,21,40,0.45);
+  pointer-events: auto;
 }
+.hb-parking.lot { border-radius: 6px; background: #1e4a86; }
+.hb-parking.uncertain { background: #4a6fa0; border-style: dashed; }
+.hb-parking-p { font-size: 9px; letter-spacing: 0.04em; opacity: 0.9; }
+.hb-parking-zone { font-size: 10px; letter-spacing: 0.01em; }
+.hb-parking-poly { cursor: pointer; }
+.z-low .hb-parking { transform: scale(0.78); transform-origin: center center; }
 @media (max-width: 520px) {
   .dir-panel { top: calc(8px + var(--safe-top)); right: 8px; left: 8px; bottom: calc(8px + var(--safe-bottom)); width: auto; }
 }
@@ -512,8 +519,9 @@ button, input { font: inherit; }
 .leaflet-container a.parking-btn:visited { color: var(--cream); }
 .parking-apps, .parking-links { margin: 0 0 4px; font-size: 0.8rem; line-height: 1.45; }
 .parking-apps a, .parking-links a { color: var(--teal-dk); font-weight: 700; }
-.parking-note { margin: 6px 0 8px; font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
-.parking-popup .parking-note { margin-bottom: 10px; }
+.parking-note { margin: 6px 0 4px; font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
+.parking-source { margin: 0 0 10px; font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
+.parking-popup .parking-note { margin-bottom: 4px; }
 .leaflet-popup-content .parking-popup {
   max-height: min(46vh, calc(100svh - 440px));
   overflow-y: auto;

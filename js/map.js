@@ -184,7 +184,8 @@
       landmark: "Landmark",
       access: "Beach access",
       restroom: "Public restroom",
-      porta_john: "Porta-john"
+      porta_john: "Porta-john",
+      parking: "Town parking zone"
     }[kind] || kind;
   }
 
@@ -235,6 +236,7 @@
     var p = item.props;
     var bits = [
       p.id, p.name, p.map_label, p.address, p.notes, p.type, p.category,
+      p.location, p.zone, p.kind, p.spaces_label, p.vehicle_label, p.side,
       p.location_description, p.status_note, p.website_list_name,
       p.town_list_location, p.town_mymaps_description, item.kind, item.layerName
     ];
@@ -491,29 +493,66 @@
     };
   }
 
+  function parkingIcon(p) {
+    var zone = p.zone || "";
+    var lot = p.placement === "off-street";
+    var cls = "hb-parking" + (lot ? " lot" : " street");
+    if (p.location_quality === "uncertain") cls += " uncertain";
+    var label = zone ? escapeHtml(zone) : "P";
+    return L.divIcon({
+      className: "hb-divicon",
+      html: '<div class="' + cls + '"><span class="hb-parking-p">P</span><span class="hb-parking-zone">' + label + "</span></div>",
+      iconSize: [30, 28],
+      iconAnchor: [15, 14],
+      popupAnchor: [0, -14]
+    });
+  }
+
   function addParking(fc) {
     var group = L.layerGroup();
     var n = 0;
+    var polyStyle = {
+      color: "#2a5d9f",
+      weight: 1.25,
+      fillColor: "#5b8fd6",
+      fillOpacity: 0.2,
+      className: "hb-parking-poly"
+    };
     fc.features.forEach(function (f) {
       var p = f.properties || {};
-      var poly = L.geoJSON(f, { style: { color: "#2a5d9f", weight: 2, fillColor: "#5b8fd6", fillOpacity: 0.28 } });
       var c = p.center;
-      var ll = L.latLng(c[1], c[0]);
-      var m = L.marker(ll, { icon: L.divIcon({ className: "hb-divicon", html: '<div class="hb-parking">P</div>', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -11] }), title: p.name });
-      var name = p.name || "Parking";
+      var ll;
+      if (c && c.length >= 2) ll = L.latLng(c[1], c[0]);
+      else if (f.geometry && f.geometry.type === "Point") ll = L.latLng(f.geometry.coordinates[1], f.geometry.coordinates[0]);
+      else return;
+      var name = p.name || (p.zone ? "Zone " + p.zone : "Parking");
       var chips = [];
-      if (p.kind && p.kind !== name) chips.push(p.kind);
-      if (p.access === "permit") chips.push("Permit required");
-      if (p.surface) chips.push(p.surface.replace(/_/g, " "));
+      if (p.kind) chips.push(p.kind);
+      if (p.spaces_label) chips.push(p.spaces_label);
+      else if (p.spaces) chips.push(p.spaces + " spaces");
+      if (p.vehicle_label) chips.push(p.vehicle_label);
+      if (p.side) chips.push(p.side);
+      if (p.location_quality === "uncertain") chips.push("Location approximate");
       var html = function () {
         return window.HBParking.popupHtml({
           name: name,
+          location: p.location || "",
           chips: chips,
-          dirUrl: mapsDirUrl(ll.lat, ll.lng, "driving")
+          dirUrl: mapsDirUrl(ll.lat, ll.lng, "driving"),
+          sourceNote: "Zone info per Town of Holden Beach (May 2025 table); check posted signs."
         });
       };
-      poly.bindPopup(html, parkingPopupOpts()); m.bindPopup(html, parkingPopupOpts());
-      poly.addTo(group); m.addTo(group); n += 1;
+      var opts = parkingPopupOpts();
+      if (f.geometry && f.geometry.type !== "Point") {
+        var poly = L.geoJSON(f, { style: polyStyle, interactive: true });
+        poly.bindPopup(html, opts);
+        poly.addTo(group);
+      }
+      var m = L.marker(ll, { icon: parkingIcon(p), title: name + (p.location ? " — " + p.location : ""), zIndexOffset: 200 });
+      m.bindPopup(html, opts);
+      m.addTo(group);
+      addSearchable("parking", "Parking • " + name, f, m, ll);
+      n += 1;
     });
     state.layers.parking = group;   // off by default (Layers panel)
     return n;

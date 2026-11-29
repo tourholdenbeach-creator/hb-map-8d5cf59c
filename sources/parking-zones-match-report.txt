@@ -1,0 +1,119 @@
+Holden Beach official parking zones
+Table: Town of Holden Beach Parking Zone and Area Table, May 2025
+  https://hbtownhall.com/paid-parking
+Map: town Scribble Maps 'HB Parking' (HBParking), public GeoJSON
+  https://www.scribblemaps.com/maps/view/HB-Parking/HBParking
+
+H09          Zone H09   33.906756,-78.350005  official_map      2 sp  on-street    Seagull Dr
+              match: f1fef2c025
+H10          Zone H10   33.906712,-78.349336  official_map      2 sp  on-street    Deal Dr
+              match: 1582f25176
+H11          Zone H11   33.906831,-78.348447  official_map      2 sp  on-street    Seaside Dr
+              match: bbb046daf1
+H14          Zone H14   33.908307,-78.336600  official_map      2 sp  on-street    Tarpon Dr
+              match: 3001eb4abb,92831a75a9
+H15          Zone H15   33.908257,-78.335473  official_map      2 sp  on-street    Marlin Dr
+              match: 24d6bd2d13,cf14f87a6c
+H16          Zone H16   33.908374,-78.334283  official_map      2 sp  on-street    Tuna Dr
+              match: e18a73d459,294dd9a29c
+H17          Zone H17   33.908485,-78.333148  official_map      2 sp  on-street    Dolphin Dr
+              match: f1c1f71b18
+H20          Zone H20   33.909090,-78.325091  official_map     12 sp  off-street   792–788 Ocean Blvd W (Parcel 246BC01601)
+              match: a6d57202fc,e027a0cb30
+H22          Zone H22   33.911031,-78.307429  official_map      2 sp  on-street    Starfish Dr
+              match: 353260f4d0
+H23          Zone H23   33.911120,-78.306319  official_map      2 sp  on-street    Lionspaw Dr
+              match: 6ba7c0d19a
+H26          Zone H26   33.911830,-78.298787  official_map      2 sp  on-street    Charlotte St
+              match: 974a965dd3,6ff55d3508
+H27          Zone H27   33.911969,-78.297388  official_map      2 sp  on-street    Durham St
+              match: d85f22b675
+H28          Zone H28   33.911414,-78.297075  official_map     97 sp  off-street   441 Ocean Blvd W
+              match: 89d1a609cc,919301367c,1cd924430b,e7a5fd8cce,8b1f609dd0,4e08210645,19d88d322a,ab986b9ffb,15e3f47e0c,4e0f66e2f9,sm8a925e2a
+H29          Zone H29   33.912034,-78.296328  official_map      2 sp  on-street    Burlington St
+              match: cd5da7fa07,ed260e1e5a
+H30          Zone H30   33.912130,-78.295174  official_map      2 sp  on-street    Salisbury St
+              match: c25063ed58,723aff3b5d
+H31          Zone H31   33.912219,-78.294023  official_map      2 sp  on-street    Sanford St
+              match: 1e76915c50,901cd43ae5
+H32          Zone H32   33.912305,-78.292877  official_map      2 sp  on-street    Raleigh St
+              match: 43c6a6273f,f75b2c827f
+H33          Zone H33   33.912400,-78.291737  official_map      2 sp  on-street    Fayetteville St
+              match: 457f645d89
+H34          Zone H34   33.912512,-78.290593  official_map      2 sp  on-street    Lumberton St
+              match: 8909a3f2cf
+H35          Zone H35   33.912749,-78.289335  official_map      2 sp  on-street    Highpoint St
+              match: 01b7d87828
+H36          Zone H36   33.912936,-78.283878  official_map      2 sp  on-street    Neptune St
+              match: dfdc695914
+H39          Zone H39   33.914527,-78.269544  official_map     10 sp  on-street    Davis St, Ocean Blvd W to Brunswick Ave W
+              match: b32eff6fc4
+H40          Zone H40   33.914977,-78.269384  official_map     16 sp  off-street   120 Davis St
+              match: 22ba3e452e
+              note: Matched to the official Scribble lot-shaped polygon at the north end of Davis Street at Brunswick Avenue West, consistent with 120 Davis St. Confirm posted signs; this corner also borders zone H41.
+H41          Zone H41   33.915012,-78.268539  official_map     44 sp  on-street    Brunswick Ave West, Davis St to Jordan Blvd (includes restrooms)
+              match: 15f03afc11,a0ba5d1a1e,d98851d0f0,c5f915a1b7,2a7a8f670a,ce3ea876ca,6fec5097dd,3530aec362,57ea1d2848,80f062d071,d8cc57070f
+H42          Zone H42   33.914632,-78.267369  official_map     23 sp  on-street    Jordan Blvd (Ocean Blvd W to Brunswick Ave)
+              match: 6196b20506,b7a2cdf210,58560bb266,63df7dab60
+H43          Zone H43   33.915721,-78.267656  official_map     24 sp  on-street    Jordan Blvd (Brunswick Ave to Pavilion)
+              match: 8113f127e1,ae5eb85c95,23b9238c9f
+H45          Zone H45   33.915263,-78.267883  official_map     24 sp  on-street    Pump Station 1 South (north of bridge, between Brunswick Ave W and Jordan Blvd)
+              match: b77d8637f6,cc17c1d3c4,27397fae67
+              note: Placed on official Scribble parking polygons along the Holden Beach Road bridge approach, north of Brunswick Avenue West and west of Jordan Boulevard, matching the table description. Pump Station 1 is not named in OSM or Nominatim.
+H47          Zone H47   33.915820,-78.267290  uncertain        12 sp  on-street    Southshore Dr, west of Jordan Blvd
+              match: (no official polygon; fallback point)
+              note: The official table lists 'Southshore Dr, West of Jordan Blvd' (12 on-street spaces). OSM and the town's Scribble map show South Shore Drive only east of Jordan Blvd, and no distinct official parking polygons west of Jordan. Marker is at the west end of South Shore Drive where it meets Jordan Blvd. Confirm in the field / posted signs.
+H48          Zone H48   33.916136,-78.266439  official_map     15 sp  on-street    Southshore Dr, Carolina Ave to Quinton St
+              match: fa15b427a7,3e34f591a1,896b344640
+H49          Zone H49   33.915701,-78.266779  official_map     20 sp  on-street    Carolina Ave, Southshore Dr to Quinton St
+              match: b93b3581d5,740ed887ff
+H50          Zone H50   33.915093,-78.266782  official_map     18 sp  on-street    Brunswick Ave East, Jordan Blvd to Quinton St
+              match: 98df9f1b65,4df962b38c,sm75cb4a9c,b4c90547ea
+H51          Zone H51   33.915049,-78.266190  official_map     17 sp  on-street    Quinton St
+              match: 2af48a8e9d,36c00f28c4,08c3d42ba0
+H52          Zone H52   33.914052,-78.265786  official_map      5 sp  off-street   114 Ocean Blvd East
+              match: bd4dadc563
+H54          Zone H54   33.914943,-78.260418  official_map      2 sp  on-street    Ferry St, north of Ocean Blvd E
+              match: 220daca709
+H55          Zone H55   33.914524,-78.260385  official_map     15 sp  on-street    Ferry St, south of Ocean Blvd E
+              match: 755f8e2629
+H56          Zone H56   33.914593,-78.259938  official_map     10 sp  on-street    Holden St
+              match: eaa1229d20
+H57          Zone H57   33.914603,-78.258727  official_map      8 sp  on-street    Ranger St, south of Ocean Blvd E
+              match: dca1a475b6
+H58          Zone H58   33.914634,-78.257395  official_map      3 sp  on-street    Elizabeth St, south of Ocean Blvd E
+              match: 28030511d4,76d5a35b40
+H59          Zone H59   33.914994,-78.256900  official_map      2 sp  on-street    Mullet St
+              match: 423eb8a0e7,8f93e0fb17
+H60          Zone H60   33.914663,-78.256377  official_map     12 sp  off-street   220 Ocean Blvd E
+              match: e4ab3c357b
+H61          Zone H61   33.914663,-78.256038  official_map      8 sp  on-street    Bendigo St, south of Ocean Blvd E
+              match: 675f9e936f
+H62          Zone H62   33.915012,-78.255210  official_map      2 sp  on-street    Blockade Runner Dr
+              match: e7a5d0d3e7
+H64          Zone H64   33.914711,-78.254256  official_map     20 sp  on-street    Ocean Blvd East, McCray St to Ave A
+              match: 774cddc5ce
+H66          Zone H66   33.914979,-78.253875  official_map      6 sp  on-street    Ave A
+              match: b8a748b55c
+              note: Avenue A is labeled on the town's official Scribble map but is not a named OSM way (a north–south jog of McCray Street is mapped at the same location). Parking sits on the west side of that labeled street.
+H67          Zone H67   33.915041,-78.251993  official_map     10 sp  on-street    Ave B
+              match: 0a3bf95432,cb1fcf974b
+H68          Zone H68   33.914866,-78.250262  official_map      2 sp  on-street    Dunescape Dr, south of McCray St
+              match: beff34cf99
+H69          Zone H69   33.914985,-78.248909  official_map     16 sp  on-street    McCray St, Dunescape Dr east to Ave D
+              match: de4ea85393
+H71          Zone H71   33.914723,-78.248395  official_map     16 sp  on-street    Ave D
+              match: 7c334550b8
+H70-mccray   Zone H70   33.914933,-78.247736  official_map     45 sp  on-street    McCray St, east of Ave D
+              match: 0f0627a304,4f9737f1a7
+H70-ave-e    Zone H70   33.914789,-78.246559  official_map     10 sp  on-street    Ave E
+              match: b86d7e3f09,smdce98704,sm41e7c023
+              note: Avenue E is not a named OSM way. Location is the official Scribble handicap / unnamed stall polygons at the east end of McCray Street by beach access PW-1 (343.5 Ocean Blvd East).
+
+Mapped 50 features / 49 unique zone codes
+Lat 33.906712..33.916136  Lon -78.350005..-78.246559
+Uncertain / fallback: H47
+Excluded townhall/park stalls: 3fdfcf06ac, 6282190c0b, 9d8feb6b3d
+
+The official table skips some numbers (no H12, H13, H18, H19, H21, H24, H25, H37, H38, H44, H46, H53, H63, H65). Those codes are not missing from this file; they are not in the May 2025 table.
+Zone H70 appears twice in the official table (McCray St east of Ave D, and Ave E) and is mapped as two features that share zone code H70.
