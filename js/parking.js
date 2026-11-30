@@ -85,6 +85,7 @@
     return '<section class="brief-sec parking-sec" id="brief-parking">'
       + "<h3>Parking</h3>"
       + infoHtml()
+      + '<p class="park-parking-note">Public parks: free parking for park use when spaces are available (check posted signs).</p>'
       + actionsHtml()
       + "</section>";
   }

@@ -360,11 +360,16 @@
     var chipsHtml = chips.length
       ? '<ul class="popup-chips">' + chips.map(function (c) { return "<li>" + escapeHtml(c) + "</li>"; }).join("") + "</ul>"
       : "";
+    /* Town public parks only — not the Fit Trail or landmarks. No space counts. */
+    var parkParking = kind === "park"
+      ? '<p class="park-parking-note">Free parking for park use when spaces are available (check posted signs).</p>'
+      : "";
     return '<div class="popup">'
       + '<div class="popup-kicker">' + escapeHtml(kicker) + "</div>"
       + "<h2>" + escapeHtml(name) + "</h2>"
       + (addr ? '<p class="popup-addr">' + escapeHtml(addr) + "</p>" : "")
       + chipsHtml
+      + parkParking
       + (notes ? '<p class="popup-notes">' + escapeHtml(notes) + "</p>" : "")
       + '<div class="popup-dirs">'
       + '<a class="dir-btn walk" href="' + walk + '" target="_blank" rel="noopener noreferrer">Walking directions</a>'
@@ -1417,7 +1422,8 @@
       layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: true, ada: false, turtles: false },
       cats: null,
       view: "bridge",
-      brief: false
+      brief: false,
+      note: "Public parks: free parking for park use when spaces are available (check posted signs)."
     },
     ada: {
       label: "ADA Parking",
@@ -1474,14 +1480,25 @@
   function showViewChip(preset) {
     var chip = $("view-chip");
     var label = $("view-chip-label");
+    var note = $("view-chip-note");
     if (!chip) return;
     if (!preset) {
       chip.hidden = true;
       if (label) label.textContent = "";
+      if (note) { note.hidden = true; note.textContent = ""; }
       return;
     }
     if (label) label.textContent = preset.label;
     chip.hidden = false;
+    if (note) {
+      if (preset.note) {
+        note.textContent = preset.note;
+        note.hidden = false;
+      } else {
+        note.textContent = "";
+        note.hidden = true;
+      }
+    }
   }
 
   function openBeachBrief() {
