@@ -66,12 +66,20 @@
           </svg>
         </button>
       </div>
-      <div class="search-wrap">
-        <label class="sr-only" for="search">Search the map</label>
-        <input id="search" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"
-               placeholder="Search businesses, pins, parks, parking…">
-        <button type="button" class="search-clear" id="search-clear" hidden aria-label="Clear search">×</button>
-        <ul id="search-results" class="search-results" hidden role="listbox" aria-label="Search results"></ul>
+      <div class="search-row">
+        <div class="search-wrap">
+          <label class="sr-only" for="search">Search the map</label>
+          <input id="search" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"
+                 placeholder="Search businesses, pins, parks, parking…">
+          <button type="button" class="search-clear" id="search-clear" hidden aria-label="Clear search">×</button>
+          <ul id="search-results" class="search-results" hidden role="listbox" aria-label="Search results"></ul>
+        </div>
+        <button type="button" class="rental-btn" id="btn-rental" aria-expanded="false" aria-controls="rental-panel" title="Find what’s near your beach house">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="currentColor" d="M12 3 3 11h2v10h6v-6h2v6h6V11h2z"/>
+          </svg>
+          <span>My Rental</span>
+        </button>
       </div>
       <button type="button" class="brief-toggle" id="btn-brief" aria-expanded="false" aria-controls="brief-panel">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -83,6 +91,10 @@
       <div id="view-chip" class="view-chip" hidden>
         <span id="view-chip-label"></span>
         <a href="./">Show everything</a>
+      </div>
+      <div id="rental-chip" class="view-chip rental-chip" hidden>
+        <span id="rental-chip-label">Near your rental</span>
+        <button type="button" class="rental-chip-open" id="rental-chip-open">View list</button>
       </div>
     </header>
 
@@ -144,6 +156,24 @@
       </div>
     </aside>
 
+    <aside id="rental-panel" class="brief-panel rental-panel" hidden aria-label="Near my beach house">
+      <div class="layer-panel-head">
+        <h2>Near My Beach House</h2>
+        <button type="button" class="icon-btn" id="btn-rental-close" aria-label="Close near my beach house">×</button>
+      </div>
+      <div class="rental-content">
+        <form id="rental-form" class="rental-form" action="#" method="get">
+          <label class="sr-only" for="rental-address">Beach house address</label>
+          <input id="rental-address" type="search" enterkeyhint="search" autocomplete="street-address" autocorrect="off" spellcheck="false"
+                 placeholder="105 Durham St or 441 Ocean Blvd W">
+          <button type="submit" class="rental-submit" id="rental-submit">Find what’s nearby</button>
+        </form>
+        <button type="button" class="rental-pick" id="rental-pick">Tap the map instead</button>
+        <p id="rental-status" class="rental-status" hidden></p>
+        <div id="rental-results" class="rental-results"></div>
+      </div>
+    </aside>
+
     <button type="button" id="brief-tab" class="brief-tab" hidden aria-expanded="false" aria-controls="brief-panel">
       <span class="brief-tab-title">Today’s Beach Brief</span>
       <span id="brief-tab-summary" class="brief-tab-summary"></span>
@@ -163,6 +193,7 @@
   <script src="js/config.js"></script>
   <script src="js/parking.js"></script>
   <script src="js/map.js"></script>
+  <script src="js/rental.js"></script>
   <script src="js/brief.js"></script>
   <script src="js/pwa.js"></script>
 </body>

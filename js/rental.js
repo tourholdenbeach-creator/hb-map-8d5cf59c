@@ -1,0 +1,644 @@
+/* Near My Beach House: geocode a rental address and list nearby map features. */
+(function () {
+  "use strict";
+
+  var CACHE_KEY = "hb-rental-v1";
+  /* Island, causeway and Supply — tight enough to drop Ocean Isle / Sunset Beach. */
+  var BBOX = { west: -78.365, south: 33.852, east: -78.215, north: 34.040 };
+  var BIAS = { lon: -78.272, lat: 33.914 };
+  var FOREIGN = /\b(ocean isle|sunset beach|oak island|shallotte|myrtle|calabash)\b/i;
+
+  var api = null;
+  var rental = null; /* { address, label, lat, lng, source } */
+  var marker = null;
+  var picking = false;
+  var pickHandler = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function inBbox(lat, lon) {
+    return lon >= BBOX.west && lon <= BBOX.east && lat >= BBOX.south && lat <= BBOX.north;
+  }
+
+  function normalizeQuery(q) {
+    q = String(q || "").replace(/\s+/g, " ").trim();
+    if (!q) return "";
+    if (/\b(holden|supply|shallotte|ocean isle|varnamtown|sunset|28462|north carolina|\bnc\b)\b/i.test(q)) {
+      return q;
+    }
+    return q + ", Holden Beach, NC";
+  }
+
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj.lat !== "number" || typeof obj.lng !== "number") return null;
+      if (!inBbox(obj.lat, obj.lng)) return null;
+      return obj;
+    } catch (e) { return null; }
+  }
+
+  function saveRental(obj) {
+    rental = obj;
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); } catch (e) { /* private mode */ }
+  }
+
+  function clearSaved() {
+    rental = null;
+    try { localStorage.removeItem(CACHE_KEY); } catch (e) { /* ignore */ }
+  }
+
+  function distMeters(a, b) {
+    var R = 6371000;
+    var toRad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * toRad;
+    var dLon = (b.lng - a.lng) * toRad;
+    var lat1 = a.lat * toRad;
+    var lat2 = b.lat * toRad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function formatDist(m) {
+    var miles = m / 1609.344;
+    var feet = m * 3.28084;
+    var walkMin = Math.round((miles / 3) * 60);
+    var walk = walkMin < 1 ? "under 1 min walk" : walkMin === 1 ? "1 min walk" : walkMin + " min walk";
+    if (miles < 0.2) {
+      var ft = Math.max(10, Math.round(feet / 10) * 10);
+      return { text: ft + " ft", walk: walk, meters: m, label: ft + " ft · " + walk };
+    }
+    var mi = miles < 10 ? miles.toFixed(1) : String(Math.round(miles));
+    return { text: mi + " mi", walk: walk, meters: m, label: mi + " mi · " + walk };
+  }
+
+  function houseIcon() {
+    var svg = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3 3 11h2v10h6v-6h2v6h6V11h2z"/></svg>';
+    return L.divIcon({
+      className: "hb-divicon",
+      html: '<div class="hb-rental-pin" title="My Beach House">' + svg + "</div>",
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
+      popupAnchor: [0, -18]
+    });
+  }
+
+  function placeMarker(latlng, label) {
+    if (!api || !api.map) return;
+    if (!marker) {
+      marker = L.marker(latlng, {
+        icon: houseIcon(),
+        zIndexOffset: 1400,
+        keyboard: true,
+        riseOnHover: true,
+        title: "My Beach House"
+      }).addTo(api.map);
+    } else {
+      marker.setLatLng(latlng);
+      if (!api.map.hasLayer(marker)) marker.addTo(api.map);
+    }
+    marker.bindPopup(
+      '<div class="popup"><div class="popup-kicker">My Beach House</div><h2>' +
+      escapeHtml(label || "My rental") + "</h2></div>",
+      { maxWidth: 280 }
+    );
+  }
+
+  function removeMarker() {
+    if (marker && api && api.map) api.map.removeLayer(marker);
+    marker = null;
+  }
+
+  function typeRank(t) {
+    t = String(t || "").toLowerCase();
+    if (t === "pointaddress" || t === "house" || t === "building") return 0;
+    if (t === "streetaddress") return 1;
+    if (t === "streetaddressext" || t === "streetint") return 2;
+    return 3;
+  }
+
+  function geocodeArcGIS(q) {
+    var params = new URLSearchParams({
+      SingleLine: normalizeQuery(q),
+      location: BIAS.lon + "," + BIAS.lat,
+      searchExtent: [BBOX.west, BBOX.south, BBOX.east, BBOX.north].join(","),
+      outFields: "Addr_type,Match_addr,StAddr,City,Region,Postal,PlaceName",
+      maxLocations: "6",
+      f: "json"
+    });
+    var url = "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?" + params.toString();
+    return fetch(url).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function (data) {
+      var out = [];
+      (data.candidates || []).forEach(function (c) {
+        var loc = c.location || {};
+        var lat = Number(loc.y), lon = Number(loc.x);
+        if (!isFinite(lat) || !isFinite(lon) || !inBbox(lat, lon)) return;
+        var attrs = c.attributes || {};
+        var label = c.address || attrs.Match_addr || q;
+        var blob = [label, attrs.City, attrs.PlaceName, attrs.Match_addr].join(" ");
+        if (FOREIGN.test(blob) && !FOREIGN.test(q)) return;
+        out.push({
+          lat: lat,
+          lng: lon,
+          label: label,
+          score: Number(c.score) || 0,
+          type: attrs.Addr_type || "",
+          source: "arcgis"
+        });
+      });
+      out.sort(function (a, b) {
+        return typeRank(a.type) - typeRank(b.type) || b.score - a.score;
+      });
+      return out;
+    });
+  }
+
+  function geocodeNominatim(q) {
+    var params = new URLSearchParams({
+      format: "jsonv2",
+      addressdetails: "1",
+      limit: "5",
+      viewbox: BBOX.west + "," + BBOX.north + "," + BBOX.east + "," + BBOX.south,
+      bounded: "1",
+      q: normalizeQuery(q)
+    });
+    var url = "https://nominatim.openstreetmap.org/search?" + params.toString();
+    return fetch(url, { headers: { Accept: "application/json" } }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function (data) {
+      var out = [];
+      (data || []).forEach(function (c) {
+        var lat = Number(c.lat), lon = Number(c.lon);
+        if (!isFinite(lat) || !isFinite(lon) || !inBbox(lat, lon)) return;
+        var label = c.display_name || q;
+        if (FOREIGN.test(label) && !FOREIGN.test(q)) return;
+        out.push({
+          lat: lat,
+          lng: lon,
+          label: label,
+          score: Number(c.importance) ? Number(c.importance) * 100 : 80,
+          type: c.type || c.addresstype || "",
+          source: "nominatim"
+        });
+      });
+      out.sort(function (a, b) { return typeRank(a.type) - typeRank(b.type) || b.score - a.score; });
+      return out;
+    });
+  }
+
+  function geocode(q) {
+    return geocodeArcGIS(q).then(function (hits) {
+      if (hits && hits.length) return hits;
+      return geocodeNominatim(q);
+    }).catch(function () {
+      return geocodeNominatim(q);
+    });
+  }
+
+  function queryParam(name) {
+    try { return (new URLSearchParams(location.search).get(name) || "").trim(); }
+    catch (e) { return ""; }
+  }
+
+  function closeOtherPanels() {
+    ["layer-panel", "dir-panel", "brief-panel"].forEach(function (id) {
+      var el = $(id);
+      if (el) el.hidden = true;
+    });
+    var briefBtn = $("btn-brief");
+    if (briefBtn) {
+      briefBtn.classList.remove("open");
+      briefBtn.setAttribute("aria-expanded", "false");
+    }
+    var tab = $("brief-tab");
+    if (tab) tab.hidden = true;
+  }
+
+  function positionPanel() {
+    var panel = $("rental-panel");
+    var bar = document.querySelector(".topbar");
+    if (!panel || !bar) return;
+    var r = bar.getBoundingClientRect();
+    var top = Math.round(r.bottom + 8);
+    panel.style.top = top + "px";
+    var bottom = 12 + (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--safe-bottom")) || 0);
+    /* Keep above the Android nav / locate button, and fully on-screen. */
+    var dock = 86;
+    var max = Math.max(220, window.innerHeight - top - dock);
+    panel.style.maxHeight = Math.round(max) + "px";
+  }
+
+  function setOpen(open) {
+    var panel = $("rental-panel");
+    var btn = $("btn-rental");
+    if (!panel || !btn) return;
+    if (open) {
+      closeOtherPanels();
+      stopPicking(false);
+      panel.hidden = false;
+      btn.classList.add("open");
+      btn.setAttribute("aria-expanded", "true");
+      positionPanel();
+      updateChip();
+      var input = $("rental-address");
+      if (input && !rental) setTimeout(function () { input.focus(); }, 50);
+    } else {
+      panel.hidden = true;
+      btn.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+      stopPicking(false);
+      updateChip();
+    }
+  }
+
+  function isOpen() {
+    var panel = $("rental-panel");
+    return !!(panel && !panel.hidden);
+  }
+
+  function updateChip() {
+    var chip = $("rental-chip");
+    if (!chip) return;
+    var show = !!rental && !isOpen();
+    chip.hidden = !show;
+    var label = $("rental-chip-label");
+    if (label && rental) {
+      label.textContent = "Near " + (rental.address || rental.label || "your rental");
+    }
+  }
+
+  function setStatus(msg, isError) {
+    var el = $("rental-status");
+    if (!el) return;
+    if (!msg) { el.hidden = true; el.textContent = ""; el.className = "rental-status"; return; }
+    el.hidden = false;
+    el.className = "rental-status" + (isError ? " is-error" : "");
+    el.textContent = msg;
+  }
+
+  function featureId(item) {
+    var p = item.props || {};
+    return item.kind + ":" + (p.id || p.zone || p.pin || "") + ":" + (item.latlng && item.latlng.lat) + "," + (item.latlng && item.latlng.lng);
+  }
+
+  function nearbyLists(origin) {
+    var features = (api && api.state && api.state.features) || [];
+    var groups = { access: [], parking: [], restroom: [], business: [], turtle: [] };
+    var seenBiz = {};
+    features.forEach(function (item) {
+      if (!item || !item.latlng) return;
+      var kind = item.kind;
+      if (kind === "porta_john") kind = "restroom";
+      if (!groups[kind]) return;
+      if (kind === "business") {
+        var bid = (item.props && (item.props.id || item.props.name)) || "";
+        if (seenBiz[bid]) return;
+        seenBiz[bid] = true;
+      }
+      var d = formatDist(distMeters(origin, item.latlng));
+      groups[kind].push({ item: item, dist: d });
+    });
+    Object.keys(groups).forEach(function (k) {
+      groups[k].sort(function (a, b) { return a.dist.meters - b.dist.meters; });
+    });
+    return groups;
+  }
+
+  function accessTitle(p) {
+    var pw = (api && api.officialPwLabel) ? api.officialPwLabel(p) : (p.map_label || p.id || "");
+    var street = p.address || p.town_list_location || "";
+    return { title: pw || p.name || "Beach access", sub: street };
+  }
+
+  function parkingTitle(p) {
+    var zone = p.zone || p.id || "";
+    var title = zone ? "Zone " + zone : (p.name || "Parking");
+    var bits = [];
+    if (p.location) bits.push(p.location);
+    var spaces = p.spaces != null ? p.spaces : null;
+    var hc = p.hc_spaces != null ? Number(p.hc_spaces) : 0;
+    if (spaces != null && isFinite(Number(spaces))) {
+      bits.push(p.spaces_label || (Number(spaces) + " spaces"));
+    }
+    if (hc > 0) bits.push(hc + " HC");
+    return { title: title, sub: bits.join(" · ") };
+  }
+
+  function restroomTitle(p) {
+    return { title: p.name || p.map_label || "Restroom", sub: p.address || (p.type === "porta_john" ? "Porta-john" : "Public restroom") };
+  }
+
+  function businessTitle(p) {
+    var name = p.name || "Business";
+    if (p.pin != null) name = p.pin + " · " + name;
+    return { title: name, sub: p.category || p.address || "" };
+  }
+
+  function turtleTitle(p) {
+    var num = p.nest != null ? p.nest : p.number;
+    var title = num ? "Nest #" + num : (p.name || "Sea turtle nest");
+    return { title: title, sub: p.location_description || p.status || p.address || "" };
+  }
+
+  function renderGroup(title, rows, emptyHtml) {
+    var html = '<section class="rental-sec"><h3>' + escapeHtml(title) + "</h3>";
+    if (!rows || !rows.length) {
+      html += emptyHtml || '<p class="rental-empty">None found nearby.</p>';
+      return html + "</section>";
+    }
+    html += '<ul class="rental-list">';
+    rows.forEach(function (row, i) {
+      html += '<li><button type="button" class="rental-hit" data-kind="' + escapeHtml(row.item.kind) + '" data-i="' + i + '" data-group="' + escapeHtml(row.group) + '">' +
+        '<span class="rental-hit-text"><span class="rental-hit-title">' + escapeHtml(row.title) + "</span>" +
+        (row.sub ? '<span class="rental-hit-sub">' + escapeHtml(row.sub) + "</span>" : "") +
+        "</span><span class=\"rental-hit-dist\">" + escapeHtml(row.distLabel) + "</span></button></li>";
+    });
+    html += "</ul></section>";
+    return html;
+  }
+
+  var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [] };
+
+  function renderResults() {
+    var box = $("rental-results");
+    if (!box) return;
+    if (!rental) {
+      box.innerHTML = "";
+      lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [] };
+      return;
+    }
+    var origin = L.latLng(rental.lat, rental.lng);
+    var g = nearbyLists(origin);
+
+    function take(kind, n, titleFn, distWithWalk) {
+      return g[kind].slice(0, n).map(function (row) {
+        var info = titleFn(row.item.props || {});
+        return {
+          group: kind,
+          item: row.item,
+          title: info.title,
+          sub: info.sub,
+          distLabel: distWithWalk ? row.dist.label : row.dist.text
+        };
+      });
+    }
+
+    lastRows.access = take("access", 3, accessTitle, true);
+    lastRows.parking = take("parking", 3, parkingTitle, false);
+    lastRows.restroom = take("restroom", 2, restroomTitle, true);
+    lastRows.business = take("business", 5, businessTitle, true);
+    lastRows.turtle = take("turtle", 3, turtleTitle, true);
+
+    var turtleEmpty = '<p class="rental-empty">No active nests posted yet for the season. <button type="button" class="rental-text-btn" id="rental-show-turtles">Show the Turtle Nests layer</button></p>';
+
+    box.innerHTML =
+      '<p class="rental-here">Showing what’s near <strong>' + escapeHtml(rental.address || rental.label) + "</strong>." +
+      ' <button type="button" class="rental-text-btn" id="rental-change">Change</button>' +
+      ' · <button type="button" class="rental-text-btn" id="rental-clear">Clear</button></p>' +
+      renderGroup("Closest beach accesses", lastRows.access) +
+      renderGroup("Closest parking & ADA parking", lastRows.parking) +
+      renderGroup("Closest restrooms", lastRows.restroom) +
+      renderGroup("Closest services &amp; businesses", lastRows.business) +
+      renderGroup("Nearby sea turtle nests", lastRows.turtle, turtleEmpty);
+  }
+
+  function applyRental(hit, typedAddress) {
+    var label = hit.label || typedAddress;
+    var short = typedAddress || label;
+    /* Prefer the shorter thing the visitor typed when it looks like a street address. */
+    if (typedAddress && /[a-z]/i.test(typedAddress) && typedAddress.length < 80) short = typedAddress.replace(/,?\s*Holden Beach.*$/i, "").trim() || typedAddress;
+    saveRental({
+      address: short,
+      label: label,
+      lat: hit.lat,
+      lng: hit.lng,
+      source: hit.source || "geocode"
+    });
+    placeMarker(L.latLng(hit.lat, hit.lng), short);
+    if (api && api.goTo) api.goTo(L.latLng(hit.lat, hit.lng), 16, marker, false);
+    else if (api && api.map) api.map.setView([hit.lat, hit.lng], 16, { animate: true });
+    setStatus("");
+    var input = $("rental-address");
+    if (input) input.value = short;
+    renderResults();
+    updateChip();
+  }
+
+  function focusHit(item) {
+    if (!item || !api) return;
+    var kind = item.kind;
+    var cb = {
+      park: "ly-parks", trail: "ly-parks", landmark: "ly-landmarks",
+      access: "ly-accesses", restroom: "ly-restrooms", porta_john: "ly-restrooms",
+      business: "ly-business", parking: "ly-parking", turtle: "ly-turtles"
+    }[kind];
+    if (cb && $(cb)) $(cb).checked = true;
+    if (api.applyOverlayVisibility) api.applyOverlayVisibility();
+    setOpen(false);
+    var markerOrLayer = item.layer;
+    if (api.goTo) api.goTo(item.latlng, kind === "business" ? 17 : 16, markerOrLayer, true);
+  }
+
+  function onFind(q) {
+    q = String(q || "").replace(/\s+/g, " ").trim();
+    if (!q) {
+      setStatus("Enter a house number and street, or tap the map instead.", true);
+      return;
+    }
+    setStatus("Looking up that address…");
+    var btn = $("rental-submit");
+    if (btn) btn.disabled = true;
+    geocode(q).then(function (hits) {
+      if (btn) btn.disabled = false;
+      if (!hits || !hits.length) {
+        setStatus("We couldn’t find that address in the Holden Beach area. Try a house number and street, or tap the map instead.", true);
+        return;
+      }
+      applyRental(hits[0], q);
+      if (hits.length > 1) {
+        var alt = hits.slice(1, 3).filter(function (h) {
+          return distMeters(L.latLng(hits[0].lat, hits[0].lng), L.latLng(h.lat, h.lng)) > 40;
+        });
+        if (alt.length) {
+          setStatus("If that’s not the right house, try a fuller address or tap the map.");
+        }
+      }
+    }).catch(function () {
+      if (btn) btn.disabled = false;
+      setStatus("The address lookup is unavailable right now. You can tap the map instead.", true);
+    });
+  }
+
+  function stopPicking(announce) {
+    picking = false;
+    var mapEl = api && api.map && api.map.getContainer();
+    if (mapEl) mapEl.classList.remove("rental-picking");
+    if (pickHandler && api && api.map) {
+      api.map.off("click", pickHandler);
+      pickHandler = null;
+    }
+    var pickBtn = $("rental-pick");
+    if (pickBtn) {
+      pickBtn.classList.remove("active");
+      pickBtn.textContent = "Tap the map instead";
+    }
+    if (announce) setStatus("");
+  }
+
+  function startPicking() {
+    if (!api || !api.map) return;
+    picking = true;
+    setStatus("Tap your beach house on the map.");
+    var pickBtn = $("rental-pick");
+    if (pickBtn) {
+      pickBtn.classList.add("active");
+      pickBtn.textContent = "Cancel map tap";
+    }
+    var mapEl = api.map.getContainer();
+    if (mapEl) mapEl.classList.add("rental-picking");
+    /* Hide the panel so the map is tappable on a phone, keep the prompt via toast/status chip. */
+    var panel = $("rental-panel");
+    if (panel) panel.hidden = true;
+    var btn = $("btn-rental");
+    if (btn) btn.classList.add("open");
+    if (api.toast) api.toast("Tap your beach house on the map.");
+    pickHandler = function (e) {
+      if (!e || !e.latlng) return;
+      L.DomEvent.stopPropagation(e);
+      if (!inBbox(e.latlng.lat, e.latlng.lng)) {
+        if (api.toast) api.toast("That spot is outside the Holden Beach map area.");
+        return;
+      }
+      var lat = Math.round(e.latlng.lat * 1e6) / 1e6;
+      var lng = Math.round(e.latlng.lng * 1e6) / 1e6;
+      stopPicking(false);
+      applyRental({ lat: lat, lng: lng, label: "Dropped pin", source: "map" }, "Dropped pin");
+      setOpen(true);
+      setStatus("We dropped a pin there. You can still type the house number if you want it saved with the address.");
+      var input = $("rental-address");
+      if (input) input.value = "";
+    };
+    api.map.once("click", pickHandler);
+  }
+
+  function setupEvents() {
+    var form = $("rental-form");
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        onFind(($("rental-address") || {}).value);
+      });
+    }
+    var btn = $("btn-rental");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        setOpen(!isOpen());
+      });
+    }
+    var close = $("btn-rental-close");
+    if (close) close.addEventListener("click", function () { setOpen(false); });
+    var pick = $("rental-pick");
+    if (pick) {
+      pick.addEventListener("click", function () {
+        if (picking) { stopPicking(true); setOpen(true); }
+        else startPicking();
+      });
+    }
+    var chip = $("rental-chip");
+    if (chip) {
+      chip.addEventListener("click", function (e) {
+        if (e.target.closest("a,button")) return;
+        setOpen(true);
+      });
+    }
+    var chipOpen = $("rental-chip-open");
+    if (chipOpen) chipOpen.addEventListener("click", function (e) { e.preventDefault(); setOpen(true); });
+
+    var results = $("rental-results");
+    if (results) {
+      results.addEventListener("click", function (e) {
+        var showT = e.target.closest("#rental-show-turtles");
+        if (showT) {
+          if ($("ly-turtles")) $("ly-turtles").checked = true;
+          if (api && api.applyOverlayVisibility) api.applyOverlayVisibility();
+          return;
+        }
+        if (e.target.closest("#rental-change")) {
+          var input = $("rental-address");
+          if (input) { input.focus(); input.select(); }
+          return;
+        }
+        if (e.target.closest("#rental-clear")) {
+          clearSaved();
+          removeMarker();
+          setStatus("");
+          var input2 = $("rental-address");
+          if (input2) input2.value = "";
+          renderResults();
+          updateChip();
+          return;
+        }
+        var hitBtn = e.target.closest("button.rental-hit");
+        if (!hitBtn) return;
+        var group = hitBtn.getAttribute("data-group");
+        var i = Number(hitBtn.getAttribute("data-i"));
+        var row = (lastRows[group] || [])[i];
+        if (row && row.item) focusHit(row.item);
+      });
+    }
+
+    ["btn-dir", "btn-layers", "btn-brief"].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener("click", function () {
+        if (isOpen() || picking) setOpen(false);
+      });
+    });
+    window.addEventListener("resize", function () {
+      if (isOpen()) positionPanel();
+    });
+  }
+
+  function setup(mapApi) {
+    api = mapApi;
+    setupEvents();
+    rental = loadSaved();
+    if (rental) {
+      placeMarker(L.latLng(rental.lat, rental.lng), rental.address || rental.label);
+      var input = $("rental-address");
+      if (input) input.value = rental.address || rental.label || "";
+    }
+
+    var house = queryParam("house");
+    var rentalQ = queryParam("rental");
+    var wantOpen = /^(1|open|yes|true)$/i.test(rentalQ);
+    if (house) {
+      setOpen(true);
+      var inp = $("rental-address");
+      if (inp) inp.value = house;
+      onFind(house);
+    } else if (wantOpen) {
+      setOpen(true);
+      if (rental) renderResults();
+    } else {
+      updateChip();
+    }
+  }
+
+  window.HBRental = {
+    setup: setup,
+    open: function () { setOpen(true); if (rental) renderResults(); },
+    close: function () { setOpen(false); }
+  };
+})();

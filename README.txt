@@ -84,3 +84,12 @@ Today's Beach Brief, street names and add-to-home-screen (22 Nov 2026)
 - The site is an installable web app (Add to Home Screen). Android shows an
   install prompt; iPhone users can use Share, then Add to Home Screen. A
   service worker caches the app shell and visited map tiles for offline use.
+
+Near My Beach House (29 Nov 2026)
+------------------
+- My Rental looks up a beach-house address (or a tap on the map) and lists
+  the closest public walkways, parking zones, restrooms, businesses and
+  posted sea turtle nests, with walking distances. It uses the ArcGIS World
+  Geocoding Service, with OpenStreetMap Nominatim as a fallback, constrained
+  to the Holden Beach area. Open it with ?rental=open or ?house=105+Durham+St.
+  The last address is saved in the browser.

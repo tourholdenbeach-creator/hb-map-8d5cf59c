@@ -1114,10 +1114,10 @@
       var layerId = {
         park: "parks", trail: "parks", landmark: "landmarks",
         access: "accesses", restroom: "restrooms", porta_john: "restrooms", business: "business",
-        turtle: "turtles"
+        parking: "parking", turtle: "turtles"
       }[item.kind];
       if (layerId) {
-        var cb = { parks: "ly-parks", landmarks: "ly-landmarks", accesses: "ly-accesses", restrooms: "ly-restrooms", business: "ly-business", turtles: "ly-turtles" }[layerId];
+        var cb = { parks: "ly-parks", landmarks: "ly-landmarks", accesses: "ly-accesses", restrooms: "ly-restrooms", business: "ly-business", parking: "ly-parking", turtles: "ly-turtles" }[layerId];
         if (cb) $(cb).checked = true;
       }
       goTo(item.latlng, item.kind === "business" ? 17 : 16, item.layer, true);
@@ -1138,7 +1138,12 @@
       if (item) openItem(item);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { hide(); $("layer-panel").hidden = true; $("dir-panel").hidden = true; }
+      if (e.key === "Escape") {
+        hide();
+        $("layer-panel").hidden = true;
+        $("dir-panel").hidden = true;
+        if (window.HBRental && window.HBRental.close) window.HBRental.close();
+      }
     });
     document.addEventListener("click", function (e) {
       if (!e.target.closest(".search-wrap")) hide();
@@ -1631,7 +1636,18 @@
         searchable: state.features.length
       };
       window.HB_COUNTS = counts;
-      window.HBMap = { map: map, state: state, counts: counts };
+      window.HBMap = {
+        map: map,
+        state: state,
+        counts: counts,
+        goTo: goTo,
+        applyOverlayVisibility: applyOverlayVisibility,
+        officialPwLabel: officialPwLabel,
+        toast: toast
+      };
+      if (window.HBRental && typeof window.HBRental.setup === "function") {
+        window.HBRental.setup(window.HBMap);
+      }
       document.documentElement.setAttribute("data-ready", "1");
       document.documentElement.setAttribute("data-counts", JSON.stringify(counts));
     }).catch(function (err) {
