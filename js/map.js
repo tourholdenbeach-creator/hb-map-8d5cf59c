@@ -175,25 +175,33 @@
     return ringMarker(COLORS.access, COLORS.gold, GLYPH.walkway, 20, !!ada);
   }
 
-  function townAccessNumber(p) {
-    var n = p && p.town_list_number;
-    if (n == null || n === "") return null;
-    var num = Number(n);
-    if (!isFinite(num) || num <= 0) return null;
-    return String(Math.round(num));
+  /* Official Public Walkway IDs (PW1, PW20, PW100, …) from Town My Maps and
+     NC DCM. Not the Town's written 1–23 access list (town_list_number). */
+  function officialPwLabel(p) {
+    var raw = ((p && (p.map_label || p.id)) || "") + "";
+    var m = raw.toUpperCase().match(/PW\s*(\d+)/);
+    return m ? "PW" + m[1] : null;
   }
 
-  function accessNumberIcon(num, ada) {
+  function accessNumberIcon(label, ada) {
     var adaBadge = ada
       ? '<span class="hb-ada" title="ADA"><svg width="8" height="8" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="2.2" r="1.5" fill="#f2e09c"/><path d="M4.6 4h2.8L9 8.2H7.2L6.6 6.6 6 8.2H4z" fill="#f2e09c"/><circle cx="4.3" cy="9.2" r="1.6" fill="none" stroke="#f2e09c" stroke-width="1.1"/></svg></span>'
       : "";
-    var wide = String(num).length > 1;
+    var m = String(label || "").toUpperCase().match(/PW\s*(\d+)/);
+    var num = m ? m[1] : String(label || "");
+    var digits = num.length;
+    var wide = digits >= 3;
+    var mid = digits === 2;
+    var w = wide ? 38 : mid ? 32 : 30;
+    var h = 30;
+    var cls = "hb-access-num" + (wide ? " wide" : mid ? " mid" : "");
     return L.divIcon({
       className: "hb-divicon",
-      html: '<div class="hb-access-num' + (wide ? " wide" : "") + '">' + escapeHtml(num) + adaBadge + "</div>",
-      iconSize: wide ? [30, 26] : [26, 26],
-      iconAnchor: wide ? [15, 13] : [13, 13],
-      popupAnchor: [0, -13]
+      html: '<div class="' + cls + '"><span class="pw-prefix">PW</span><span class="pw-num">'
+        + escapeHtml(num) + "</span>" + adaBadge + "</div>",
+      iconSize: [w, h],
+      iconAnchor: [w / 2, h / 2],
+      popupAnchor: [0, -h / 2]
     });
   }
 
@@ -264,7 +272,7 @@
     }
     (state.accessMarks || []).forEach(function (item) {
       var p = item.feature.properties || {};
-      var num = townAccessNumber(p);
+      var num = officialPwLabel(p);
       if (accessFocus) {
         item.marker.setLatLng(item.beachLl);
         item.marker.setIcon(num ? accessNumberIcon(num, p.ada) : accessIcon(p.ada));
@@ -328,7 +336,11 @@
     var kind = item.kind;
     var kicker = kind === "restroom" && p.type === "porta_john" ? "Porta-john" : layerLabel(kind);
     var name = p.name || p.map_label || "Place";
-    var addr = p.address || "";
+    if (kind === "access") {
+      var pw = officialPwLabel(p);
+      if (pw) name = pw;
+    }
+    var addr = p.address || p.town_list_location || "";
     var chips = [];
     if (p.ada) chips.push("ADA");
     if (kind === "access") {
@@ -362,8 +374,8 @@
 
   function bindPopup(layer, item) {
     layer.bindPopup(function () { return popupHtml(item); }, { maxWidth: 340 });
-    var tip = item.props.map_label || item.props.name;
-    if (tip) layer.bindTooltip(tip, { className: "hb-tip", direction: "top", offset: [0, -12], opacity: 0.95 });
+    var tip = (item.kind === "access" && officialPwLabel(item.props)) || item.props.map_label || item.props.name;
+    if (tip) layer.bindTooltip(tip, { className: "hb-tip", direction: "top", offset: [0, -14], opacity: 0.95 });
   }
 
   function searchText(item) {
@@ -375,6 +387,8 @@
       p.location_description, p.status_note, p.website_list_name,
       p.town_list_location, p.town_mymaps_description, item.kind, item.layerName
     ];
+    var pw = officialPwLabel(p);
+    if (pw) bits.push(pw, pw.replace("PW", "PW "), pw.replace("PW", "public walkway "));
     if (Array.isArray(p.aka)) bits = bits.concat(p.aka);
     if (Array.isArray(p.sources)) bits = bits.concat(p.sources);
     if (p.amenities && typeof p.amenities === "object") bits.push(JSON.stringify(p.amenities));
@@ -461,8 +475,8 @@
       if (!g || g.type !== "Point") return;
       var p = f.properties || {};
       var ll = L.latLng(g.coordinates[1], g.coordinates[0]);
-      var num = townAccessNumber(p);
-      var title = (num ? "#" + num + " " : "") + (p.map_label || p.name || "Beach access");
+      var num = officialPwLabel(p);
+      var title = num || p.map_label || p.name || "Beach access";
       var m = L.marker(ll, { icon: accessIcon(p.ada), title: title, keyboard: true, riseOnHover: true });
       m.addTo(group);
       addSearchable("access", "Beach accesses", f, m, ll);
