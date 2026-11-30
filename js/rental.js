@@ -352,6 +352,19 @@
     return item.kind + ":" + (p.id || p.zone || p.pin || "") + ":" + (item.latlng && item.latlng.lat) + "," + (item.latlng && item.latlng.lng);
   }
 
+  function isPublicTurtle(item) {
+    var p = (item && item.props) || {};
+    if (p.archived === true || p.archived === "true") return false;
+    var status = String(p.status || "").trim().toLowerCase();
+    if (status === "boiled out / complete" || status === "inventory complete") return false;
+    var active = api && api.state && api.state.turtleSeason;
+    if (active) {
+      var y = Number(p.season);
+      if (isFinite(y) && y !== Number(active)) return false;
+    }
+    return true;
+  }
+
   function nearbyLists(origin) {
     var features = (api && api.state && api.state.features) || [];
     var groups = { access: [], parking: [], restroom: [], business: [], turtle: [] };
@@ -361,6 +374,7 @@
       var kind = item.kind;
       if (kind === "porta_john") kind = "restroom";
       if (!groups[kind]) return;
+      if (kind === "turtle" && !isPublicTurtle(item)) return;
       if (kind === "business") {
         var bid = (item.props && (item.props.id || item.props.name)) || "";
         if (seenBiz[bid]) return;
@@ -408,7 +422,9 @@
   function turtleTitle(p) {
     var num = p.nest != null ? p.nest : p.number;
     var title = num ? "Nest #" + num : (p.name || "Sea turtle nest");
-    return { title: title, sub: p.location_description || p.status || p.address || "" };
+    var sub = p.location_description || p.status || p.address || "";
+    if (p.sponsor) sub = (sub ? sub + " · " : "") + "Sponsored by " + p.sponsor;
+    return { title: title, sub: sub };
   }
 
   function renderGroup(title, rows, emptyHtml) {

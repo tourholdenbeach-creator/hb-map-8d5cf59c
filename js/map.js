@@ -388,7 +388,7 @@
     var bits = [
       p.id, p.name, p.map_label, p.address, p.notes, p.type, p.category,
       p.location, p.zone, p.kind, p.spaces_label, p.vehicle_label, p.side, p.town_list_number,
-      p.nest, p.season, p.status, p.laid, p.hatch_est,
+      p.nest, p.season, p.status, p.laid, p.hatch_est, p.sponsor, p.sponsor_url,
       p.location_description, p.status_note, p.website_list_name,
       p.town_list_location, p.town_mymaps_description, item.kind, item.layerName
     ];
@@ -845,6 +845,72 @@
     return n;
   }
 
+  function nestSeasonYear(p, fallback) {
+    var n = Number(p && p.season);
+    if (isFinite(n) && n >= 2000) return n;
+    return fallback || 0;
+  }
+
+  function isRetiredNest(p) {
+    if (!p) return false;
+    if (p.archived === true || p.archived === "true") return true;
+    var status = String(p.status || "").trim().toLowerCase();
+    return status === "boiled out / complete" || status === "inventory complete";
+  }
+
+  function activeTurtleSeason(fc) {
+    var declared = Number(fc && fc.season);
+    var max = 0;
+    ((fc && fc.features) || []).forEach(function (f) {
+      var y = nestSeasonYear(f && f.properties, 0);
+      if (y > max) max = y;
+    });
+    if (isFinite(declared) && declared > max) return declared;
+    return max || (isFinite(declared) ? declared : 0);
+  }
+
+  function isPublicTurtleNest(p, activeSeason) {
+    if (isRetiredNest(p)) return false;
+    var y = nestSeasonYear(p, activeSeason);
+    if (activeSeason && y && y !== activeSeason) return false;
+    return true;
+  }
+
+  function safeHttpUrl(raw) {
+    var s = String(raw || "").trim().replace(/[\u0000-\u001F\u007F]/g, "");
+    if (!s) return "";
+    var lower = s.toLowerCase();
+    if (/^(javascript|data|vbscript|file|about|blob):/.test(lower)) return "";
+    if (/^\/\//.test(s)) s = "https:" + s;
+    else if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) s = "https://" + s;
+    try {
+      var u = new URL(s);
+      if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+      if (!u.hostname) return "";
+      return u.href;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function sponsorLineHtml(p) {
+    var name = (p && p.sponsor) ? String(p.sponsor).trim() : "";
+    if (!name) return "";
+    var url = safeHttpUrl(p && p.sponsor_url);
+    if (url) {
+      return '<p class="popup-meta popup-sponsor">Sponsored by: <a href="'
+        + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">'
+        + escapeHtml(name) + "</a></p>";
+    }
+    return '<p class="popup-meta popup-sponsor">Sponsored by: ' + escapeHtml(name) + "</p>";
+  }
+
+  function turtlePatrolHtml() {
+    return '<a class="popup-patrol" href="https://www.hbturtlewatch.org/" target="_blank" rel="noopener noreferrer">'
+      + '<img src="assets/hbtwp-logo.png" width="206" height="56" alt="">'
+      + "<span>Holden Beach Turtle Patrol</span></a>";
+  }
+
   function nestNumber(p) {
     if (!p) return "";
     var n = p.nest != null ? p.nest : p.number;
@@ -912,12 +978,14 @@
       + (laid ? '<p class="popup-meta"><strong>Laid Date:</strong> ' + escapeHtml(laid) + "</p>" : "")
       + (hatch ? '<p class="popup-meta"><strong>Est. Hatch Date:</strong> ' + escapeHtml(hatch) + "</p>" : "")
       + (p.status ? '<div class="popup-status">' + escapeHtml(p.status) + "</div>" : "")
+      + sponsorLineHtml(p)
       + (notes ? '<p class="popup-notes">' + escapeHtml(notes) + "</p>" : "")
       + '<p class="popup-protect">Please keep lights off at night and stay clear of marked nest areas.</p>'
       + '<div class="popup-dirs">'
       + '<a class="dir-btn walk" href="' + walk + '" target="_blank" rel="noopener noreferrer">Walking directions</a>'
       + '<a class="dir-btn bike" href="' + bike + '" target="_blank" rel="noopener noreferrer">Biking directions</a>'
       + "</div>"
+      + turtlePatrolHtml()
       + (isVolunteerMode() ? '<p class="popup-volunteer"><a href="turtle-nests/">Add a nest</a></p>' : "")
       + "</div>";
   }
@@ -926,10 +994,13 @@
     var group = L.layerGroup();
     var n = 0;
     var features = (fc && fc.features) || [];
+    var activeSeason = activeTurtleSeason(fc);
+    state.turtleSeason = activeSeason;
     features.forEach(function (f) {
       var g = f && f.geometry;
       if (!g || g.type !== "Point" || !g.coordinates || g.coordinates.length < 2) return;
       var p = f.properties || {};
+      if (!isPublicTurtleNest(p, activeSeason)) return;
       var ll = L.latLng(g.coordinates[1], g.coordinates[0]);
       var num = nestNumber(p);
       var name = num ? "Nest #" + num : (p.name || "Sea turtle nest");
