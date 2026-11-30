@@ -274,17 +274,43 @@ button, input { font: inherit; }
 .popup-biz b { display: block; font-size: 1.02rem; }
 .popup-biz span { display: block; font-size: 0.8rem; color: var(--muted); }
 .hb-parking {
-  width: 30px; height: 28px; border-radius: 8px; background: #2a5d9f; color: #fff; border: 2px solid #fff;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #2a5d9f; color: #fff; border: 2px solid #fff;
+  display: flex; align-items: center; justify-content: center;
   line-height: 1; font-weight: 900; box-shadow: 0 1px 3px rgba(8,21,40,0.45);
   pointer-events: auto;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
 }
-.hb-parking.lot { border-radius: 6px; background: #1e4a86; }
+.hb-parking.compact {
+  width: 16px; height: 16px; border-radius: 50%;
+  font-size: 9px; letter-spacing: 0.02em;
+}
+.hb-parking.compact.lot { border-radius: 4px; }
+.hb-parking.count {
+  min-width: 24px; height: 24px; padding: 0 5px; border-radius: 999px;
+  font-size: 12px; letter-spacing: -0.02em;
+}
+.hb-parking.count.wide { min-width: 30px; }
+.hb-parking.lot { background: #1e4a86; }
 .hb-parking.uncertain { background: #4a6fa0; border-style: dashed; }
-.hb-parking-p { font-size: 9px; letter-spacing: 0.04em; opacity: 0.9; }
-.hb-parking-zone { font-size: 10px; letter-spacing: 0.01em; }
 .hb-parking-poly { cursor: pointer; }
-.z-low .hb-parking { transform: scale(0.78); transform-origin: center center; }
+.z-low .hb-parking.compact { transform: scale(0.85); transform-origin: center center; }
+
+.hb-access-num {
+  min-width: 26px; height: 26px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 50%; background: #0a7080; color: #fffbf4;
+  border: 2px solid #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 13px; line-height: 1;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 4px rgba(8,21,40,0.5);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  position: relative;
+}
+.hb-access-num.wide { border-radius: 999px; min-width: 30px; padding: 0 6px; }
+.hb-access-num .hb-ada { right: -5px; bottom: -4px; }
 @media (max-width: 520px) {
   .dir-panel { top: calc(8px + var(--safe-top)); right: 8px; left: 8px; bottom: calc(8px + var(--safe-bottom)); width: auto; }
 }

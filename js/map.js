@@ -49,7 +49,9 @@
     includeSupply: false,
     viewMode: "bridge", // "bridge" | "full"
     layerPreset: "",
-    businessFilter: null
+    businessFilter: null,
+    accessMarks: [],
+    parkingMarks: []
   };
 
   function $(id) { return document.getElementById(id); }
@@ -168,7 +170,95 @@
     return ringMarker(COLORS.park, COLORS.gold, GLYPH.tree, 28, false);
   }
   function accessIcon(ada) {
-    return ringMarker(COLORS.access, COLORS.gold, GLYPH.walkway, 28, !!ada);
+    return ringMarker(COLORS.access, COLORS.gold, GLYPH.walkway, 20, !!ada);
+  }
+
+  function townAccessNumber(p) {
+    var n = p && p.town_list_number;
+    if (n == null || n === "") return null;
+    var num = Number(n);
+    if (!isFinite(num) || num <= 0) return null;
+    return String(Math.round(num));
+  }
+
+  function accessNumberIcon(num, ada) {
+    var adaBadge = ada
+      ? '<span class="hb-ada" title="ADA"><svg width="8" height="8" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="2.2" r="1.5" fill="#f2e09c"/><path d="M4.6 4h2.8L9 8.2H7.2L6.6 6.6 6 8.2H4z" fill="#f2e09c"/><circle cx="4.3" cy="9.2" r="1.6" fill="none" stroke="#f2e09c" stroke-width="1.1"/></svg></span>'
+      : "";
+    var wide = String(num).length > 1;
+    return L.divIcon({
+      className: "hb-divicon",
+      html: '<div class="hb-access-num' + (wide ? " wide" : "") + '">' + escapeHtml(num) + adaBadge + "</div>",
+      iconSize: wide ? [30, 26] : [26, 26],
+      iconAnchor: wide ? [15, 13] : [13, 13],
+      popupAnchor: [0, -13]
+    });
+  }
+
+  /* Place the access number on the beach / ocean side (south of Ocean Blvd). */
+  var ACCESS_BEACH_OFFSET = 0.00022; // ~25 m south
+  function accessBeachLatLng(f) {
+    var p = f.properties || {};
+    var c = f.geometry.coordinates;
+    var lat = c[1], lon = c[0];
+    var se = p.street_end_point;
+    if (se && se.length >= 2) lat = Math.min(lat, se[1]);
+    return L.latLng(lat - ACCESS_BEACH_OFFSET, lon);
+  }
+
+  function isLayerChecked(id) {
+    var el = $(id);
+    return !!(el && el.checked);
+  }
+
+  /* Numbers when Beach Accesses is on and the business directory is off
+     (includes ?layers=beach). Combined map with businesses keeps small icons. */
+  function accessNumbersMode() {
+    return isLayerChecked("ly-accesses") && !isLayerChecked("ly-business");
+  }
+
+  /* Space-count badges only when Parking is the sole overlay (or ?layers=parking). */
+  function parkingCountsMode() {
+    return isLayerChecked("ly-parking")
+      && !isLayerChecked("ly-business")
+      && !isLayerChecked("ly-parks")
+      && !isLayerChecked("ly-landmarks")
+      && !isLayerChecked("ly-accesses")
+      && !isLayerChecked("ly-restrooms");
+  }
+
+  function applyMarkerModes() {
+    var accessFocus = accessNumbersMode();
+    var parkingSolo = parkingCountsMode();
+    if (state.map) {
+      var el = state.map.getContainer();
+      el.classList.toggle("access-focus", accessFocus);
+      el.classList.toggle("parking-solo", parkingSolo);
+    }
+    (state.accessMarks || []).forEach(function (item) {
+      var p = item.feature.properties || {};
+      var num = townAccessNumber(p);
+      if (accessFocus) {
+        item.marker.setLatLng(item.beachLl);
+        item.marker.setIcon(num ? accessNumberIcon(num, p.ada) : accessIcon(p.ada));
+      } else {
+        item.marker.setLatLng(item.origin);
+        item.marker.setIcon(accessIcon(p.ada));
+      }
+    });
+    var polyOn = parkingPolyStyle(parkingSolo);
+    var polyOff = parkingPolyStyle(false);
+    (state.parkingMarks || []).forEach(function (item) {
+      item.marker.setIcon(parkingSolo ? parkingCountIcon(item.props) : parkingCompactIcon(item.props));
+      if (item.poly) {
+        item.poly.setStyle(parkingSolo ? polyOn : polyOff);
+        if (item.poly.eachLayer) {
+          item.poly.eachLayer(function (l) {
+            if (l.setStyle) l.setStyle(parkingSolo ? polyOn : polyOff);
+          });
+        }
+      }
+    });
   }
   function restroomIcon(prop) {
     var porta = prop.type === "porta_john";
@@ -236,7 +326,7 @@
     var p = item.props;
     var bits = [
       p.id, p.name, p.map_label, p.address, p.notes, p.type, p.category,
-      p.location, p.zone, p.kind, p.spaces_label, p.vehicle_label, p.side,
+      p.location, p.zone, p.kind, p.spaces_label, p.vehicle_label, p.side, p.town_list_number,
       p.location_description, p.status_note, p.website_list_name,
       p.town_list_location, p.town_mymaps_description, item.kind, item.layerName
     ];
@@ -320,14 +410,23 @@
   function addAccesses(fc) {
     var group = L.layerGroup();
     var count = 0;
+    state.accessMarks = [];
     fc.features.forEach(function (f) {
       var g = f.geometry;
       if (!g || g.type !== "Point") return;
       var p = f.properties || {};
       var ll = L.latLng(g.coordinates[1], g.coordinates[0]);
-      var m = L.marker(ll, { icon: accessIcon(p.ada), title: p.map_label || p.name, keyboard: true, riseOnHover: true });
+      var num = townAccessNumber(p);
+      var title = (num ? "#" + num + " " : "") + (p.map_label || p.name || "Beach access");
+      var m = L.marker(ll, { icon: accessIcon(p.ada), title: title, keyboard: true, riseOnHover: true });
       m.addTo(group);
       addSearchable("access", "Beach accesses", f, m, ll);
+      state.accessMarks.push({
+        marker: m,
+        feature: f,
+        origin: ll,
+        beachLl: accessBeachLatLng(f)
+      });
       count += 1;
     });
     group.addTo(state.map);
@@ -493,31 +592,54 @@
     };
   }
 
-  function parkingIcon(p) {
-    var zone = p.zone || "";
-    var lot = p.placement === "off-street";
-    var cls = "hb-parking" + (lot ? " lot" : " street");
-    if (p.location_quality === "uncertain") cls += " uncertain";
-    var label = zone ? escapeHtml(zone) : "P";
+  function parkingCompactIcon(p) {
+    var lot = p && p.placement === "off-street";
+    var cls = "hb-parking compact" + (lot ? " lot" : "");
+    if (p && p.location_quality === "uncertain") cls += " uncertain";
     return L.divIcon({
       className: "hb-divicon",
-      html: '<div class="' + cls + '"><span class="hb-parking-p">P</span><span class="hb-parking-zone">' + label + "</span></div>",
-      iconSize: [30, 28],
-      iconAnchor: [15, 14],
-      popupAnchor: [0, -14]
+      html: '<div class="' + cls + '">P</div>',
+      iconSize: [16, 16],
+      iconAnchor: [8, 8],
+      popupAnchor: [0, -8]
     });
+  }
+
+  function parkingSpaceLabel(p) {
+    var n = p && p.spaces;
+    if (n == null || n === "") return null;
+    var num = Number(n);
+    if (!isFinite(num) || num < 0) return null;
+    return String(Math.round(num));
+  }
+
+  function parkingCountIcon(p) {
+    var label = parkingSpaceLabel(p) || "P";
+    var lot = p && p.placement === "off-street";
+    var cls = "hb-parking count" + (lot ? " lot" : "") + (label.length > 1 ? " wide" : "");
+    if (p && p.location_quality === "uncertain") cls += " uncertain";
+    var w = label.length > 1 ? 30 : 24;
+    return L.divIcon({
+      className: "hb-divicon",
+      html: '<div class="' + cls + '">' + escapeHtml(label) + "</div>",
+      iconSize: [w, 24],
+      iconAnchor: [w / 2, 12],
+      popupAnchor: [0, -12]
+    });
+  }
+
+  function parkingPolyStyle(solo) {
+    if (solo) {
+      return { color: "#2a5d9f", weight: 1.25, fillColor: "#5b8fd6", fillOpacity: 0.2, opacity: 1, className: "hb-parking-poly" };
+    }
+    return { color: "#2a5d9f", weight: 0, fillColor: "#5b8fd6", fillOpacity: 0, opacity: 0, className: "hb-parking-poly", interactive: false };
   }
 
   function addParking(fc) {
     var group = L.layerGroup();
     var n = 0;
-    var polyStyle = {
-      color: "#2a5d9f",
-      weight: 1.25,
-      fillColor: "#5b8fd6",
-      fillOpacity: 0.2,
-      className: "hb-parking-poly"
-    };
+    state.parkingMarks = [];
+    var polyStyle = parkingPolyStyle(false);
     fc.features.forEach(function (f) {
       var p = f.properties || {};
       var c = p.center;
@@ -543,18 +665,20 @@
         });
       };
       var opts = parkingPopupOpts();
+      var poly = null;
       if (f.geometry && f.geometry.type !== "Point") {
-        var poly = L.geoJSON(f, { style: polyStyle, interactive: true });
+        poly = L.geoJSON(f, { style: polyStyle, interactive: true });
         poly.bindPopup(html, opts);
         poly.addTo(group);
       }
-      var m = L.marker(ll, { icon: parkingIcon(p), title: name + (p.location ? " — " + p.location : ""), zIndexOffset: 200 });
+      var m = L.marker(ll, { icon: parkingCompactIcon(p), title: name + (p.location ? " — " + p.location : ""), zIndexOffset: 200, keyboard: true, riseOnHover: true });
       m.bindPopup(html, opts);
       m.addTo(group);
       addSearchable("parking", "Parking • " + name, f, m, ll, { bindPopup: false });
+      state.parkingMarks.push({ marker: m, poly: poly, props: p, feature: f });
       n += 1;
     });
-    state.layers.parking = group;   // off by default (Layers panel)
+    state.layers.parking = group;
     return n;
   }
 
@@ -820,13 +944,15 @@
       if (want && !state.map.hasLayer(layer)) layer.addTo(state.map);
       if (!want && state.map.hasLayer(layer)) state.map.removeLayer(layer);
     }
-    var relaxMinor = state.layerPreset === "beach";
+    var relaxMinor = state.layerPreset === "beach" || state.layerPreset === "parking"
+      || accessNumbersMode() || parkingCountsMode();
     vis(state.layers.business, "ly-business", null);
     vis(state.layers.parks, "ly-parks", null);
     vis(state.layers.landmarks, "ly-landmarks", null);
     vis(state.layers.accesses, "ly-accesses", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     vis(state.layers.restrooms, "ly-restrooms", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     vis(state.layers.parking, "ly-parking", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
+    applyMarkerModes();
   }
 
   function setupLayerPanel() {
@@ -1016,6 +1142,13 @@
       cats: null,
       view: "bridge",
       brief: false
+    },
+    parking: {
+      label: "Parking zones",
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: true },
+      cats: null,
+      view: "bridge",
+      brief: false
     }
   };
 
@@ -1024,6 +1157,7 @@
     if (raw === "directory" || raw === "dir") return "directory";
     if (raw === "beach") return "beach";
     if (raw === "todo" || raw === "things" || raw === "things-to-do") return "todo";
+    if (raw === "parking" || raw === "parking-zones") return "parking";
     return "";
   }
 
