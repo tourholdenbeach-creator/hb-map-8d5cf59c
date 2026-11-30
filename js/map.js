@@ -1269,7 +1269,7 @@
       noWrap: true,
       errorTileUrl: "tiles/clear.png",
       zIndex: z18 ? 3 : 2,
-      attribution: 'Illustrated map: Holden Beach Insider (Tour Holden Beach) • Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Brunswick County GIS'
+      attribution: 'Illustrated map: The Holden Beach Family Map • Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Brunswick County GIS'
     });
   }
 

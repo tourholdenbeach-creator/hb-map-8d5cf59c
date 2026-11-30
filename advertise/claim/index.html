@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css">
-<title>Claim your listing — Tour Holden Beach</title>
+<title>Claim your listing — The Holden Beach Family Map</title>
 </head>
 <body class="page">
 <main>
@@ -18,7 +18,7 @@
   <div class="card">
     <span class="tag coral">Claim your listing · 2027 season</span>
     <h1 id="title">Claim your listing</h1>
-    <p id="intro">Final listings on the 2027 Tour Holden Beach map are paid. Choose how you want your business to appear on the printed map and the online map.</p>
+    <p id="intro">Final listings on the 2027 The Holden Beach Family Map map are paid. Choose how you want your business to appear on the printed map and the online map.</p>
     <label for="biz">Business name</label>
     <input id="biz" autocomplete="organization" maxlength="90" placeholder="Your business name">
     <div class="choice" id="choices" role="radiogroup" aria-label="Choose a listing"><p>Loading options…</p></div>
@@ -44,8 +44,8 @@
     t.textContent = "Claim ";
     var s = document.createElement("span"); s.className = "bizname"; s.textContent = biz; t.appendChild(s);
     document.getElementById("intro").textContent = (pin ? "This business is pin " + pin + " on our sample map. " : "")
-      + "Final listings on the 2027 Tour Holden Beach map are paid. Choose how you want it to appear on the printed map and the online map.";
-    document.title = "Claim " + biz + " — Tour Holden Beach";
+      + "Final listings on the 2027 The Holden Beach Family Map map are paid. Choose how you want it to appear on the printed map and the online map.";
+    document.title = "Claim " + biz + " — The Holden Beach Family Map";
   }
   var opts, sel;
   function update() {

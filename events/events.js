@@ -148,7 +148,7 @@
     var title = config.calendarTitle || DEFAULTS.calendarTitle;
 
     setText("calendar-heading", title);
-    document.title = title + " — Tour Holden Beach";
+    document.title = title + " — The Holden Beach Family Map";
 
     if (!id) {
       if (live) live.hidden = true;
@@ -201,7 +201,7 @@
     }
     if (status) {
       status.hidden = false;
-      status.textContent = "Your submission is ready to copy. The calendar inbox is not connected yet, so use the button below to copy the details and send them to Tour Holden Beach.";
+      status.textContent = "Your submission is ready to copy. The calendar inbox is not connected yet, so use the button below to copy the details and send them to The Holden Beach Family Map.";
     }
   }
 
@@ -243,7 +243,7 @@
     if (email) {
       var subject = "Events & Specials: " + action + " — " + title + (business ? " (" + business + ")" : "");
       var body =
-        "Hello Tour Holden Beach,\n\n" +
+        "Hello Holden Beach Family Map,\n\n" +
         "Please " + action.toLowerCase() + " on the Events & Specials calendar.\n\n" +
         details + "\n\nThank you.";
       window.location.href =
@@ -266,7 +266,7 @@
         btn.textContent = "Copied";
         setTimeout(function () { btn.textContent = "Copy submission details"; }, 2000);
       }
-      showStatus("Copied. Paste this into an email to Tour Holden Beach, or send it to the person who manages the calendar.", true);
+      showStatus("Copied. Paste this into an email to The Holden Beach Family Map, or send it to the person who manages the calendar.", true);
     }
     function fallback() {
       if (area) {
@@ -276,7 +276,7 @@
           if (document.execCommand("copy")) { ok(); return; }
         } catch (e) {}
       }
-      showStatus("Select the text and copy it, then send it to Tour Holden Beach.", false);
+      showStatus("Select the text and copy it, then send it to The Holden Beach Family Map.", false);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(ok).catch(fallback);
