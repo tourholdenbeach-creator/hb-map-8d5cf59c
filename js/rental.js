@@ -80,6 +80,65 @@
     return { text: mi + " mi", walk: walk, meters: m, label: mi + " mi · " + walk };
   }
 
+  /* Midpoint of the 25–30 mph island / causeway average used for drive-time estimates. */
+  var DRIVE_MPH = 28;
+
+  function formatDrive(m) {
+    var miles = m / 1609.344;
+    var mins = Math.round((miles / DRIVE_MPH) * 60);
+    var mi = miles < 0.1 ? miles.toFixed(2) : (miles < 10 ? miles.toFixed(1) : String(Math.round(miles)));
+    var drive = mins < 1 ? "under 1 min drive" : (mins === 1 ? "est. 1 min drive" : "est. " + mins + " min drive");
+    return { text: mi + " mi", drive: drive, meters: m, miles: miles, label: mi + " mi · " + drive };
+  }
+
+  function mapsDriveUrl(dest) {
+    var url = "https://www.google.com/maps/dir/?api=1"
+      + "&destination=" + encodeURIComponent(dest.lat + "," + dest.lng)
+      + "&travelmode=driving";
+    if (rental) url += "&origin=" + encodeURIComponent(rental.lat + "," + rental.lng);
+    return url;
+  }
+
+  /* Grocery / pharmacy are unique listings already on the map.
+     Gas stations are the verified fuel stops already in businesses.geojson
+     (Sky Mart on the causeway, plus Circle K and Marathon in Supply). */
+  var ESSENTIAL_GAS = {
+    "biz-47-sky-mart": true,
+    "biz-85-circle-k": true,
+    "biz-88-marathon": true
+  };
+  function isEssentialGas(p) {
+    if (!p) return false;
+    if (ESSENTIAL_GAS[p.id]) return true;
+    return /^(sky mart|circle k|marathon)$/i.test(p.name || "");
+  }
+
+  function pickClosestBusiness(rows, pred) {
+    var best = null;
+    (rows || []).forEach(function (row) {
+      var p = row.item && row.item.props;
+      if (!p || !pred(p)) return;
+      if (!best || row.dist.meters < best.dist.meters) best = row;
+    });
+    return best;
+  }
+
+  function essentialRow(role, src) {
+    if (!src || !src.item) return null;
+    var p = src.item.props || {};
+    var drive = formatDrive(src.dist.meters);
+    return {
+      group: "essentials",
+      item: src.item,
+      role: role,
+      title: p.name || role,
+      sub: p.address || "",
+      dist: drive,
+      distLabel: drive.label,
+      dirs: mapsDriveUrl(src.item.latlng)
+    };
+  }
+
   function houseIcon() {
     var svg = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3 3 11h2v10h6v-6h2v6h6V11h2z"/></svg>';
     return L.divIcon({
@@ -369,14 +428,41 @@
     return html;
   }
 
-  var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [] };
+  function renderEssentials(rows) {
+    var html = '<section class="rental-sec rental-essentials"><h3>Essentials</h3>';
+    html += '<p class="rental-sec-sub">Grocery, pharmacy &amp; gas</p>';
+    if (!rows || !rows.length) {
+      html += '<p class="rental-empty">None found nearby.</p></section>';
+      return html;
+    }
+    html += '<ul class="rental-list">';
+    rows.forEach(function (row, i) {
+      html += '<li class="rental-ess-item">'
+        + '<button type="button" class="rental-hit" data-kind="business" data-i="' + i + '" data-group="essentials">'
+        + '<span class="rental-hit-text">'
+        + '<span class="rental-hit-kicker">' + escapeHtml(row.role) + "</span>"
+        + '<span class="rental-hit-title">' + escapeHtml(row.title) + "</span>"
+        + (row.sub ? '<span class="rental-hit-sub">' + escapeHtml(row.sub) + "</span>" : "")
+        + "</span>"
+        + '<span class="rental-hit-dist"><span>' + escapeHtml(row.dist.text) + "</span><span>" + escapeHtml(row.dist.drive) + "</span></span>"
+        + "</button>"
+        + '<a class="rental-dirs" href="' + escapeHtml(row.dirs) + '" target="_blank" rel="noopener noreferrer">Directions</a>'
+        + "</li>";
+    });
+    html += "</ul>";
+    html += '<p class="rental-essentials-note">Drive times are estimates at about 25–30 mph on island and causeway roads.</p>';
+    html += "</section>";
+    return html;
+  }
+
+  var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], essentials: [] };
 
   function renderResults() {
     var box = $("rental-results");
     if (!box) return;
     if (!rental) {
       box.innerHTML = "";
-      lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [] };
+      lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], essentials: [] };
       return;
     }
     var origin = L.latLng(rental.lat, rental.lng);
@@ -400,6 +486,11 @@
     lastRows.restroom = take("restroom", 2, restroomTitle, true);
     lastRows.business = take("business", 5, businessTitle, true);
     lastRows.turtle = take("turtle", 3, turtleTitle, true);
+    lastRows.essentials = [
+      essentialRow("Grocery store", pickClosestBusiness(g.business, function (p) { return /^food lion$/i.test(p.name || ""); })),
+      essentialRow("Pharmacy", pickClosestBusiness(g.business, function (p) { return /^walgreens$/i.test(p.name || ""); })),
+      essentialRow("Gas station", pickClosestBusiness(g.business, isEssentialGas))
+    ].filter(Boolean);
 
     var turtleEmpty = '<p class="rental-empty">No active nests posted yet for the season. <button type="button" class="rental-text-btn" id="rental-show-turtles">Show the Turtle Nests layer</button></p>';
 
@@ -409,6 +500,7 @@
       ' · <button type="button" class="rental-text-btn" id="rental-clear">Clear</button></p>' +
       renderGroup("Closest beach accesses", lastRows.access) +
       renderGroup("Closest parking & ADA parking", lastRows.parking) +
+      renderEssentials(lastRows.essentials) +
       renderGroup("Closest restrooms", lastRows.restroom) +
       renderGroup("Closest services &amp; businesses", lastRows.business) +
       renderGroup("Nearby sea turtle nests", lastRows.turtle, turtleEmpty);

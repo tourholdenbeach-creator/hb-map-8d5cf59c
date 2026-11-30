@@ -763,8 +763,25 @@ button, input { font: inherit; }
 .rental-hit-dist {
   flex: none; text-align: right; font-weight: 700;
   font-size: 0.72rem; color: var(--teal-dk); line-height: 1.25;
-  max-width: 6.6em;
+  max-width: 7.8em;
+  display: flex; flex-direction: column; align-items: flex-end;
 }
+.rental-sec-sub { margin: -2px 6px 8px; font-size: 0.76rem; color: var(--muted); }
+.rental-hit-kicker {
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--teal-dk);
+}
+.rental-ess-item { display: flex; align-items: center; gap: 4px; }
+.rental-ess-item .rental-hit { flex: 1; min-width: 0; }
+.rental-dirs {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; padding: 6px 10px; border-radius: 10px;
+  border: 1.5px solid var(--navy); color: var(--navy);
+  text-decoration: none; font-weight: 800; font-size: 0.72rem;
+  font-family: inherit; white-space: nowrap;
+}
+.rental-dirs:hover { background: var(--sand); }
+.rental-essentials-note { margin: 6px 6px 0; font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
 .hb-rental-pin {
   width: 36px; height: 36px; border-radius: 50%;
   background: #d65440; color: #fffbf4;
