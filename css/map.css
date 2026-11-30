@@ -276,6 +276,30 @@ button, input { font: inherit; }
 }
 #dir-filter:focus { box-shadow: 0 0 0 3px var(--gold); }
 .dir-note { margin: 0 12px 6px; font-size: 0.76rem; color: var(--muted); }
+.dir-cats { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 6px 8px; }
+.dir-cat-pill {
+  border: 1px solid #e2d6bd; background: #fff; color: var(--navy);
+  border-radius: 999px; padding: 5px 10px;
+  font-size: 0.7rem; font-weight: 700; line-height: 1.2;
+  display: inline-flex; align-items: center; gap: 5px;
+  cursor: pointer;
+}
+.dir-cat-pill:hover, .dir-cat-pill:focus { background: var(--sand); outline: none; }
+.dir-cat-pill[aria-pressed="true"] { background: var(--navy); color: var(--cream); border-color: var(--navy); }
+.dir-cat-pill.cat-candy { color: #c43d6a; border-color: #e7a0b5; }
+.dir-cat-pill.cat-candy[aria-pressed="true"] { background: #c43d6a; color: #fffbf4; border-color: #c43d6a; }
+.dir-cat.cat-candy {
+  color: #c43d6a; display: flex; align-items: center; gap: 6px;
+}
+.dir-cone { display: block; flex: 0 0 auto; }
+.biz-cat-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-weight: 700;
+}
+.biz-cat-badge.cat-candy {
+  color: #c43d6a; background: #fde8ef;
+  border-radius: 999px; padding: 2px 8px 2px 6px;
+}
 .dir-list { overflow: auto; -webkit-overflow-scrolling: touch; padding: 0 4px 12px; flex: 1; }
 .dir-area { margin: 10px 6px 4px; padding: 6px 10px; border-radius: 10px; background: var(--teal); color: #fff; font-weight: 800; font-size: 0.86rem; letter-spacing: 0.04em; text-transform: uppercase; }
 .dir-area small { display: block; font-weight: 600; text-transform: none; letter-spacing: 0; opacity: 0.85; font-size: 0.74rem; }

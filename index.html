@@ -128,10 +128,11 @@
         <button type="button" class="icon-btn" id="btn-dir-close" aria-label="Close directory">×</button>
       </div>
       <div class="dir-search">
-        <label class="sr-only" for="dir-filter">Filter by pin number or name</label>
-        <input id="dir-filter" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Pin number or name">
+        <label class="sr-only" for="dir-filter">Filter by pin number, name, or category</label>
+        <input id="dir-filter" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Pin, name, or category">
       </div>
-      <p class="dir-note">Pin number • business. Tap a name to go to its pin.</p>
+      <div id="dir-cats" class="dir-cats" role="group" aria-label="Filter by category"></div>
+      <p class="dir-note">Pin number • business. Tap a category to filter, or a name to go to its pin.</p>
       <div id="dir-list" class="dir-list"></div>
       <div class="dir-foot">
         <p class="dir-claim">Own a business here? <a id="dir-claim-link" href="claim.html">Claim your listing</a></p>

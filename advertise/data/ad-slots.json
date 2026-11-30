@@ -25,6 +25,7 @@
   "cat_to_zone": {
     "Restaurants": "eat",
     "Seafood Markets": "eat",
+    "Candy & Ice Cream": "eat",
     "Coffee, Sweets & Treats": "eat",
     "Shopping & Groceries": "shop",
     "Rentals & Water Sports": "play",
@@ -35,7 +36,7 @@
   "zones": {
     "eat": {
       "name": "Eat & Drink",
-      "sub": "Restaurants  \u00b7  Seafood Markets  \u00b7  Coffee, Sweets & Treats",
+      "sub": "Restaurants  \u00b7  Seafood Markets  \u00b7  Candy & Ice Cream  \u00b7  Coffee, Sweets & Treats",
       "panels": [
         [
           0,

@@ -115,6 +115,7 @@
   var CAT_TO_ZONE = {
     "Restaurants": "eat",
     "Seafood Markets": "eat",
+    "Candy & Ice Cream": "eat",
     "Coffee, Sweets & Treats": "eat",
     "Shopping & Groceries": "shop",
     "Rentals & Water Sports": "play",
@@ -169,7 +170,8 @@
   var ICONS = {
     "Restaurants": "fork",
     "Seafood Markets": "fish",
-    "Coffee, Sweets & Treats": "cone",
+    "Candy & Ice Cream": "cone",
+    "Coffee, Sweets & Treats": "cup",
     "Shopping & Groceries": "bag",
     "Rentals & Water Sports": "life",
     "Fun & Attractions": "star",
@@ -182,6 +184,7 @@
       fork: '<path fill="currentColor" d="M7 2v8a2 2 0 1 0 4 0V2h2v8a4 4 0 0 1-3 3.87V22H8v-8.13A4 4 0 0 1 5 10V2h2zm10 0h2v20h-2V13h-2V8a5 5 0 0 1 2-4z"/>',
       fish: '<path fill="currentColor" d="M14 5c4 0 8 3 9 7-1 4-5 7-9 7-3 0-5.5-1.2-8-3.5L2 17l1-5-1-5 4 1.5C8.5 6.2 11 5 14 5zm-1 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>',
       cone: '<path fill="currentColor" d="M12 2a6 6 0 0 1 6 6c0 1.5-.5 2.8-1.3 3.8L12 22 7.3 11.8A6 6 0 0 1 6 8a6 6 0 0 1 6-6zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',
+      cup: '<path fill="currentColor" d="M5 4h11l-1.1 10.2A3 3 0 0 1 11.9 17H9.1a3 3 0 0 1-3-2.8L5 4zm11.2 1.6h1.3c1.7 0 3 1.2 2.8 2.8-.2 1.5-1.4 2.4-2.8 2.4h-.6l-.3-2.6.6-.1c.6 0 1.1-.3 1.2-.8.1-.5-.3-.9-.9-.9h-.8L16.2 5.6zM8 19h8v2H8z"/>',
       bag: '<path fill="currentColor" d="M6 8h12l-1 12H7L6 8zm3-2V5a3 3 0 0 1 6 0v1h2V5a5 5 0 0 0-10 0v1h2z"/>',
       life: '<path fill="currentColor" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.2 1.7 1.7L15.4 9l1.4 1.4-1.7 1.7 1.7 1.7-1.4 1.4-1.7-1.7L12 14.8l-1.7 1.7-1.4-1.4 1.7-1.7-1.7-1.7L9 9l1.3.9L12 9.2z"/>',
       star: '<path fill="currentColor" d="M12 3 14.9 9h6.1l-4.9 3.7 1.9 6.3L12 15.8 5.9 19l1.9-6.3L3 9h6.1z"/>',

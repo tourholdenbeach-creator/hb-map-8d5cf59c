@@ -528,8 +528,20 @@
     mainland: ["Mainland", "Stone Chimney Rd, Old Ferry, Clubhouse Dr"],
     supply: ["Supply (US 17 & NC 211)", "Around the Hardee's corner"]
   };
-  var CAT_ORDER = ["Restaurants", "Seafood Markets", "Coffee, Sweets & Treats", "Shopping & Groceries", "Rentals & Water Sports",
+  var CAT_ORDER = ["Restaurants", "Seafood Markets", "Candy & Ice Cream", "Coffee, Sweets & Treats", "Shopping & Groceries", "Rentals & Water Sports",
                    "Fun & Attractions", "Realty & Vacation Rentals", "Services & Lodging"];
+  var CANDY_CAT = "Candy & Ice Cream";
+  /* Saltwater-taffy berry + waffle cone: distinct from restaurant rust and shopping gold. */
+  var CANDY_CONE = '<svg class="dir-cone" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.15A3.85 3.85 0 0 1 11.85 5c0 .9-.3 1.72-.8 2.35H4.95A3.85 3.85 0 0 1 4.15 5 3.85 3.85 0 0 1 8 1.15z"/><path fill="currentColor" d="M5.1 7.95h5.8L8 15.1 5.1 7.95z"/></svg>';
+  function isCandyCat(c) { return c === CANDY_CAT; }
+  function catHeadingHtml(c) {
+    if (isCandyCat(c)) return '<div class="dir-cat cat-candy">' + CANDY_CONE + " " + escapeHtml(c) + "</div>";
+    return '<div class="dir-cat">' + escapeHtml(c) + "</div>";
+  }
+  function catLabelHtml(c) {
+    if (isCandyCat(c)) return '<span class="biz-cat-badge cat-candy">' + CANDY_CONE + " " + escapeHtml(c) + "</span>";
+    return escapeHtml(c);
+  }
 
   function pinIcon(num) {
     var n = String(num);
@@ -569,7 +581,7 @@
     var ext = ' target="_blank" rel="noopener noreferrer"';
     var h = '<li class="biz-card' + (p.paid ? " paid" : "") + '">';
     if (p.paid && photoUrl(p.photo)) h += '<img class="biz-photo" src="' + escapeHtml(photoUrl(p.photo)) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">';
-    h += "<b>" + escapeHtml(p.name) + "</b><span>" + escapeHtml(p.category) + (p.address ? " • " + escapeHtml(p.address) : "") + "</span>";
+    h += "<b>" + escapeHtml(p.name) + "</b><span>" + catLabelHtml(p.category) + (p.address ? " • " + escapeHtml(p.address) : "") + "</span>";
     if (p.paid && p.deal) {
       h += safeUrl(p.deal_url) ? '<a class="biz-deal" href="' + escapeHtml(p.deal_url) + '"' + ext + ">Deal: " + escapeHtml(p.deal) + "</a>"
                                : '<div class="biz-deal">Deal: ' + escapeHtml(p.deal) + "</div>";
@@ -994,9 +1006,31 @@
 
   /* ----------------------------- directory panel ----------------------------- */
   function setupDirectory(fc) {
-    var panel = $("dir-panel"), list = $("dir-list"), filter = $("dir-filter");
+    var panel = $("dir-panel"), list = $("dir-list"), filter = $("dir-filter"), catsEl = $("dir-cats");
     if ($("dir-claim-link")) $("dir-claim-link").href = claimHref(null);
     var rows = fc.features.map(function (f) { return f.properties; });
+    var dirCatFilter = null;
+    function renderCatPills() {
+      if (!catsEl) return;
+      var html = ['<button type="button" class="dir-cat-pill" data-cat="" aria-pressed="' + (dirCatFilter ? "false" : "true") + '">All</button>'];
+      CAT_ORDER.forEach(function (c) {
+        var on = dirCatFilter === c;
+        var cls = "dir-cat-pill" + (isCandyCat(c) ? " cat-candy" : "");
+        var label = isCandyCat(c) ? (CANDY_CONE + " " + escapeHtml(c)) : escapeHtml(c);
+        html.push('<button type="button" class="' + cls + '" data-cat="' + escapeHtml(c) + '" aria-pressed="' + (on ? "true" : "false") + '">' + label + "</button>");
+      });
+      catsEl.innerHTML = html.join("");
+    }
+    function presetCats() {
+      var key = state.layerPreset;
+      var preset = key ? LAYER_PRESETS[key] : null;
+      return (preset && preset.cats) || null;
+    }
+    function setDirCatFilter(cat) {
+      dirCatFilter = cat || null;
+      renderCatPills();
+      applyBusinessFilter(dirCatFilter ? [dirCatFilter] : presetCats());
+    }
     function render(q) {
       q = (q || "").trim().toLowerCase().replace(/^#/, "");
       var isNum = /^\d+$/.test(q);
@@ -1004,10 +1038,11 @@
       var total = 0;
       ["island", "causeway", "mainland", "supply"].forEach(function (a) {
         var inArea = rows.filter(function (p) { return p.area === a; }).filter(function (p) {
+          if (dirCatFilter && p.category !== dirCatFilter) return false;
           if (state.businessFilter && state.businessFilter.indexOf(p.category) === -1) return false;
           if (!q) return true;
           if (isNum) return String(p.pin) === q || String(p.pin).indexOf(q) === 0;
-          return p.name.toLowerCase().indexOf(q) !== -1 || (p.category || "").toLowerCase().indexOf(q) === -1;
+          return p.name.toLowerCase().indexOf(q) !== -1 || (p.category || "").toLowerCase().indexOf(q) !== -1;
         });
         if (!inArea.length) return;
         html.push('<div class="dir-area">' + escapeHtml(AREA_TITLE[a][0]) + "<small>" + escapeHtml(AREA_TITLE[a][1]) + "</small></div>");
@@ -1015,7 +1050,7 @@
           var its = inArea.filter(function (p) { return p.category === c; });
           if (!its.length) return;
           its.sort(function (x, y) { return x.name.toLowerCase().localeCompare(y.name.toLowerCase()); });
-          html.push('<div class="dir-cat">' + escapeHtml(c) + "</div>");
+          html.push(catHeadingHtml(c));
           its.forEach(function (p) {
             total += 1;
             html.push('<button type="button" class="dir-item" data-pin="' + p.pin + '"><span class="dir-num">' + p.pin + "</span><span>" + escapeHtml(p.name) + "</span></button>");
@@ -1024,6 +1059,14 @@
       });
       list.innerHTML = total ? html.join("") : '<div class="dir-empty">No businesses match “' + escapeHtml(q) + '”.</div>';
       return total;
+    }
+    renderCatPills();
+    if (catsEl) {
+      catsEl.addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-cat]");
+        if (!b) return;
+        setDirCatFilter(b.getAttribute("data-cat") || "");
+      });
     }
     render("");
     function open_() { panel.hidden = false; $("btn-dir").setAttribute("aria-expanded", "true"); $("layer-panel").hidden = true; }
@@ -1040,7 +1083,14 @@
       if (!state.map.hasLayer(state.layers.business)) { $("ly-business").checked = true; }
       goTo(pin.latlng, 17, pin.marker, true);
     });
-    window.HBDirectory = { render: render, count: rows.length };
+    window.HBDirectory = {
+      render: render,
+      count: rows.length,
+      resetCatFilter: function () {
+        dirCatFilter = null;
+        renderCatPills();
+      }
+    };
   }
 
   /* ----------------------------- search ----------------------------- */
@@ -1394,7 +1444,7 @@
 
   /* ?layers=directory|beach|todo (alias: ?show=) turns matching overlays on
      and the rest off. ?view=full and ?biz= still work alongside it. */
-  var DIR_CATS = ["Restaurants", "Seafood Markets", "Coffee, Sweets & Treats", "Shopping & Groceries", "Realty & Vacation Rentals", "Services & Lodging"];
+  var DIR_CATS = ["Restaurants", "Seafood Markets", "Candy & Ice Cream", "Coffee, Sweets & Treats", "Shopping & Groceries", "Realty & Vacation Rentals", "Services & Lodging"];
   var LAYER_PRESETS = {
     directory: {
       label: "Local Business Directory",
@@ -1519,6 +1569,9 @@
     state.layerPreset = key;
     var preset = key ? LAYER_PRESETS[key] : null;
     showViewChip(preset);
+    if (window.HBDirectory && typeof window.HBDirectory.resetCatFilter === "function") {
+      window.HBDirectory.resetCatFilter();
+    }
     if (!preset) {
       applyBusinessFilter(null);
       return;
