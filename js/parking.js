@@ -23,11 +23,15 @@
     return ' href="' + url + '" target="_blank" rel="noopener noreferrer"';
   }
 
-  function infoHtml() {
+  function infoHtml(opts) {
+    opts = opts || {};
+    var hcLine = opts.ada
+      ? '<p class="parking-line">No street or right-of-way parking except marked Pay-to-Park spaces.</p>'
+      : '<p class="parking-line">Free in marked handicap spaces with an HC plate or hangtag. No street or right-of-way parking except marked Pay-to-Park spaces.</p>';
     return '<p class="parking-lead">Paid parking is managed by SurfCAST by Otto.</p>'
       + '<p class="parking-line">Enforced 9:00 AM–5:00 PM daily. Free Nov 1–Jan 2.</p>'
       + '<p class="parking-line"><strong>Rates:</strong> $5/hour (up to 4 hours), $20/day (over 4 hours), $80/week, $175/year annual pass per vehicle.</p>'
-      + '<p class="parking-line">Free in marked handicap spaces with an HC plate or hangtag. No street or right-of-way parking except marked Pay-to-Park spaces.</p>';
+      + hcLine;
   }
 
   function actionsHtml() {
@@ -60,12 +64,17 @@
       : "";
     var source = opts.sourceNote
       || "Zone info per Town of Holden Beach (May 2025 table); check posted signs.";
+    var kicker = opts.ada ? "ADA parking zone" : "Town parking zone";
+    var adaRule = opts.ada
+      ? '<p class="parking-ada-rule"><strong>Free in marked HC spaces with a handicap plate or hangtag.</strong></p>'
+      : "";
     return '<div class="popup parking-popup">'
-      + '<div class="popup-kicker">Town parking zone</div>'
+      + '<div class="popup-kicker">' + kicker + "</div>"
       + "<h2>" + escapeHtml(opts.name || "Parking") + "</h2>"
       + loc
       + chipsHtml(opts.chips)
-      + infoHtml()
+      + adaRule
+      + infoHtml(opts)
       + actionsHtml()
       + '<p class="parking-source">' + escapeHtml(source) + "</p>"
       + dirs

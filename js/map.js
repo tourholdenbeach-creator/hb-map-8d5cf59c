@@ -51,7 +51,8 @@
     layerPreset: "",
     businessFilter: null,
     accessMarks: [],
-    parkingMarks: []
+    parkingMarks: [],
+    adaMarks: []
   };
 
   function $(id) { return document.getElementById(id); }
@@ -224,16 +225,39 @@
       && !isLayerChecked("ly-parks")
       && !isLayerChecked("ly-landmarks")
       && !isLayerChecked("ly-accesses")
-      && !isLayerChecked("ly-restrooms");
+      && !isLayerChecked("ly-restrooms")
+      && !isLayerChecked("ly-ada-parking");
+  }
+
+  /* HC count badges when ADA Parking is the sole overlay (or ?layers=ada). */
+  function adaCountsMode() {
+    return isLayerChecked("ly-ada-parking")
+      && !isLayerChecked("ly-business")
+      && !isLayerChecked("ly-parks")
+      && !isLayerChecked("ly-landmarks")
+      && !isLayerChecked("ly-accesses")
+      && !isLayerChecked("ly-restrooms")
+      && !isLayerChecked("ly-parking");
+  }
+
+  function officialHcCount(p) {
+    var n = p && p.hc_spaces;
+    if (n == null || n === "") return 0;
+    var num = Number(n);
+    if (!isFinite(num) || num <= 0) return 0;
+    return Math.round(num);
   }
 
   function applyMarkerModes() {
     var accessFocus = accessNumbersMode();
     var parkingSolo = parkingCountsMode();
+    var adaSolo = adaCountsMode();
+    var adaOn = isLayerChecked("ly-ada-parking");
     if (state.map) {
       var el = state.map.getContainer();
       el.classList.toggle("access-focus", accessFocus);
       el.classList.toggle("parking-solo", parkingSolo);
+      el.classList.toggle("ada-solo", adaSolo);
     }
     (state.accessMarks || []).forEach(function (item) {
       var p = item.feature.properties || {};
@@ -249,12 +273,28 @@
     var polyOn = parkingPolyStyle(parkingSolo);
     var polyOff = parkingPolyStyle(false);
     (state.parkingMarks || []).forEach(function (item) {
+      var hide = adaOn && officialHcCount(item.props) > 0;
       item.marker.setIcon(parkingSolo ? parkingCountIcon(item.props) : parkingCompactIcon(item.props));
+      item.marker.setOpacity(hide ? 0 : 1);
+      if (item.marker.getElement()) item.marker.getElement().style.pointerEvents = hide ? "none" : "";
       if (item.poly) {
-        item.poly.setStyle(parkingSolo ? polyOn : polyOff);
+        var st = hide ? polyOff : (parkingSolo ? polyOn : polyOff);
+        item.poly.setStyle(st);
         if (item.poly.eachLayer) {
           item.poly.eachLayer(function (l) {
-            if (l.setStyle) l.setStyle(parkingSolo ? polyOn : polyOff);
+            if (l.setStyle) l.setStyle(st);
+          });
+        }
+      }
+    });
+    (state.adaMarks || []).forEach(function (item) {
+      item.marker.setIcon(adaSolo ? adaCountIcon(item.props) : adaCompactIcon(item.props));
+      if (item.poly) {
+        var st = adaSolo ? adaPolyStyle(true) : adaPolyStyle(false);
+        item.poly.setStyle(st);
+        if (item.poly.eachLayer) {
+          item.poly.eachLayer(function (l) {
+            if (l.setStyle) l.setStyle(st);
           });
         }
       }
@@ -630,9 +670,42 @@
 
   function parkingPolyStyle(solo) {
     if (solo) {
-      return { color: "#2a5d9f", weight: 1.25, fillColor: "#5b8fd6", fillOpacity: 0.2, opacity: 1, className: "hb-parking-poly" };
+      return { color: "#163a70", weight: 1.5, fillColor: "#1e40af", fillOpacity: 0.22, opacity: 1, className: "hb-parking-poly" };
     }
-    return { color: "#2a5d9f", weight: 0, fillColor: "#5b8fd6", fillOpacity: 0, opacity: 0, className: "hb-parking-poly", interactive: false };
+    return { color: "#163a70", weight: 0, fillColor: "#1e40af", fillOpacity: 0, opacity: 0, className: "hb-parking-poly", interactive: false };
+  }
+
+  var ADA_WHEELCHAIR = '<svg class="hb-ada-glyph" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.2" cy="4.1" r="2.15" fill="#fff"/><path fill="#fff" d="M9.1 7.15h5.2l1.55 4.15h2.15v1.85h-2.9l-.85-2.25-1.35 3.85H8.6v1.85h3.85c.2 2.85 2.55 5.1 5.45 5.1 3.05 0 5.55-2.5 5.55-5.55 0-2.15-1.25-4.05-3.05-4.95l-.7 1.95c1.1.65 1.85 1.85 1.85 3.15 0 2.05-1.65 3.7-3.7 3.7-2.05 0-3.7-1.65-3.7-3.7 0-.2 0-.4.05-.6L14.9 8.9h-2.15L11.15 13.1H8.2L9.1 7.15z"/></svg>';
+
+  function adaCompactIcon(p) {
+    return L.divIcon({
+      className: "hb-divicon",
+      html: '<div class="hb-parking ada compact" title="ADA parking">' + ADA_WHEELCHAIR + "</div>",
+      iconSize: [22, 22],
+      iconAnchor: [11, 11],
+      popupAnchor: [0, -11]
+    });
+  }
+
+  function adaCountIcon(p) {
+    var n = officialHcCount(p);
+    var label = n > 0 ? String(n) : "P";
+    var wide = label.length > 1;
+    var w = wide ? 40 : 34;
+    return L.divIcon({
+      className: "hb-divicon",
+      html: '<div class="hb-parking ada count' + (wide ? " wide" : "") + '">' + ADA_WHEELCHAIR + '<span>' + escapeHtml(label) + "</span></div>",
+      iconSize: [w, 26],
+      iconAnchor: [w / 2, 13],
+      popupAnchor: [0, -13]
+    });
+  }
+
+  function adaPolyStyle(solo) {
+    if (solo) {
+      return { color: "#163a70", weight: 1.5, fillColor: "#1e40af", fillOpacity: 0.22, opacity: 1, className: "hb-parking-poly ada" };
+    }
+    return { color: "#163a70", weight: 0, fillColor: "#1e40af", fillOpacity: 0, opacity: 0, className: "hb-parking-poly ada", interactive: false };
   }
 
   function addParking(fc) {
@@ -679,6 +752,60 @@
       n += 1;
     });
     state.layers.parking = group;
+    return n;
+  }
+
+  function addAdaParking(fc) {
+    var group = L.layerGroup();
+    var n = 0;
+    state.adaMarks = [];
+    var polyStyle = adaPolyStyle(false);
+    fc.features.forEach(function (f) {
+      var p = f.properties || {};
+      var hc = officialHcCount(p);
+      if (hc <= 0) return;
+      var c = p.center;
+      var ll;
+      if (c && c.length >= 2) ll = L.latLng(c[1], c[0]);
+      else if (f.geometry && f.geometry.type === "Point") ll = L.latLng(f.geometry.coordinates[1], f.geometry.coordinates[0]);
+      else return;
+      var name = p.name || (p.zone ? "Zone " + p.zone : "ADA parking");
+      var chips = [];
+      chips.push(hc === 1 ? "1 handicap space" : hc + " handicap spaces");
+      if (p.kind) chips.push(p.kind);
+      if (p.spaces && p.spaces !== hc) chips.push(p.spaces + " spaces total");
+      if (p.vehicle_label) chips.push(p.vehicle_label);
+      if (p.side) chips.push(p.side);
+      var html = function () {
+        return window.HBParking.popupHtml({
+          name: name,
+          location: p.location || "",
+          chips: chips,
+          ada: true,
+          dirUrl: mapsDirUrl(ll.lat, ll.lng, "driving"),
+          sourceNote: "Zone info per Town of Holden Beach (May 2025 table); check posted signs."
+        });
+      };
+      var opts = parkingPopupOpts();
+      var poly = null;
+      if (f.geometry && f.geometry.type !== "Point") {
+        poly = L.geoJSON(f, { style: polyStyle, interactive: true });
+        poly.bindPopup(html, opts);
+        poly.addTo(group);
+      }
+      var m = L.marker(ll, {
+        icon: adaCompactIcon(p),
+        title: name + " — " + (hc === 1 ? "1 handicap space" : hc + " handicap spaces"),
+        zIndexOffset: 260,
+        keyboard: true,
+        riseOnHover: true
+      });
+      m.bindPopup(html, opts);
+      m.addTo(group);
+      state.adaMarks.push({ marker: m, poly: poly, props: p, feature: f });
+      n += 1;
+    });
+    state.layers.adaParking = group;
     return n;
   }
 
@@ -945,13 +1072,15 @@
       if (!want && state.map.hasLayer(layer)) state.map.removeLayer(layer);
     }
     var relaxMinor = state.layerPreset === "beach" || state.layerPreset === "parking"
-      || accessNumbersMode() || parkingCountsMode();
+      || state.layerPreset === "ada"
+      || accessNumbersMode() || parkingCountsMode() || adaCountsMode();
     vis(state.layers.business, "ly-business", null);
     vis(state.layers.parks, "ly-parks", null);
     vis(state.layers.landmarks, "ly-landmarks", null);
     vis(state.layers.accesses, "ly-accesses", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     vis(state.layers.restrooms, "ly-restrooms", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     vis(state.layers.parking, "ly-parking", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
+    vis(state.layers.adaParking, "ly-ada-parking", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     applyMarkerModes();
   }
 
@@ -968,7 +1097,7 @@
     $("ly-streets").addEventListener("change", applyBase);
     $("bm-illustrated").addEventListener("change", applyBase);
     $("bm-plain").addEventListener("change", applyBase);
-    ["ly-business", "ly-parking", "ly-parks", "ly-landmarks", "ly-accesses", "ly-restrooms"].forEach(function (id) {
+    ["ly-business", "ly-parking", "ly-ada-parking", "ly-parks", "ly-landmarks", "ly-accesses", "ly-restrooms"].forEach(function (id) {
       $(id).addEventListener("change", applyOverlayVisibility);
     });
     state.map.on("zoomend", applyOverlayVisibility);
@@ -1124,28 +1253,35 @@
   var LAYER_PRESETS = {
     directory: {
       label: "Local Business Directory",
-      layers: { business: true, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false },
+      layers: { business: true, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false },
       cats: DIR_CATS,
       view: "bridge",
       brief: false
     },
     beach: {
       label: "Beach Information",
-      layers: { business: false, parks: false, landmarks: false, accesses: true, restrooms: true, parking: true },
+      layers: { business: false, parks: false, landmarks: false, accesses: true, restrooms: true, parking: true, ada: false },
       cats: null,
       view: "bridge",
       brief: true
     },
     todo: {
       label: "Things to Do",
-      layers: { business: false, parks: true, landmarks: true, accesses: false, restrooms: false, parking: false },
+      layers: { business: false, parks: true, landmarks: true, accesses: false, restrooms: false, parking: false, ada: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     parking: {
       label: "Parking zones",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: true },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: true, ada: false },
+      cats: null,
+      view: "bridge",
+      brief: false
+    },
+    ada: {
+      label: "ADA Parking",
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: true },
       cats: null,
       view: "bridge",
       brief: false
@@ -1158,6 +1294,7 @@
     if (raw === "beach") return "beach";
     if (raw === "todo" || raw === "things" || raw === "things-to-do") return "todo";
     if (raw === "parking" || raw === "parking-zones") return "parking";
+    if (raw === "ada" || raw === "ada-parking" || raw === "accessible") return "ada";
     return "";
   }
 
@@ -1223,7 +1360,8 @@
     }
     var layers = preset.layers;
     [["ly-business", layers.business], ["ly-parks", layers.parks], ["ly-landmarks", layers.landmarks],
-     ["ly-accesses", layers.accesses], ["ly-restrooms", layers.restrooms], ["ly-parking", layers.parking]].forEach(function (pair) {
+     ["ly-accesses", layers.accesses], ["ly-restrooms", layers.restrooms], ["ly-parking", layers.parking],
+     ["ly-ada-parking", layers.ada]].forEach(function (pair) {
       if ($(pair[0])) $(pair[0]).checked = !!pair[1];
     });
     applyBusinessFilter(preset.cats);
@@ -1320,6 +1458,7 @@
       var restrooms = addRestrooms(all[3]);
       var businesses = addBusinesses(all[4]);
       var parking = addParking(all[5]);
+      var adaParking = addAdaParking(all[5]);
       setupDirectory(all[4]);
       setupSearch();
       setupLocate();
@@ -1339,6 +1478,7 @@
         businesses: businesses,
         pins: Object.keys(state.pins).length,
         parking: parking,
+        adaParking: adaParking,
         searchable: state.features.length
       };
       window.HB_COUNTS = counts;
