@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261129b";
+var CACHE_VERSION = "20261129c";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 var TILES = "hb-tiles-" + CACHE_VERSION;
 
@@ -30,6 +30,7 @@ var PRECACHE = [
   "./data/restrooms.geojson",
   "./data/businesses.geojson",
   "./data/parking.geojson",
+  "./data/turtle_nests.geojson",
   "./tiles/clear.png",
   "./tiles/empty.png"
 ];
@@ -80,6 +81,21 @@ self.addEventListener("fetch", function (event) {
         return caches.match(req).then(function (cached) {
           return cached || caches.match("./index.html");
         });
+      })
+    );
+    return;
+  }
+
+  // Nest locations change during the season — prefer a fresh file, fall back to cache offline.
+  if (/\/data\/turtle_nests\.geojson(?:\?|$)/.test(new URL(url, self.location.href).pathname)) {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.ok) {
+          caches.open(SHELL).then(function (c) { c.put(req, res.clone()); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req);
       })
     );
     return;

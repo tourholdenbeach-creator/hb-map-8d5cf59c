@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081528">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="googlebot" content="noindex, nofollow">
+  <title>Sea Turtle Nests — Map Input Tool</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+  <style>
+    :root {
+      --navy: #081528;
+      --navy-mid: #102a4a;
+      --cream: #fffbf4;
+      --sand: #f2e4c6;
+      --gold: #d6b03e;
+      --gold-hi: #f2e09c;
+      --teal: #0a7080;
+      --teal-dk: #064e5c;
+      --park: #1a8f76;
+      --coral: #d65440;
+      --muted: #4c5a6a;
+      --ok: #1a4e2c;
+      --shadow: 0 8px 24px rgba(8,21,40,.15);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: var(--sand);
+      color: var(--navy);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body { padding-bottom: calc(28px + var(--safe-bottom)); }
+    header.hero {
+      background: linear-gradient(180deg, #081528 0%, #0d3a48 100%);
+      color: var(--cream);
+      padding: calc(22px + var(--safe-top)) 18px 22px;
+    }
+    header.hero .wrap { max-width: 720px; margin: 0 auto; }
+    .kicker {
+      font-size: .72rem; font-weight: 800; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--gold-hi); margin: 0 0 6px;
+    }
+    h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 8px; }
+    .lead { margin: 0; line-height: 1.5; color: #f2e4c6; font-size: 1rem; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 0 18px; }
+    .card {
+      background: var(--cream);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+      margin: 16px 0;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    .card p { margin: 0 0 12px; line-height: 1.5; }
+    .hint { font-size: .88rem; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+    label { display: block; font-weight: 700; font-size: .9rem; margin: 12px 0 6px; }
+    input, select, textarea {
+      width: 100%; border: 1px solid #e2d6bd; border-radius: 12px;
+      padding: 0 12px; font-size: 16px; background: #fff; color: var(--navy);
+      font-family: inherit;
+    }
+    input, select { height: 46px; }
+    textarea { padding: 10px 12px; min-height: 72px; resize: vertical; line-height: 1.4; }
+    input:focus, select:focus, textarea:focus {
+      outline: none; box-shadow: 0 0 0 3px var(--gold); border-color: var(--gold);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .row.stack-sm { grid-template-columns: 1fr; } }
+    #preview-map {
+      height: 280px; width: 100%; border-radius: 14px; overflow: hidden;
+      border: 2px solid #e2d6bd; background: #081528; margin: 8px 0 6px;
+    }
+    .map-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+    .chip-btn {
+      appearance: none; border: 0; background: #fff; color: var(--navy);
+      border-radius: 999px; padding: 7px 12px; font-weight: 700; font-size: .82rem;
+      box-shadow: inset 0 0 0 1.5px #e2d6bd; cursor: pointer;
+    }
+    .chip-btn[aria-pressed="true"], .chip-btn.active {
+      background: var(--navy); color: var(--cream); box-shadow: none;
+    }
+    .warn, .ok, .err {
+      display: none; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px;
+      font-size: .9rem; line-height: 1.4;
+    }
+    .warn { background: #fff3d6; color: #5a3d00; }
+    .err { background: #fde8e4; color: #7a1f14; }
+    .ok { background: #e7f4f2; color: var(--teal-dk); }
+    .warn.show, .err.show, .ok.show { display: block; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn {
+      appearance: none; border: 0; display: inline-flex; align-items: center;
+      justify-content: center; text-align: center; text-decoration: none;
+      border-radius: 12px; padding: 13px 16px; font-weight: 800; font-size: 1rem;
+      cursor: pointer; font-family: inherit; color: var(--navy); background: var(--sand);
+    }
+    .btn.primary { background: var(--navy); color: var(--cream); }
+    .btn.teal { background: var(--teal); color: var(--cream); }
+    .btn.danger { background: transparent; color: var(--coral); box-shadow: inset 0 0 0 2px var(--coral); }
+    .btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--navy); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .nest-list { list-style: none; margin: 0; padding: 0; }
+    .nest-list li {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 12px 0; border-top: 1px solid #e2d6bd;
+    }
+    .nest-list li:first-child { border-top: 0; }
+    .nest-list .meta { font-size: .88rem; color: var(--muted); line-height: 1.4; }
+    .nest-list h3 { margin: 0 0 2px; font-size: 1rem; }
+    .nest-list .row-btns { display: flex; gap: 6px; flex: none; }
+    .mini {
+      appearance: none; border: 0; background: var(--sand); color: var(--navy);
+      border-radius: 9px; padding: 8px 10px; font-weight: 800; font-size: .8rem;
+      cursor: pointer; font-family: inherit;
+    }
+    .mini.delete { background: #fde8e4; color: #7a1f14; }
+    .empty { color: var(--muted); margin: 0; }
+    .save-steps { margin: 0; padding-left: 1.2em; line-height: 1.5; }
+    .save-steps li { margin: 0 0 6px; }
+    #json-box {
+      width: 100%; min-height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; line-height: 1.4; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid #e2d6bd; background: #fff; color: var(--navy); resize: vertical;
+    }
+    .links { margin: 8px 18px 0; max-width: 720px; margin-left: auto; margin-right: auto; padding: 0 18px; }
+    .links a { color: var(--teal-dk); font-weight: 700; }
+    .status-pill {
+      display: inline-block; background: #e7f4f2; color: var(--teal-dk);
+      font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      border-radius: 999px; padding: 2px 8px; margin-left: 4px;
+    }
+    .load-state { font-size: .88rem; color: var(--muted); margin: 12px 0 0; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="kicker">Holden Beach Family Map</p>
+      <h1>Sea Turtle Nests — Map Input Tool</h1>
+      <p class="lead">Add this season’s nests to the public map. Tap the map or type a latitude and longitude. When you’re done, download the file and paste it on GitHub — no special software needed.</p>
+    </div>
+  </header>
+
+  <p class="links"><a href="../?layers=turtles">Open the Sea Turtle Nests map</a> · <a href="../">Full map</a></p>
+
+  <main class="wrap">
+    <section class="card" aria-labelledby="preview-heading">
+      <h2 id="preview-heading">Find the nest on the map</h2>
+      <p class="hint">Tap or click the map to fill in the latitude and longitude. You can also type the numbers and the pin will move. Already-added nests appear here too.</p>
+      <div class="map-tools">
+        <button type="button" class="chip-btn active" id="bm-sat" aria-pressed="true">Satellite</button>
+        <button type="button" class="chip-btn" id="bm-street" aria-pressed="false">Street</button>
+      </div>
+      <div id="preview-map" role="application" aria-label="Preview map for placing a nest"></div>
+      <p class="load-state" id="load-state">Loading this season’s nests…</p>
+    </section>
+
+    <section class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading">Nest details</h2>
+      <form id="nest-form" novalidate>
+        <div class="row">
+          <div>
+            <label for="nest">Nest Number</label>
+            <input id="nest" name="nest" inputmode="numeric" autocomplete="off" placeholder="1" required>
+          </div>
+          <div>
+            <label for="season">Season Year</label>
+            <input id="season" name="season" inputmode="numeric" value="2027" required>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="lat">Latitude</label>
+            <input id="lat" name="lat" inputmode="decimal" placeholder="33.9135" required>
+          </div>
+          <div>
+            <label for="lng">Longitude</label>
+            <input id="lng" name="lng" inputmode="decimal" placeholder="-78.2680" required>
+          </div>
+        </div>
+        <div class="row stack-sm">
+          <div>
+            <label for="laid">Laid Date</label>
+            <input id="laid" name="laid" type="date">
+          </div>
+          <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+              <option>Incubating</option>
+              <option>Hatching</option>
+              <option>Hatched</option>
+              <option>Relocated</option>
+              <option>Inventory Complete</option>
+            </select>
+          </div>
+        </div>
+        <label for="notes">Notes <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
+        <textarea id="notes" name="notes" placeholder="Anything helpful, such as a relocation note or nest mark color."></textarea>
+        <div id="coord-warn" class="warn" role="status"></div>
+        <div id="form-err" class="err" role="alert"></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="btn-add">Add nest</button>
+          <button type="button" class="btn ghost" id="btn-cancel" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="list-heading">
+      <h2 id="list-heading">Nests this season</h2>
+      <p class="empty" id="list-empty">No nests added yet for this season.</p>
+      <ul class="nest-list" id="nest-list" hidden></ul>
+      <div class="actions">
+        <button type="button" class="btn danger" id="btn-clear">Clear season</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="save-heading">
+      <h2 id="save-heading">Save to the live map</h2>
+      <p>This page can’t publish the map by itself. Use these two steps when you’re ready to update the public map.</p>
+      <label for="json-box">File contents</label>
+      <textarea id="json-box" readonly spellcheck="false" aria-label="turtle_nests.geojson contents"></textarea>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btn-download">Download turtle_nests.geojson</button>
+        <button type="button" class="btn teal" id="btn-copy">Copy JSON</button>
+      </div>
+      <p class="ok" id="copy-ok">Copied. You can paste it on GitHub in the next step.</p>
+      <div class="actions">
+        <a class="btn ghost" id="btn-github" href="https://github.com/tourholdenbeach-creator/hb-map-8d5cf59c/edit/main/data/turtle_nests.geojson" target="_blank" rel="noopener noreferrer">Open file on GitHub</a>
+      </div>
+      <ol class="save-steps">
+        <li>Copy JSON above</li>
+        <li>Click Open file on GitHub</li>
+        <li>Paste, replace, and click Commit changes. The live map updates in about 1–2 minutes.</li>
+      </ol>
+      <p class="hint" style="margin-top:12px">Copy JSON above → Click Open file on GitHub → Paste, replace, and click Commit changes. The live map updates in about 1–2 minutes.</p>
+    </section>
+  </main>
+
+  <script src="../vendor/leaflet/leaflet.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var DATA_URL = "../data/turtle_nests.geojson";
+    var GITHUB_EDIT = "https://github.com/tourholdenbeach-creator/hb-map-8d5cf59c/edit/main/data/turtle_nests.geojson";
+    var BRIDGE = [33.91600, -78.26800];
+    var HOLDEN = { south: 33.88, north: 33.96, west: -78.40, east: -78.20 };
+    var BRUNSWICK = { south: 33.78, north: 34.40, west: -78.70, east: -77.80 };
+
+    var collection = { type: "FeatureCollection", season: 2027, features: [] };
+    var editIndex = -1;
+    var map, satLayer, streetLayer, nestLayer, draftMarker;
+
+    var TURTLE_SVG = '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">'
+      + '<ellipse cx="7" cy="25" rx="5" ry="3" fill="#0e6b58" transform="rotate(-30 7 25)"/>'
+      + '<ellipse cx="25" cy="25" rx="5" ry="3" fill="#0e6b58" transform="rotate(30 25 25)"/>'
+      + '<ellipse cx="5" cy="13" rx="6.5" ry="3.2" fill="#14806c" transform="rotate(-20 5 13)"/>'
+      + '<ellipse cx="27" cy="13" rx="6.5" ry="3.2" fill="#14806c" transform="rotate(20 27 13)"/>'
+      + '<ellipse cx="16" cy="17" rx="8" ry="9.2" fill="#1a8f76" stroke="#f2e09c" stroke-width="1.25"/>'
+      + '<path d="M16 10 v14 M10.5 14.5 h11 M10.2 19.5 h11.6" stroke="#0a5346" stroke-width="0.8" opacity=".4" fill="none"/>'
+      + '<ellipse cx="16" cy="17" rx="4.6" ry="5.6" fill="none" stroke="#0a5346" stroke-width="0.7" opacity=".35"/>'
+      + '<ellipse cx="16" cy="6.2" rx="3.1" ry="3.4" fill="#14806c" stroke="#0a5346" stroke-width="0.6"/>'
+      + '<circle cx="14.9" cy="5.6" r="0.65" fill="#081528"/>'
+      + '<circle cx="17.1" cy="5.6" r="0.65" fill="#081528"/>'
+      + "</svg>";
+
+    function $(id) { return document.getElementById(id); }
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function nestNum(p) {
+      if (!p) return "";
+      var n = p.nest != null ? p.nest : p.number;
+      return n == null ? "" : String(n);
+    }
+
+    function roundCoord(n) {
+      return Math.round(Number(n) * 1e5) / 1e5;
+    }
+
+    function parseCoord(el) {
+      var raw = (el.value || "").trim().replace(/,/g, "");
+      if (!raw) return null;
+      var n = Number(raw);
+      return isFinite(n) ? n : null;
+    }
+
+    function inBox(lat, lng, box) {
+      return lat >= box.south && lat <= box.north && lng >= box.west && lng <= box.east;
+    }
+
+    function addDays(iso, days) {
+      if (!iso) return "";
+      var d = new Date(String(iso).slice(0, 10) + "T00:00:00");
+      if (isNaN(d.getTime())) return "";
+      d.setDate(d.getDate() + days);
+      var m = d.getMonth() + 1, day = d.getDate();
+      return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      var d = new Date(String(iso).slice(0, 10) + "T00:00:00");
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function turtleIcon(num) {
+      var badge = num ? '<span style="position:absolute;top:-5px;right:-7px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#fffbf4;color:#0a5c4c;border:1.5px solid #0a5c4c;font-size:10px;font-weight:800;line-height:13px;text-align:center;box-sizing:border-box">' + escapeHtml(String(num)) + "</span>" : "";
+      return L.divIcon({
+        className: "",
+        html: '<div style="width:34px;height:34px;position:relative;filter:drop-shadow(0 1px 2px rgba(8,21,40,.45))">' + TURTLE_SVG + badge + "</div>",
+        iconSize: [34, 34],
+        iconAnchor: [17, 18],
+        popupAnchor: [0, -16]
+      });
+    }
+
+    function draftIcon() {
+      return L.divIcon({
+        className: "",
+        html: '<div style="width:18px;height:18px;border-radius:50%;background:#d6b03e;border:3px solid #fffbf4;box-shadow:0 1px 4px rgba(8,21,40,.4)"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+    }
+
+    function toPrettyJson() {
+      var season = Number(($("season").value || "").trim()) || collection.season || 2027;
+      var out = {
+        type: "FeatureCollection",
+        season: season,
+        features: (collection.features || []).map(function (f) {
+          var p = f.properties || {};
+          var props = {
+            nest: nestNum(p),
+            season: p.season != null && p.season !== "" ? Number(p.season) || p.season : season,
+            laid: p.laid || "",
+            hatch_est: p.hatch_est || addDays(p.laid, 60),
+            status: p.status || "Incubating",
+            notes: p.notes || "",
+            name: nestNum(p) ? "Nest #" + nestNum(p) : (p.name || "Sea turtle nest")
+          };
+          return {
+            type: "Feature",
+            properties: props,
+            geometry: {
+              type: "Point",
+              coordinates: [
+                roundCoord(f.geometry.coordinates[0]),
+                roundCoord(f.geometry.coordinates[1])
+              ]
+            }
+          };
+        })
+      };
+      return JSON.stringify(out, null, 2) + "\n";
+    }
+
+    function refreshJson() {
+      $("json-box").value = toPrettyJson();
+    }
+
+    function setWarn(msg) {
+      var el = $("coord-warn");
+      el.textContent = msg || "";
+      el.classList.toggle("show", !!msg);
+    }
+
+    function setErr(msg) {
+      var el = $("form-err");
+      el.textContent = msg || "";
+      el.classList.toggle("show", !!msg);
+    }
+
+    function coordMessage(lat, lng) {
+      if (lat == null || lng == null) return "";
+      if (lat >= 33.78 && lat <= 34.40 && lng >= 77.80 && lng <= 78.70) {
+        return "This longitude is missing its minus sign. For Holden Beach, use a negative number such as -78.2680.";
+      }
+      if (inBox(lat, lng, HOLDEN)) return "";
+      if (inBox(lat, lng, BRUNSWICK)) {
+        return "This pin looks a little off the island, but still in the Brunswick County area. Double-check the numbers if you meant a Holden Beach nest.";
+      }
+      return "This pin looks like it’s outside the Holden Beach / Brunswick County area. Please check the latitude and longitude — longitude for Holden Beach should start with a minus sign (for example -78.2680). You can still add it if you’re sure.";
+    }
+
+    function checkCoords() {
+      var lat = parseCoord($("lat"));
+      var lng = parseCoord($("lng"));
+      if (lat == null || lng == null) { setWarn(""); return; }
+      setWarn(coordMessage(lat, lng));
+      moveDraft(lat, lng);
+    }
+
+    function moveDraft(lat, lng) {
+      if (!map || !isFinite(lat) || !isFinite(lng)) return;
+      var ll = L.latLng(lat, lng);
+      if (!draftMarker) {
+        draftMarker = L.marker(ll, { icon: draftIcon(), zIndexOffset: 500, draggable: true, title: "New nest" });
+        draftMarker.on("dragend", function () {
+          var p = draftMarker.getLatLng();
+          $("lat").value = String(roundCoord(p.lat));
+          $("lng").value = String(roundCoord(p.lng));
+          setWarn(coordMessage(p.lat, p.lng));
+        });
+        draftMarker.addTo(map);
+      } else {
+        draftMarker.setLatLng(ll);
+      }
+    }
+
+    function clearDraft() {
+      if (draftMarker && map) map.removeLayer(draftMarker);
+      draftMarker = null;
+    }
+
+    function redrawNests() {
+      nestLayer.clearLayers();
+      (collection.features || []).forEach(function (f, i) {
+        var c = f.geometry && f.geometry.coordinates;
+        if (!c || c.length < 2) return;
+        var p = f.properties || {};
+        var num = nestNum(p);
+        var m = L.marker([c[1], c[0]], { icon: turtleIcon(num), title: num ? "Nest #" + num : "Nest", zIndexOffset: 200 });
+        m.bindPopup("<strong>" + escapeHtml(num ? "Nest #" + num : "Nest") + "</strong>"
+          + (p.status ? "<br>" + escapeHtml(p.status) : "")
+          + (p.laid ? "<br>Laid " + escapeHtml(formatDate(p.laid)) : ""));
+        m.on("click", function () { startEdit(i); });
+        m.addTo(nestLayer);
+      });
+    }
+
+    function renderList() {
+      var list = $("nest-list");
+      var empty = $("list-empty");
+      var features = collection.features || [];
+      if (!features.length) {
+        list.hidden = true;
+        list.innerHTML = "";
+        empty.hidden = false;
+        empty.textContent = "No nests added yet for this season.";
+        refreshJson();
+        redrawNests();
+        return;
+      }
+      empty.hidden = true;
+      list.hidden = false;
+      list.innerHTML = features.map(function (f, i) {
+        var p = f.properties || {};
+        var c = f.geometry.coordinates;
+        var num = nestNum(p);
+        var bits = [];
+        if (p.status) bits.push(p.status);
+        if (p.laid) bits.push("Laid " + formatDate(p.laid));
+        bits.push(roundCoord(c[1]) + ", " + roundCoord(c[0]));
+        return '<li><div><h3>Nest #' + escapeHtml(num || "?")
+          + (p.status ? ' <span class="status-pill">' + escapeHtml(p.status) + "</span>" : "")
+          + "</h3><div class=\"meta\">" + escapeHtml(bits.join(" · ")) + "</div></div>"
+          + '<div class="row-btns">'
+          + '<button type="button" class="mini" data-edit="' + i + '">Edit</button>'
+          + '<button type="button" class="mini delete" data-del="' + i + '">Delete</button>'
+          + "</div></li>";
+      }).join("");
+      refreshJson();
+      redrawNests();
+    }
+
+    function sortFeatures() {
+      collection.features.sort(function (a, b) {
+        var an = Number(nestNum(a.properties));
+        var bn = Number(nestNum(b.properties));
+        var aOk = isFinite(an), bOk = isFinite(bn);
+        if (aOk && bOk && an !== bn) return an - bn;
+        return String(nestNum(a.properties)).localeCompare(String(nestNum(b.properties)), undefined, { numeric: true });
+      });
+    }
+
+    function resetForm(keepSeason) {
+      var season = keepSeason ? $("season").value : (collection.season || 2027);
+      $("nest-form").reset();
+      $("season").value = season;
+      $("status").value = "Incubating";
+      editIndex = -1;
+      $("btn-add").textContent = "Add nest";
+      $("btn-cancel").hidden = true;
+      setErr("");
+      setWarn("");
+      clearDraft();
+    }
+
+    function startEdit(i) {
+      var f = collection.features[i];
+      if (!f) return;
+      var p = f.properties || {};
+      var c = f.geometry.coordinates;
+      editIndex = i;
+      $("nest").value = nestNum(p);
+      $("season").value = p.season || collection.season || 2027;
+      $("lat").value = String(roundCoord(c[1]));
+      $("lng").value = String(roundCoord(c[0]));
+      $("laid").value = p.laid || "";
+      $("status").value = p.status || "Incubating";
+      $("notes").value = p.notes || "";
+      $("btn-add").textContent = "Save changes";
+      $("btn-cancel").hidden = false;
+      setErr("");
+      checkCoords();
+      $("nest").focus();
+      window.scrollTo({ top: $("form-heading").getBoundingClientRect().top + window.scrollY - 16, behavior: "smooth" });
+    }
+
+    function currentFeatureFromForm() {
+      var nest = ($("nest").value || "").trim();
+      var season = Number(($("season").value || "").trim());
+      var lat = parseCoord($("lat"));
+      var lng = parseCoord($("lng"));
+      var laid = ($("laid").value || "").trim();
+      var status = $("status").value || "Incubating";
+      var notes = ($("notes").value || "").trim();
+      if (!nest) return { error: "Please enter a nest number, such as 1." };
+      if (!isFinite(season) || season < 2000 || season > 2100) return { error: "Please enter a valid season year, such as 2027." };
+      if (lat == null || lng == null) return { error: "Please enter a latitude and longitude, or tap the map to drop a pin." };
+      if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return { error: "Those coordinates don’t look valid. Latitude should be around 33.91, and longitude should be around -78.27." };
+      var props = {
+        nest: nest,
+        season: season,
+        laid: laid,
+        hatch_est: addDays(laid, 60),
+        status: status,
+        notes: notes,
+        name: "Nest #" + nest
+      };
+      return {
+        feature: {
+          type: "Feature",
+          properties: props,
+          geometry: { type: "Point", coordinates: [roundCoord(lng), roundCoord(lat)] }
+        }
+      };
+    }
+
+    function setupMap() {
+      satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles © Esri",
+        maxZoom: 19
+      });
+      streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+      });
+      map = L.map("preview-map", {
+        center: BRIDGE,
+        zoom: 15,
+        zoomControl: true,
+        attributionControl: true
+      });
+      satLayer.addTo(map);
+      nestLayer = L.layerGroup().addTo(map);
+      map.on("click", function (e) {
+        $("lat").value = String(roundCoord(e.latlng.lat));
+        $("lng").value = String(roundCoord(e.latlng.lng));
+        setWarn(coordMessage(e.latlng.lat, e.latlng.lng));
+        moveDraft(e.latlng.lat, e.latlng.lng);
+      });
+      $("bm-sat").addEventListener("click", function () {
+        if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
+        if (!map.hasLayer(satLayer)) satLayer.addTo(map);
+        $("bm-sat").classList.add("active"); $("bm-sat").setAttribute("aria-pressed", "true");
+        $("bm-street").classList.remove("active"); $("bm-street").setAttribute("aria-pressed", "false");
+      });
+      $("bm-street").addEventListener("click", function () {
+        if (map.hasLayer(satLayer)) map.removeLayer(satLayer);
+        if (!map.hasLayer(streetLayer)) streetLayer.addTo(map);
+        $("bm-street").classList.add("active"); $("bm-street").setAttribute("aria-pressed", "true");
+        $("bm-sat").classList.remove("active"); $("bm-sat").setAttribute("aria-pressed", "false");
+      });
+      setTimeout(function () { map.invalidateSize(); }, 200);
+    }
+
+    function loadData() {
+      var state = $("load-state");
+      return fetch(DATA_URL, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("Could not load the live nest file.");
+        return r.json();
+      }).then(function (data) {
+        if (!data || data.type !== "FeatureCollection") throw new Error("The nest file is not valid GeoJSON.");
+        collection = {
+          type: "FeatureCollection",
+          season: data.season || 2027,
+          features: Array.isArray(data.features) ? data.features.slice() : []
+        };
+        $("season").value = collection.season || 2027;
+        sortFeatures();
+        renderList();
+        var n = collection.features.length;
+        state.textContent = n
+          ? "Loaded " + n + " nest" + (n === 1 ? "" : "s") + " from the live map for the " + (collection.season || "") + " season."
+          : "The live map has no sea turtle nests recorded yet for the " + (collection.season || 2027) + " season. You can add the first one here.";
+      }).catch(function (err) {
+        collection = { type: "FeatureCollection", season: 2027, features: [] };
+        renderList();
+        state.textContent = "Couldn’t load the live nest file, so this page is starting empty. " + (err && err.message ? err.message : "");
+      });
+    }
+
+    $("nest-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      setErr("");
+      var result = currentFeatureFromForm();
+      if (result.error) { setErr(result.error); return; }
+      var feat = result.feature;
+      var num = nestNum(feat.properties);
+      var dup = -1;
+      collection.features.forEach(function (f, i) {
+        if (i !== editIndex && nestNum(f.properties) === num && String(f.properties.season || collection.season) === String(feat.properties.season)) {
+          dup = i;
+        }
+      });
+      if (dup >= 0 && editIndex < 0) {
+        if (!confirm("Nest #" + num + " is already on the list for this season. Replace it?")) return;
+        collection.features[dup] = feat;
+      } else if (editIndex >= 0) {
+        collection.features[editIndex] = feat;
+      } else {
+        collection.features.push(feat);
+      }
+      collection.season = feat.properties.season || collection.season;
+      sortFeatures();
+      renderList();
+      resetForm(true);
+    });
+
+    $("btn-cancel").addEventListener("click", function () { resetForm(true); });
+    $("lat").addEventListener("input", checkCoords);
+    $("lng").addEventListener("input", checkCoords);
+    $("lat").addEventListener("change", checkCoords);
+    $("lng").addEventListener("change", checkCoords);
+
+    $("nest-list").addEventListener("click", function (e) {
+      var edit = e.target.closest("[data-edit]");
+      var del = e.target.closest("[data-del]");
+      if (edit) startEdit(Number(edit.getAttribute("data-edit")));
+      if (del) {
+        var i = Number(del.getAttribute("data-del"));
+        var f = collection.features[i];
+        var label = f ? "Nest #" + nestNum(f.properties) : "this nest";
+        if (!confirm("Delete " + label + " from this list? This does not change the live map until you save.")) return;
+        collection.features.splice(i, 1);
+        if (editIndex === i) resetForm(true);
+        else if (editIndex > i) editIndex -= 1;
+        renderList();
+      }
+    });
+
+    $("btn-clear").addEventListener("click", function () {
+      if (!collection.features.length) {
+        alert("There are no nests to clear.");
+        return;
+      }
+      if (!confirm("This will remove all nests for this season from the form (not from the live map until you save). Continue?")) return;
+      collection.features = [];
+      resetForm(true);
+      renderList();
+    });
+
+    $("btn-download").addEventListener("click", function () {
+      var blob = new Blob([toPrettyJson()], { type: "application/geo+json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "turtle_nests.geojson";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    });
+
+    $("btn-copy").addEventListener("click", function () {
+      var text = toPrettyJson();
+      $("json-box").value = text;
+      function ok() {
+        var el = $("copy-ok");
+        el.classList.add("show");
+        setTimeout(function () { el.classList.remove("show"); }, 4000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok).catch(function () {
+          $("json-box").select();
+          try { document.execCommand("copy"); ok(); } catch (err) { alert("Select the text in the box and copy it."); }
+        });
+      } else {
+        $("json-box").select();
+        try { document.execCommand("copy"); ok(); } catch (err) { alert("Select the text in the box and copy it."); }
+      }
+    });
+
+    $("btn-github").setAttribute("href", GITHUB_EDIT);
+
+    setupMap();
+    loadData();
+  })();
+  </script>
+</body>
+</html>
