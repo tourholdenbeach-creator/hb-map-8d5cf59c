@@ -16,6 +16,8 @@
 <style>
   body.page main{max-width:960px;padding-top:28px}
   .events-nav a{display:inline-flex!important}
+  .sponsor-banner[hidden],.calendar-tools[hidden],#calendar-live[hidden],
+  #calendar-placeholder[hidden],#copy-box[hidden],#form-status[hidden],#cal-subscribe[hidden]{display:none!important}
   @media(max-width:560px){
     .events-nav .cta{display:none!important}
     .top .wrap{gap:10px}
@@ -82,7 +84,8 @@
   .action-picks label{display:flex;align-items:flex-start;gap:10px;margin:0;font-weight:700;background:var(--sand-l);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
   .action-picks label:has(input:checked),.action-picks label.on{border-color:var(--teal);background:#eef8f8}
   .action-picks input{width:auto;margin:4px 0 0}
-  .action-picks small{display:block;font-weight:600;color:var(--muted)}
+  .action-picks label>span{flex:1;min-width:0}
+  .action-picks small{display:block;font-weight:600;color:var(--muted);margin-top:2px}
   .form-status{background:#fff3d6;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;font-size:.95rem;margin:0 0 14px}
   .form-status.ok{background:#eef8f8;border-color:var(--teal)}
   .copy-box{background:var(--sand-l);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0 0}
@@ -178,9 +181,9 @@
       <fieldset style="border:0;margin:0;padding:0">
         <legend style="font-weight:800;font-size:.9rem;color:var(--navy);margin:0 0 8px">Action</legend>
         <div class="action-picks">
-          <label class="on"><input type="radio" name="action" id="ev-action-add" value="Add new event / special" checked> Add new event / special<small>A new listing for the calendar</small></label>
-          <label><input type="radio" name="action" id="ev-action-update" value="Update existing"> Update existing<small>Change the date, time, or details</small></label>
-          <label><input type="radio" name="action" id="ev-action-delete" value="Delete / cancel"> Delete / cancel<small>Take an event or special off the calendar</small></label>
+          <label class="on"><input type="radio" name="action" id="ev-action-add" value="Add new event / special" checked> <span>Add new event / special<small>A new listing for the calendar</small></span></label>
+          <label><input type="radio" name="action" id="ev-action-update" value="Update existing"> <span>Update existing<small>Change the date, time, or details</small></span></label>
+          <label><input type="radio" name="action" id="ev-action-delete" value="Delete / cancel"> <span>Delete / cancel<small>Take an event or special off the calendar</small></span></label>
         </div>
       </fieldset>
       <input type="hidden" id="ev-action" name="action_label" value="Add new event / special">
