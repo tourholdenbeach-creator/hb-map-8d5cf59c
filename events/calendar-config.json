@@ -1,0 +1,15 @@
+{
+  "calendarId": "",
+  "timezone": "America/New_York",
+  "calendarTitle": "Holden Beach Events & Specials",
+  "submitEmail": "",
+  "submitFormUrl": "",
+  "banner": {
+    "enabled": true,
+    "image": "",
+    "headline": "Feature your Holden Beach business here",
+    "subtext": "A simple, tasteful banner on this calendar reaches visitors as they plan their day in town.",
+    "linkUrl": "../advertise/",
+    "ctaLabel": "Get on the map"
+  }
+}
