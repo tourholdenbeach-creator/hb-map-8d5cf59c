@@ -136,6 +136,11 @@
       border-radius: 999px; padding: 2px 8px; margin-left: 4px;
     }
     .load-state { font-size: .88rem; color: var(--muted); margin: 12px 0 0; }
+    #pin-gate { margin-top: 16px; }
+    #volunteer-pin {
+      max-width: 200px; letter-spacing: 0.45em; font-size: 1.35rem;
+      text-align: center; font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
@@ -143,11 +148,27 @@
     <div class="wrap">
       <p class="kicker">The Holden Beach Family Map — A Map for Every Generation</p>
       <h1>Sea Turtle Nests — Map Input Tool</h1>
-      <p class="lead">Add this season’s nests to the public map. Tap the map or type a latitude and longitude. When you’re done, download the file and paste it on GitHub — no special software needed.</p>
+      <p class="lead" id="hero-lead">This page is for nest-entry volunteers only.</p>
     </div>
   </header>
 
-  <p class="links"><a href="../?layers=turtles">Open the Sea Turtle Nests map</a> · <a href="../">Full map</a></p>
+  <section id="pin-gate" class="wrap" aria-labelledby="pin-heading">
+    <div class="card">
+      <h2 id="pin-heading">Volunteer access</h2>
+      <p>Enter the volunteer PIN to add nests to the public map. The PIN is remembered on this device after you enter it.</p>
+      <form id="pin-form" autocomplete="off">
+        <label for="volunteer-pin">PIN</label>
+        <input id="volunteer-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" required>
+        <div id="pin-err" class="err" role="alert"></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="btn-pin">Continue</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div id="tool-body" hidden>
+  <p class="links"><a href="../visit/">Home</a> · <a href="../?layers=turtles">Open the Sea Turtle Nests map</a> · <a href="../">Full map</a></p>
 
   <main class="wrap">
     <section class="card" aria-labelledby="preview-heading">
@@ -241,6 +262,7 @@
       <p class="hint" style="margin-top:12px">Copy JSON above → Click Open file on GitHub → Paste, replace, and click Commit changes. The live map updates in about 1–2 minutes.</p>
     </section>
   </main>
+  </div>
 
   <script src="../vendor/leaflet/leaflet.js"></script>
   <script>
@@ -249,6 +271,11 @@
 
     var DATA_URL = "../data/turtle_nests.geojson";
     var GITHUB_EDIT = "https://github.com/tourholdenbeach-creator/hb-map-8d5cf59c/edit/main/data/turtle_nests.geojson";
+    var PIN_SALT = "hb-family-map-volunteer-v1";
+    var PIN_SHA256 = "9e8c498266eb9da98df2360b2454bcffd87a30c82972eba24a39198ad823954f";
+    var PIN_STORAGE_KEY = "hb-volunteer-pin";
+    var UNLOCKED_LEAD = "Add this season’s nests to the public map. Tap the map or type a latitude and longitude. When you’re done, download the file and paste it on GitHub — no special software needed.";
+    var toolStarted = false;
     var BRIDGE = [33.91600, -78.26800];
     var HOLDEN = { south: 33.88, north: 33.96, west: -78.40, east: -78.20 };
     var BRUNSWICK = { south: 33.78, north: 34.40, west: -78.70, east: -77.80 };
@@ -705,8 +732,89 @@
 
     $("btn-github").setAttribute("href", GITHUB_EDIT);
 
-    setupMap();
-    loadData();
+    function sha256Hex(str) {
+      if (!window.crypto || !crypto.subtle || !window.TextEncoder) {
+        return Promise.reject(new Error("secure-crypto"));
+      }
+      var data = new TextEncoder().encode(str);
+      return crypto.subtle.digest("SHA-256", data).then(function (buf) {
+        return Array.from(new Uint8Array(buf)).map(function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+      });
+    }
+
+    function hashesEqual(a, b) {
+      if (!a || !b || a.length !== b.length) return false;
+      var diff = 0;
+      for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+      return diff === 0;
+    }
+
+    function pinDigest(pin) {
+      return sha256Hex(PIN_SALT + ":" + String(pin || "").trim());
+    }
+
+    function startTool() {
+      if (toolStarted) return;
+      toolStarted = true;
+      var gate = $("pin-gate");
+      var body = $("tool-body");
+      if (gate) gate.hidden = true;
+      if (body) body.hidden = false;
+      var lead = $("hero-lead");
+      if (lead) lead.textContent = UNLOCKED_LEAD;
+      setupMap();
+      loadData();
+    }
+
+    function showPinError(msg) {
+      var el = $("pin-err");
+      if (!el) return;
+      if (!msg) { el.textContent = ""; el.classList.remove("show"); return; }
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function rememberUnlock(digest) {
+      try { localStorage.setItem(PIN_STORAGE_KEY, digest); } catch (e) { /* private mode */ }
+    }
+
+    function savedUnlock() {
+      try { return localStorage.getItem(PIN_STORAGE_KEY) || ""; } catch (e) { return ""; }
+    }
+
+    var pinForm = $("pin-form");
+    if (pinForm) {
+      pinForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pin = ($("volunteer-pin") && $("volunteer-pin").value || "").trim();
+        if (!/^\d{4}$/.test(pin)) {
+          showPinError("Enter the 4-digit volunteer PIN.");
+          return;
+        }
+        pinDigest(pin).then(function (digest) {
+          if (!hashesEqual(digest, PIN_SHA256)) {
+            showPinError("That PIN is not correct.");
+            return;
+          }
+          showPinError("");
+          rememberUnlock(digest);
+          startTool();
+        }).catch(function () {
+          showPinError("This browser can’t verify the PIN. Please try again in a current browser over https.");
+        });
+      });
+    }
+
+    if (savedUnlock() && hashesEqual(savedUnlock(), PIN_SHA256)) {
+      startTool();
+    }
+
+    var pinInput = $("volunteer-pin");
+    if (pinInput && !toolStarted) {
+      setTimeout(function () { try { pinInput.focus(); } catch (e) {} }, 50);
+    }
   })();
   </script>
 </body>

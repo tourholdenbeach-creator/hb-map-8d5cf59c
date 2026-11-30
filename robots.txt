@@ -1,0 +1,7 @@
+# Nest entry is a private volunteer tool, not a public page.
+# GitHub project Pages serve this file at /hb-map-8d5cf59c/robots.txt;
+# crawlers normally fetch /robots.txt at the host root, so the noindex
+# meta on the page is the more reliable signal.
+User-agent: *
+Disallow: /hb-map-8d5cf59c/turtle-nests/
+Disallow: /turtle-nests/

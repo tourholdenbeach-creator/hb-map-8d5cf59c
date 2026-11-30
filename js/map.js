@@ -917,7 +917,9 @@
       + '<div class="popup-dirs">'
       + '<a class="dir-btn walk" href="' + walk + '" target="_blank" rel="noopener noreferrer">Walking directions</a>'
       + '<a class="dir-btn bike" href="' + bike + '" target="_blank" rel="noopener noreferrer">Biking directions</a>'
-      + "</div></div>";
+      + "</div>"
+      + (isVolunteerMode() ? '<p class="popup-volunteer"><a href="turtle-nests/">Add a nest</a></p>' : "")
+      + "</div>";
   }
 
   function addTurtles(fc) {
@@ -1295,6 +1297,7 @@
     if ($("ly-turtles")) {
       $("ly-turtles").addEventListener("change", maybeEmptyTurtleToast);
     }
+    applyVolunteerUi();
     state.map.on("zoomend", applyOverlayVisibility);
   }
 
@@ -1375,6 +1378,34 @@
     try {
       return (new URLSearchParams(location.search).get(name) || "").trim();
     } catch (e) { return ""; }
+  }
+
+  var VOLUNTEER_KEY = "hb-volunteer";
+
+  /* ?volunteer=1 remembers volunteer mode on this device and reveals
+     a tucked-away "Add a nest" link. ?volunteer=0 clears it. */
+  function isVolunteerMode() {
+    var q = "";
+    try { q = (queryParam("volunteer") || "").toLowerCase(); } catch (e) { q = ""; }
+    try {
+      if (q === "1" || q === "true" || q === "yes") {
+        localStorage.setItem(VOLUNTEER_KEY, "1");
+        return true;
+      }
+      if (q === "0" || q === "false" || q === "off") {
+        localStorage.removeItem(VOLUNTEER_KEY);
+        return false;
+      }
+      return localStorage.getItem(VOLUNTEER_KEY) === "1";
+    } catch (e) {
+      return q === "1" || q === "true" || q === "yes";
+    }
+  }
+
+  function applyVolunteerUi() {
+    var el = $("volunteer-nest-entry");
+    if (!el) return;
+    el.hidden = !isVolunteerMode();
   }
 
   /* ?biz=<id> opens that listing's pin popup (used by sample tracked QR codes
