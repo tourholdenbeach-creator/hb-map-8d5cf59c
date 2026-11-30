@@ -2,10 +2,24 @@
 (function () {
   "use strict";
 
-  var CACHE_KEY = "hb-brief-cache-v1";
+  var CACHE_KEY = "hb-brief-cache-v2";
   var CACHE_MS = 30 * 60 * 1000;
-  var STATION_ID = "8659414";
-  var STATION_NAME = "Varnamtown, Lockwoods Folly River";
+  var STATIONS = [
+    {
+      key: "west",
+      id: "8659665",
+      name: "Bowen Point, Shallotte Inlet",
+      end: "West End",
+      place: "Shallotte Inlet"
+    },
+    {
+      key: "east",
+      id: "8659414",
+      name: "Varnamtown, Lockwoods Folly River",
+      end: "East End",
+      place: "Lockwoods Folly"
+    }
+  ];
   var LAT = 33.914;
   var LON = -78.27;
   var NWS_POINTS = "https://api.weather.gov/points/" + LAT + "," + LON;
@@ -70,13 +84,47 @@
     return h + ":" + String(m).padStart(2, "0") + " " + ap;
   }
 
-  function tideUrl(begin, hours) {
+  function tideUrl(begin, hours, stationId) {
     return "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter" +
       "?product=predictions&application=HoldenBeachMap" +
       "&begin_date=" + begin.replace(/-/g, "") +
       "&range=" + hours +
-      "&datum=MLLW&station=" + STATION_ID +
+      "&datum=MLLW&station=" + encodeURIComponent(stationId) +
       "&time_zone=lst_ldt&units=english&interval=hilo&format=json";
+  }
+
+  function stationMeta(key) {
+    for (var i = 0; i < STATIONS.length; i++) {
+      if (STATIONS[i].key === key) return STATIONS[i];
+    }
+    return null;
+  }
+
+  function applyStationResult(part, cachedStation, meta) {
+    if (part && part.ok && part.value && part.value.predictions) {
+      return { id: meta.id, name: meta.name, predictions: part.value.predictions };
+    }
+    if (cachedStation && cachedStation.predictions) {
+      return {
+        id: cachedStation.id || meta.id,
+        name: cachedStation.name || meta.name,
+        predictions: cachedStation.predictions,
+        stale: true
+      };
+    }
+    return { id: meta.id, name: meta.name, predictions: null, error: true };
+  }
+
+  /* Prefer west-end / Shallotte Inlet (beachfront) timing; fall back to the east end. */
+  function pickPrimary(data) {
+    var stations = (data && data.stations) || {};
+    if (stations.west && stations.west.predictions) {
+      return { key: "west", station: stations.west, tides: stations.west.predictions };
+    }
+    if (stations.east && stations.east.predictions) {
+      return { key: "east", station: stations.east, tides: stations.east.predictions };
+    }
+    return null;
   }
 
   function getCache() {
@@ -265,46 +313,57 @@
       return Promise.resolve(cached);
     }
     var today = nyDateStr(new Date());
-    var tidesP = fetchJson(tideUrl(today, 60));
+    var westMeta = stationMeta("west");
+    var eastMeta = stationMeta("east");
+    var westP = fetchJson(tideUrl(today, 60, westMeta.id));
+    var eastP = fetchJson(tideUrl(today, 60, eastMeta.id));
     var wxP = fetchJson(NWS_FORECAST);
     var uvP = fetchJson(UV_URL);
     var ripP = loadRip();
-    return Promise.all([settledValue(tidesP), settledValue(wxP), settledValue(uvP), settledValue(ripP)])
-      .then(function (parts) {
+    return Promise.all([
+      settledValue(westP), settledValue(eastP),
+      settledValue(wxP), settledValue(uvP), settledValue(ripP)
+    ]).then(function (parts) {
         var data = { ts: Date.now(), ok: false };
-        if (parts[0].ok && parts[0].value && parts[0].value.predictions) {
-          data.tides = parts[0].value.predictions;
-          data.stationName = STATION_NAME;
-          data.stationId = STATION_ID;
-        } else if (cached && cached.tides) {
-          data.tides = cached.tides;
-          data.stationName = cached.stationName;
-          data.stationId = cached.stationId;
+        var cachedStations = (cached && cached.stations) || {};
+        data.stations = {
+          west: applyStationResult(parts[0], cachedStations.west, westMeta),
+          east: applyStationResult(parts[1], cachedStations.east, eastMeta)
+        };
+        if ((data.stations.west && data.stations.west.stale) ||
+            (data.stations.east && data.stations.east.stale)) {
           data.stale = true;
+        }
+        var primary = pickPrimary(data);
+        if (primary) {
+          data.tides = primary.tides;
+          data.stationName = primary.station.name;
+          data.stationId = primary.station.id;
+          data.primaryKey = primary.key;
         } else {
           data.tideError = true;
         }
-        if (parts[1].ok && parts[1].value && parts[1].value.properties) {
-          data.forecast = pickForecast(parts[1].value.properties.periods || []);
+        if (parts[2].ok && parts[2].value && parts[2].value.properties) {
+          data.forecast = pickForecast(parts[2].value.properties.periods || []);
         } else if (cached && cached.forecast) {
           data.forecast = cached.forecast;
           data.stale = true;
         } else {
           data.forecastError = true;
         }
-        if (parts[2].ok && parts[2].value && parts[2].value.daily) {
-          var days = parts[2].value.daily.time || [];
-          var uvs = parts[2].value.daily.uv_index_max || [];
+        if (parts[3].ok && parts[3].value && parts[3].value.daily) {
+          var days = parts[3].value.daily.time || [];
+          var uvs = parts[3].value.daily.uv_index_max || [];
           var i = days.indexOf(today);
           data.uv = uvLabel(i >= 0 ? uvs[i] : uvs[0]);
         } else if (cached && cached.uv) {
           data.uv = cached.uv;
         }
-        if (parts[3].ok) data.rip = parts[3].value;
+        if (parts[4].ok) data.rip = parts[4].value;
         else data.rip = { unparsed: true };
         data.ok = !!(data.tides || data.forecast);
         if (data.ok) setCache(data);
-        else if (cached && (cached.tides || cached.forecast)) {
+        else if (cached && (cached.tides || cached.forecast || cached.stations)) {
           cached.stale = true;
           return cached;
         }
@@ -323,14 +382,11 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function renderTides(data, today, tomorrow) {
-    if (data.tideError && !data.tides) {
-      return '<p class="brief-error">Tide times could not be loaded right now.</p>';
-    }
+  function tideDayTables(predictions, today, tomorrow) {
     var groups = {};
     groups[today] = [];
     groups[tomorrow] = [];
-    (data.tides || []).forEach(function (p) {
+    (predictions || []).forEach(function (p) {
       var d = parseTideDate(p.t);
       if (groups[d]) groups[d].push(p);
     });
@@ -344,9 +400,35 @@
     return '<div class="brief-split">' +
       '<div><h4>Today</h4><table class="brief-table">' + rows(groups[today]) + "</table></div>" +
       '<div><h4>Tomorrow</h4><table class="brief-table">' + rows(groups[tomorrow]) + "</table></div>" +
+      "</div>";
+  }
+
+  function renderStationCard(meta, rec, today, tomorrow) {
+    var body;
+    if (!rec || rec.error || !rec.predictions) {
+      body = '<p class="brief-error">Tide times could not be loaded right now.</p>';
+    } else {
+      body = tideDayTables(rec.predictions, today, tomorrow);
+    }
+    return '<article class="brief-tide-station">' +
+      '<div class="brief-tide-end">' + escapeHtml(meta.end) + "</div>" +
+      '<h4 class="brief-tide-place">' + escapeHtml(meta.place) + "</h4>" +
+      body +
+      "</article>";
+  }
+
+  function renderTides(data, today, tomorrow) {
+    var stations = data.stations || {};
+    var hasAny = (stations.west && stations.west.predictions) ||
+      (stations.east && stations.east.predictions);
+    if (data.tideError && !hasAny) {
+      return '<p class="brief-error">Tide times could not be loaded right now.</p>';
+    }
+    return '<div class="brief-tides">' +
+      renderStationCard(stationMeta("west"), stations.west, today, tomorrow) +
+      renderStationCard(stationMeta("east"), stations.east, today, tomorrow) +
       "</div>" +
-      '<p class="brief-meta">Station: ' + escapeHtml(data.stationName || STATION_NAME) +
-      " (NOAA). Heights are in feet, MLLW.</p>";
+      '<p class="brief-meta">Heights are in feet, MLLW, from NOAA. East end / Lockwoods Folly River typically runs about 40–55 minutes later than the west end.</p>';
   }
 
   function renderWeather(data) {
@@ -383,12 +465,17 @@
   }
 
   function renderFishing(data, today, tomorrow) {
-    if (!data.tides) {
+    var primary = pickPrimary(data);
+    if (!primary) {
       return '<p class="brief-error">Fishing windows need tide times.</p>';
     }
-    var wins = fishingWindows(data.tides, today, tomorrow);
+    var wins = fishingWindows(primary.tides, today, tomorrow);
     var todayWins = wins.filter(function (w) { return w.date === today; });
-    var html = '<p class="brief-meta">Best times are about 1 hour around each tide change, based on tide changes — not a bite guarantee.</p>';
+    var basis = primary.key === "west"
+      ? "Times are for the west end (Shallotte Inlet). East end / Lockwoods Folly River typically runs about 40–55 minutes later."
+      : "West-end tides could not be loaded, so these times are for the east end (Lockwoods Folly River).";
+    var html = '<p class="brief-meta">Best times are about 1 hour around each tide change — not a bite guarantee. ' +
+      escapeHtml(basis) + "</p>";
     if (!todayWins.length) {
       html += "<p>No tide changes listed for today.</p>";
     } else {
@@ -438,13 +525,20 @@
     var parts = [];
     var today = nyDateStr(new Date());
     var now = nyNowMinutes();
-    var tides = (data.tides || []).filter(function (p) { return parseTideDate(p.t) === today; });
+    var primary = pickPrimary(data);
+    var tides = ((primary && primary.tides) || data.tides || []).filter(function (p) {
+      return parseTideDate(p.t) === today;
+    });
     var next = null;
     for (var i = 0; i < tides.length; i++) {
       if (parseTideMinutes(tides[i].t) >= now) { next = tides[i]; break; }
     }
     if (!next && tides.length) next = tides[tides.length - 1];
-    if (next) parts.push((next.type === "H" ? "High" : "Low") + " " + formatClock(next.t));
+    if (next) {
+      var endBit = primary && primary.key === "east" ? " east" : " west";
+      if (!primary) endBit = "";
+      parts.push((next.type === "H" ? "High" : "Low") + " " + formatClock(next.t) + endBit);
+    }
     var day = data.forecast && data.forecast.day;
     if (day && day.temperature != null) {
       parts.push(String(day.temperature) + "°" + (day.temperatureUnit || "F"));

@@ -71,10 +71,14 @@ Business contacts, paid listings and "Claim your listing" (added 21 Nov 2026)
 Today's Beach Brief, street names and add-to-home-screen (22 Nov 2026)
 ------------------
 - Today's Beach Brief (button under the search): today's and tomorrow's tides
-  from NOAA station 8659414 (Varnamtown, Lockwoods Folly River), NWS forecast,
-  UV when available, a rough beach-day rating, fishing windows based on tide
-  changes, and rip-current links (NWS Wilmington beach forecast). Cached in
-  the browser for about 30 minutes.
+  from both NOAA stations that bracket Holden Beach — west end / Shallotte
+  Inlet (8659665, Bowen Point) and east end / Lockwoods Folly (8659414,
+  Varnamtown). The Tides section shows both. The next-tide strip and fishing
+  windows use the west-end (Shallotte Inlet) times, and note that the east
+  end / river typically runs about 40–55 minutes later. Also includes the
+  NWS forecast, UV when available, a rough beach-day rating, and rip-current
+  links (NWS Wilmington beach forecast). Cached in the browser for about
+  30 minutes.
 - Street-name labels on the illustrated map are scaled down at zooms 15–17
   so they stay readable without dominating the Bridge Area view.
 - The site is an installable web app (Add to Home Screen). Android shows an
