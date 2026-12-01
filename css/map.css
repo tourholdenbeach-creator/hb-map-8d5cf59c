@@ -1007,6 +1007,105 @@ button, input { font: inherit; }
 }
 .popup-patrol span { color: #f2e09c; }
 
+/* Compact sea turtle nest popup — logo header, tight body, Walk/Bike row */
+.leaflet-popup.turtle-nest-popup,
+.leaflet-popup.turtle-nest-popup .leaflet-popup-content-wrapper,
+.leaflet-popup.turtle-nest-popup .leaflet-popup-content {
+  touch-action: none;
+}
+.leaflet-popup.turtle-nest-popup .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 0;
+}
+.leaflet-popup.turtle-nest-popup .leaflet-popup-content {
+  margin: 0;
+  min-width: 196px;
+  max-width: min(72vw, 250px);
+  width: auto;
+}
+@media (max-width: 520px) {
+  .leaflet-popup.turtle-nest-popup .leaflet-popup-content {
+    min-width: 196px;
+    max-width: min(78vw, 242px);
+  }
+}
+.leaflet-container .turtle-nest-popup a.leaflet-popup-close-button {
+  color: #f2e09c;
+  top: 3px;
+  right: 2px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  font-size: 18px;
+  line-height: 24px;
+}
+.leaflet-container .turtle-nest-popup a.leaflet-popup-close-button:hover,
+.leaflet-container .turtle-nest-popup a.leaflet-popup-close-button:focus {
+  color: #fffbf4;
+}
+
+.turtle-popup { margin: 0; }
+.turtle-popup .popup-patrol {
+  gap: 7px;
+  margin: 0;
+  padding: 6px 30px 6px 8px;
+  border-radius: 0;
+  font-size: 0.66rem;
+  line-height: 1.15;
+}
+.turtle-popup .popup-patrol img {
+  height: 28px;
+  width: auto;
+}
+.turtle-popup .popup-patrol span {
+  color: #f2e09c;
+  max-width: 9.4em;
+}
+.turtle-popup-body { padding: 7px 10px 4px; }
+.turtle-popup h2 {
+  margin: 0 0 2px;
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+.turtle-popup .popup-status {
+  margin: 0 0 3px;
+  font-size: 0.64rem;
+  padding: 1px 7px;
+}
+.turtle-popup .popup-meta {
+  margin: 0 0 2px;
+  font-size: 0.74rem;
+  line-height: 1.25;
+}
+.turtle-popup .popup-notes {
+  margin: 0 0 3px;
+  font-size: 0.74rem;
+  line-height: 1.25;
+}
+.turtle-popup .popup-protect {
+  margin: 3px 0 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 0.68rem;
+  line-height: 1.25;
+}
+.turtle-popup .popup-volunteer { margin: 3px 0 0; font-size: 0.72rem; }
+.turtle-popup .popup-dirs {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  padding: 6px 8px 8px;
+}
+.turtle-popup .dir-btn {
+  flex: 1;
+  border-radius: 999px;
+  padding: 7px 8px;
+  font-size: 0.78rem;
+  line-height: 1.1;
+}
+
 /* Beach Safety Station markers */
 .hb-safety {
   width: 28px;

@@ -938,7 +938,7 @@
 
   function turtlePatrolHtml() {
     return '<a class="popup-patrol" href="https://www.hbturtlewatch.org/" target="_blank" rel="noopener noreferrer">'
-      + '<img src="assets/hbtwp-logo.png" width="206" height="56" alt="">'
+      + '<img src="assets/hbtwp-logo.png" width="103" height="28" alt="">'
       + "<span>Holden Beach Turtle Patrol</span></a>";
   }
 
@@ -999,27 +999,44 @@
     var laid = formatNestDate(p.laid);
     var hatch = formatNestDate(estHatchDate(p));
     var notes = p.notes || "";
-    if (notes.length > 280) notes = notes.slice(0, 277) + "…";
+    if (notes.length > 120) notes = notes.slice(0, 117) + "…";
     var walk = mapsDirUrl(ll.lat, ll.lng, "walking");
     var bike = mapsDirUrl(ll.lat, ll.lng, "bicycling");
+    var bits = [];
+    if (p.season) bits.push(String(p.season));
+    if (laid) bits.push("Laid " + laid);
+    if (hatch) bits.push("Hatch " + hatch);
+    if (p.species) bits.push(p.species);
+    var meta = bits.length
+      ? '<p class="popup-meta">' + escapeHtml(bits.join(" · ")) + "</p>"
+      : "";
     return '<div class="popup turtle-popup">'
-      + '<div class="popup-kicker">Sea Turtle Nest</div>'
+      + turtlePatrolHtml()
+      + '<div class="turtle-popup-body">'
       + "<h2>" + escapeHtml(title) + "</h2>"
-      + (p.season ? '<p class="popup-meta"><strong>Season:</strong> ' + escapeHtml(p.season) + "</p>" : "")
-      + (laid ? '<p class="popup-meta"><strong>Laid Date:</strong> ' + escapeHtml(laid) + "</p>" : "")
-      + (hatch ? '<p class="popup-meta"><strong>Est. Hatch Date:</strong> ' + escapeHtml(hatch) + "</p>" : "")
       + (p.status ? '<div class="popup-status">' + escapeHtml(p.status) + "</div>" : "")
-      + (p.species ? '<p class="popup-meta"><strong>Species:</strong> ' + escapeHtml(p.species) + "</p>" : "")
+      + meta
       + sponsorLineHtml(p)
       + (notes ? '<p class="popup-notes">' + escapeHtml(notes) + "</p>" : "")
-      + '<p class="popup-protect">Please keep lights off at night and stay clear of marked nest areas.</p>'
-      + '<div class="popup-dirs">'
-      + '<a class="dir-btn walk" href="' + walk + '" target="_blank" rel="noopener noreferrer">Walking directions</a>'
-      + '<a class="dir-btn bike" href="' + bike + '" target="_blank" rel="noopener noreferrer">Biking directions</a>'
-      + "</div>"
-      + turtlePatrolHtml()
+      + '<p class="popup-protect">Keep lights off at night. Stay clear of the nest.</p>'
       + (isVolunteerMode() ? '<p class="popup-volunteer"><a href="turtle-nests/">Add a nest</a></p>' : "")
-      + "</div>";
+      + "</div>"
+      + '<div class="popup-dirs">'
+      + '<a class="dir-btn walk" href="' + walk + '" target="_blank" rel="noopener noreferrer">Walk to</a>'
+      + '<a class="dir-btn bike" href="' + bike + '" target="_blank" rel="noopener noreferrer">Bike to</a>'
+      + "</div></div>";
+  }
+
+  function turtlePopupOpts() {
+    var mobile = typeof window !== "undefined" && window.innerWidth <= 520;
+    return {
+      maxWidth: mobile ? 242 : 260,
+      minWidth: 196,
+      keepInView: false,
+      className: "turtle-nest-popup",
+      autoPanPaddingTopLeft: L.point(10, 120),
+      autoPanPaddingBottomRight: L.point(10, 24)
+    };
   }
 
   function addTurtles(fc) {
@@ -1044,7 +1061,7 @@
         keyboard: true,
         riseOnHover: true
       });
-      m.bindPopup(function () { return turtlePopupHtml(p, ll); }, { maxWidth: 340 });
+      m.bindPopup(function () { return turtlePopupHtml(p, ll); }, turtlePopupOpts());
       m.addTo(group);
       addSearchable("turtle", "Sea Turtle Nest", f, m, ll, { bindPopup: false });
       n += 1;
@@ -1827,6 +1844,52 @@
     if (state.map) state.map.invalidateSize();
   }
 
+  /* Leaflet popups call disableClickPropagation / disableScrollPropagation,
+     which swallow mousedown, touchstart, and wheel so a drag or pinch that
+     starts on the open popup never reaches the map. Unwrap those handlers
+     and only stop single-finger taps on links, buttons, and scrollable
+     content. keepInView stays off so a user pan is not pulled back. */
+  function allowMapGesturesThroughPopup(popup) {
+    var container = popup && popup._container;
+    var content = popup && popup._contentNode;
+    if (!container || container._hbGestures) return;
+    container._hbGestures = true;
+    if (popup.options) popup.options.keepInView = false;
+
+    L.DomEvent.off(container, "mousedown touchstart dblclick contextmenu", L.DomEvent.stopPropagation);
+    if (content) L.DomEvent.off(content, "wheel", L.DomEvent.stopPropagation);
+
+    function isInteractive(el) {
+      if (el && el.nodeType !== 1) el = el.parentElement;
+      return !!(el && el.closest && el.closest("a, button, input, textarea, select, label, .leaflet-popup-close-button"));
+    }
+
+    function isScrollable(el) {
+      while (el && el !== container) {
+        if (el.classList && (el.classList.contains("leaflet-popup-scrolled") || el.classList.contains("popup-biz"))) {
+          return true;
+        }
+        if (el.nodeType === 1 && el.scrollHeight > el.clientHeight + 2) {
+          var oy = window.getComputedStyle(el).overflowY;
+          if (oy === "auto" || oy === "scroll") return true;
+        }
+        el = el.parentElement;
+      }
+      return false;
+    }
+
+    function onPointerDown(e) {
+      var touches = e.touches ? e.touches.length : 0;
+      if (touches >= 2) return;
+      if (isInteractive(e.target) || isScrollable(e.target)) {
+        L.DomEvent.stopPropagation(e);
+      }
+    }
+
+    L.DomEvent.on(container, "mousedown", onPointerDown);
+    L.DomEvent.on(container, "touchstart", onPointerDown);
+  }
+
   /* Keep popups clear of the top bar (including the view chip) and the
      phone dock — padding is measured at bind time, before that chip appears. */
   function keepPopupClear(popup) {
@@ -2189,6 +2252,7 @@
     function zoomClass() { map.getContainer().classList.toggle("z-low", map.getZoom() < 14); }
     map.on("zoomend", zoomClass); zoomClass();
     map.on("popupopen", function (e) {
+      allowMapGesturesThroughPopup(e.popup);
       setTimeout(function () { keepPopupClear(e.popup); }, 320);
     });
     var saved = null;
