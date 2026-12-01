@@ -651,15 +651,15 @@
       ' · <button type="button" class="rental-text-btn" id="rental-clear">Clear</button></p>' +
       hereNote +
       renderGroup("Closest beach accesses", lastRows.access) +
-      (lastRows.safety && lastRows.safety.length
-        ? renderSafetyStation(lastRows.safety)
-        : "") +
       renderGroup("Closest parking & ADA parking", lastRows.parking) +
       renderEssentials(lastRows.essentials) +
       renderGroup("Closest restrooms", lastRows.restroom) +
       renderGroup("Closest services &amp; businesses", lastRows.business) +
       renderGroup("Nearby places &amp; activities", lastRows.place) +
-      renderGroup("Nearby sea turtle nests", lastRows.turtle, turtleEmpty);
+      renderGroup("Nearby sea turtle nests", lastRows.turtle, turtleEmpty) +
+      (lastRows.safety && lastRows.safety.length
+        ? renderSafetyStation(lastRows.safety)
+        : "");
   }
 
   function applyRental(hit, typedAddress) {
