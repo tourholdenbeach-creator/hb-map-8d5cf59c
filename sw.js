@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261130l";
+var CACHE_VERSION = "20261130m";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 var TILES = "hb-tiles-" + CACHE_VERSION;
 
@@ -76,15 +76,21 @@ self.addEventListener("fetch", function (event) {
   if (/\.workers\.dev(?:[:/?#]|$)/.test(url) || /\/api\/seashells/.test(url)) return;
   if (!isSameOrigin(url)) return;
 
-  if (req.mode === "navigate" || (req.headers.get("accept") || "").indexOf("text/html") >= 0) {
+  var path = new URL(url, self.location.href).pathname;
+  var isHtml = req.mode === "navigate" || (req.headers.get("accept") || "").indexOf("text/html") >= 0;
+  var isScriptOrStyle = /\.(?:js|css)(?:\?|$)/.test(path);
+  /* Network-first for HTML/JS/CSS so phones pick up map updates on the next visit,
+     not a visit later after a stale cache-first shell. Offline still falls back to cache. */
+  if (isHtml || isScriptOrStyle) {
     event.respondWith(
       fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(SHELL).then(function (c) { c.put(req, copy); });
+        if (res && res.ok) {
+          caches.open(SHELL).then(function (c) { c.put(req, res.clone()); });
+        }
         return res;
       }).catch(function () {
         return caches.match(req).then(function (cached) {
-          return cached || caches.match("./index.html");
+          return cached || (isHtml ? caches.match("./index.html") : undefined);
         });
       })
     );

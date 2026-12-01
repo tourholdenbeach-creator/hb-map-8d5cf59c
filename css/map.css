@@ -736,16 +736,19 @@ button, input { font: inherit; }
   content: ""; flex: 1; height: 1px; background: rgba(8,21,40,0.14);
 }
 .rental-locate {
-  appearance: none; width: 100%; border: 2px solid var(--navy); border-radius: 12px;
-  background: #fff; color: var(--navy); cursor: pointer;
-  font-weight: 800; font-size: 0.9rem; min-height: 48px; padding: 0 12px;
+  appearance: none; width: 100%; border: 0; border-radius: 14px;
+  background: var(--cream); color: var(--navy); cursor: pointer;
+  font-weight: 800; font-size: 0.9rem; line-height: 1;
+  min-height: 48px; padding: 0 14px;
   font-family: inherit; margin: 0 0 8px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: var(--shadow);
+  touch-action: manipulation;
 }
-.rental-locate svg { flex: none; }
-.rental-locate:disabled { opacity: 0.6; cursor: wait; }
-.rental-locate:active { opacity: 0.9; }
-.rental-locate:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--gold); }
+.rental-locate svg { flex: none; color: var(--coral); }
+.rental-locate:disabled { opacity: 0.7; cursor: wait; }
+.rental-locate:active { transform: scale(0.97); }
+.rental-locate:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--gold), var(--shadow); }
 .rental-status { margin: 0 0 8px; font-size: 0.82rem; color: var(--muted); line-height: 1.35; }
 .rental-status.is-error { color: var(--coral); }
 .rental-here { margin: 4px 0 10px; font-size: 0.84rem; line-height: 1.4; color: var(--navy); }

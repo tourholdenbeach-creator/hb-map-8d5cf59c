@@ -335,7 +335,9 @@
       positionPanel();
       updateChip();
       var input = $("rental-address");
-      if (input && !rental) setTimeout(function () { input.focus(); }, 50);
+      /* Skip autofocus on phones — the keyboard covers What’s Near Me Now. */
+      var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      if (input && !rental && finePointer) setTimeout(function () { input.focus(); }, 50);
     } else {
       panel.hidden = true;
       btn.classList.remove("open");
@@ -647,10 +649,20 @@
     });
   }
 
+  var LOCATE_LABEL = "What’s Near Me Now";
+  var GPS_ERROR = "Couldn't get your location — check location permissions or enter an address instead.";
+  var GPS_DENIED = "Location permission is turned off. Allow location for this site, or enter an address instead.";
+  var locateInFlight = false;
+  var pendingGps = null;
+  var eventsBound = false;
+
   function setLocateBusy(busy) {
     var btn = $("rental-locate");
     if (!btn) return;
     btn.disabled = !!busy;
+    btn.setAttribute("aria-busy", busy ? "true" : "false");
+    var label = btn.querySelector("span");
+    if (label) label.textContent = busy ? "Finding your location…" : LOCATE_LABEL;
   }
 
   function centerOnRental(lat, lng) {
@@ -669,6 +681,12 @@
       source: "gps",
       accuracy: typeof accuracy === "number" && isFinite(accuracy) ? accuracy : null
     });
+    if (!api || !api.map) {
+      pendingGps = { lat: lat, lng: lng, accuracy: accuracy };
+      setStatus("Found you — loading the map…");
+      return;
+    }
+    pendingGps = null;
     placeMarker(L.latLng(lat, lng), label);
     centerOnRental(lat, lng);
     setStatus("");
@@ -678,35 +696,83 @@
     updateChip();
   }
 
-  var GPS_ERROR = "Couldn't get your location — check location permissions or enter an address instead.";
+  function posFromGeolocation(pos) {
+    if (!pos || !pos.coords) return null;
+    return {
+      lat: Math.round(pos.coords.latitude * 1e6) / 1e6,
+      lng: Math.round(pos.coords.longitude * 1e6) / 1e6,
+      accuracy: pos.coords.accuracy
+    };
+  }
 
-  function useMyLocation() {
+  function geoErrorMessage(err) {
+    var code = err && err.code;
+    if (code === 1) return GPS_DENIED;
+    if (code === 3) return "Location is taking too long. Check that Location is on, or enter an address instead.";
+    if (code === 2) return "Your location is currently unavailable. Check that Location is on, or enter an address instead.";
+    return GPS_ERROR;
+  }
+
+  function requestPosition(highAccuracy, timeout, maximumAge) {
+    return new Promise(function (resolve, reject) {
+      if (!navigator.geolocation) {
+        reject({ code: 0, message: "unsupported" });
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        resolve,
+        reject,
+        { enableHighAccuracy: !!highAccuracy, timeout: timeout, maximumAge: maximumAge }
+      );
+    });
+  }
+
+  function useMyLocation(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (locateInFlight) return;
     if (!navigator.geolocation) {
       setStatus(GPS_ERROR, true);
       return;
     }
+    locateInFlight = true;
     setStatus("Finding your location…");
     setLocateBusy(true);
-    navigator.geolocation.getCurrentPosition(
-      function (pos) {
-        setLocateBusy(false);
-        if (!pos || !pos.coords) {
-          setStatus(GPS_ERROR, true);
-          return;
-        }
-        var lat = Math.round(pos.coords.latitude * 1e6) / 1e6;
-        var lng = Math.round(pos.coords.longitude * 1e6) / 1e6;
-        applyGpsLocation(lat, lng, pos.coords.accuracy);
-      },
-      function () {
-        setLocateBusy(false);
+
+    function finishOk(pos) {
+      locateInFlight = false;
+      setLocateBusy(false);
+      var coords = posFromGeolocation(pos);
+      if (!coords) {
         setStatus(GPS_ERROR, true);
-      },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
-    );
+        return;
+      }
+      applyGpsLocation(coords.lat, coords.lng, coords.accuracy);
+    }
+
+    function finishErr(err) {
+      locateInFlight = false;
+      setLocateBusy(false);
+      setStatus(geoErrorMessage(err), true);
+    }
+
+    /* High-accuracy first; on timeout/unavailable (typical indoors on Android),
+       automatically retry with a quicker network/Wi-Fi fix. Don't retry a denial. */
+    requestPosition(true, 8000, 30000).then(finishOk).catch(function (err) {
+      if (err && err.code === 1) {
+        finishErr(err);
+        return;
+      }
+      setStatus("Still trying… using a quicker location fix.");
+      requestPosition(false, 10000, 60000).then(finishOk).catch(finishErr);
+    });
   }
 
   function setupEvents() {
+    if (eventsBound) return;
+    eventsBound = true;
     var form = $("rental-form");
     if (form) {
       form.addEventListener("submit", function (e) {
@@ -781,11 +847,15 @@
   function setup(mapApi) {
     api = mapApi;
     setupEvents();
-    rental = loadSaved();
-    if (rental) {
+    if (!rental) rental = loadSaved();
+    if (pendingGps) {
+      var queued = pendingGps;
+      pendingGps = null;
+      applyGpsLocation(queued.lat, queued.lng, queued.accuracy);
+    } else if (rental) {
       placeMarker(L.latLng(rental.lat, rental.lng), rental.address || rental.label);
       var input = $("rental-address");
-      if (input) input.value = rental.address || rental.label || "";
+      if (input && rental.source !== "gps") input.value = rental.address || rental.label || "";
     }
 
     var house = queryParam("house");
@@ -809,4 +879,8 @@
     open: function () { setOpen(true); if (rental) renderResults(); },
     close: function () { setOpen(false); }
   };
+
+  function bootEvents() { setupEvents(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootEvents);
+  else bootEvents();
 })();
