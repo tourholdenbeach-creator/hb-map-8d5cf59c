@@ -46,17 +46,27 @@
    },
    "properties": {
     "id": "town_hall",
-    "name": "Town of Holden Beach Town Hall",
+    "name": "Town of Holden Beach Town Hall & Police Station",
     "map_label": "Town Hall",
     "category": "civic",
     "icon": "town_hall",
     "address": "110 Rothschild St",
-    "source": "Brunswick County address point 110 ROTHSCHILD ST; OSM way/221137588 (amenity=townhall, addr 110 Rothschild Street; centroid -78.27006, 33.914627); hbtownhall.com",
+    "notes": "The Holden Beach Police Department (Police Station) is located at Town Hall.",
+    "aka": [
+     "Holden Beach Police Department",
+     "Police Station",
+     "Holden Beach PD",
+     "HBPD",
+     "police",
+     "police department"
+    ],
+    "source": "Brunswick County address point 110 ROTHSCHILD ST; OSM way/221137588 (amenity=townhall, addr 110 Rothschild Street; centroid -78.27006, 33.914627); hbtownhall.com; OSM node/367910110 (Holden Beach Police Department) is at Town Hall",
     "precision": "county_address_point",
     "sources": [
      "Brunswick County address point 110 ROTHSCHILD ST",
      "OSM way/221137588 (amenity=townhall, addr 110 Rothschild Street; centroid -78.27006, 33.914627)",
-     "hbtownhall.com"
+     "hbtownhall.com",
+     "OSM node/367910110 Holden Beach Police Department, at Town Hall"
     ],
     "views": "all",
     "layer": "landmarks"
@@ -307,8 +317,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -78.270471,
-     33.915504
+     -78.270180,
+     33.915860
     ]
    },
    "properties": {
@@ -318,8 +328,9 @@
     "category": "civic",
     "icon": "kayak",
     "address": "Bridgeview Park, 125 Davis St (ICW)",
-    "source": "OSM node/8143292116 (leisure=slipway) at the Bridgeview Park waterfront; StarNews 2017: town's first kayak launch (roller launch) at Bridgeview Park, attached to the public dock; Hobbs Realty: public kayak launch at the Bridgeview Park transient dock, 125 Davis St",
-    "precision": "osm_node",
+    "notes": "The kayak launch is at the transient boat dock, not the playground.",
+    "source": "StarNews 2017: town's first kayak launch (roller launch) at Bridgeview Park, attached to the public dock; Hobbs Realty: public kayak launch at the Bridgeview Park transient dock, 125 Davis St; placed at the west end of the transient dock, slightly offset from the Public Boat Dock pin so both are tappable",
+    "precision": "imagery_measured",
     "sources": [
      "OSM node/8143292116 (leisure=slipway) at the Bridgeview Park waterfront",
      "StarNews 2017: town's first kayak launch (roller launch) at Bridgeview Park, attached to the public dock",
