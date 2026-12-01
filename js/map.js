@@ -239,7 +239,8 @@
       && !isLayerChecked("ly-accesses")
       && !isLayerChecked("ly-restrooms")
       && !isLayerChecked("ly-ada-parking")
-      && !isLayerChecked("ly-turtles");
+      && !isLayerChecked("ly-turtles")
+      && !isLayerChecked("ly-safety");
   }
 
   /* HC count badges when ADA Parking is the sole overlay (or ?layers=ada). */
@@ -251,7 +252,8 @@
       && !isLayerChecked("ly-accesses")
       && !isLayerChecked("ly-restrooms")
       && !isLayerChecked("ly-parking")
-      && !isLayerChecked("ly-turtles");
+      && !isLayerChecked("ly-turtles")
+      && !isLayerChecked("ly-safety");
   }
 
   function officialHcCount(p) {
@@ -330,7 +332,8 @@
       restroom: "Public restroom",
       porta_john: "Porta-john",
       parking: "Town parking zone",
-      turtle: "Sea Turtle Nest"
+      turtle: "Sea Turtle Nest",
+      safety: "Beach Safety Station"
     }[kind] || kind;
   }
 
@@ -395,7 +398,7 @@
       p.location, p.zone, p.kind, p.spaces_label, p.vehicle_label, p.side, p.town_list_number,
       p.nest, p.season, p.status, p.laid, p.hatch_est, p.sponsor, p.sponsor_url,
       p.location_description, p.status_note, p.website_list_name,
-      p.town_list_location, p.town_mymaps_description, item.kind, item.layerName
+      p.town_list_location, p.town_mymaps_description, p.station_id, item.kind, item.layerName
     ];
     var pw = officialPwLabel(p);
     if (pw) bits.push(pw, pw.replace("PW", "PW "), pw.replace("PW", "public walkway "));
@@ -1033,6 +1036,94 @@
     }
   }
 
+  function safetyStationId(p) {
+    if (!p) return "";
+    return String(p.station_id || p.id || "").trim();
+  }
+
+  function safetyIcon(id) {
+    var badge = id
+      ? '<span class="hb-safety-badge">' + escapeHtml(String(id)) + "</span>"
+      : "";
+    var svg = '<svg viewBox="0 0 32 40" width="28" height="36" aria-hidden="true">'
+      + '<path d="M16 1c7.7 0 14 6.2 14 14 0 10.5-14 24-14 24S2 25.5 2 15C2 7.2 8.3 1 16 1z" fill="#d4452a" stroke="#fffbf4" stroke-width="1.6"/>'
+      + '<rect x="13.1" y="8" width="5.8" height="16.2" rx="2.8" fill="#f4b942" stroke="#081528" stroke-width="0.7"/>'
+      + "</svg>";
+    return L.divIcon({
+      className: "hb-divicon",
+      html: '<div class="hb-safety">' + svg + badge + "</div>",
+      iconSize: [28, 36],
+      iconAnchor: [14, 34],
+      popupAnchor: [0, -30]
+    });
+  }
+
+  function safetyPopupHtml(p, ll) {
+    var id = safetyStationId(p);
+    var title = id || p.name || "Beach Safety Station";
+    var addr = p.address || "";
+    var status = p.status || "";
+    var notes = p.notes || "";
+    if (notes.length > 280) notes = notes.slice(0, 277) + "…";
+    var walk = mapsDirUrl(ll.lat, ll.lng, "walking");
+    var bike = mapsDirUrl(ll.lat, ll.lng, "bicycling");
+    return '<div class="popup safety-popup">'
+      + '<div class="popup-kicker">Beach Safety Station</div>'
+      + "<h2>" + escapeHtml(title) + "</h2>"
+      + (addr ? '<p class="popup-addr">' + escapeHtml(addr) + "</p>" : "")
+      + (status ? '<div class="popup-status">' + escapeHtml(status) + "</div>" : "")
+      + (notes ? '<p class="popup-notes">' + escapeHtml(notes) + "</p>" : "")
+      + '<p class="popup-911">THROW, DON’T GO — Call 911 and give this Station ID' + (id ? " (" + escapeHtml(id) + ")" : "") + ".</p>"
+      + '<div class="popup-vfd"><p>Tri-Beach Volunteer Fire Department</p>'
+      + '<a href="https://www.tribeachfire.com/safety-stations" target="_blank" rel="noopener noreferrer">About Beach Safety Stations</a></div>'
+      + '<div class="popup-dirs">'
+      + '<a class="dir-btn walk" href="' + walk + '" target="_blank" rel="noopener noreferrer">Walking directions</a>'
+      + '<a class="dir-btn bike" href="' + bike + '" target="_blank" rel="noopener noreferrer">Biking directions</a>'
+      + "</div>"
+      + (isVolunteerMode() ? '<p class="popup-volunteer"><a href="safety-stations/">Log a safety station</a></p>' : "")
+      + "</div>";
+  }
+
+  function addSafetyStations(fc) {
+    var group = L.layerGroup();
+    var n = 0;
+    var features = (fc && fc.features) || [];
+    features.forEach(function (f) {
+      var g = f && f.geometry;
+      if (!g || g.type !== "Point" || !g.coordinates || g.coordinates.length < 2) return;
+      var p = f.properties || {};
+      var ll = L.latLng(g.coordinates[1], g.coordinates[0]);
+      var id = safetyStationId(p);
+      var name = id ? "Beach Safety Station " + id : (p.name || "Beach Safety Station");
+      if (!p.name) p.name = name;
+      var m = L.marker(ll, {
+        icon: safetyIcon(id),
+        title: name + (p.status ? " — " + p.status : ""),
+        zIndexOffset: 290,
+        keyboard: true,
+        riseOnHover: true
+      });
+      m.bindPopup(function () { return safetyPopupHtml(p, ll); }, { maxWidth: 340 });
+      m.addTo(group);
+      addSearchable("safety", "Beach Safety Station", f, m, ll, { bindPopup: false });
+      n += 1;
+    });
+    state.layers.safety = group;
+    state.safetyCount = n;
+    return n;
+  }
+
+  function applySafetyLayerRow() {
+    var row = $("ly-safety-row");
+    var cb = $("ly-safety");
+    if (!row || !cb) return;
+    var has = state.safetyCount > 0;
+    var volunteer = isVolunteerMode();
+    row.hidden = !(has || volunteer);
+    if (!state.layerPreset) cb.checked = !!has;
+    else if (!has && volunteer) cb.checked = false;
+  }
+
   /* ----------------------------- navigate to a pin / place ----------------------------- */
   function isSupplyLatLng(ll) {
     return ILL_SUPPLY.pad(0.25).contains(ll);
@@ -1257,10 +1348,10 @@
       var layerId = {
         park: "parks", trail: "parks", landmark: "landmarks",
         access: "accesses", restroom: "restrooms", porta_john: "restrooms", business: "business",
-        parking: "parking", turtle: "turtles"
+        parking: "parking", turtle: "turtles", safety: "safety"
       }[item.kind];
       if (layerId) {
-        var cb = { parks: "ly-parks", landmarks: "ly-landmarks", accesses: "ly-accesses", restrooms: "ly-restrooms", business: "ly-business", parking: "ly-parking", turtles: "ly-turtles" }[layerId];
+        var cb = { parks: "ly-parks", landmarks: "ly-landmarks", accesses: "ly-accesses", restrooms: "ly-restrooms", business: "ly-business", parking: "ly-parking", turtles: "ly-turtles", safety: "ly-safety" }[layerId];
         if (cb) $(cb).checked = true;
       }
       goTo(item.latlng, item.kind === "business" ? 17 : 16, item.layer, true);
@@ -1361,6 +1452,7 @@
     vis(state.layers.parking, "ly-parking", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     vis(state.layers.adaParking, "ly-ada-parking", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     vis(state.layers.turtles, "ly-turtles", null);
+    vis(state.layers.safety, "ly-safety", null);
     applyMarkerModes();
   }
 
@@ -1377,8 +1469,8 @@
     $("ly-streets").addEventListener("change", applyBase);
     $("bm-illustrated").addEventListener("change", applyBase);
     $("bm-plain").addEventListener("change", applyBase);
-    ["ly-business", "ly-parking", "ly-ada-parking", "ly-parks", "ly-landmarks", "ly-accesses", "ly-restrooms", "ly-turtles"].forEach(function (id) {
-      $(id).addEventListener("change", applyOverlayVisibility);
+    ["ly-business", "ly-parking", "ly-ada-parking", "ly-parks", "ly-landmarks", "ly-accesses", "ly-restrooms", "ly-turtles", "ly-safety"].forEach(function (id) {
+      if ($(id)) $(id).addEventListener("change", applyOverlayVisibility);
     });
     if ($("ly-turtles")) {
       $("ly-turtles").addEventListener("change", maybeEmptyTurtleToast);
@@ -1565,28 +1657,28 @@
   var LAYER_PRESETS = {
     directory: {
       label: "Local Business Directory",
-      layers: { business: true, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false },
+      layers: { business: true, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, safety: false },
       cats: DIR_CATS,
       view: "bridge",
       brief: false
     },
     beach: {
       label: "Beach Information",
-      layers: { business: false, parks: false, landmarks: false, accesses: true, restrooms: true, parking: true, ada: false, turtles: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: true, restrooms: true, parking: true, ada: false, turtles: false, safety: true },
       cats: null,
       view: "bridge",
       brief: true
     },
     todo: {
       label: "Things to Do",
-      layers: { business: false, parks: true, landmarks: true, accesses: false, restrooms: false, parking: false, ada: false, turtles: false },
+      layers: { business: false, parks: true, landmarks: true, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, safety: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     parking: {
       label: "Parking zones",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: true, ada: false, turtles: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: true, ada: false, turtles: false, safety: false },
       cats: null,
       view: "bridge",
       brief: false,
@@ -1594,14 +1686,21 @@
     },
     ada: {
       label: "ADA Parking",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: true, turtles: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: true, turtles: false, safety: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     turtles: {
       label: "Sea Turtle Nests",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: true },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: true, safety: false },
+      cats: null,
+      view: "bridge",
+      brief: false
+    },
+    safety: {
+      label: "Beach Safety Stations",
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, safety: true },
       cats: null,
       view: "bridge",
       brief: false
@@ -1616,6 +1715,7 @@
     if (raw === "parking" || raw === "parking-zones") return "parking";
     if (raw === "ada" || raw === "ada-parking" || raw === "accessible") return "ada";
     if (raw === "turtles" || raw === "turtle" || raw === "turtle-nests" || raw === "sea-turtles" || raw === "nests") return "turtles";
+    if (raw === "safety" || raw === "safety-stations" || raw === "beach-safety" || raw === "stations") return "safety";
     return "";
   }
 
@@ -1696,7 +1796,7 @@
     var layers = preset.layers;
     [["ly-business", layers.business], ["ly-parks", layers.parks], ["ly-landmarks", layers.landmarks],
      ["ly-accesses", layers.accesses], ["ly-restrooms", layers.restrooms], ["ly-parking", layers.parking],
-     ["ly-ada-parking", layers.ada], ["ly-turtles", layers.turtles]].forEach(function (pair) {
+     ["ly-ada-parking", layers.ada], ["ly-turtles", layers.turtles], ["ly-safety", layers.safety]].forEach(function (pair) {
       if ($(pair[0])) $(pair[0]).checked = !!pair[1];
     });
     applyBusinessFilter(preset.cats);
@@ -1788,6 +1888,9 @@
       loadJSON("data/parking.geojson"),
       loadJSON("data/turtle_nests.geojson").catch(function () {
         return { type: "FeatureCollection", season: 2027, features: [] };
+      }),
+      loadJSON("data/safety_stations.geojson").catch(function () {
+        return { type: "FeatureCollection", features: [] };
       })
     ]).then(function (all) {
       var parks = addParks(all[0]);
@@ -1798,12 +1901,14 @@
       var parking = addParking(all[5]);
       var adaParking = addAdaParking(all[5]);
       var turtles = addTurtles(all[6]);
+      var safety = addSafetyStations(all[7]);
       setupDirectory(all[4]);
       setupSearch();
       setupLocate();
       setupLayerPanel();
       positionZoom();
       state.map.invalidateSize();
+      applySafetyLayerRow();
       applyLayerPreset();
       applyInitialView();
       applyOverlayVisibility();
@@ -1820,6 +1925,7 @@
         parking: parking,
         adaParking: adaParking,
         turtles: turtles,
+        safetyStations: safety,
         searchable: state.features.length
       };
       window.HB_COUNTS = counts;

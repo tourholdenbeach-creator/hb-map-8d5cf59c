@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081528">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="googlebot" content="noindex, nofollow">
+  <title>Field GPS Entry — The Holden Beach Family Map</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+  <style>
+    :root {
+      --navy: #081528;
+      --navy-mid: #102a4a;
+      --cream: #fffbf4;
+      --sand: #f2e4c6;
+      --gold: #d6b03e;
+      --gold-hi: #f2e09c;
+      --teal: #0a7080;
+      --teal-dk: #064e5c;
+      --coral: #d65440;
+      --muted: #4c5a6a;
+      --shadow: 0 8px 24px rgba(8,21,40,.15);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: var(--sand);
+      color: var(--navy);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body { padding-bottom: calc(28px + var(--safe-bottom)); }
+    header.hero {
+      background: linear-gradient(180deg, #081528 0%, #0d3a48 100%);
+      color: var(--cream);
+      padding: calc(22px + var(--safe-top)) 18px 22px;
+    }
+    header.hero .wrap { max-width: 720px; margin: 0 auto; }
+    .kicker {
+      font-size: .72rem; font-weight: 800; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--gold-hi); margin: 0 0 6px;
+    }
+    h1 { font-size: 1.55rem; line-height: 1.2; margin: 0 0 8px; }
+    .lead { margin: 0; line-height: 1.5; color: #f2e4c6; font-size: 1rem; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 0 18px; }
+    .card {
+      background: var(--cream);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+      margin: 16px 0;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    .card p { margin: 0 0 12px; line-height: 1.5; }
+    .hint { font-size: .88rem; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+    label { display: block; font-weight: 700; font-size: .9rem; margin: 12px 0 6px; }
+    input, select, textarea {
+      width: 100%; border: 1px solid #e2d6bd; border-radius: 12px;
+      padding: 0 12px; font-size: 16px; background: #fff; color: var(--navy);
+      font-family: inherit;
+    }
+    input, select { height: 46px; }
+    textarea { padding: 10px 12px; min-height: 72px; resize: vertical; line-height: 1.4; }
+    input:focus, select:focus, textarea:focus {
+      outline: none; box-shadow: 0 0 0 3px var(--gold); border-color: var(--gold);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .row.stack-sm { grid-template-columns: 1fr; } }
+    #preview-map {
+      height: 320px; width: 100%; border-radius: 14px; overflow: hidden;
+      border: 2px solid #e2d6bd; background: #081528; margin: 8px 0 6px;
+    }
+    .map-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+    .chip-btn {
+      appearance: none; border: 0; background: #fff; color: var(--navy);
+      border-radius: 999px; padding: 7px 12px; font-weight: 700; font-size: .82rem;
+      box-shadow: inset 0 0 0 1.5px #e2d6bd; cursor: pointer;
+    }
+    .chip-btn[aria-pressed="true"], .chip-btn.active {
+      background: var(--navy); color: var(--cream); box-shadow: none;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; }
+    .tab-btn { flex: 1; min-width: 140px; height: 46px; border-radius: 12px; font-size: .95rem; }
+    .warn, .ok, .err, .info {
+      display: none; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px;
+      font-size: .9rem; line-height: 1.4;
+    }
+    .warn { background: #fff3d6; color: #5a3d00; }
+    .err { background: #fde8e4; color: #7a1f14; }
+    .ok { background: #e7f4f2; color: var(--teal-dk); }
+    .info { background: #e8eef6; color: var(--navy-mid); }
+    .warn.show, .err.show, .ok.show, .info.show { display: block; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn {
+      appearance: none; border: 0; display: inline-flex; align-items: center;
+      justify-content: center; text-align: center; text-decoration: none;
+      border-radius: 12px; padding: 13px 16px; font-weight: 800; font-size: 1rem;
+      cursor: pointer; font-family: inherit; color: var(--navy); background: var(--sand);
+    }
+    .btn.primary { background: var(--navy); color: var(--cream); }
+    .btn.teal { background: var(--teal); color: var(--cream); }
+    .btn.gps {
+      width: 100%; min-height: 56px; font-size: 1.08rem; gap: 8px;
+      background: #c23b22; color: #fffbf4; margin: 8px 0 4px;
+    }
+    .btn.danger { background: transparent; color: var(--coral); box-shadow: inset 0 0 0 2px var(--coral); }
+    .btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--navy); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .item-list { list-style: none; margin: 0; padding: 0; }
+    .item-list li {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 12px 0; border-top: 1px solid #e2d6bd;
+    }
+    .item-list li:first-child { border-top: 0; }
+    .item-list .meta { font-size: .88rem; color: var(--muted); line-height: 1.4; }
+    .item-list h3 { margin: 0 0 2px; font-size: 1rem; }
+    .item-list .row-btns { display: flex; gap: 6px; flex: none; }
+    .mini {
+      appearance: none; border: 0; background: var(--sand); color: var(--navy);
+      border-radius: 9px; padding: 8px 10px; font-weight: 800; font-size: .8rem;
+      cursor: pointer; font-family: inherit;
+    }
+    .mini.delete { background: #fde8e4; color: #7a1f14; }
+    .empty { color: var(--muted); margin: 0; }
+    .save-steps { margin: 0; padding-left: 1.2em; line-height: 1.5; }
+    .save-steps li { margin: 0 0 6px; }
+    #json-box, #mb-json-box, #csv-box, #mb-csv-box {
+      width: 100%; min-height: 120px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; line-height: 1.4; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid #e2d6bd; background: #fff; color: var(--navy); resize: vertical;
+    }
+    .links { margin: 8px auto 0; max-width: 720px; padding: 0 18px; }
+    .links a { color: var(--teal-dk); font-weight: 700; }
+    .status-pill {
+      display: inline-block; background: #e7f4f2; color: var(--teal-dk);
+      font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      border-radius: 999px; padding: 2px 8px; margin-left: 4px;
+    }
+    .status-pill.off { background: #f2e4c6; color: var(--navy); }
+    .status-pill.repair { background: #fde8e4; color: #7a1f14; }
+    .load-state { font-size: .88rem; color: var(--muted); margin: 12px 0 0; }
+    #pin-gate { margin-top: 16px; }
+    #volunteer-pin {
+      max-width: 200px; letter-spacing: 0.45em; font-size: 1.35rem;
+      text-align: center; font-variant-numeric: tabular-nums;
+    }
+    .gps-acc { font-size: .9rem; font-weight: 700; margin: 4px 0 0; color: var(--teal-dk); }
+    .gps-acc.loose { color: #5a3d00; }
+    .mb-card {
+      border: 1px solid #e2d6bd; border-radius: 14px; padding: 14px 14px 16px; margin: 0 0 12px; background: #fff;
+    }
+    .mb-card h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .mb-card .coords { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; }
+    .mb-card .approx { color: #5a3d00; font-size: .85rem; margin: 0 0 8px; }
+    .mb-card .fixed { color: var(--teal-dk); font-size: .85rem; margin: 0 0 8px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="kicker">The Holden Beach Family Map — A Map for Every Generation</p>
+      <h1>Field GPS Entry</h1>
+      <p class="lead" id="hero-lead">This page is for volunteers only. Use it to log Beach Safety Stations and to capture exact GPS for the three Holden Golden Memory Mailboxes.</p>
+    </div>
+  </header>
+
+  <section id="pin-gate" class="wrap" aria-labelledby="pin-heading">
+    <div class="card">
+      <h2 id="pin-heading">Volunteer access</h2>
+      <p>Enter the volunteer PIN to use the field GPS tools. The PIN is remembered on this device after you enter it, and also unlocks the other volunteer tools on this phone.</p>
+      <form id="pin-form" autocomplete="off">
+        <label for="volunteer-pin">PIN</label>
+        <input id="volunteer-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" required>
+        <div id="pin-err" class="err" role="alert"></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="btn-pin">Continue</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div id="tool-body" hidden>
+  <p class="links"><a href="../visit/">Home</a> · <a href="../?layers=safety">Open the Beach Safety Stations map</a> · <a href="../turtle-nests/">Volunteer Nest Entry</a> · <a href="../">Full map</a></p>
+
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Field tools">
+      <button type="button" class="chip-btn tab-btn active" id="tab-stations" role="tab" aria-selected="true" aria-controls="panel-stations">Safety Stations</button>
+      <button type="button" class="chip-btn tab-btn" id="tab-mailboxes" role="tab" aria-selected="false" aria-controls="panel-mailboxes">Memory Mailboxes GPS</button>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="card" aria-labelledby="preview-heading">
+      <h2 id="preview-heading">Find the exact spot</h2>
+      <p class="hint" id="map-hint">Stand at the post and tap Use My Current GPS. You can also tap the map or type latitude and longitude. A local draft is saved on this phone if the signal drops.</p>
+      <div class="map-tools">
+        <button type="button" class="chip-btn active" id="bm-sat" aria-pressed="true">Satellite</button>
+        <button type="button" class="chip-btn" id="bm-street" aria-pressed="false">Street</button>
+      </div>
+      <div id="preview-map" role="application" aria-label="Preview map for placing a GPS pin"></div>
+      <button type="button" class="btn gps" id="btn-gps">Use My Current GPS</button>
+      <p class="gps-acc" id="gps-acc" hidden></p>
+      <p class="load-state" id="load-state">Loading published stations…</p>
+      <div class="info" id="draft-banner" role="status"></div>
+    </section>
+
+    <div id="panel-stations">
+    <section class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading">Beach Safety Station</h2>
+      <form id="station-form" novalidate>
+        <label for="station-id">Station ID</label>
+        <input id="station-id" name="station_id" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="477W (nearest house # + E/W)" required>
+
+        <label for="address">Nearest Address <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
+        <input id="address" name="address" type="text" autocomplete="street-address" placeholder="near 477 Ocean Blvd West">
+
+        <div class="row stack-sm">
+          <div>
+            <label for="lat">Latitude</label>
+            <input id="lat" name="lat" type="text" inputmode="decimal" autocomplete="off" placeholder="33.91400">
+          </div>
+          <div>
+            <label for="lng">Longitude</label>
+            <input id="lng" name="lng" type="text" inputmode="decimal" autocomplete="off" placeholder="-78.27300">
+          </div>
+        </div>
+
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="Active / Rescue Tube Present" selected>Active / Rescue Tube Present</option>
+          <option value="Off-Season / Post Only">Off-Season / Post Only</option>
+          <option value="Needs Repair">Needs Repair</option>
+        </select>
+
+        <label for="notes">Notes <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
+        <textarea id="notes" name="notes" maxlength="500" placeholder="Short field note only — no need to be fancy."></textarea>
+
+        <div class="err" id="form-err" role="alert"></div>
+        <div class="warn" id="form-warn"></div>
+        <div class="actions">
+          <button type="submit" class="btn primary" id="btn-add">Add station</button>
+          <button type="button" class="btn ghost" id="btn-cancel" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="list-heading">
+      <h2 id="list-heading">Stations on this phone</h2>
+      <p class="hint" id="list-count">No stations in the local draft yet.</p>
+      <ul class="item-list" id="station-list"></ul>
+      <p class="empty" id="station-empty">Nothing logged yet. Stand at a post, tap Use My Current GPS, enter the Station ID, and add it.</p>
+    </section>
+
+    <section class="card" aria-labelledby="export-heading">
+      <h2 id="export-heading">Save to the live map</h2>
+      <p class="hint">The pins stay on this phone until you replace the file on GitHub. Nothing goes live automatically.</p>
+      <label for="json-box">safety_stations.geojson</label>
+      <textarea id="json-box" readonly spellcheck="false"></textarea>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btn-download">Download safety_stations.geojson</button>
+        <button type="button" class="btn teal" id="btn-copy">Copy JSON</button>
+        <button type="button" class="btn ghost" id="btn-csv">Download CSV</button>
+        <button type="button" class="btn ghost" id="btn-copy-csv">Copy CSV</button>
+      </div>
+      <p class="ok" id="copy-ok">Copied. You can paste it on GitHub in the next step.</p>
+      <div class="actions">
+        <a class="btn ghost" id="btn-github" href="https://github.com/tourholdenbeach-creator/hb-map-8d5cf59c/edit/main/data/safety_stations.geojson" target="_blank" rel="noopener noreferrer">Open file on GitHub</a>
+        <button type="button" class="btn danger" id="btn-reset-draft">Reset to published file</button>
+      </div>
+      <ol class="save-steps">
+        <li>Copy JSON above, or download the file.</li>
+        <li>Click Open file on GitHub.</li>
+        <li>Paste, replace, and click Commit changes. The live map updates in about 1–2 minutes.</li>
+      </ol>
+    </section>
+    </div>
+
+    <div id="panel-mailboxes" hidden>
+    <section class="card" aria-labelledby="mb-heading">
+      <h2 id="mb-heading">Memory Mailboxes GPS</h2>
+      <p class="hint">The three Holden Golden Memory Mailboxes are already on the public map with approximate pins. Stand at each mailbox, tap Use My Current GPS, and export the exact coordinates so we can update the map later. This does not change the public map by itself.</p>
+      <div id="mailbox-cards"></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btn-mb-download">Download mailbox GPS CSV</button>
+        <button type="button" class="btn teal" id="btn-mb-copy">Copy CSV</button>
+        <button type="button" class="btn ghost" id="btn-mb-json">Copy JSON</button>
+      </div>
+      <p class="ok" id="mb-copy-ok">Copied mailbox GPS.</p>
+      <label for="mb-csv-box">Mailbox GPS CSV</label>
+      <textarea id="mb-csv-box" readonly spellcheck="false"></textarea>
+    </section>
+    </div>
+  </main>
+  </div>
+
+  <script src="../vendor/leaflet/leaflet.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var DATA_URL = "../data/safety_stations.geojson";
+    var LANDMARKS_URL = "../data/landmarks.geojson";
+    var GITHUB_EDIT = "https://github.com/tourholdenbeach-creator/hb-map-8d5cf59c/edit/main/data/safety_stations.geojson";
+    var PIN_SALT = "hb-family-map-volunteer-v1";
+    var PIN_SHA256 = "9e8c498266eb9da98df2360b2454bcffd87a30c82972eba24a39198ad823954f";
+    var PIN_STORAGE_KEY = "hb-volunteer-pin";
+    var DRAFT_KEY = "hb-safety-stations-draft-v1";
+    var MAILBOX_DRAFT_KEY = "hb-mailbox-gps-draft-v1";
+    var UNLOCKED_LEAD = "Stand at a Beach Safety Station or a Memory Mailbox, tap Use My Current GPS, and save a local draft on this phone. Download the file and paste it on GitHub when you have a signal — nothing goes live automatically.";
+    var toolStarted = false;
+    var BRIDGE = [33.91600, -78.26800];
+    var HOLDEN = { south: 33.88, north: 33.96, west: -78.40, east: -78.20 };
+    var BRUNSWICK = { south: 33.78, north: 34.40, west: -78.70, east: -77.80 };
+    var MAILBOX_IDS = ["mailbox_sailfish", "mailbox_east_end", "mailbox_west_end"];
+    var STATUSES = [
+      "Active / Rescue Tube Present",
+      "Off-Season / Post Only",
+      "Needs Repair"
+    ];
+
+    var collection = { type: "FeatureCollection", features: [] };
+    var publishedJson = "";
+    var editIndex = -1;
+    var mode = "stations";
+    var activeMailboxId = null;
+    var map, satLayer, streetLayer, pinLayer, draftMarker, accCircle;
+    var lastGps = null;
+    var mailboxes = {};
+    var mailboxDraft = {};
+
+    function $(id) { return document.getElementById(id); }
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function roundCoord(n, digits) {
+      var d = digits == null ? 5 : digits;
+      var f = Math.pow(10, d);
+      return Math.round(Number(n) * f) / f;
+    }
+
+    function parseCoord(el) {
+      var raw = (el.value || "").trim().replace(/,/g, "");
+      if (!raw) return null;
+      var n = Number(raw);
+      return isFinite(n) ? n : null;
+    }
+
+    function inBox(lat, lng, box) {
+      return lat >= box.south && lat <= box.north && lng >= box.west && lng <= box.east;
+    }
+
+    function normalizeStationId(raw) {
+      return String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+    }
+
+    function nowIso() {
+      return new Date().toISOString();
+    }
+
+    function fmtAcc(meters) {
+      if (meters == null || !isFinite(meters)) return "";
+      var ft = meters * 3.28084;
+      var mTxt = meters >= 10 ? String(Math.round(meters)) : String(roundCoord(meters, 1));
+      var ftTxt = ft >= 10 ? String(Math.round(ft)) : String(roundCoord(ft, 1));
+      return ftTxt + " ft (" + mTxt + " m)";
+    }
+
+    function accQuality(meters) {
+      if (meters == null || !isFinite(meters)) return "unknown";
+      if (meters <= 8) return "good";
+      if (meters <= 20) return "ok";
+      return "loose";
+    }
+
+    function coordMessage(lat, lng) {
+      if (!inBox(lat, lng, BRUNSWICK)) {
+        return "This pin looks like it’s outside the Holden Beach / Brunswick County area. Please check the latitude and longitude — longitude for Holden Beach should start with a minus sign (for example -78.2680). You can still add it if you’re sure.";
+      }
+      if (!inBox(lat, lng, HOLDEN)) {
+        return "This pin looks a little off the island, but still in the Brunswick County area. Double-check the numbers if you meant a Holden Beach station.";
+      }
+      return "";
+    }
+
+    function showEl(id, on, text) {
+      var el = $(id);
+      if (!el) return;
+      if (text != null) el.textContent = text;
+      el.classList.toggle("show", !!on);
+      if (el.hidden !== undefined && id !== "gps-acc") { /* keep role alerts visible via class */ }
+    }
+
+    function setErr(msg) { showEl("form-err", !!msg, msg || ""); }
+    function setWarn(msg) { showEl("form-warn", !!msg, msg || ""); }
+
+    function prettyJson(obj) {
+      return JSON.stringify(obj, null, 2) + "\n";
+    }
+
+    function featureStationId(f) {
+      var p = (f && f.properties) || {};
+      return normalizeStationId(p.station_id || p.id || "");
+    }
+
+    function stationIcon(id) {
+      var badge = id
+        ? '<span style="position:absolute;top:-6px;right:-10px;max-width:52px;min-width:18px;height:16px;padding:0 4px;border-radius:999px;background:#fffbf4;color:#7a1f14;border:1.5px solid #c23b22;font-size:9px;font-weight:800;line-height:13px;text-align:center;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(String(id)) + "</span>"
+        : "";
+      var svg = '<svg viewBox="0 0 32 40" width="28" height="36" aria-hidden="true">'
+        + '<path d="M16 1c7.7 0 14 6.2 14 14 0 10.5-14 24-14 24S2 25.5 2 15C2 7.2 8.3 1 16 1z" fill="#d4452a" stroke="#fffbf4" stroke-width="1.6"/>'
+        + '<rect x="13.1" y="8" width="5.8" height="16.2" rx="2.8" fill="#f4b942" stroke="#081528" stroke-width="0.7"/>'
+        + "</svg>";
+      return L.divIcon({
+        className: "",
+        html: '<div style="width:28px;height:36px;position:relative;filter:drop-shadow(0 1px 2px rgba(8,21,40,.45))">' + svg + badge + "</div>",
+        iconSize: [28, 36],
+        iconAnchor: [14, 34],
+        popupAnchor: [0, -30]
+      });
+    }
+
+    function mailboxIcon(fixed) {
+      var fill = fixed ? "#1a8f76" : "#d6b03e";
+      return L.divIcon({
+        className: "",
+        html: '<div style="width:18px;height:18px;border-radius:50%;background:' + fill + ';border:3px solid #fffbf4;box-shadow:0 1px 4px rgba(8,21,40,.4)"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+    }
+
+    function draftIcon() {
+      return L.divIcon({
+        className: "",
+        html: '<div style="width:18px;height:18px;border-radius:50%;background:#d6b03e;border:3px solid #fffbf4;box-shadow:0 1px 4px rgba(8,21,40,.4)"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          saved: nowIso(),
+          collection: collection
+        }));
+      } catch (e) { /* private mode */ }
+      refreshExport();
+      updateDraftBanner();
+    }
+
+    function loadDraft() {
+      try {
+        var raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return null;
+        var obj = JSON.parse(raw);
+        if (!obj || !obj.collection || obj.collection.type !== "FeatureCollection") return null;
+        return obj;
+      } catch (e) { return null; }
+    }
+
+    function clearDraftStorage() {
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
+    }
+
+    function saveMailboxDraft() {
+      try { localStorage.setItem(MAILBOX_DRAFT_KEY, JSON.stringify(mailboxDraft)); } catch (e) { /* private mode */ }
+    }
+
+    function loadMailboxDraft() {
+      try {
+        var raw = localStorage.getItem(MAILBOX_DRAFT_KEY);
+        if (!raw) return {};
+        var obj = JSON.parse(raw);
+        return obj && typeof obj === "object" ? obj : {};
+      } catch (e) { return {}; }
+    }
+
+    function updateDraftBanner() {
+      var banner = $("draft-banner");
+      if (!banner) return;
+      var draft = loadDraft();
+      var published = prettyJson(collection);
+      var localOnly = draft && prettyJson(draft.collection) !== publishedJson;
+      if (mode === "stations" && localOnly) {
+        banner.textContent = "Unsaved draft on this phone — download or copy the GeoJSON and paste it on GitHub when you have a signal.";
+        banner.classList.add("show");
+      } else if (mode === "mailboxes") {
+        var n = Object.keys(mailboxDraft).filter(function (k) { return mailboxDraft[k] && mailboxDraft[k].lat != null; }).length;
+        if (n) {
+          banner.textContent = n + " mailbox" + (n === 1 ? "" : "es") + " captured on this phone. Export the CSV when you’re done — this does not update the public map by itself.";
+          banner.classList.add("show");
+        } else {
+          banner.classList.remove("show");
+        }
+      } else {
+        banner.classList.remove("show");
+      }
+    }
+
+    function moveDraft(lat, lng, accuracy) {
+      if (!map) return;
+      var ll = L.latLng(lat, lng);
+      if (!draftMarker) {
+        draftMarker = L.marker(ll, { icon: draftIcon(), zIndexOffset: 600, draggable: true }).addTo(map);
+        draftMarker.on("dragend", function () {
+          var p = draftMarker.getLatLng();
+          $("lat").value = String(roundCoord(p.lat));
+          $("lng").value = String(roundCoord(p.lng));
+          setWarn(coordMessage(p.lat, p.lng));
+        });
+      } else {
+        draftMarker.setLatLng(ll);
+      }
+      if (accuracy != null && isFinite(accuracy)) {
+        if (!accCircle) {
+          accCircle = L.circle(ll, { radius: accuracy, color: "#1a73e8", weight: 1, fillColor: "#1a73e8", fillOpacity: 0.12, interactive: false }).addTo(map);
+        } else {
+          accCircle.setLatLng(ll).setRadius(accuracy);
+        }
+      }
+      map.setView(ll, Math.max(map.getZoom(), 18));
+    }
+
+    function clearDraftMarker() {
+      if (draftMarker && map) map.removeLayer(draftMarker);
+      draftMarker = null;
+      if (accCircle && map) map.removeLayer(accCircle);
+      accCircle = null;
+    }
+
+    function redrawPins() {
+      if (!pinLayer) return;
+      pinLayer.clearLayers();
+      if (mode === "stations") {
+        (collection.features || []).forEach(function (f, i) {
+          var g = f && f.geometry;
+          if (!g || g.type !== "Point" || !g.coordinates || g.coordinates.length < 2) return;
+          var id = featureStationId(f);
+          var m = L.marker([g.coordinates[1], g.coordinates[0]], {
+            icon: stationIcon(id),
+            title: id || "Beach Safety Station",
+            zIndexOffset: 300
+          });
+          m.on("click", function () { startEdit(i); });
+          m.addTo(pinLayer);
+        });
+      } else {
+        MAILBOX_IDS.forEach(function (id) {
+          var rec = mailboxDraft[id] || mailboxes[id];
+          if (!rec || rec.lat == null || rec.lng == null) return;
+          var fixed = !!(mailboxDraft[id] && mailboxDraft[id].lat != null);
+          var m = L.marker([rec.lat, rec.lng], {
+            icon: mailboxIcon(fixed),
+            title: rec.name || id,
+            zIndexOffset: 300
+          });
+          m.on("click", function () { activeMailboxId = id; highlightMailbox(id); });
+          m.addTo(pinLayer);
+        });
+      }
+    }
+
+    function sortFeatures() {
+      collection.features.sort(function (a, b) {
+        return featureStationId(a).localeCompare(featureStationId(b), undefined, { numeric: true });
+      });
+    }
+
+    function statusPillClass(status) {
+      if (status === "Needs Repair") return " repair";
+      if (status === "Off-Season / Post Only") return " off";
+      return "";
+    }
+
+    function renderList() {
+      var list = $("station-list");
+      var empty = $("station-empty");
+      var count = $("list-count");
+      var feats = collection.features || [];
+      if (count) count.textContent = feats.length
+        ? feats.length + " station" + (feats.length === 1 ? "" : "s") + " in the local draft."
+        : "No stations in the local draft yet.";
+      if (!feats.length) {
+        list.innerHTML = "";
+        if (empty) empty.style.display = "block";
+        refreshExport();
+        redrawPins();
+        return;
+      }
+      if (empty) empty.style.display = "none";
+      list.innerHTML = feats.map(function (f, i) {
+        var p = f.properties || {};
+        var c = (f.geometry && f.geometry.coordinates) || [];
+        var id = featureStationId(f) || "?";
+        var bits = [];
+        if (p.status) bits.push(p.status);
+        if (p.address) bits.push(p.address);
+        if (c.length >= 2) bits.push(roundCoord(c[1]) + ", " + roundCoord(c[0]));
+        if (p.accuracy_m != null) bits.push("± " + fmtAcc(p.accuracy_m));
+        return '<li><div><h3>' + escapeHtml(id)
+          + (p.status ? ' <span class="status-pill' + statusPillClass(p.status) + '">' + escapeHtml(p.status) + "</span>" : "")
+          + '</h3><div class="meta">' + escapeHtml(bits.join(" · ")) + "</div></div>"
+          + '<div class="row-btns">'
+          + '<button type="button" class="mini" data-edit="' + i + '">Edit</button>'
+          + '<button type="button" class="mini delete" data-del="' + i + '">Delete</button>'
+          + "</div></li>";
+      }).join("");
+      refreshExport();
+      redrawPins();
+    }
+
+    function csvEscape(v) {
+      var s = String(v == null ? "" : v);
+      if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function stationsCsv() {
+      var rows = ["station_id,status,address,latitude,longitude,accuracy_m,notes,logged"];
+      (collection.features || []).forEach(function (f) {
+        var p = f.properties || {};
+        var c = (f.geometry && f.geometry.coordinates) || [];
+        rows.push([
+          csvEscape(featureStationId(f)),
+          csvEscape(p.status || ""),
+          csvEscape(p.address || ""),
+          csvEscape(c.length >= 2 ? c[1] : ""),
+          csvEscape(c.length >= 2 ? c[0] : ""),
+          csvEscape(p.accuracy_m != null ? p.accuracy_m : ""),
+          csvEscape(p.notes || ""),
+          csvEscape(p.logged || "")
+        ].join(","));
+      });
+      return rows.join("\n") + "\n";
+    }
+
+    function mailboxCsv() {
+      var rows = ["id,name,latitude,longitude,accuracy_m,captured_at,source"];
+      MAILBOX_IDS.forEach(function (id) {
+        var cap = mailboxDraft[id];
+        var pub = mailboxes[id] || {};
+        var rec = cap || pub;
+        if (!rec) return;
+        rows.push([
+          csvEscape(id),
+          csvEscape(rec.name || pub.name || id),
+          csvEscape(rec.lat != null ? rec.lat : ""),
+          csvEscape(rec.lng != null ? rec.lng : ""),
+          csvEscape(rec.accuracy_m != null ? rec.accuracy_m : ""),
+          csvEscape(rec.captured_at || ""),
+          csvEscape(cap ? "field_gps" : "approximate_map_pin")
+        ].join(","));
+      });
+      return rows.join("\n") + "\n";
+    }
+
+    function mailboxJson() {
+      return prettyJson(MAILBOX_IDS.map(function (id) {
+        var cap = mailboxDraft[id];
+        var pub = mailboxes[id] || {};
+        var rec = cap || pub || {};
+        return {
+          id: id,
+          name: rec.name || pub.name || id,
+          latitude: rec.lat != null ? rec.lat : null,
+          longitude: rec.lng != null ? rec.lng : null,
+          accuracy_m: rec.accuracy_m != null ? rec.accuracy_m : null,
+          captured_at: rec.captured_at || "",
+          source: cap ? "field_gps" : "approximate_map_pin"
+        };
+      }));
+    }
+
+    function refreshExport() {
+      if ($("json-box")) $("json-box").value = prettyJson(collection);
+      if ($("mb-csv-box")) $("mb-csv-box").value = mailboxCsv();
+    }
+
+    function resetForm() {
+      $("station-form").reset();
+      $("status").value = STATUSES[0];
+      editIndex = -1;
+      lastGps = lastGps;
+      $("btn-add").textContent = "Add station";
+      $("btn-cancel").hidden = true;
+      setErr("");
+      setWarn("");
+      clearDraftMarker();
+    }
+
+    function startEdit(i) {
+      var f = collection.features[i];
+      if (!f) return;
+      setMode("stations");
+      var p = f.properties || {};
+      var c = f.geometry.coordinates;
+      editIndex = i;
+      $("station-id").value = featureStationId(f);
+      $("address").value = p.address || "";
+      $("lat").value = String(roundCoord(c[1]));
+      $("lng").value = String(roundCoord(c[0]));
+      $("status").value = STATUSES.indexOf(p.status) >= 0 ? p.status : STATUSES[0];
+      $("notes").value = p.notes || "";
+      $("btn-add").textContent = "Save changes";
+      $("btn-cancel").hidden = false;
+      setErr("");
+      setWarn(coordMessage(c[1], c[0]));
+      moveDraft(c[1], c[0], p.accuracy_m);
+      $("station-id").focus();
+      window.scrollTo({ top: $("form-heading").getBoundingClientRect().top + window.scrollY - 16, behavior: "smooth" });
+    }
+
+    function currentFeatureFromForm() {
+      var id = normalizeStationId($("station-id").value);
+      var lat = parseCoord($("lat"));
+      var lng = parseCoord($("lng"));
+      var address = ($("address").value || "").trim();
+      var status = $("status").value || STATUSES[0];
+      var notes = ($("notes").value || "").trim();
+      if (!id) return { error: "Please enter a Station ID, such as 477W." };
+      if (lat == null || lng == null) return { error: "Please use Current GPS, tap the map, or type a latitude and longitude." };
+      if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        return { error: "Those coordinates don’t look valid. Latitude should be around 33.91, and longitude should be around -78.27." };
+      }
+      var props = {
+        id: id,
+        station_id: id,
+        name: "Beach Safety Station " + id,
+        status: status,
+        notes: notes,
+        logged: nowIso()
+      };
+      if (address) props.address = address;
+      if (lastGps && lastGps.accuracy != null && Math.abs(lastGps.lat - lat) < 0.0002 && Math.abs(lastGps.lng - lng) < 0.0002) {
+        props.accuracy_m = roundCoord(lastGps.accuracy, 1);
+      }
+      return {
+        feature: {
+          type: "Feature",
+          properties: props,
+          geometry: { type: "Point", coordinates: [roundCoord(lng), roundCoord(lat)] }
+        }
+      };
+    }
+
+    function downloadText(filename, text, mime) {
+      var blob = new Blob([text], { type: mime || "application/geo+json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 500);
+    }
+
+    function copyText(text, okId) {
+      function done() { showEl(okId, true); setTimeout(function () { showEl(okId, false); }, 2500); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+      } else fallback();
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        ta.remove();
+      }
+    }
+
+    function showGpsAccuracy(meters) {
+      var el = $("gps-acc");
+      if (!el) return;
+      if (meters == null || !isFinite(meters)) {
+        el.hidden = true;
+        return;
+      }
+      var q = accQuality(meters);
+      var note = q === "good"
+        ? "Accuracy: " + fmtAcc(meters) + " — tight enough to log."
+        : q === "ok"
+          ? "Accuracy: " + fmtAcc(meters) + " — usable. You can tap again for a tighter reading."
+          : "Accuracy: " + fmtAcc(meters) + " — loose. Stay still and tap again if you can.";
+      el.textContent = note;
+      el.hidden = false;
+      el.classList.toggle("loose", q === "loose");
+    }
+
+    function useCurrentGps() {
+      var btn = $("btn-gps");
+      if (!navigator.geolocation) {
+        setErr("This browser cannot share your location.");
+        return;
+      }
+      if (btn) btn.disabled = true;
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        if (btn) btn.disabled = false;
+        var lat = pos.coords.latitude;
+        var lng = pos.coords.longitude;
+        var acc = pos.coords.accuracy;
+        lastGps = { lat: lat, lng: lng, accuracy: acc, at: nowIso() };
+        showGpsAccuracy(acc);
+        if (mode === "mailboxes") {
+          applyMailboxGps(activeMailboxId, lat, lng, acc);
+        } else {
+          $("lat").value = String(roundCoord(lat));
+          $("lng").value = String(roundCoord(lng));
+          setWarn(coordMessage(lat, lng));
+          setErr("");
+          moveDraft(lat, lng, acc);
+        }
+      }, function (err) {
+        if (btn) btn.disabled = false;
+        var msg = "Could not read your location.";
+        if (err && err.code === 1) msg = "Location permission was denied. You can turn it on in the browser settings.";
+        if (err && err.code === 2) msg = "Your location is currently unavailable.";
+        if (err && err.code === 3) msg = "Location request timed out. Try again.";
+        if (mode === "stations") setErr(msg);
+        else {
+          var banner = $("draft-banner");
+          if (banner) { banner.textContent = msg; banner.classList.add("show"); }
+        }
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    }
+
+    function highlightMailbox(id) {
+      activeMailboxId = id;
+      var cards = document.querySelectorAll(".mb-card");
+      cards.forEach(function (el) {
+        el.style.boxShadow = el.getAttribute("data-id") === id ? "0 0 0 3px #d6b03e" : "none";
+      });
+    }
+
+    function applyMailboxGps(id, lat, lng, acc) {
+      if (!id) {
+        /* If none selected, pick the closest published/captured mailbox. */
+        var best = null, bestD = Infinity;
+        MAILBOX_IDS.forEach(function (mid) {
+          var rec = mailboxDraft[mid] || mailboxes[mid];
+          if (!rec || rec.lat == null) return;
+          var d = Math.pow(rec.lat - lat, 2) + Math.pow(rec.lng - lng, 2);
+          if (d < bestD) { bestD = d; best = mid; }
+        });
+        id = best || MAILBOX_IDS[0];
+      }
+      var pub = mailboxes[id] || {};
+      mailboxDraft[id] = {
+        id: id,
+        name: pub.name || id,
+        lat: roundCoord(lat, 6),
+        lng: roundCoord(lng, 6),
+        accuracy_m: acc != null ? roundCoord(acc, 1) : null,
+        captured_at: nowIso()
+      };
+      saveMailboxDraft();
+      renderMailboxes();
+      highlightMailbox(id);
+      moveDraft(lat, lng, acc);
+      redrawPins();
+      refreshExport();
+      updateDraftBanner();
+    }
+
+    function renderMailboxes() {
+      var box = $("mailbox-cards");
+      if (!box) return;
+      box.innerHTML = MAILBOX_IDS.map(function (id) {
+        var pub = mailboxes[id] || { name: id };
+        var cap = mailboxDraft[id];
+        var lat = cap ? cap.lat : pub.lat;
+        var lng = cap ? cap.lng : pub.lng;
+        var acc = cap ? cap.accuracy_m : null;
+        var locLine = (lat != null && lng != null) ? (lat + ", " + lng) : "No coordinates yet";
+        var state = cap
+          ? '<p class="fixed">Field GPS captured' + (acc != null ? " · ± " + fmtAcc(acc) : "") + (cap.captured_at ? " · " + cap.captured_at : "") + "</p>"
+          : '<p class="approx">Approximate map pin only — stand at the mailbox and capture GPS.</p>';
+        return '<div class="mb-card" data-id="' + escapeHtml(id) + '">'
+          + "<h3>" + escapeHtml(pub.name || id) + "</h3>"
+          + state
+          + '<p class="coords">' + escapeHtml(locLine) + "</p>"
+          + '<div class="actions">'
+          + '<button type="button" class="btn gps" data-mb-gps="' + escapeHtml(id) + '">Use My Current GPS</button>'
+          + (cap ? '<button type="button" class="btn danger" data-mb-clear="' + escapeHtml(id) + '">Clear capture</button>' : "")
+          + "</div></div>";
+      }).join("");
+    }
+
+    function setMode(next) {
+      mode = next === "mailboxes" ? "mailboxes" : "stations";
+      $("panel-stations").hidden = mode !== "stations";
+      $("panel-mailboxes").hidden = mode !== "mailboxes";
+      $("tab-stations").classList.toggle("active", mode === "stations");
+      $("tab-stations").setAttribute("aria-selected", mode === "stations" ? "true" : "false");
+      $("tab-mailboxes").classList.toggle("active", mode === "mailboxes");
+      $("tab-mailboxes").setAttribute("aria-selected", mode === "mailboxes" ? "true" : "false");
+      $("map-hint").textContent = mode === "mailboxes"
+        ? "Stand at the mailbox, select it below or tap its pin, then tap Use My Current GPS. Export the CSV when all three are captured."
+        : "Stand at the post and tap Use My Current GPS. You can also tap the map or type latitude and longitude. A local draft is saved on this phone if the signal drops.";
+      $("form-err") && setErr("");
+      redrawPins();
+      updateDraftBanner();
+      if (map) setTimeout(function () { map.invalidateSize(); }, 50);
+    }
+
+    function setupMap() {
+      satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles © Esri",
+        maxZoom: 19
+      });
+      streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+      });
+      map = L.map("preview-map", {
+        center: BRIDGE,
+        zoom: 15,
+        zoomControl: true,
+        attributionControl: true
+      });
+      satLayer.addTo(map);
+      pinLayer = L.layerGroup().addTo(map);
+      map.on("click", function (e) {
+        if (mode === "mailboxes") {
+          if (!activeMailboxId) {
+            var banner = $("draft-banner");
+            if (banner) {
+              banner.textContent = "Select a mailbox card first, then tap the map or Use My Current GPS.";
+              banner.classList.add("show");
+            }
+            return;
+          }
+          applyMailboxGps(activeMailboxId, e.latlng.lat, e.latlng.lng, null);
+          return;
+        }
+        $("lat").value = String(roundCoord(e.latlng.lat));
+        $("lng").value = String(roundCoord(e.latlng.lng));
+        setWarn(coordMessage(e.latlng.lat, e.latlng.lng));
+        moveDraft(e.latlng.lat, e.latlng.lng);
+      });
+      $("bm-sat").addEventListener("click", function () {
+        if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
+        if (!map.hasLayer(satLayer)) satLayer.addTo(map);
+        $("bm-sat").classList.add("active"); $("bm-sat").setAttribute("aria-pressed", "true");
+        $("bm-street").classList.remove("active"); $("bm-street").setAttribute("aria-pressed", "false");
+      });
+      $("bm-street").addEventListener("click", function () {
+        if (map.hasLayer(satLayer)) map.removeLayer(satLayer);
+        if (!map.hasLayer(streetLayer)) streetLayer.addTo(map);
+        $("bm-street").classList.add("active"); $("bm-street").setAttribute("aria-pressed", "true");
+        $("bm-sat").classList.remove("active"); $("bm-sat").setAttribute("aria-pressed", "false");
+      });
+      ["lat", "lng"].forEach(function (id) {
+        $(id).addEventListener("change", function () {
+          var lat = parseCoord($("lat"));
+          var lng = parseCoord($("lng"));
+          if (lat == null || lng == null) return;
+          setWarn(coordMessage(lat, lng));
+          moveDraft(lat, lng);
+        });
+      });
+      setTimeout(function () { map.invalidateSize(); }, 200);
+    }
+
+    function loadStations() {
+      var state = $("load-state");
+      return fetch(DATA_URL, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("Could not load the published safety stations file.");
+        return r.json();
+      }).then(function (data) {
+        if (!data || data.type !== "FeatureCollection") throw new Error("The stations file is not valid GeoJSON.");
+        var published = {
+          type: "FeatureCollection",
+          features: Array.isArray(data.features) ? data.features.slice() : []
+        };
+        publishedJson = prettyJson(published);
+        var draft = loadDraft();
+        if (draft && prettyJson(draft.collection) !== publishedJson && (draft.collection.features || []).length) {
+          collection = {
+            type: "FeatureCollection",
+            features: Array.isArray(draft.collection.features) ? draft.collection.features.slice() : []
+          };
+          if (state) state.textContent = "Loaded an unsaved draft from this phone (" + collection.features.length + "). The published map file is still empty or different until you paste this on GitHub.";
+        } else {
+          collection = published;
+          if (state) {
+            var n = collection.features.length;
+            state.textContent = n
+              ? "Loaded " + n + " published station" + (n === 1 ? "" : "s") + " from the live map."
+              : "The live map has no Beach Safety Stations yet. You can log the first one here.";
+          }
+        }
+        sortFeatures();
+        renderList();
+        updateDraftBanner();
+      }).catch(function (err) {
+        var draft = loadDraft();
+        collection = draft && draft.collection
+          ? draft.collection
+          : { type: "FeatureCollection", features: [] };
+        publishedJson = prettyJson({ type: "FeatureCollection", features: [] });
+        renderList();
+        updateDraftBanner();
+        if (state) state.textContent = "Couldn’t load the published file, so this page is using the local draft. " + (err && err.message ? err.message : "");
+      });
+    }
+
+    function loadMailboxes() {
+      mailboxDraft = loadMailboxDraft();
+      return fetch(LANDMARKS_URL, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("Could not load landmarks.");
+        return r.json();
+      }).then(function (data) {
+        ((data && data.features) || []).forEach(function (f) {
+          var p = (f && f.properties) || {};
+          if (MAILBOX_IDS.indexOf(p.id) === -1) return;
+          var c = (f.geometry && f.geometry.coordinates) || [];
+          mailboxes[p.id] = {
+            id: p.id,
+            name: p.name || p.map_label || p.id,
+            lat: c.length >= 2 ? c[1] : null,
+            lng: c.length >= 2 ? c[0] : null,
+            approximate: true
+          };
+        });
+        renderMailboxes();
+        refreshExport();
+      }).catch(function () {
+        MAILBOX_IDS.forEach(function (id) {
+          if (!mailboxes[id]) mailboxes[id] = { id: id, name: id, lat: null, lng: null, approximate: true };
+        });
+        renderMailboxes();
+        refreshExport();
+      });
+    }
+
+    function startTool() {
+      if (toolStarted) return;
+      toolStarted = true;
+      $("pin-gate").hidden = true;
+      $("tool-body").hidden = false;
+      $("hero-lead").textContent = UNLOCKED_LEAD;
+      setupMap();
+      loadStations().then(function () { return loadMailboxes(); }).then(function () {
+        if (map) setTimeout(function () { map.invalidateSize(); }, 200);
+      });
+    }
+
+    $("station-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      setErr("");
+      var result = currentFeatureFromForm();
+      if (result.error) { setErr(result.error); return; }
+      var feat = result.feature;
+      var id = featureStationId(feat);
+      var dup = -1;
+      collection.features.forEach(function (f, i) {
+        if (i !== editIndex && featureStationId(f) === id) dup = i;
+      });
+      if (dup >= 0 && editIndex < 0) {
+        if (!confirm("Station " + id + " is already on the list. Replace it?")) return;
+        collection.features[dup] = feat;
+      } else if (editIndex >= 0) {
+        collection.features[editIndex] = feat;
+      } else {
+        collection.features.push(feat);
+      }
+      sortFeatures();
+      saveDraft();
+      renderList();
+      resetForm();
+    });
+
+    $("btn-cancel").addEventListener("click", function () { resetForm(); });
+    $("btn-gps").addEventListener("click", useCurrentGps);
+
+    $("station-list").addEventListener("click", function (e) {
+      var edit = e.target.closest("[data-edit]");
+      var del = e.target.closest("[data-del]");
+      if (edit) startEdit(Number(edit.getAttribute("data-edit")));
+      if (del) {
+        var i = Number(del.getAttribute("data-del"));
+        var f = collection.features[i];
+        var id = f ? featureStationId(f) : "";
+        if (!confirm("Delete station " + (id || (i + 1)) + " from the local draft?")) return;
+        collection.features.splice(i, 1);
+        if (editIndex === i) resetForm();
+        else if (editIndex > i) editIndex -= 1;
+        saveDraft();
+        renderList();
+      }
+    });
+
+    $("btn-download").addEventListener("click", function () {
+      downloadText("safety_stations.geojson", prettyJson(collection), "application/geo+json");
+    });
+    $("btn-copy").addEventListener("click", function () { copyText(prettyJson(collection), "copy-ok"); });
+    $("btn-csv").addEventListener("click", function () {
+      downloadText("safety_stations.csv", stationsCsv(), "text/csv");
+    });
+    $("btn-copy-csv").addEventListener("click", function () { copyText(stationsCsv(), "copy-ok"); });
+    $("btn-reset-draft").addEventListener("click", function () {
+      if (!confirm("Clear the local draft on this phone and reload the published file? You will lose unsaved pins.")) return;
+      clearDraftStorage();
+      resetForm();
+      loadStations();
+    });
+
+    $("tab-stations").addEventListener("click", function () { setMode("stations"); });
+    $("tab-mailboxes").addEventListener("click", function () { setMode("mailboxes"); });
+
+    $("mailbox-cards").addEventListener("click", function (e) {
+      var gps = e.target.closest("[data-mb-gps]");
+      var clear = e.target.closest("[data-mb-clear]");
+      var card = e.target.closest(".mb-card");
+      if (card) highlightMailbox(card.getAttribute("data-id"));
+      if (gps) {
+        activeMailboxId = gps.getAttribute("data-mb-gps");
+        highlightMailbox(activeMailboxId);
+        useCurrentGps();
+      }
+      if (clear) {
+        var id = clear.getAttribute("data-mb-clear");
+        delete mailboxDraft[id];
+        saveMailboxDraft();
+        renderMailboxes();
+        redrawPins();
+        refreshExport();
+        updateDraftBanner();
+      }
+    });
+    $("btn-mb-download").addEventListener("click", function () {
+      downloadText("memory-mailboxes-gps.csv", mailboxCsv(), "text/csv");
+    });
+    $("btn-mb-copy").addEventListener("click", function () { copyText(mailboxCsv(), "mb-copy-ok"); });
+    $("btn-mb-json").addEventListener("click", function () { copyText(mailboxJson(), "mb-copy-ok"); });
+
+    function sha256Hex(str) {
+      var data = new TextEncoder().encode(str);
+      return crypto.subtle.digest("SHA-256", data).then(function (buf) {
+        var bytes = new Uint8Array(buf);
+        var hex = "";
+        for (var i = 0; i < bytes.length; i++) {
+          var h = bytes[i].toString(16);
+          hex += h.length === 1 ? "0" + h : h;
+        }
+        return hex;
+      });
+    }
+
+    function hashesEqual(a, b) {
+      var x = String(a || "");
+      var y = String(b || "");
+      if (x.length !== y.length) return false;
+      var out = 0;
+      for (var i = 0; i < x.length; i++) out |= x.charCodeAt(i) ^ y.charCodeAt(i);
+      return out === 0;
+    }
+
+    function pinDigest(pin) {
+      return sha256Hex(PIN_SALT + ":" + String(pin || "").trim());
+    }
+
+    function revealTool() {
+      var gate = $("pin-gate");
+      if (gate) gate.hidden = true;
+      startTool();
+    }
+
+    function showPinError(msg) {
+      var el = $("pin-err");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.classList.toggle("show", !!msg);
+    }
+
+    function rememberUnlock(digest) {
+      try { localStorage.setItem(PIN_STORAGE_KEY, digest); } catch (e) { /* private mode */ }
+    }
+
+    function savedUnlock() {
+      try { return localStorage.getItem(PIN_STORAGE_KEY) || ""; } catch (e) { return ""; }
+    }
+
+    var pinForm = $("pin-form");
+    if (pinForm) {
+      pinForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pin = ($("volunteer-pin") && $("volunteer-pin").value || "").trim();
+        if (!/^\d{4}$/.test(pin)) {
+          showPinError("Enter the 4-digit volunteer PIN.");
+          return;
+        }
+        pinDigest(pin).then(function (digest) {
+          if (!hashesEqual(digest, PIN_SHA256)) {
+            showPinError("That PIN is not correct.");
+            return;
+          }
+          showPinError("");
+          rememberUnlock(digest);
+          revealTool();
+        }).catch(function () {
+          showPinError("This browser can’t verify the PIN. Please try again in a current browser over https.");
+        });
+      });
+    }
+
+    if (savedUnlock() && hashesEqual(savedUnlock(), PIN_SHA256)) {
+      revealTool();
+    }
+    var pinInput = $("volunteer-pin");
+    if (pinInput && !toolStarted) {
+      setTimeout(function () { try { pinInput.focus(); } catch (e) {} }, 50);
+    }
+  })();
+  </script>
+</body>
+</html>

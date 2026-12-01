@@ -940,3 +940,51 @@ button, input { font: inherit; }
   flex: none;
 }
 .popup-patrol span { color: #f2e09c; }
+
+/* Beach Safety Station markers */
+.hb-safety {
+  width: 28px;
+  height: 36px;
+  position: relative;
+  filter: drop-shadow(0 1px 2px rgba(8, 21, 40, 0.45));
+}
+.hb-safety svg { display: block; }
+.hb-safety-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  max-width: 52px;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #fffbf4;
+  color: #7a1f14;
+  border: 1.5px solid #c23b22;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 13px;
+  text-align: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.popup-911 {
+  margin: 8px 0 8px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: #7a1f14;
+  background: #fde8e4;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-weight: 700;
+}
+.popup-vfd {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  background: #081528;
+  border-radius: 10px;
+}
+.popup-vfd p { margin: 0 0 6px; color: #fffbf4; font-weight: 800; font-size: 0.82rem; }
+.popup-vfd a { color: #f2e09c; font-weight: 700; font-size: 0.8rem; }

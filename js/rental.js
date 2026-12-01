@@ -367,7 +367,7 @@
 
   function nearbyLists(origin) {
     var features = (api && api.state && api.state.features) || [];
-    var groups = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [] };
+    var groups = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [] };
     var seenBiz = {};
     features.forEach(function (item) {
       if (!item || !item.latlng) return;
@@ -429,6 +429,13 @@
     return { title: title, sub: sub };
   }
 
+  function safetyTitle(p) {
+    var id = (p.station_id || p.id || "").trim();
+    var title = id ? "Station " + id : (p.name || "Beach Safety Station");
+    var sub = p.address || p.status || "Beach Safety Station";
+    return { title: title, sub: sub };
+  }
+
   function placeTitle(p) {
     var title = p.name || p.map_label || "Place";
     var sub = p.address || (p.icon === "mailbox" ? "Holden Golden Memory Mailbox" : "Park");
@@ -483,14 +490,14 @@
     return html;
   }
 
-  var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], essentials: [] };
+  var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [], essentials: [] };
 
   function renderResults() {
     var box = $("rental-results");
     if (!box) return;
     if (!rental) {
       box.innerHTML = "";
-      lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], essentials: [] };
+      lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [], essentials: [] };
       return;
     }
     var origin = L.latLng(rental.lat, rental.lng);
@@ -515,6 +522,7 @@
     lastRows.business = take("business", 5, businessTitle, true);
     lastRows.turtle = take("turtle", 3, turtleTitle, true);
     lastRows.place = take("place", 4, placeTitle, true);
+    lastRows.safety = take("safety", 1, safetyTitle, true);
     lastRows.essentials = [
       essentialRow("Grocery store", pickClosestBusiness(g.business, function (p) { return /^food lion$/i.test(p.name || ""); })),
       essentialRow("Pharmacy", pickClosestBusiness(g.business, function (p) { return /^walgreens$/i.test(p.name || ""); })),
@@ -528,6 +536,9 @@
       ' <button type="button" class="rental-text-btn" id="rental-change">Change</button>' +
       ' · <button type="button" class="rental-text-btn" id="rental-clear">Clear</button></p>' +
       renderGroup("Closest beach accesses", lastRows.access) +
+      (lastRows.safety && lastRows.safety.length
+        ? renderGroup("Nearest Beach Safety Station", lastRows.safety)
+        : "") +
       renderGroup("Closest parking & ADA parking", lastRows.parking) +
       renderEssentials(lastRows.essentials) +
       renderGroup("Closest restrooms", lastRows.restroom) +
@@ -564,7 +575,8 @@
     var cb = {
       park: "ly-parks", trail: "ly-parks", landmark: "ly-landmarks",
       access: "ly-accesses", restroom: "ly-restrooms", porta_john: "ly-restrooms",
-      business: "ly-business", parking: "ly-parking", turtle: "ly-turtles"
+      business: "ly-business", parking: "ly-parking", turtle: "ly-turtles",
+      safety: "ly-safety"
     }[kind];
     if (cb && $(cb)) $(cb).checked = true;
     if (api.applyOverlayVisibility) api.applyOverlayVisibility();
