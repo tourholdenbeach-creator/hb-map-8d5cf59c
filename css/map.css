@@ -1011,3 +1011,79 @@ button, input { font: inherit; }
 }
 .popup-vfd p { margin: 0 0 6px; color: #fffbf4; font-weight: 800; font-size: 0.82rem; }
 .popup-vfd a { color: #f2e09c; font-weight: 700; font-size: 0.8rem; }
+
+/* Seashell Spots */
+.layer-count {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.layer-seashell-actions {
+  margin: -4px 12px 10px 46px;
+}
+.seashell-drop-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--teal);
+  color: var(--cream);
+  font-weight: 800;
+  font-size: 0.88rem;
+  font-family: inherit;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.seashell-drop-btn:active { transform: scale(0.98); }
+.seashell-drop-btn[aria-pressed="true"],
+.seashell-picking .seashell-drop-btn {
+  background: var(--navy);
+  color: var(--gold-hi);
+}
+.seashell-pick-banner {
+  position: absolute;
+  z-index: 1270;
+  left: 50%;
+  transform: translateX(-50%);
+  top: var(--seashell-banner-top, calc(132px + var(--safe-top)));
+  width: min(92vw, 440px);
+  background: var(--navy);
+  color: var(--cream);
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.seashell-pick-banner[hidden] { display: none; }
+.seashell-pick-banner p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.seashell-pick-banner button {
+  appearance: none;
+  border: 0;
+  flex: none;
+  background: transparent;
+  color: var(--gold-hi);
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+.leaflet-container.seashell-picking { cursor: crosshair; }
+.hb-seashell {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 1px 2px rgba(8,21,40,.45));
+}
+.hb-seashell svg { display: block; }
+.popup-seashell .popup-meta { margin: 0 0 6px; }

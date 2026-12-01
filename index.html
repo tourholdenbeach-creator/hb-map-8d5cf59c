@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="googlebot" content="noindex, nofollow">
-  <meta name="description" content="The Holden Beach Family Map — A Map for Every Generation. Illustrated interactive map of Holden Beach, North Carolina — businesses, parks, landmarks, beach accesses, restrooms, parking, tides and sea turtle nests.">
+  <meta name="description" content="The Holden Beach Family Map — A Map for Every Generation. Illustrated interactive map of Holden Beach, North Carolina — businesses, parks, landmarks, beach accesses, restrooms, parking, tides, sea turtle nests and seashell spots.">
   <link rel="icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
@@ -101,6 +101,11 @@
 
     <div id="map" role="application" aria-label="Holden Beach interactive map"></div>
 
+    <div id="seashell-pick-banner" class="seashell-pick-banner" hidden role="status">
+      <p>Tap the beach where you found shells (no notes needed — disappears at next high tide)</p>
+      <button type="button" id="btn-seashell-cancel">Cancel</button>
+    </div>
+
     <aside id="layer-panel" class="layer-panel" hidden>
       <div class="layer-panel-head">
         <h2>Layers</h2>
@@ -119,10 +124,15 @@
       <label class="layer-row"><input type="checkbox" id="ly-parking" checked> Parking zones</label>
       <label class="layer-row"><input type="checkbox" id="ly-ada-parking"> ADA Parking</label>
       <label class="layer-row"><input type="checkbox" id="ly-turtles"> Sea Turtle Nests</label>
+      <label class="layer-row"><input type="checkbox" id="ly-seashells" checked> Seashell Spots <span id="ly-seashells-count" class="layer-count"></span></label>
+      <div class="layer-seashell-actions">
+        <button type="button" class="seashell-drop-btn" id="btn-drop-seashell">Drop Seashell Spot</button>
+      </div>
       <label class="layer-row" id="ly-safety-row" hidden><input type="checkbox" id="ly-safety" checked> Beach Safety Stations</label>
       <p class="layer-volunteer" id="volunteer-nest-entry" hidden>
         <a href="turtle-nests/">Add a nest</a><br>
-        <a href="safety-stations/">Log a safety station</a>
+        <a href="safety-stations/">Log a safety station</a><br>
+        <a href="turtle-nests/#seashell-log">Download seashell season log (CSV)</a>
       </p>
       <p class="layer-note">Pin numbers match the printed Holden Beach Family Map. Turn layers off to unclutter the view.</p>
     </aside>

@@ -54,7 +54,9 @@
     accessMarks: [],
     parkingMarks: [],
     adaMarks: [],
-    turtleCount: 0
+    turtleCount: 0,
+    seashellCount: 0,
+    seashellPick: false
   };
 
   function $(id) { return document.getElementById(id); }
@@ -240,6 +242,7 @@
       && !isLayerChecked("ly-restrooms")
       && !isLayerChecked("ly-ada-parking")
       && !isLayerChecked("ly-turtles")
+      && !isLayerChecked("ly-seashells")
       && !isLayerChecked("ly-safety");
   }
 
@@ -253,6 +256,7 @@
       && !isLayerChecked("ly-restrooms")
       && !isLayerChecked("ly-parking")
       && !isLayerChecked("ly-turtles")
+      && !isLayerChecked("ly-seashells")
       && !isLayerChecked("ly-safety");
   }
 
@@ -1124,7 +1128,260 @@
     else if (!has && volunteer) cb.checked = false;
   }
 
+  /* ----------------------------- seashell spots ----------------------------- */
+  var SHELL_SVG = '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">'
+    + '<path d="M16 4c2.4 3.2 3.6 6.4 3.8 9.2 2.6-1.6 5.6-2.2 8.2-1.6-1.2 3.4-3.6 6-6.8 7.4 2.2 1.8 3.4 4 3.6 6.6-3.2-.2-6-1.6-8-4-1.8 2.6-4.6 4-8 4 .2-2.6 1.4-4.8 3.6-6.6C9.2 17.6 6.8 15 5.6 11.6c2.6-.6 5.6 0 8.2 1.6C14 10.4 13.6 7.2 16 4z" fill="#f2e09c" stroke="#081528" stroke-width="1.25" stroke-linejoin="round"/>'
+    + '<path d="M16 8.2c.4 2.6.4 5.2 0 7.8M10.6 12.4c1.8 1.4 3.6 2.4 5.4 3M21.4 12.4c-1.8 1.4-3.6 2.4-5.4 3M9.8 18.2C12 19 14 19.4 16 19.4M22.2 18.2C20 19 18 19.4 16 19.4" fill="none" stroke="#0a7080" stroke-width="0.85" stroke-linecap="round" opacity=".7"/>'
+    + '<circle cx="16" cy="6.4" r="1.15" fill="#0a7080"/>'
+    + "</svg>";
+
+  function seashellsApiUrl(path) {
+    var base = (window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "";
+    return String(base).replace(/\/+$/, "") + (path || "/api/seashells");
+  }
+
+  function formatTideClock(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZoneName: "short"
+    }).format(d);
+  }
+
+  function formatSpotted(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var mins = Math.round((Date.now() - d.getTime()) / 60000);
+    if (mins < 1) return "Spotted just now";
+    if (mins === 1) return "Spotted 1 min ago";
+    if (mins < 60) return "Spotted " + mins + " min ago";
+    var hrs = Math.round(mins / 60);
+    if (hrs === 1) return "Spotted 1 hour ago";
+    if (hrs < 18) return "Spotted " + hrs + " hours ago";
+    return "Spotted " + new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit"
+    }).format(d);
+  }
+
+  function seashellIcon() {
+    return L.divIcon({
+      className: "hb-divicon",
+      html: '<div class="hb-seashell">' + SHELL_SVG + "</div>",
+      iconSize: [32, 32],
+      iconAnchor: [16, 18],
+      popupAnchor: [0, -16]
+    });
+  }
+
+  function seashellPopupHtml(spot, ll) {
+    var spotted = formatSpotted(spot.created_at);
+    var clears = formatTideClock(spot.expires_at);
+    var walk = mapsDirUrl(ll.lat, ll.lng, "walking");
+    var bike = mapsDirUrl(ll.lat, ll.lng, "bicycling");
+    return '<div class="popup popup-seashell">'
+      + '<div class="popup-kicker">Seashell Spot</div>'
+      + "<h2>Seashell Spot</h2>"
+      + (spotted ? '<p class="popup-meta">' + escapeHtml(spotted) + "</p>" : "")
+      + (clears
+        ? '<p class="popup-meta">Clears at next high tide · ' + escapeHtml(clears) + "</p>"
+        : '<p class="popup-meta">Clears automatically at the next high tide</p>')
+      + '<div class="popup-dirs">'
+      + '<a class="dir-btn walk" href="' + walk + '" target="_blank" rel="noopener noreferrer">Walking directions</a>'
+      + '<a class="dir-btn bike" href="' + bike + '" target="_blank" rel="noopener noreferrer">Biking directions</a>'
+      + "</div></div>";
+  }
+
+  function updateSeashellCount(n) {
+    state.seashellCount = n;
+    var el = $("ly-seashells-count");
+    if (!el) return;
+    el.textContent = n ? "(" + n + ")" : "";
+  }
+
+  function scheduleSeashellRefresh(spots) {
+    if (state.seashellTimer) {
+      clearTimeout(state.seashellTimer);
+      state.seashellTimer = null;
+    }
+    var soonest = null;
+    (spots || []).forEach(function (s) {
+      var t = Date.parse(s.expires_at);
+      if (isFinite(t) && t > Date.now()) {
+        if (soonest == null || t < soonest) soonest = t;
+      }
+    });
+    var wait = 5 * 60 * 1000;
+    if (soonest != null) wait = Math.max(15000, Math.min(wait, soonest - Date.now() + 1000));
+    state.seashellTimer = setTimeout(function () { loadSeashells(); }, wait);
+  }
+
+  function renderSeashells(spots) {
+    if (state.layers.seashells && state.map && state.map.hasLayer(state.layers.seashells)) {
+      state.map.removeLayer(state.layers.seashells);
+    }
+    var group = L.layerGroup();
+    var n = 0;
+    (spots || []).forEach(function (s) {
+      if (!s || !isFinite(Number(s.lat)) || !isFinite(Number(s.lng))) return;
+      if (s.expires_at && Date.parse(s.expires_at) <= Date.now()) return;
+      var ll = L.latLng(Number(s.lat), Number(s.lng));
+      var m = L.marker(ll, {
+        icon: seashellIcon(),
+        title: "Seashell Spot",
+        zIndexOffset: 260,
+        keyboard: true,
+        riseOnHover: true
+      });
+      m.bindPopup(function () { return seashellPopupHtml(s, ll); }, { maxWidth: 340 });
+      m.addTo(group);
+      n += 1;
+    });
+    state.layers.seashells = group;
+    updateSeashellCount(n);
+    if (isLayerChecked("ly-seashells") && state.map) group.addTo(state.map);
+    scheduleSeashellRefresh(spots);
+    return n;
+  }
+
+  function loadSeashells() {
+    var url = seashellsApiUrl("/api/seashells");
+    if (!url || url.indexOf("http") !== 0) return Promise.resolve(0);
+    return fetch(url, { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("seashells " + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.ok || !Array.isArray(data.spots)) return 0;
+      state.nextHighTide = data.next_high_tide || null;
+      return renderSeashells(data.spots);
+    }).catch(function () {
+      if (!state.layers.seashells) {
+        state.layers.seashells = L.layerGroup();
+        updateSeashellCount(0);
+      }
+      return 0;
+    });
+  }
+
+  function setSeashellBannerPos() {
+    var banner = $("seashell-pick-banner");
+    var bar = document.querySelector(".topbar");
+    if (!banner || !bar) return;
+    var top = Math.ceil(bar.getBoundingClientRect().bottom) + 8;
+    banner.style.setProperty("--seashell-banner-top", top + "px");
+  }
+
+  function cancelSeashellPick() {
+    state.seashellPick = false;
+    var banner = $("seashell-pick-banner");
+    if (banner) banner.hidden = true;
+    var btn = $("btn-drop-seashell");
+    if (btn) btn.setAttribute("aria-pressed", "false");
+    if (state.map) {
+      state.map.getContainer().classList.remove("seashell-picking");
+      state.map.off("click", onSeashellMapClick);
+    }
+  }
+
+  function startSeashellPick() {
+    state.seashellPick = true;
+    if ($("layer-panel")) $("layer-panel").hidden = true;
+    if ($("btn-layers")) $("btn-layers").setAttribute("aria-expanded", "false");
+    var banner = $("seashell-pick-banner");
+    if (banner) {
+      setSeashellBannerPos();
+      banner.hidden = false;
+    }
+    var btn = $("btn-drop-seashell");
+    if (btn) btn.setAttribute("aria-pressed", "true");
+    if (state.map) {
+      state.map.getContainer().classList.add("seashell-picking");
+      state.map.on("click", onSeashellMapClick);
+    }
+    if ($("ly-seashells")) $("ly-seashells").checked = true;
+    applyOverlayVisibility();
+  }
+
+  function onSeashellMapClick(e) {
+    if (!state.seashellPick || !e || !e.latlng) return;
+    if (e.originalEvent) {
+      L.DomEvent.stop(e);
+    }
+    var lat = e.latlng.lat;
+    var lng = e.latlng.lng;
+    cancelSeashellPick();
+    fetch(seashellsApiUrl("/api/seashells"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lat: lat, lng: lng })
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        return { res: res, data: data };
+      }).catch(function () {
+        return { res: res, data: null };
+      });
+    }).then(function (out) {
+      var data = out.data || {};
+      if (!out.res.ok || !data.ok || !data.spot) {
+        toast(data.error || "Couldn't post that seashell spot. Please try again.");
+        return;
+      }
+      var spots = [];
+      if (state.layers.seashells) {
+        /* reload from the network so counts stay accurate */
+      }
+      return loadSeashells().then(function () {
+        var ll = L.latLng(data.spot.lat, data.spot.lng);
+        if ($("ly-seashells")) $("ly-seashells").checked = true;
+        applyOverlayVisibility();
+        var marker = null;
+        if (state.layers.seashells && state.layers.seashells.eachLayer) {
+          state.layers.seashells.eachLayer(function (m) {
+            if (marker) return;
+            var p = m.getLatLng && m.getLatLng();
+            if (p && Math.abs(p.lat - ll.lat) < 1e-6 && Math.abs(p.lng - ll.lng) < 1e-6) marker = m;
+          });
+        }
+        if (state.map) state.map.setView(ll, Math.max(state.map.getZoom(), 16), { animate: true });
+        if (marker && marker.openPopup) setTimeout(function () { marker.openPopup(); }, 250);
+        var clock = formatTideClock(data.spot.expires_at);
+        if (data.expires_reason === "fallback_12h") {
+          toast("Seashell spot posted! Tide times were unavailable, so this pin will clear in about 12 hours.");
+        } else if (clock) {
+          toast("Seashell spot posted! Clears automatically at next high tide (" + clock + ").", 5000);
+        } else {
+          toast("Seashell spot posted! Clears automatically at the next high tide.");
+        }
+      });
+    }).catch(function () {
+      toast("Couldn't post the seashell spot. Check your connection and try again.");
+    });
+  }
+
+  function setupSeashellUi() {
+    var drop = $("btn-drop-seashell");
+    var cancel = $("btn-seashell-cancel");
+    if (drop) {
+      drop.addEventListener("click", function () {
+        if (state.seashellPick) cancelSeashellPick();
+        else startSeashellPick();
+      });
+    }
+    if (cancel) cancel.addEventListener("click", cancelSeashellPick);
+    window.addEventListener("resize", function () {
+      if (state.seashellPick) setSeashellBannerPos();
+    });
+  }
+
   /* ----------------------------- navigate to a pin / place ----------------------------- */
+
   function isSupplyLatLng(ll) {
     return ILL_SUPPLY.pad(0.25).contains(ll);
   }
@@ -1348,10 +1605,10 @@
       var layerId = {
         park: "parks", trail: "parks", landmark: "landmarks",
         access: "accesses", restroom: "restrooms", porta_john: "restrooms", business: "business",
-        parking: "parking", turtle: "turtles", safety: "safety"
+        parking: "parking", turtle: "turtles", seashell: "seashells", safety: "safety"
       }[item.kind];
       if (layerId) {
-        var cb = { parks: "ly-parks", landmarks: "ly-landmarks", accesses: "ly-accesses", restrooms: "ly-restrooms", business: "ly-business", parking: "ly-parking", turtles: "ly-turtles", safety: "ly-safety" }[layerId];
+        var cb = { parks: "ly-parks", landmarks: "ly-landmarks", accesses: "ly-accesses", restrooms: "ly-restrooms", business: "ly-business", parking: "ly-parking", turtles: "ly-turtles", seashells: "ly-seashells", safety: "ly-safety" }[layerId];
         if (cb) $(cb).checked = true;
       }
       goTo(item.latlng, item.kind === "business" ? 17 : 16, item.layer, true);
@@ -1377,6 +1634,7 @@
         $("layer-panel").hidden = true;
         $("dir-panel").hidden = true;
         if (window.HBRental && window.HBRental.close) window.HBRental.close();
+        if (state.seashellPick) cancelSeashellPick();
       }
     });
     document.addEventListener("click", function (e) {
@@ -1452,6 +1710,7 @@
     vis(state.layers.parking, "ly-parking", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     vis(state.layers.adaParking, "ly-ada-parking", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     vis(state.layers.turtles, "ly-turtles", null);
+    vis(state.layers.seashells, "ly-seashells", null);
     vis(state.layers.safety, "ly-safety", null);
     applyMarkerModes();
   }
@@ -1469,7 +1728,7 @@
     $("ly-streets").addEventListener("change", applyBase);
     $("bm-illustrated").addEventListener("change", applyBase);
     $("bm-plain").addEventListener("change", applyBase);
-    ["ly-business", "ly-parking", "ly-ada-parking", "ly-parks", "ly-landmarks", "ly-accesses", "ly-restrooms", "ly-turtles", "ly-safety"].forEach(function (id) {
+    ["ly-business", "ly-parking", "ly-ada-parking", "ly-parks", "ly-landmarks", "ly-accesses", "ly-restrooms", "ly-turtles", "ly-seashells", "ly-safety"].forEach(function (id) {
       if ($(id)) $(id).addEventListener("change", applyOverlayVisibility);
     });
     if ($("ly-turtles")) {
@@ -1657,28 +1916,28 @@
   var LAYER_PRESETS = {
     directory: {
       label: "Local Business Directory",
-      layers: { business: true, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, safety: false },
+      layers: { business: true, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, safety: false },
       cats: DIR_CATS,
       view: "bridge",
       brief: false
     },
     beach: {
       label: "Beach Information",
-      layers: { business: false, parks: false, landmarks: false, accesses: true, restrooms: true, parking: true, ada: false, turtles: false, safety: true },
+      layers: { business: false, parks: false, landmarks: false, accesses: true, restrooms: true, parking: true, ada: false, turtles: false, seashells: true, safety: true },
       cats: null,
       view: "bridge",
       brief: true
     },
     todo: {
       label: "Things to Do",
-      layers: { business: false, parks: true, landmarks: true, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, safety: false },
+      layers: { business: false, parks: true, landmarks: true, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, safety: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     parking: {
       label: "Parking zones",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: true, ada: false, turtles: false, safety: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: true, ada: false, turtles: false, seashells: false, safety: false },
       cats: null,
       view: "bridge",
       brief: false,
@@ -1686,21 +1945,28 @@
     },
     ada: {
       label: "ADA Parking",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: true, turtles: false, safety: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: true, turtles: false, seashells: false, safety: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     turtles: {
       label: "Sea Turtle Nests",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: true, safety: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: true, seashells: false, safety: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     safety: {
       label: "Beach Safety Stations",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, safety: true },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, safety: true },
+      cats: null,
+      view: "bridge",
+      brief: false
+    },
+    seashells: {
+      label: "Seashell Spots",
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: true, safety: false },
       cats: null,
       view: "bridge",
       brief: false
@@ -1716,6 +1982,7 @@
     if (raw === "ada" || raw === "ada-parking" || raw === "accessible") return "ada";
     if (raw === "turtles" || raw === "turtle" || raw === "turtle-nests" || raw === "sea-turtles" || raw === "nests") return "turtles";
     if (raw === "safety" || raw === "safety-stations" || raw === "beach-safety" || raw === "stations") return "safety";
+    if (raw === "seashells" || raw === "seashell" || raw === "shells" || raw === "shell") return "seashells";
     return "";
   }
 
@@ -1796,7 +2063,7 @@
     var layers = preset.layers;
     [["ly-business", layers.business], ["ly-parks", layers.parks], ["ly-landmarks", layers.landmarks],
      ["ly-accesses", layers.accesses], ["ly-restrooms", layers.restrooms], ["ly-parking", layers.parking],
-     ["ly-ada-parking", layers.ada], ["ly-turtles", layers.turtles], ["ly-safety", layers.safety]].forEach(function (pair) {
+     ["ly-ada-parking", layers.ada], ["ly-turtles", layers.turtles], ["ly-seashells", layers.seashells], ["ly-safety", layers.safety]].forEach(function (pair) {
       if ($(pair[0])) $(pair[0]).checked = !!pair[1];
     });
     applyBusinessFilter(preset.cats);
@@ -1906,6 +2173,7 @@
       setupSearch();
       setupLocate();
       setupLayerPanel();
+      setupSeashellUi();
       positionZoom();
       state.map.invalidateSize();
       applySafetyLayerRow();
@@ -1913,6 +2181,7 @@
       applyInitialView();
       applyOverlayVisibility();
       maybeEmptyTurtleToast();
+      loadSeashells().then(function () { applyOverlayVisibility(); });
       openBizFromQuery();
       state.ready = true;
       var counts = {
@@ -1925,6 +2194,7 @@
         parking: parking,
         adaParking: adaParking,
         turtles: turtles,
+        seashells: state.seashellCount,
         safetyStations: safety,
         searchable: state.features.length
       };

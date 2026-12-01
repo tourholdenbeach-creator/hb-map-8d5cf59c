@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261130k";
+var CACHE_VERSION = "20261130l";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 var TILES = "hb-tiles-" + CACHE_VERSION;
 
@@ -72,6 +72,8 @@ self.addEventListener("fetch", function (event) {
   var req = event.request;
   if (req.method !== "GET") return;
   var url = req.url;
+  // Never cache the Seashell Spots API (or any *.workers.dev response).
+  if (/\.workers\.dev(?:[:/?#]|$)/.test(url) || /\/api\/seashells/.test(url)) return;
   if (!isSameOrigin(url)) return;
 
   if (req.mode === "navigate" || (req.headers.get("accept") || "").indexOf("text/html") >= 0) {

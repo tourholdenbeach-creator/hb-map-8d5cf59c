@@ -3,5 +3,6 @@
    query parameters (?business=...&pin=...&id=...). */
 window.HB_CONFIG = {
   claimUrl: "advertise/claim/",
-  contactEmail: "tourholdenbeach@gmail.com"
+  contactEmail: "tourholdenbeach@gmail.com",
+  seashellsApiUrl: "https://hb-seashells-api.tourholdenbeach.workers.dev"
 };

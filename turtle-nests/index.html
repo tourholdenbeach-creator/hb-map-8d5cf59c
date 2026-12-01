@@ -292,9 +292,32 @@
       </ol>
       <p class="hint" style="margin-top:12px">Copy JSON above → Click Open file on GitHub → Paste, replace, and click Commit changes. The live map updates in about 1–2 minutes.</p>
     </section>
+
+    <section class="card" id="seashell-log" aria-labelledby="seashell-log-heading">
+      <h2 id="seashell-log-heading">Seashell season log</h2>
+      <p>Every seashell pin visitors drop on the map is saved here by season, even after the pin clears at the next high tide. Download a spreadsheet anytime.</p>
+      <div class="row stack-sm">
+        <div>
+          <label for="seashell-season">Season</label>
+          <select id="seashell-season">
+            <option value="2026" selected>2026</option>
+            <option value="all">All seasons</option>
+          </select>
+        </div>
+        <div id="seashell-pin-wrap">
+          <label for="seashell-pin">Volunteer PIN</label>
+          <input id="seashell-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" placeholder="1077">
+        </div>
+      </div>
+      <div id="seashell-log-msg" class="err" role="alert"></div>
+      <div class="actions">
+        <button type="button" class="btn teal" id="btn-seashell-csv">Download Seashell Season CSV</button>
+      </div>
+    </section>
   </main>
   </div>
 
+  <script src="../js/config.js"></script>
   <script src="../vendor/leaflet/leaflet.js"></script>
   <script>
   (function () {
@@ -1036,6 +1059,94 @@
       return sha256Hex(PIN_SALT + ":" + String(pin || "").trim());
     }
 
+
+    var PIN_SESSION_KEY = "hb-volunteer-pin-session";
+
+    function sessionPin(pin) {
+      if (arguments.length) {
+        try {
+          if (pin) sessionStorage.setItem(PIN_SESSION_KEY, String(pin).trim());
+        } catch (e) { /* private mode */ }
+        return;
+      }
+      try { return sessionStorage.getItem(PIN_SESSION_KEY) || ""; } catch (e) { return ""; }
+    }
+
+    function setupSeashellExport() {
+      var year = new Date().toLocaleString("en-US", { timeZone: "America/New_York", year: "numeric" });
+      var sel = $("seashell-season");
+      if (sel) {
+        var hasYear = false;
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === year) hasYear = true;
+        }
+        if (!hasYear) {
+          var opt = document.createElement("option");
+          opt.value = year;
+          opt.textContent = year;
+          sel.insertBefore(opt, sel.firstChild);
+        }
+        sel.value = year;
+      }
+      var wrap = $("seashell-pin-wrap");
+      if (wrap && sessionPin()) wrap.hidden = true;
+      var btn = $("btn-seashell-csv");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var msg = $("seashell-log-msg");
+        function show(err) {
+          if (!msg) return;
+          if (!err) { msg.textContent = ""; msg.classList.remove("show"); return; }
+          msg.textContent = err;
+          msg.classList.add("show");
+        }
+        var pin = sessionPin() || (($("seashell-pin") && $("seashell-pin").value) || "").trim();
+        if (!/^\d{4}$/.test(pin)) {
+          if (wrap) wrap.hidden = false;
+          show("Enter the volunteer PIN to download the season log.");
+          return;
+        }
+        var season = (sel && sel.value) || year;
+        var base = (window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev";
+        var url = String(base).replace(/\/+$/, "") + "/api/seashells/export?season=" + encodeURIComponent(season);
+        show("");
+        btn.disabled = true;
+        fetch(url, {
+          headers: { "X-Volunteer-Pin": pin },
+          cache: "no-store"
+        }).then(function (res) {
+          if (!res.ok) {
+            return res.json().then(function (data) {
+              throw new Error((data && data.error) || "Could not download the season log.");
+            }).catch(function (err) {
+              if (err && err.message && err.message !== "Unexpected end of JSON input") throw err;
+              throw new Error(res.status === 401 ? "That PIN is not correct." : "Could not download the season log.");
+            });
+          }
+          return res.blob().then(function (blob) {
+            var a = document.createElement("a");
+            var href = URL.createObjectURL(blob);
+            a.href = href;
+            a.download = season === "all"
+              ? "holden-beach-seashell-spots-all.csv"
+              : "holden-beach-seashell-spots-" + season + ".csv";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(href); }, 1000);
+            sessionPin(pin);
+            if (wrap) wrap.hidden = true;
+          });
+        }).catch(function (err) {
+          show(err && err.message ? err.message : "Could not download the season log.");
+        }).then(function () { btn.disabled = false; });
+      });
+      if (location.hash === "#seashell-log") {
+        var card = $("seashell-log");
+        if (card && card.scrollIntoView) setTimeout(function () { card.scrollIntoView({ behavior: "smooth", block: "start" }); }, 200);
+      }
+    }
+
     function startTool() {
       if (toolStarted) return;
       toolStarted = true;
@@ -1047,6 +1158,7 @@
       if (lead) lead.textContent = UNLOCKED_LEAD;
       setupMap();
       loadData();
+      setupSeashellExport();
     }
 
     function showPinError(msg) {
