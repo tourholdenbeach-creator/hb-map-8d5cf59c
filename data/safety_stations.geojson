@@ -1,4 +1,25 @@
 {
   "type": "FeatureCollection",
-  "features": []
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -78.2974195,
+          33.9106784
+        ]
+      },
+      "properties": {
+        "id": "441W",
+        "station_id": "441W",
+        "name": "Beach Safety Station 441W",
+        "address": "441 Ocean Blvd W",
+        "notes": "Holden Beach Pier",
+        "status": "Off-Season / Post Only",
+        "source": "Keith Smith, Google Maps pin https://maps.app.goo.gl/x8TTb262rx6ZGrJZ8?g_st=ac, resolved 2026-11-30 to 33.9106784, -78.2974195",
+        "logged": "2026-11-30"
+      }
+    }
+  ]
 }
