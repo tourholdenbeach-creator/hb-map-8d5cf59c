@@ -109,7 +109,7 @@
   .ad.premium .ph { grid-column: 1 / -1; height: 90px; }
 }
 
-/* Insider Realty Partner — folded-cover layout (logo in the top spot) */
+/* Family Map Partner — folded-cover layout (logo in the top spot) */
 .ad.realty-cover {
   width: min(100%, 360px);
   aspect-ratio: 1500 / 2318;

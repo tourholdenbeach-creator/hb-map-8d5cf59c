@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var SHEET_TITLE = "Your ad on the Holden Beach Insider map";
+  var SHEET_TITLE = "Your ad on The Holden Beach Family Map";
 
   var GENERIC_VISIT = "Visit us on Holden Beach";
   var GENERIC_OFFER = "Your offer here.";
@@ -109,7 +109,7 @@
     "standard-back": { img: "back", box: slotPct(38, 856, 702, 704), cap: "A standard space in a category zone on the back of the map." },
     double: { img: "back", box: slotPct(38, 132, 1424, 704), cap: "A double space: two adjacent standard cells in a category zone on the back of the map." },
     premium: { img: "front", box: slotPct(36, 36, 1150, 410), cap: "A premium corner on the front map border (highest-visibility corner)." },
-    realty: { img: "back", box: slotPct(4500, 0, 1500, 2318), cap: "Family Map Partner: 5,000 personalized copies of the map with your logo on the cover, included in the 25,000 print run. The cover reads “Compliments of our Family Map Partner” above your logo. The Insider family and logo are resized beneath it. Only 4 available." }
+    realty: { img: "back", box: slotPct(4500, 0, 1500, 2318), cap: "Family Map Partner: 5,000 personalized copies of the map with your logo on the cover, included in the 25,000 print run. The cover reads “Compliments of our Family Map Partner” above your logo. The Family Map family and logo are resized beneath it. Only 4 available." }
   };
 
   var CAT_TO_ZONE = {
@@ -298,8 +298,8 @@
       + logo
       + "</div>"
       + '<div class="rc-brand">'
-      + '<img class="rc-family" src="../assets/insider-family.webp" alt="Holden Beach Insider family">'
-      + '<img class="rc-insider" src="../assets/insider-logo.webp" alt="Holden Beach Insider logo">'
+      + '<img class="rc-family" src="../assets/insider-family.webp" alt="Family Map family">'
+      + '<img class="rc-insider" src="../assets/insider-logo.webp" alt="Holden Beach Family Map logo">'
       + "</div>"
       + '<p class="rc-tag">Your Local Guide to the Best of Holden Beach</p>'
       + '<p class="rc-ribbon">Real Locals. Real Deals. Real Good Times.</p>'
@@ -315,10 +315,10 @@
       : "../assets/cover-realty-partner-mockup.jpg";
     var alt = sample
       ? "Printed folded-cover sample for Alan Holden Realty, marked SAMPLE"
-      : "Printed folded-cover mockup with an Family Map Partner logo placeholder";
+      : "Printed folded-cover mockup with a Family Map Partner logo placeholder";
     var cap = sample
-      ? "Printed-cover sample (marked SAMPLE). Your logo is in the top spot; the Insider family and logo sit beneath it."
-      : "Printed-cover mockup: your logo goes in the top box. The Insider family and logo are resized beneath it. This is a layout proof, not a paid placement.";
+      ? "Printed-cover sample (marked SAMPLE). Your logo is in the top spot; the Family Map family and logo sit beneath it."
+      : "Printed-cover mockup: your logo goes in the top box. The Family Map family and logo are resized beneath it. This is a layout proof, not a paid placement.";
     return '<figure class="place cover-proof"><div class="map-wrap cover">'
       + '<img src="' + src + '" alt="' + HB.esc(alt) + '">'
       + "</div><figcaption>" + HB.esc(cap) + "</figcaption></figure>";
@@ -392,7 +392,7 @@
     document.getElementById("sheet-title").textContent = SHEET_TITLE;
     document.title = SHEET_TITLE + " — " + biz.name;
     var logo = document.getElementById("brand-logo");
-    if (logo) logo.textContent = "Holden Beach Insider";
+    if (logo) logo.textContent = "Holden Beach Family Map";
     var bits = ["Sample ads for " + biz.name];
     if (biz.pin) bits.push("pin " + biz.pin);
     if (biz.category) bits.push(biz.category);
@@ -466,7 +466,7 @@
       parts.push(section({
         id: "fmt-realty",
         title: "Family Map Partner",
-        summary: "5,000 personalized copies of the map with your logo on the cover, included in the 25,000 print run. The cover reads “Compliments of our Family Map Partner” above your logo, and the Insider family and logo are resized beneath it. Includes a featured pin and an online listing. Only 4 available.",
+        summary: "5,000 personalized copies of the map with your logo on the cover, included in the 25,000 print run. The cover reads “Compliments of our Family Map Partner” above your logo, and the Family Map family and logo are resized beneath it. Includes a featured pin and an online listing. Only 4 available.",
         ad: renderRealty(biz),
         place: coverFig(biz) + placementFig("realty", biz),
         price: moneyPair(ry.season_price, ry.prepaid_price),

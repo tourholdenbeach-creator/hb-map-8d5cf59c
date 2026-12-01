@@ -14,11 +14,11 @@
 </head>
 <body class="page">
 <main>
-  <img class="mini-family" src="../assets/insider-family.webp" width="190" alt="The Holden Beach Insider family">
+  <img class="mini-family" src="../assets/insider-family.webp" width="190" alt="The Family Map family">
   <div class="card">
     <span class="tag coral">Claim your listing · 2027 season</span>
     <h1 id="title">Claim your listing</h1>
-    <p id="intro">Final listings on the 2027 The Holden Beach Family Map map are paid. Choose how you want your business to appear on the printed map and the online map.</p>
+    <p id="intro">Final listings on the 2027 Holden Beach Family Map are paid. Choose how you want your business to appear on the printed map and the online map.</p>
     <label for="biz">Business name</label>
     <input id="biz" autocomplete="organization" maxlength="90" placeholder="Your business name">
     <div class="choice" id="choices" role="radiogroup" aria-label="Choose a listing"><p>Loading options…</p></div>
@@ -44,7 +44,7 @@
     t.textContent = "Claim ";
     var s = document.createElement("span"); s.className = "bizname"; s.textContent = biz; t.appendChild(s);
     document.getElementById("intro").textContent = (pin ? "This business is pin " + pin + " on our sample map. " : "")
-      + "Final listings on the 2027 The Holden Beach Family Map map are paid. Choose how you want it to appear on the printed map and the online map.";
+      + "Final listings on the 2027 Holden Beach Family Map are paid. Choose how you want it to appear on the printed map and the online map.";
     document.title = "Claim " + biz + " — The Holden Beach Family Map";
   }
   var opts, sel;

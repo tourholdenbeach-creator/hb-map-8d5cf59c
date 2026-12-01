@@ -27,7 +27,7 @@ show from zoom 15 up. Supply art appears when you open a Supply listing.
 
 What is on the map (updated 21 Nov 2026)
 ------------------
-- Illustrated base map (default): the final Holden Beach Insider print art,
+- Illustrated base map (default): the final Holden Beach Family Map print art,
   without print labels, pins, insets, key or ads, rendered in UTM 17N
   (EPSG:32617) and warped to Web Mercator tiles (tiles/illustrated, webp,
   native to zoom 17, zoom 18 around the bridge). Bridge Area, Causeway and
