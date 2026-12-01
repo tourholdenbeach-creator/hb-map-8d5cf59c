@@ -11,8 +11,6 @@
   var api = null;
   var rental = null; /* { address, label, lat, lng, source } */
   var marker = null;
-  var picking = false;
-  var pickHandler = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -23,6 +21,27 @@
 
   function inBbox(lat, lon) {
     return lon >= BBOX.west && lon <= BBOX.east && lat >= BBOX.south && lat <= BBOX.north;
+  }
+
+  function milesFromIsland(lat, lng) {
+    return distMeters({ lat: lat, lng: lng }, { lat: BIAS.lat, lng: BIAS.lon }) / 1609.344;
+  }
+
+  function formatMiles(miles) {
+    if (miles < 10) return miles.toFixed(1);
+    return String(Math.round(miles));
+  }
+
+  function formatAccuracy(meters) {
+    if (typeof meters !== "number" || !isFinite(meters) || meters <= 0) return "";
+    var feet = meters * 3.28084;
+    if (feet < 1000) return "±" + Math.max(5, Math.round(feet)) + " ft";
+    return "±" + formatMiles(meters / 1609.344) + " mi";
+  }
+
+  function gpsLabel(accuracy) {
+    var acc = formatAccuracy(accuracy);
+    return acc ? "Your current location (" + acc + ")" : "Your current location";
   }
 
   function normalizeQuery(q) {
@@ -40,7 +59,8 @@
       if (!raw) return null;
       var obj = JSON.parse(raw);
       if (!obj || typeof obj.lat !== "number" || typeof obj.lng !== "number") return null;
-      if (!inBbox(obj.lat, obj.lng)) return null;
+      /* Address lookups stay on-island; a live GPS pin may be off-island (testing from home). */
+      if (!inBbox(obj.lat, obj.lng) && obj.source !== "gps") return null;
       return obj;
     } catch (e) { return null; }
   }
@@ -152,20 +172,24 @@
 
   function placeMarker(latlng, label) {
     if (!api || !api.map) return;
+    var isGps = !!(rental && rental.source === "gps");
+    var kicker = isGps ? "Current location" : "My Beach House";
+    var title = isGps ? "Your current location" : "My Beach House";
     if (!marker) {
       marker = L.marker(latlng, {
         icon: houseIcon(),
         zIndexOffset: 1400,
         keyboard: true,
         riseOnHover: true,
-        title: "My Beach House"
+        title: title
       }).addTo(api.map);
     } else {
       marker.setLatLng(latlng);
+      marker.options.title = title;
       if (!api.map.hasLayer(marker)) marker.addTo(api.map);
     }
     marker.bindPopup(
-      '<div class="popup"><div class="popup-kicker">My Beach House</div><h2>' +
+      '<div class="popup"><div class="popup-kicker">' + escapeHtml(kicker) + "</div><h2>" +
       escapeHtml(label || "My rental") + "</h2></div>",
       { maxWidth: 280 }
     );
@@ -305,7 +329,6 @@
     if (!panel || !btn) return;
     if (open) {
       closeOtherPanels();
-      stopPicking(false);
       panel.hidden = false;
       btn.classList.add("open");
       btn.setAttribute("aria-expanded", "true");
@@ -317,7 +340,6 @@
       panel.hidden = true;
       btn.classList.remove("open");
       btn.setAttribute("aria-expanded", "false");
-      stopPicking(false);
       updateChip();
     }
   }
@@ -334,7 +356,9 @@
     chip.hidden = !show;
     var label = $("rental-chip-label");
     if (label && rental) {
-      label.textContent = "Near " + (rental.address || rental.label || "your rental");
+      label.textContent = "Near " + (rental.source === "gps"
+        ? "your current location"
+        : (rental.address || rental.label || "your rental"));
     }
   }
 
@@ -531,10 +555,18 @@
 
     var turtleEmpty = '<p class="rental-empty">No active nests posted yet for the season. <button type="button" class="rental-text-btn" id="rental-show-turtles">Show the Turtle Nests layer</button></p>';
 
+    var hereNote = "";
+    if (rental.source === "gps" && !inBbox(rental.lat, rental.lng)) {
+      hereNote = '<p class="rental-here rental-offisland">You’re currently ' +
+        formatMiles(milesFromIsland(rental.lat, rental.lng)) +
+        " miles from Holden Beach — showing closest spots from your location.</p>";
+    }
+
     box.innerHTML =
       '<p class="rental-here">Showing what’s near <strong>' + escapeHtml(rental.address || rental.label) + "</strong>." +
       ' <button type="button" class="rental-text-btn" id="rental-change">Change</button>' +
       ' · <button type="button" class="rental-text-btn" id="rental-clear">Clear</button></p>' +
+      hereNote +
       renderGroup("Closest beach accesses", lastRows.access) +
       (lastRows.safety && lastRows.safety.length
         ? renderGroup("Nearest Beach Safety Station", lastRows.safety)
@@ -588,7 +620,7 @@
   function onFind(q) {
     q = String(q || "").replace(/\s+/g, " ").trim();
     if (!q) {
-      setStatus("Enter a house number and street, or tap the map instead.", true);
+      setStatus("Enter a house number and street, or use your current location.", true);
       return;
     }
     setStatus("Looking up that address…");
@@ -597,7 +629,7 @@
     geocode(q).then(function (hits) {
       if (btn) btn.disabled = false;
       if (!hits || !hits.length) {
-        setStatus("We couldn’t find that address in the Holden Beach area. Try a house number and street, or tap the map instead.", true);
+        setStatus("We couldn’t find that address in the Holden Beach area. Try a house number and street, or use your current location.", true);
         return;
       }
       applyRental(hits[0], q);
@@ -606,65 +638,72 @@
           return distMeters(L.latLng(hits[0].lat, hits[0].lng), L.latLng(h.lat, h.lng)) > 40;
         });
         if (alt.length) {
-          setStatus("If that’s not the right house, try a fuller address or tap the map.");
+          setStatus("If that’s not the right house, try a fuller address or use your current location.");
         }
       }
     }).catch(function () {
       if (btn) btn.disabled = false;
-      setStatus("The address lookup is unavailable right now. You can tap the map instead.", true);
+      setStatus("The address lookup is unavailable right now. You can use your current location instead.", true);
     });
   }
 
-  function stopPicking(announce) {
-    picking = false;
-    var mapEl = api && api.map && api.map.getContainer();
-    if (mapEl) mapEl.classList.remove("rental-picking");
-    if (pickHandler && api && api.map) {
-      api.map.off("click", pickHandler);
-      pickHandler = null;
-    }
-    var pickBtn = $("rental-pick");
-    if (pickBtn) {
-      pickBtn.classList.remove("active");
-      pickBtn.textContent = "Tap the map instead";
-    }
-    if (announce) setStatus("");
+  function setLocateBusy(busy) {
+    var btn = $("rental-locate");
+    if (!btn) return;
+    btn.disabled = !!busy;
   }
 
-  function startPicking() {
-    if (!api || !api.map) return;
-    picking = true;
-    setStatus("Tap your beach house on the map.");
-    var pickBtn = $("rental-pick");
-    if (pickBtn) {
-      pickBtn.classList.add("active");
-      pickBtn.textContent = "Cancel map tap";
+  function centerOnRental(lat, lng) {
+    var ll = L.latLng(lat, lng);
+    if (api && api.goTo) api.goTo(ll, 16, marker, false);
+    else if (api && api.map) api.map.setView(ll, 16, { animate: true });
+  }
+
+  function applyGpsLocation(lat, lng, accuracy) {
+    var label = gpsLabel(accuracy);
+    saveRental({
+      address: label,
+      label: "Your current location",
+      lat: lat,
+      lng: lng,
+      source: "gps",
+      accuracy: typeof accuracy === "number" && isFinite(accuracy) ? accuracy : null
+    });
+    placeMarker(L.latLng(lat, lng), label);
+    centerOnRental(lat, lng);
+    setStatus("");
+    var input = $("rental-address");
+    if (input) input.value = "";
+    renderResults();
+    updateChip();
+  }
+
+  var GPS_ERROR = "Couldn't get your location — check location permissions or enter an address instead.";
+
+  function useMyLocation() {
+    if (!navigator.geolocation) {
+      setStatus(GPS_ERROR, true);
+      return;
     }
-    var mapEl = api.map.getContainer();
-    if (mapEl) mapEl.classList.add("rental-picking");
-    /* Hide the panel so the map is tappable on a phone, keep the prompt via toast/status chip. */
-    var panel = $("rental-panel");
-    if (panel) panel.hidden = true;
-    var btn = $("btn-rental");
-    if (btn) btn.classList.add("open");
-    if (api.toast) api.toast("Tap your beach house on the map.");
-    pickHandler = function (e) {
-      if (!e || !e.latlng) return;
-      L.DomEvent.stopPropagation(e);
-      if (!inBbox(e.latlng.lat, e.latlng.lng)) {
-        if (api.toast) api.toast("That spot is outside the Holden Beach map area.");
-        return;
-      }
-      var lat = Math.round(e.latlng.lat * 1e6) / 1e6;
-      var lng = Math.round(e.latlng.lng * 1e6) / 1e6;
-      stopPicking(false);
-      applyRental({ lat: lat, lng: lng, label: "Dropped pin", source: "map" }, "Dropped pin");
-      setOpen(true);
-      setStatus("We dropped a pin there. You can still type the house number if you want it saved with the address.");
-      var input = $("rental-address");
-      if (input) input.value = "";
-    };
-    api.map.once("click", pickHandler);
+    setStatus("Finding your location…");
+    setLocateBusy(true);
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        setLocateBusy(false);
+        if (!pos || !pos.coords) {
+          setStatus(GPS_ERROR, true);
+          return;
+        }
+        var lat = Math.round(pos.coords.latitude * 1e6) / 1e6;
+        var lng = Math.round(pos.coords.longitude * 1e6) / 1e6;
+        applyGpsLocation(lat, lng, pos.coords.accuracy);
+      },
+      function () {
+        setLocateBusy(false);
+        setStatus(GPS_ERROR, true);
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+    );
   }
 
   function setupEvents() {
@@ -683,13 +722,8 @@
     }
     var close = $("btn-rental-close");
     if (close) close.addEventListener("click", function () { setOpen(false); });
-    var pick = $("rental-pick");
-    if (pick) {
-      pick.addEventListener("click", function () {
-        if (picking) { stopPicking(true); setOpen(true); }
-        else startPicking();
-      });
-    }
+    var locate = $("rental-locate");
+    if (locate) locate.addEventListener("click", useMyLocation);
     var chip = $("rental-chip");
     if (chip) {
       chip.addEventListener("click", function (e) {
@@ -736,7 +770,7 @@
     ["btn-dir", "btn-layers", "btn-brief"].forEach(function (id) {
       var el = $(id);
       if (el) el.addEventListener("click", function () {
-        if (isOpen() || picking) setOpen(false);
+        if (isOpen()) setOpen(false);
       });
     });
     window.addEventListener("resize", function () {
