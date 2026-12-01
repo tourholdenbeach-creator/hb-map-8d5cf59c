@@ -317,6 +317,53 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
+     -78.263005,
+     33.932052
+    ]
+   },
+   "properties": {
+    "id": "tribeach_station_1",
+    "name": "Tri-Beach Volunteer Fire Department Station 1 (Headquarters)",
+    "map_label": "Fire Station 1",
+    "category": "civic",
+    "icon": "fire_station",
+    "address": "854 Sabbath Home Rd SW, Supply, NC 28462",
+    "website": "https://www.tribeachfire.com/",
+    "notes": "Headquarters (Station 1 / Station 8) of Tri-Beach Volunteer Fire Department, staffed 24 hours a day; also houses administrative staff and Brunswick County EMS Base 1. Tri-Beach VFD partners with the Town of Holden Beach on the Beach Safety Stations. 910-842-2333 • https://www.tribeachfire.com/",
+    "aka": [
+     "fire",
+     "fire department",
+     "fire station",
+     "Tri-Beach",
+     "Tri Beach",
+     "Tri-Beach VFD",
+     "Tri-Beach Volunteer Fire Department",
+     "Sabbath Home",
+     "Sabbath Home Road",
+     "Sabbath Home Rd",
+     "Station 1",
+     "Station 8",
+     "Station 8-1",
+     "headquarters",
+     "EMS",
+     "Beach Safety Stations"
+    ],
+    "source": "Official address: tribeachfire.com Stations page, Station 1 (HQ), 854 Sabbath Home Rd SW, Supply, NC 28462, (910) 842-2333. Brunswick County building footprint OBJECTID 51452, vertex-centroid 33.932052, -78.263005 (agrees with Google 33.9320462, -78.2629966; USGS TNM 33.93204, -78.26301; OSM node/13361857068 33.93207, -78.26303).",
+    "precision": "county_building_centroid",
+    "sources": [
+     "tribeachfire.com Stations: Station 1 (Headquarters), 854 Sabbath Home Rd SW, Supply, NC 28462, (910) 842-2333, https://www.tribeachfire.com/",
+     "Brunswick County building footprint OBJECTID 51452, vertex-centroid 33.93205185, -78.2630051",
+     "Google Places 33.9320462, -78.2629966; USGS TNM 33.93204, -78.26301; OSM node/13361857068 33.93207, -78.26303"
+    ],
+    "views": "all",
+    "layer": "landmarks"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
      -78.270180,
      33.915860
     ]
