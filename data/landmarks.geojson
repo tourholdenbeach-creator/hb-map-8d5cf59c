@@ -335,8 +335,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -78.2704,
-     33.91572
+     -78.270016,
+     33.915874
     ]
    },
    "properties": {
@@ -346,16 +346,16 @@
     "category": "civic",
     "icon": "dock",
     "address": "Bridgeview Park, 125 Davis St (ICW)",
-    "source": "StarNews 2017: Bridgeview Public Dock ('BIG dock', federal Boating Infrastructure Grant), three slips, stays up to 3 days, pump-out, electric, showers, laundry; Hobbs Realty: transient dock at 125 Davis St, overnight dockage by reservation; Placed just off the shoreline beside the kayak launch; OSM does not map the dock itself",
-    "precision": "approx_shoreline",
+    "source": "StarNews 2017: Bridgeview Public Dock ('BIG dock', federal Boating Infrastructure Grant), three slips, stays up to 3 days, pump-out, electric, showers, laundry; Hobbs Realty: transient dock at 125 Davis St, overnight dockage by reservation; Position measured from Esri World Imagery (z19): E-W dock parallel to the ICW shoreline at the north end of Bridgeview Park, with a gangway to the park near the end of Davis Street",
+    "precision": "imagery_measured",
     "sources": [
      "StarNews 2017: Bridgeview Public Dock ('BIG dock', federal Boating Infrastructure Grant), three slips, stays up to 3 days, pump-out, electric, showers, laundry",
      "Hobbs Realty: transient dock at 125 Davis St, overnight dockage by reservation",
-     "Placed just off the shoreline beside the kayak launch; OSM does not map the dock itself"
+     "Position measured from Esri World Imagery (z19): E-W dock parallel to the ICW shoreline at the north end of Bridgeview Park, with a gangway to the park near the end of Davis Street"
     ],
     "views": "all",
     "layer": "landmarks",
-    "status_note": "Added 2026-11-15 at Keith's request (he called it the commercial boat dock). Position approximate; verify on the interactive map."
+    "status_note": "Added 2026-11-15 at Keith's request (he called it the commercial boat dock). Position updated 2026-12-01 from Esri World Imagery z19 (dock midpoint)."
    }
   },
   {
