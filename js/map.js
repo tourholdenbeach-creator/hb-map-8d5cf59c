@@ -1077,7 +1077,10 @@
       + (addr ? '<p class="popup-addr">' + escapeHtml(addr) + "</p>" : "")
       + (status ? '<div class="popup-status">' + escapeHtml(status) + "</div>" : "")
       + (notes ? '<p class="popup-notes">' + escapeHtml(notes) + "</p>" : "")
+      + '<div class="popup-911-row">'
       + '<p class="popup-911">THROW, DON’T GO — Call 911 and give this Station ID' + (id ? " (" + escapeHtml(id) + ")" : "") + ".</p>"
+      + '<a class="popup-call-911" href="tel:911">Call 911</a>'
+      + "</div>"
       + '<div class="popup-vfd"><p>Tri-Beach Volunteer Fire Department</p>'
       + '<a href="https://www.tribeachfire.com/safety-stations" target="_blank" rel="noopener noreferrer">About Beach Safety Stations</a></div>'
       + '<div class="popup-dirs">'
@@ -2128,9 +2131,18 @@
     state.tiles.illSupply = illLayer(false, ILL_SUPPLY);
     state.tiles.ill18 = illLayer(true, ILL_Z18);
     state.tiles.names = L.tileLayer("tiles/names/{z}/{x}/{y}.png", {
-      minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, maxNativeZoom: 17,
+      minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, maxNativeZoom: 18,
       bounds: TILE_BOUNDS, noWrap: true, errorTileUrl: "tiles/clear.png", zIndex: 4, className: "hb-names"
     });
+    // Only request tiles that were actually rendered so the network log
+    // is not filled with 404s for empty ocean / unlabeled tiles.
+    var nameSet = window.HB_NAME_TILE_SET || {};
+    var namesTileUrl = L.TileLayer.prototype.getTileUrl;
+    state.tiles.names.getTileUrl = function (coords) {
+      var z = this._getZoomForUrl();
+      if (nameSet[z + "/" + coords.x + "/" + coords.y]) return namesTileUrl.call(this, coords);
+      return "tiles/clear.png";
+    };
     function zoomClass() { map.getContainer().classList.toggle("z-low", map.getZoom() < 14); }
     map.on("zoomend", zoomClass); zoomClass();
     map.on("popupopen", function (e) {

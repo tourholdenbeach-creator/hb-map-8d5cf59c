@@ -87,6 +87,67 @@
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
 
+  /* Direction of the user relative to a Beach Safety Station, for a 911 script.
+     Holden Beach is in the western hemisphere (lng ~ -78.26): a less-negative
+     (greater) longitude is EAST, a more-negative longitude is WEST.
+     Prefer clean east/west along the island; if the user is significantly
+     north or south (ICW side, ocean, or off-island), use an 8-point compass
+     so the wording stays truthful. */
+  var AT_STATION_FT = 30;
+  var SIGNIFICANT_NS_FT = 200;
+
+  function offsetFeet(user, station) {
+    var uLat = Number(user.lat != null ? user.lat : user.latitude);
+    var uLng = Number(user.lng != null ? user.lng : user.lon);
+    var sLat = Number(station.lat != null ? station.lat : station.latitude);
+    var sLng = Number(station.lng != null ? station.lng : station.lon);
+    var latMid = ((uLat + sLat) / 2) * Math.PI / 180;
+    var mPerDegLat = 111320;
+    var mPerDegLng = 111320 * Math.cos(latMid);
+    var eastM = (uLng - sLng) * mPerDegLng;
+    var northM = (uLat - sLat) * mPerDegLat;
+    return {
+      eastFt: eastM * 3.28084,
+      northFt: northM * 3.28084,
+      distFt: Math.sqrt(eastM * eastM + northM * northM) * 3.28084
+    };
+  }
+
+  function compass8(eastFt, northFt) {
+    var deg = Math.atan2(eastFt, northFt) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    var names = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+    return names[Math.round(deg / 45) % 8];
+  }
+
+  function format911Feet(ft) {
+    var n = Math.abs(Number(ft) || 0);
+    if (n < 30) return String(Math.max(1, Math.round(n)));
+    return String(Math.round(n / 10) * 10);
+  }
+
+  function station911Line(user, station, stationId) {
+    var off = offsetFeet(user, station);
+    var id = String(stationId || "").trim();
+    var label = id ? "Station " + id : "the Beach Safety Station";
+    if (off.distFt <= AT_STATION_FT) {
+      return "Tell 911: I'm right at " + label;
+    }
+    var dir;
+    if (Math.abs(off.northFt) >= SIGNIFICANT_NS_FT) {
+      dir = compass8(off.eastFt, off.northFt);
+    } else if (Math.abs(off.eastFt) < AT_STATION_FT && Math.abs(off.northFt) > AT_STATION_FT) {
+      dir = off.northFt > 0 ? "north" : "south";
+    } else if (off.eastFt > 0) {
+      /* userLng > stationLng → user is EAST of the station */
+      dir = "east";
+    } else {
+      /* userLng < stationLng → user is WEST of the station */
+      dir = "west";
+    }
+    return "Tell 911: I'm " + format911Feet(off.distFt) + " ft " + dir + " of " + label;
+  }
+
   function formatDist(m) {
     var miles = m / 1609.344;
     var feet = m * 3.28084;
@@ -472,6 +533,26 @@
     return { title: title, sub: sub };
   }
 
+  function renderSafetyStation(rows) {
+    if (!rows || !rows.length) return "";
+    var row = rows[0];
+    var p = (row.item && row.item.props) || {};
+    var id = (p.station_id || p.id || "").trim();
+    var stationLl = row.item && row.item.latlng;
+    var line = (rental && stationLl)
+      ? station911Line(rental, stationLl, id)
+      : "";
+    return '<section class="rental-sec rental-safety"><h3>Nearest Beach Safety Station</h3>'
+      + '<div class="rental-safety-card">'
+      + '<button type="button" class="rental-hit" data-kind="safety" data-i="0" data-group="safety">'
+      + '<span class="rental-hit-text"><span class="rental-hit-title">' + escapeHtml(row.title) + "</span>"
+      + (row.sub ? '<span class="rental-hit-sub">' + escapeHtml(row.sub) + "</span>" : "")
+      + (line ? '<span class="rental-safety-911-line">' + escapeHtml(line) + "</span>" : "")
+      + "</span><span class=\"rental-hit-dist\">" + escapeHtml(row.distLabel || "") + "</span></button>"
+      + '<a class="rental-call-911" href="tel:911">Call 911</a>'
+      + "</div></section>";
+  }
+
   function renderGroup(title, rows, emptyHtml) {
     var html = '<section class="rental-sec"><h3>' + escapeHtml(title) + "</h3>";
     if (!rows || !rows.length) {
@@ -571,7 +652,7 @@
       hereNote +
       renderGroup("Closest beach accesses", lastRows.access) +
       (lastRows.safety && lastRows.safety.length
-        ? renderGroup("Nearest Beach Safety Station", lastRows.safety)
+        ? renderSafetyStation(lastRows.safety)
         : "") +
       renderGroup("Closest parking & ADA parking", lastRows.parking) +
       renderEssentials(lastRows.essentials) +
@@ -877,7 +958,8 @@
   window.HBRental = {
     setup: setup,
     open: function () { setOpen(true); if (rental) renderResults(); },
-    close: function () { setOpen(false); }
+    close: function () { setOpen(false); },
+    station911Line: station911Line
   };
 
   function bootEvents() { setupEvents(); }
