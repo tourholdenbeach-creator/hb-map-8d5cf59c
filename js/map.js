@@ -1898,7 +1898,7 @@
     opts = opts || {};
     setIncludeSupply(false);
     state.viewMode = "bridge";
-    state.map.setMinZoom(DEFAULT_MIN_ZOOM);
+    state.map.stop();
     state.map.setMaxBounds(MAIN_MAX_BOUNDS);
     // z16 is the target; fitBounds of the Bridge Area with topbar padding
     // keeps the landing on-screen under the header on a phone.
@@ -1910,7 +1910,10 @@
     // Default is z16; only go a little lower if a narrow phone can't frame the landing at 16.
     z = Math.min(DEFAULT_ZOOM, Math.max(DEFAULT_MIN_ZOOM, z));
     if (Math.abs(z - DEFAULT_ZOOM) < 0.6) z = DEFAULT_ZOOM;
-    state.map.setView(BRIDGE_CENTER, z, { animate: !!opts.animate });
+    // Set view before raising minZoom: calling setMinZoom(14) while zoomed out
+    // to Whole Island triggers an internal Leaflet zoom that clobbers setView.
+    state.map.setView(BRIDGE_CENTER, z, { animate: false });
+    state.map.setMinZoom(DEFAULT_MIN_ZOOM);
     updateViewButton();
   }
 
