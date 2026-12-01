@@ -840,6 +840,19 @@ button, input { font: inherit; }
   .brief-sec { margin: 0 0 8px; padding: 0 0 8px; }
 }
 
+/* Full Beach Brief on phones: use more of the screen and keep the body
+   scrollable so tides, weather, parking, surf and alerts are all reachable. */
+@media (max-width: 720px) {
+  #brief-panel {
+    max-height: min(72vh, calc(100dvh - 13rem - var(--safe-bottom)));
+  }
+  #brief-panel .brief-content {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+}
+
 
 @media (max-width: 720px) {
   :root {

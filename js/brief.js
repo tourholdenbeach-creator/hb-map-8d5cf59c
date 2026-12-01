@@ -501,10 +501,6 @@
     return '<p class="brief-lead">Check today’s rip current risk before you go in.</p>' + links;
   }
 
-  function isPhoneBrief() {
-    return window.matchMedia && window.matchMedia("(max-width: 720px)").matches;
-  }
-
   function nyNowMinutes() {
     var parts = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/New_York",
@@ -547,8 +543,6 @@
   }
 
   var lastBriefData = null;
-  var briefExpanded = false;
-
   function updateTabSummary(data) {
     var el = $("brief-tab-summary");
     if (el) el.textContent = briefSummary(data || lastBriefData);
@@ -592,32 +586,20 @@
     var btn = $("btn-brief");
     var tab = $("brief-tab");
     if (!panel || !btn) return;
+    /* Always hide the collapsed bottom peek — one tap should open the
+       full Beach Brief on phones and desktops alike. */
+    if (tab) {
+      tab.hidden = true;
+      tab.setAttribute("aria-expanded", open ? "true" : "false");
+    }
     if (!open) {
-      briefExpanded = false;
       panel.hidden = true;
-      if (tab) {
-        tab.hidden = true;
-        tab.setAttribute("aria-expanded", "false");
-      }
       btn.setAttribute("aria-expanded", "false");
       btn.classList.remove("open");
       return;
     }
     btn.classList.add("open");
     btn.setAttribute("aria-expanded", "true");
-    if (isPhoneBrief() && !briefExpanded) {
-      panel.hidden = true;
-      if (tab) {
-        tab.hidden = false;
-        tab.setAttribute("aria-expanded", "false");
-        updateTabSummary(lastBriefData);
-      }
-      return;
-    }
-    if (tab) {
-      tab.hidden = true;
-      tab.setAttribute("aria-expanded", "true");
-    }
     panel.hidden = false;
     positionPanel();
   }
@@ -627,17 +609,11 @@
     var panel = $("brief-panel");
     if (!btn || !panel) return;
     $("btn-brief-close").addEventListener("click", function () {
-      if (isPhoneBrief() && btn.classList.contains("open")) {
-        briefExpanded = false;
-        setOpen(true);
-      } else {
-        setOpen(false);
-      }
+      setOpen(false);
     });
     btn.addEventListener("click", function () {
       var opening = !btn.classList.contains("open");
       if (opening) {
-        briefExpanded = !isPhoneBrief();
         setOpen(true);
         loadAll(false).then(render);
       } else {
@@ -647,16 +623,18 @@
     var tab = $("brief-tab");
     if (tab) {
       tab.addEventListener("click", function () {
-        briefExpanded = true;
         setOpen(true);
         loadAll(false).then(render);
       });
     }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && btn.classList.contains("open") && !panel.hidden) {
+        setOpen(false);
+      }
+    });
     window.addEventListener("resize", function () {
-      if (!btn.classList.contains("open")) return;
-      if (!isPhoneBrief()) briefExpanded = true;
-      setOpen(true);
-      if (!panel.hidden) positionPanel();
+      if (!btn.classList.contains("open") || panel.hidden) return;
+      positionPanel();
     });
     ["btn-dir", "btn-layers"].forEach(function (id) {
       var el = $(id);
@@ -679,9 +657,11 @@
     });
     window.HBBrief = {
       open: function () {
-        briefExpanded = !isPhoneBrief();
         setOpen(true);
         loadAll(false).then(render);
+      },
+      close: function () {
+        setOpen(false);
       }
     };
   }
