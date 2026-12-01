@@ -1671,45 +1671,65 @@
   /* ----------------------------- locate ----------------------------- */
   function setupLocate() {
     var btn = $("btn-locate");
-    function onFound(e) {
-      state.userLatLng = e.latlng;
+    var locating = false;
+    function onFound(latlng, accuracy) {
+      locating = false;
+      state.userLatLng = latlng;
       btn.classList.remove("locating");
       btn.classList.add("active");
       if (!state.locMarker) {
-        state.locMarker = L.marker(e.latlng, {
+        state.locMarker = L.marker(latlng, {
           icon: L.divIcon({ className: "", html: '<div class="hb-loc-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
           zIndexOffset: 1000, interactive: false, keyboard: false
         }).addTo(state.map);
       } else {
-        state.locMarker.setLatLng(e.latlng);
+        state.locMarker.setLatLng(latlng);
       }
-      var acc = Math.max(e.accuracy || 0, 12);
+      var acc = Math.max(accuracy || 0, 12);
       if (!state.locCircle) {
-        state.locCircle = L.circle(e.latlng, { radius: acc, color: "#1a73e8", weight: 1, fillColor: "#1a73e8", fillOpacity: 0.12, interactive: false }).addTo(state.map);
+        state.locCircle = L.circle(latlng, { radius: acc, color: "#1a73e8", weight: 1, fillColor: "#1a73e8", fillOpacity: 0.12, interactive: false }).addTo(state.map);
       } else {
-        state.locCircle.setLatLng(e.latlng).setRadius(acc);
+        state.locCircle.setLatLng(latlng).setRadius(acc);
       }
-      if (!VIEW_BOUNDS.pad(0.15).contains(e.latlng)) {
+      if (!VIEW_BOUNDS.pad(0.15).contains(latlng)) {
         toast("Your location is outside the Holden Beach map area.");
       } else {
-        state.map.setView(e.latlng, Math.max(state.map.getZoom(), 16));
+        if (isSupplyLatLng(latlng)) setIncludeSupply(true);
+        state.map.stop();
+        state.map.setView(latlng, Math.max(state.map.getZoom(), 16), { animate: false });
       }
     }
     function onError(e) {
+      locating = false;
       btn.classList.remove("locating");
       var msg = "Could not read your location.";
-      if (e && e.code === 1) msg = "Location permission was denied. You can turn it on in the browser settings.";
-      if (e && e.code === 2) msg = "Your location is currently unavailable.";
+      if (e && e.code === 1) msg = "Location permission was denied. Turn on Location for this site in your browser settings.";
+      if (e && e.code === 2) msg = "Your location is currently unavailable. Check that Location is on.";
       if (e && e.code === 3) msg = "Location request timed out. Try again.";
       toast(msg);
     }
+    function getPos(highAcc, timeout, maxAge) {
+      return new Promise(function (resolve, reject) {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: !!highAcc, timeout: timeout, maximumAge: maxAge
+        });
+      });
+    }
     btn.addEventListener("click", function () {
+      if (locating) return;
       if (!navigator.geolocation) { toast("This browser cannot share your location."); return; }
+      locating = true;
       btn.classList.add("locating");
-      state.map.locate({ setView: false, enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 });
+      getPos(true, 8000, 30000).then(function (pos) {
+        onFound(L.latLng(pos.coords.latitude, pos.coords.longitude), pos.coords.accuracy);
+      }).catch(function (err) {
+        if (err && err.code === 1) { onError(err); return; }
+        /* Indoor Android fallback: retry with quicker Wi-Fi/network fix */
+        getPos(false, 10000, 60000).then(function (pos) {
+          onFound(L.latLng(pos.coords.latitude, pos.coords.longitude), pos.coords.accuracy);
+        }).catch(onError);
+      });
     });
-    state.map.on("locationfound", onFound);
-    state.map.on("locationerror", onError);
   }
 
   /* ----------------------------- layers panel ----------------------------- */
