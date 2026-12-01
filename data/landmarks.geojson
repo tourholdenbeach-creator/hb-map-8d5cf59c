@@ -399,6 +399,124 @@
     "source": "Keith, printed map proof round 1 (Nov 21, 2026); Brunswick County GIS address point 441 OCEAN BLVD W",
     "layer": "landmarks"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.335802,
+     33.912825
+    ]
+   },
+   "properties": {
+    "id": "mailbox_sailfish",
+    "name": "Sailfish Park Memory Mailbox",
+    "map_label": "Sailfish Park Memory Mailbox",
+    "category": "place",
+    "icon": "mailbox",
+    "address": "188 Sailfish Drive, Sailfish Park",
+    "notes": "One of three Holden Golden Memory Mailboxes — notebooks and pens for visitors to leave a memory or note. Drive to the end of Sailfish Drive; the mailbox is on the left at Sailfish Park, along the Intracoastal Waterway. Public parking and picnic tables. Approximate location until field-verified.",
+    "aka": [
+     "Holden Golden Memory Mailbox",
+     "Golden Holden Memories Mailbox",
+     "Sailfish mailbox",
+     "memory mailbox",
+     "beach mailbox"
+    ],
+    "approximate": true,
+    "precision": "approximate",
+    "coord_note": "Placed at the existing Sailfish Park OSM polygon centroid (way/1106981444; same point already used for the Sailfish Park pin). The mailbox is at the park, on the left at the end of Sailfish Drive; exact box position will be field-verified.",
+    "source": "Hobbs Realty (May 20, 2021); Proactive Vacations; WWAY (Apr 10, 2017); StarNews (Jul 25, 2019); Coastal Vacation Resorts (Sep 30, 2024); park centroid from OSM way/1106981444",
+    "sources": [
+     "https://www.hobbsrealty.com/blog/culture-and-traditions/we%E2%80%99ve-got-mail",
+     "https://www.proactivevacations.com/golden-holden-mailboxes/",
+     "https://www.wwaytv3.com/holden-golden-memory-mailboxes-hold-special-messages-inside/",
+     "https://www.starnewsonline.com/story/special/special-sections/2019/07/25/mailbox-mystery-draws-visitors-at-holden-beach/4614723007/",
+     "https://www.coastalvacationresorts.com/holden-beach-blog/beaten-path-discover-hidden-gems-holden-beach",
+     "Sailfish Park centroid: OSM way/1106981444, already used on this map"
+    ],
+    "views": "all",
+    "layer": "landmarks"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.2383,
+     33.9193
+    ]
+   },
+   "properties": {
+    "id": "mailbox_east_end",
+    "name": "East End Memory Mailbox",
+    "map_label": "East End Memory Mailbox",
+    "category": "place",
+    "icon": "mailbox",
+    "address": "Approximate location — in the dunes about ½ mile east of PW1",
+    "notes": "One of three Holden Golden Memory Mailboxes (yellow mailbox). From PW1, the last public parking where the pavement turns to gravel, walk about ½ mile toward the inlet (Oak Island across the water), then around the point onto the ICW side. When you see pilings in the inlet at lower tide, look left into the dunes. Approximate location until field-verified.",
+    "aka": [
+     "Holden Golden Memory Mailbox",
+     "Golden Holden Memories Mailbox",
+     "East End mailbox",
+     "yellow mailbox",
+     "memory mailbox",
+     "beach mailbox"
+    ],
+    "approximate": true,
+    "precision": "approximate",
+    "coord_note": "Approximate dune-edge point about a half-mile walk from PW1 around the east point onto the ICW side (33.9193, -78.2383). Distance is consistent with published walking directions; not a surveyed mailbox position. To be field-verified.",
+    "source": "Hobbs Realty (May 20, 2021); Proactive Vacations; StarNews (Jul 25, 2019); Coastal Vacation Resorts (Sep 30, 2024)",
+    "sources": [
+     "https://www.hobbsrealty.com/blog/culture-and-traditions/we%E2%80%99ve-got-mail",
+     "https://www.proactivevacations.com/golden-holden-mailboxes/",
+     "https://www.starnewsonline.com/story/special/special-sections/2019/07/25/mailbox-mystery-draws-visitors-at-holden-beach/4614723007/",
+     "https://www.coastalvacationresorts.com/holden-beach-blog/beaten-path-discover-hidden-gems-holden-beach"
+    ],
+    "views": "all",
+    "layer": "landmarks"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.36627,
+     33.90407
+    ]
+   },
+   "properties": {
+    "id": "mailbox_west_end",
+    "name": "West End Memory Mailbox",
+    "map_label": "West End Memory Mailbox",
+    "category": "place",
+    "icon": "mailbox",
+    "address": "Approximate location — in the dunes at the far west point, ~2-mile walk from PW440",
+    "notes": "One of three Holden Golden Memory Mailboxes (black mailbox). From PW440 at 917 Ocean Blvd West, the last public access before the gate, walk about 2 miles west on the beach, around the point past the last house toward Shallotte Point (Ocean Isle Beach across Shallotte Inlet). Approximate location until field-verified.",
+    "aka": [
+     "Holden Golden Memory Mailbox",
+     "Golden Holden Memories Mailbox",
+     "West End mailbox",
+     "black mailbox",
+     "memory mailbox",
+     "beach mailbox"
+    ],
+    "approximate": true,
+    "precision": "approximate",
+    "coord_note": "Approximate pin at the far western point, referenced to the westernmost Brunswick County building footprint already used in the map sources (OBJECTID 35398, west edge -78.3662734, 33.9040682). Published guides place the black mailbox in the dunes past the last house at that point, about a 2-mile beach walk from PW440. Not a surveyed mailbox position. To be field-verified.",
+    "source": "Hobbs Realty (May 20, 2021); Proactive Vacations; Coastal Vacation Resorts (Sep 30, 2024); westernmost Brunswick County building footprint OBJECTID 35398",
+    "sources": [
+     "https://www.hobbsrealty.com/blog/culture-and-traditions/we%E2%80%99ve-got-mail",
+     "https://www.proactivevacations.com/golden-holden-mailboxes/",
+     "https://www.coastalvacationresorts.com/holden-beach-blog/beaten-path-discover-hidden-gems-holden-beach",
+     "Brunswick County building footprints (westernmost island structure, OBJECTID 35398)"
+    ],
+    "views": "all",
+    "layer": "landmarks"
+   }
   }
  ]
 }

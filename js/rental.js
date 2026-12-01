@@ -367,12 +367,14 @@
 
   function nearbyLists(origin) {
     var features = (api && api.state && api.state.features) || [];
-    var groups = { access: [], parking: [], restroom: [], business: [], turtle: [] };
+    var groups = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [] };
     var seenBiz = {};
     features.forEach(function (item) {
       if (!item || !item.latlng) return;
       var kind = item.kind;
       if (kind === "porta_john") kind = "restroom";
+      if (kind === "park") kind = "place";
+      if (kind === "landmark" && (item.props.icon === "mailbox" || item.props.category === "place")) kind = "place";
       if (!groups[kind]) return;
       if (kind === "turtle" && !isPublicTurtle(item)) return;
       if (kind === "business") {
@@ -427,6 +429,16 @@
     return { title: title, sub: sub };
   }
 
+  function placeTitle(p) {
+    var title = p.name || p.map_label || "Place";
+    var sub = p.address || (p.icon === "mailbox" ? "Holden Golden Memory Mailbox" : "Park");
+    if (p.approximate === true || p.precision === "approximate") {
+      if (sub && !/approximate/i.test(sub)) sub = "Approximate location · " + sub;
+      else if (!sub) sub = "Approximate location";
+    }
+    return { title: title, sub: sub };
+  }
+
   function renderGroup(title, rows, emptyHtml) {
     var html = '<section class="rental-sec"><h3>' + escapeHtml(title) + "</h3>";
     if (!rows || !rows.length) {
@@ -471,14 +483,14 @@
     return html;
   }
 
-  var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], essentials: [] };
+  var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], essentials: [] };
 
   function renderResults() {
     var box = $("rental-results");
     if (!box) return;
     if (!rental) {
       box.innerHTML = "";
-      lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], essentials: [] };
+      lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], essentials: [] };
       return;
     }
     var origin = L.latLng(rental.lat, rental.lng);
@@ -502,6 +514,7 @@
     lastRows.restroom = take("restroom", 2, restroomTitle, true);
     lastRows.business = take("business", 5, businessTitle, true);
     lastRows.turtle = take("turtle", 3, turtleTitle, true);
+    lastRows.place = take("place", 4, placeTitle, true);
     lastRows.essentials = [
       essentialRow("Grocery store", pickClosestBusiness(g.business, function (p) { return /^food lion$/i.test(p.name || ""); })),
       essentialRow("Pharmacy", pickClosestBusiness(g.business, function (p) { return /^walgreens$/i.test(p.name || ""); })),
@@ -519,6 +532,7 @@
       renderEssentials(lastRows.essentials) +
       renderGroup("Closest restrooms", lastRows.restroom) +
       renderGroup("Closest services &amp; businesses", lastRows.business) +
+      renderGroup("Nearby places &amp; activities", lastRows.place) +
       renderGroup("Nearby sea turtle nests", lastRows.turtle, turtleEmpty);
   }
 

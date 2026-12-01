@@ -3,7 +3,7 @@
   "use strict";
 
   var TILE_BOUNDS = L.latLngBounds([[33.877387, -78.390334], [33.955684, -78.228504]]);
-  var ISLAND_BOUNDS = L.latLngBounds([[33.9035, -78.3605], [33.9205, -78.2315]]);
+  var ISLAND_BOUNDS = L.latLngBounds([[33.9028, -78.3700], [33.9205, -78.2315]]);
   // Illustrated base (final print art, UTM 17N rasters warped to Web Mercator): main map + Supply detail, z18 detail at the bridge
   var ILL_MAIN = L.latLngBounds([[33.85277, -78.38569], [33.94930, -78.22871]]);
   var ILL_SUPPLY = L.latLngBounds([[34.00249, -78.29403], [34.03329, -78.25208]]);
@@ -24,6 +24,7 @@
 
   var COLORS = {
     park: "#1a4e2c",
+    place: "#0a7080",
     civic: "#081528",
     restaurant: "#d65440",
     business: "#d6b03e",
@@ -138,6 +139,7 @@
     bridge: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M1.6 8h12.8" stroke="#fffbf4" stroke-width="1.6"/><path d="M3 8c2.5-4 7.5-4 10 0" stroke="#fffbf4" stroke-width="1.3"/><path d="M4.5 8v3.6M11.5 8v3.6" stroke="#fffbf4" stroke-width="1.3"/></svg>',
     stage: '<svg width="14" height="14" viewBox="0 0 16 16" fill="#fffbf4"><path d="M1.5 6.5 8 2.5l6.5 4H13v1.2H3V6.5zM3 8.6h10v1.4H3zM3.6 10.6h1.4v3H3.6zm7.4 0h1.4v3H11z"/><circle cx="8" cy="12" r="1.3"/></svg>',
     camping: '<svg width="14" height="14" viewBox="0 0 16 16" fill="#fffbf4"><path d="M1.5 4.5h9.5l3 3.3v4.2h-1.3a1.7 1.7 0 0 0-3.4 0H5.7a1.7 1.7 0 0 0-3.4 0H1.5z"/><rect x="3" y="6" width="2.4" height="2" fill="#081528"/><rect x="6.4" y="6" width="2.4" height="2" fill="#081528"/><circle cx="4" cy="12.4" r="1.1"/><circle cx="11" cy="12.4" r="1.1"/></svg>',
+    mailbox: '<svg width="14" height="14" viewBox="0 0 16 16" fill="#fffbf4"><path d="M2 6.2h12v7.1H2z"/><path d="M2 6.2 8 2.8l6 3.4"/><rect x="10.1" y="7.5" width="2.2" height="2.1" fill="#0a7080"/><path d="M7.3 1.8h1.4v2.2"/></svg>',
     default: '<svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="#fffbf4"/></svg>'
   };
 
@@ -165,6 +167,7 @@
     if (icon === "gate") glyph = GLYPH.gate;
     if (icon === "stage") glyph = GLYPH.stage;
     if (icon === "camping") glyph = GLYPH.camping;
+    if (icon === "mailbox") glyph = GLYPH.mailbox;
     return ringMarker(fill, ring, glyph, 28, false);
   }
 
@@ -335,6 +338,7 @@
     var p = item.props;
     var kind = item.kind;
     var kicker = kind === "restroom" && p.type === "porta_john" ? "Porta-john" : layerLabel(kind);
+    if (p.icon === "mailbox" || p.category === "place") kicker = "Memory Mailbox";
     var name = p.name || p.map_label || "Place";
     if (kind === "access") {
       var pw = officialPwLabel(p);
@@ -352,8 +356,9 @@
       if (p.beach_mat) chips.push("Beach mat");
     }
     if (kind === "restroom" && p.type === "restroom") chips.push("Public restroom");
+    if (p.approximate === true || p.precision === "approximate") chips.push("Approximate location");
     var notes = p.notes || p.location_description || p.status_note || "";
-    if (notes.length > 280) notes = notes.slice(0, 277) + "…";
+    if (notes.length > 520) notes = notes.slice(0, 517) + "…";
     var ll = item.latlng;
     var walk = mapsDirUrl(ll.lat, ll.lng, "walking");
     var bike = mapsDirUrl(ll.lat, ll.lng, "bicycling");
@@ -1186,6 +1191,8 @@
         { re: /^(public )?(parks?|parks? (and|&) (fit )?trails?|fit ?trails?)$/, kinds: ["park", "trail"] },
         { re: /^(beach )?(access(es)?|walkways?|beach accesses)$/, kinds: ["access"] },
         { re: /^landmarks?$/, kinds: ["landmark"] },
+        { re: /^(memory )?mailboxes?$|^(holden )?golden (holden )?memory mailboxes?$/, kinds: ["landmark"], prop: "mailbox" },
+        { re: /^(places?|activities|places? (and|&) activities)$/, kinds: ["park", "landmark"], prop: "places" },
         { re: /^(businesses|business|shops?|stores?|restaurants?)$/, kinds: ["business"] },
         { re: /^(sea )?turtles?( nests?)?$|^nests?$/, kinds: ["turtle"] }
       ];
@@ -1193,7 +1200,15 @@
       for (var c = 0; c < CATS.length; c++) { if (CATS[c].re.test(q)) { cat = CATS[c]; break; } }
       if (cat) {
         for (var k = 0; k < state.features.length; k++) {
-          if (cat.kinds.indexOf(state.features[k].kind) !== -1) hits.push(state.features[k]);
+          var feat = state.features[k];
+          if (cat.kinds.indexOf(feat.kind) === -1) continue;
+          if (cat.prop === "mailbox" && feat.props.icon !== "mailbox" && feat.props.category !== "place") continue;
+          if (cat.prop === "places") {
+            var isPark = feat.kind === "park";
+            var isMailbox = feat.kind === "landmark" && (feat.props.icon === "mailbox" || feat.props.category === "place");
+            if (!isPark && !isMailbox) continue;
+          }
+          hits.push(feat);
         }
         words = [];
       }
