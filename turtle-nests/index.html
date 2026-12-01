@@ -105,6 +105,31 @@
     .btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--navy); }
     .btn:disabled { opacity: .5; cursor: not-allowed; }
     .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn.block { width: 100%; padding: 16px 16px; font-size: 1.08rem; }
+    .btn-gps { margin-top: 10px; }
+    .btn-publish { margin-top: 12px; }
+    .nest-num-row {
+      display: flex; align-items: center; gap: 12px; margin-top: 14px;
+    }
+    .nest-num-row label { margin: 0; flex: none; }
+    .nest-num-row input { max-width: 140px; font-weight: 800; letter-spacing: .04em; }
+    .coord-readout { font-size: .88rem; color: var(--muted); margin: 6px 0 0; }
+    details.optional {
+      margin-top: 16px; border-top: 1px solid #e2d6bd; padding-top: 12px;
+    }
+    details.optional summary {
+      cursor: pointer; font-weight: 800; color: var(--teal-dk); list-style: none;
+      font-size: .95rem;
+    }
+    details.optional summary::-webkit-details-marker { display: none; }
+    .footer-tools {
+      margin: 8px 0 24px; font-size: .82rem; color: var(--muted); text-align: center;
+    }
+    .footer-tools button, .footer-tools a {
+      appearance: none; border: 0; background: none; color: var(--teal-dk);
+      font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline;
+      padding: 0;
+    }
     .nest-list { list-style: none; margin: 0; padding: 0; }
     .nest-list li {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
@@ -113,7 +138,7 @@
     .nest-list li:first-child { border-top: 0; }
     .nest-list .meta { font-size: .88rem; color: var(--muted); line-height: 1.4; }
     .nest-list h3 { margin: 0 0 2px; font-size: 1rem; }
-    .nest-list .row-btns { display: flex; gap: 6px; flex: none; }
+    .nest-list .row-btns { display: flex; flex-wrap: wrap; gap: 6px; flex: none; justify-content: flex-end; max-width: 210px; }
     .mini {
       appearance: none; border: 0; background: var(--sand); color: var(--navy);
       border-radius: 9px; padding: 8px 10px; font-weight: 800; font-size: .8rem;
@@ -121,13 +146,6 @@
     }
     .mini.delete { background: #fde8e4; color: #7a1f14; }
     .empty { color: var(--muted); margin: 0; }
-    .save-steps { margin: 0; padding-left: 1.2em; line-height: 1.5; }
-    .save-steps li { margin: 0 0 6px; }
-    #json-box {
-      width: 100%; min-height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px; line-height: 1.4; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid #e2d6bd; background: #fff; color: var(--navy); resize: vertical;
-    }
     .links { margin: 8px 18px 0; max-width: 720px; margin-left: auto; margin-right: auto; padding: 0 18px; }
     .links a { color: var(--teal-dk); font-weight: 700; }
     .status-pill {
@@ -151,6 +169,10 @@
     .status-pill.logged { background: #f2e4c6; color: var(--navy); }
     .mini.boil { background: #e7f4f2; color: var(--teal-dk); }
     .nest-sponsor { font-size: .88rem; color: var(--muted); margin-top: 2px; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
   </style>
 </head>
 <body>
@@ -181,82 +203,87 @@
   <p class="links"><a href="../visit/">Home</a> · <a href="../?layers=turtles">Open the Sea Turtle Nests map</a> · <a href="../">Full map</a></p>
 
   <main class="wrap">
-    <section class="card" aria-labelledby="preview-heading">
-      <h2 id="preview-heading">Find the nest on the map</h2>
-      <p class="hint">Tap or click the map to fill in the latitude and longitude. You can also type the numbers and the pin will move. Already-added nests appear here too.</p>
+    <section class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading">Add a nest</h2>
+      <p class="hint">Two taps: drop your GPS pin, then publish it live. You can also tap the map to nudge the pin.</p>
       <div class="map-tools">
         <button type="button" class="chip-btn active" id="bm-sat" aria-pressed="true">Satellite</button>
         <button type="button" class="chip-btn" id="bm-street" aria-pressed="false">Street</button>
       </div>
       <div id="preview-map" role="application" aria-label="Preview map for placing a nest"></div>
       <p class="load-state" id="load-state">Loading this season’s nests…</p>
-    </section>
-
-    <section class="card" aria-labelledby="form-heading">
-      <h2 id="form-heading">Nest details</h2>
+      <button type="button" class="btn primary block btn-gps" id="btn-gps">Drop Nest at My GPS</button>
+      <p class="coord-readout" id="coord-readout">No pin yet — use GPS or tap the map.</p>
       <form id="nest-form" novalidate>
-        <div class="row">
-          <div>
-            <label for="nest">Nest Number</label>
-            <input id="nest" name="nest" inputmode="numeric" autocomplete="off" placeholder="1" required>
-          </div>
-          <div>
-            <label for="season">Season Year</label>
-            <input id="season" name="season" inputmode="numeric" value="2027" required>
-          </div>
+        <div class="visually-hidden">
+          <label for="lat">Latitude</label>
+          <input id="lat" name="lat" inputmode="decimal" tabindex="-1">
+          <label for="lng">Longitude</label>
+          <input id="lng" name="lng" inputmode="decimal" tabindex="-1">
+          <label for="edit-id">Editing nest id</label>
+          <input id="edit-id" name="edit_id">
         </div>
-        <div class="row">
-          <div>
-            <label for="lat">Latitude</label>
-            <input id="lat" name="lat" inputmode="decimal" placeholder="33.9135" required>
-          </div>
-          <div>
-            <label for="lng">Longitude</label>
-            <input id="lng" name="lng" inputmode="decimal" placeholder="-78.2680" required>
-          </div>
+        <div class="nest-num-row">
+          <label for="nest">Nest #</label>
+          <input id="nest" name="nest" inputmode="numeric" autocomplete="off" placeholder="1" required>
         </div>
-        <div class="row stack-sm">
-          <div>
-            <label for="laid">Laid Date</label>
-            <input id="laid" name="laid" type="date">
-          </div>
-          <div>
-            <label for="status">Status</label>
-            <select id="status" name="status">
-              <option>Incubating</option>
-              <option>Hatching</option>
-              <option>Hatched</option>
-              <option>Relocated</option>
-              <option>Inventory Complete</option>
-              <option>Boiled Out / Complete</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label for="boil_out_date">Boil-Out / Complete Date <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
-          <input id="boil_out_date" name="boil_out_date" type="date">
-        </div>
-        <div>
-          <label for="sponsor">Sponsor <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
-          <input id="sponsor" name="sponsor" autocomplete="organization" placeholder="The Smith Family or John &amp; Wanda Smith">
-        </div>
-        <div>
-          <label for="sponsor_url">Sponsor Website <span style="font-weight:600;color:var(--muted)">(optional, for businesses)</span></label>
-          <input id="sponsor_url" name="sponsor_url" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com (optional, for businesses)">
-        </div>
-        <label for="notes">Notes <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
-        <textarea id="notes" name="notes" placeholder="Anything helpful, such as a relocation note or nest mark color."></textarea>
+        <button type="submit" class="btn teal block btn-publish" id="btn-publish">Publish Nest Live</button>
+        <button type="button" class="btn ghost" id="btn-cancel" hidden>Cancel edit</button>
+        <div id="form-ok" class="ok" role="status">Live on map!</div>
         <div id="coord-warn" class="warn" role="status"></div>
         <div id="form-err" class="err" role="alert"></div>
-        <div class="actions">
-          <button type="submit" class="btn primary" id="btn-add">Add nest</button>
-          <button type="button" class="btn ghost" id="btn-cancel" hidden>Cancel edit</button>
-        </div>
+
+        <details class="optional" id="optional-details">
+          <summary>+ Optional details (Sponsor, Species, Date, Notes)</summary>
+          <div class="row stack-sm">
+            <div>
+              <label for="laid">Date laid</label>
+              <input id="laid" name="laid" type="date">
+            </div>
+            <div>
+              <label for="species">Species</label>
+              <select id="species" name="species">
+                <option value="Loggerhead" selected>Loggerhead</option>
+                <option value="Green">Green</option>
+                <option value="Leatherback">Leatherback</option>
+                <option value="Kemp's Ridley">Kemp’s Ridley</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="row stack-sm">
+            <div>
+              <label for="status">Status</label>
+              <select id="status" name="status">
+                <option value="Incubating" selected>Active / Incubating</option>
+                <option value="Hatching">Hatching</option>
+                <option value="Hatched">Hatched</option>
+                <option value="Relocated">Relocated</option>
+                <option value="Inventory Complete">Inventory Complete</option>
+                <option value="Boiled Out / Complete">Boiled Out / Complete</option>
+              </select>
+            </div>
+            <div>
+              <label for="boil_out_date">Boil-out date <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
+              <input id="boil_out_date" name="boil_out_date" type="date">
+            </div>
+          </div>
+          <div>
+            <label for="sponsor">Sponsor name <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
+            <input id="sponsor" name="sponsor" autocomplete="organization" placeholder="The Smith Family or a local business">
+          </div>
+          <div>
+            <label for="sponsor_url">Sponsor website <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
+            <input id="sponsor_url" name="sponsor_url" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com">
+          </div>
+          <label for="notes">Notes <span style="font-weight:600;color:var(--muted)">(optional)</span></label>
+          <textarea id="notes" name="notes" placeholder="Anything helpful, such as a relocation note or nest mark color."></textarea>
+        </details>
       </form>
     </section>
 
     <section class="card" aria-labelledby="list-heading">
-      <h2 id="list-heading">Nests</h2>
+      <h2 id="list-heading">Season nests</h2>
       <div class="list-toolbar">
         <div>
           <label for="season-filter">Season</label>
@@ -268,29 +295,7 @@
       <ul class="nest-list" id="nest-list" hidden></ul>
       <div class="actions">
         <button type="button" class="btn teal" id="btn-csv">Download Season CSV</button>
-        <button type="button" class="btn danger" id="btn-clear">Clear this season</button>
       </div>
-    </section>
-
-    <section class="card" aria-labelledby="save-heading">
-      <h2 id="save-heading">Save to the live map</h2>
-      <p>This page can’t publish the map by itself. Use these two steps when you’re ready to update the public map.</p>
-      <label for="json-box">File contents</label>
-      <textarea id="json-box" readonly spellcheck="false" aria-label="turtle_nests.geojson contents"></textarea>
-      <div class="actions">
-        <button type="button" class="btn primary" id="btn-download">Download turtle_nests.geojson</button>
-        <button type="button" class="btn teal" id="btn-copy">Copy JSON</button>
-      </div>
-      <p class="ok" id="copy-ok">Copied. You can paste it on GitHub in the next step.</p>
-      <div class="actions">
-        <a class="btn ghost" id="btn-github" href="https://github.com/tourholdenbeach-creator/hb-map-8d5cf59c/edit/main/data/turtle_nests.geojson" target="_blank" rel="noopener noreferrer">Open file on GitHub</a>
-      </div>
-      <ol class="save-steps">
-        <li>Copy JSON above</li>
-        <li>Click Open file on GitHub</li>
-        <li>Paste, replace, and click Commit changes. The live map updates in about 1–2 minutes.</li>
-      </ol>
-      <p class="hint" style="margin-top:12px">Copy JSON above → Click Open file on GitHub → Paste, replace, and click Commit changes. The live map updates in about 1–2 minutes.</p>
     </section>
 
     <section class="card" id="seashell-log" aria-labelledby="seashell-log-heading">
@@ -306,7 +311,7 @@
         </div>
         <div id="seashell-pin-wrap">
           <label for="seashell-pin">Volunteer PIN</label>
-          <input id="seashell-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" placeholder="1077">
+          <input id="seashell-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" placeholder="4-digit PIN">
         </div>
       </div>
       <div id="seashell-log-msg" class="err" role="alert"></div>
@@ -314,6 +319,10 @@
         <button type="button" class="btn teal" id="btn-seashell-csv">Download Seashell Season CSV</button>
       </div>
     </section>
+
+    <p class="footer-tools">
+      <button type="button" id="btn-export-geojson">Export GeoJSON backup</button>
+    </p>
   </main>
   </div>
 
@@ -324,18 +333,21 @@
     "use strict";
 
     var DATA_URL = "../data/turtle_nests.geojson";
-    var GITHUB_EDIT = "https://github.com/tourholdenbeach-creator/hb-map-8d5cf59c/edit/main/data/turtle_nests.geojson";
     var PIN_SALT = "hb-family-map-volunteer-v1";
     var PIN_SHA256 = "9e8c498266eb9da98df2360b2454bcffd87a30c82972eba24a39198ad823954f";
     var PIN_STORAGE_KEY = "hb-volunteer-pin";
-    var UNLOCKED_LEAD = "Add this season’s nests to the public map. Tap the map or type a latitude and longitude. When you’re done, download the file and paste it on GitHub — no special software needed.";
+    var PIN_SESSION_KEY = "hb-volunteer-pin-session";
+    var UNLOCKED_LEAD = "Two taps from the beach: Drop Nest at My GPS, then Publish Nest Live. The nest appears on the public map right away.";
     var toolStarted = false;
     var BRIDGE = [33.91600, -78.26800];
     var HOLDEN = { south: 33.88, north: 33.96, west: -78.40, east: -78.20 };
     var BRUNSWICK = { south: 33.78, north: 34.40, west: -78.70, east: -77.80 };
+    var liveOk = false;
+    var gpsBusy = false;
+    var publishBusy = false;
 
-    var collection = { type: "FeatureCollection", season: 2027, features: [] };
-    var editIndex = -1;
+    var collection = { type: "FeatureCollection", season: currentYear(), features: [] };
+    var editId = "";
     var map, satLayer, streetLayer, nestLayer, draftMarker;
 
     var TURTLE_SVG = '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">'
@@ -353,6 +365,34 @@
 
     function $(id) { return document.getElementById(id); }
 
+    function currentYear() {
+      return Number(new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric"
+      }).format(new Date()));
+    }
+
+    function todayIso() {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/New_York",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+    }
+
+    function apiBase() {
+      var base = (window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev";
+      return String(base).replace(/\/+$/, "");
+    }
+
+    function authHeaders() {
+      var digest = savedUnlock();
+      var headers = { "Content-Type": "application/json" };
+      if (digest) headers["X-Volunteer-Auth"] = digest;
+      return headers;
+    }
+
     function escapeHtml(s) {
       return String(s == null ? "" : s)
         .replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -363,6 +403,13 @@
       if (!p) return "";
       var n = p.nest != null ? p.nest : p.number;
       return n == null ? "" : String(n);
+    }
+
+    function featureId(f) {
+      if (!f) return "";
+      if (f.id) return String(f.id);
+      if (f.properties && f.properties.id) return String(f.properties.id);
+      return "";
     }
 
     function roundCoord(n) {
@@ -416,13 +463,6 @@
       });
     }
 
-
-    function todayIso() {
-      var d = new Date();
-      var m = d.getMonth() + 1, day = d.getDate();
-      return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
-    }
-
     function normalizeSponsorUrl(raw) {
       var s = String(raw || "").trim().replace(/[\u0000-\u001F\u007F]/g, "");
       if (!s) return "";
@@ -455,7 +495,7 @@
       var p = (f && f.properties) || {};
       var n = Number(p.season);
       if (isFinite(n) && n >= 2000) return n;
-      return Number(collection.season) || 2027;
+      return Number(collection.season) || currentYear();
     }
 
     function presentSeasons() {
@@ -474,7 +514,7 @@
         var n = Number(v);
         if (isFinite(n)) return n;
       }
-      return Number(collection.season) || 2027;
+      return Number(collection.season) || currentYear();
     }
 
     function seasonCounts(season) {
@@ -492,7 +532,7 @@
       if (!sel) return;
       var prev = sel.value;
       var seasons = presentSeasons();
-      var current = Number(collection.season) || 2027;
+      var current = Number(collection.season) || currentYear();
       var html = '<option value="current">Current season (' + current + ")</option>";
       seasons.forEach(function (y) {
         html += '<option value="' + y + '">' + y + "</option>";
@@ -511,6 +551,26 @@
       if (isFinite(y) && y > (Number(collection.season) || 0)) collection.season = y;
     }
 
+    function nextNestNumber(year) {
+      var y = Number(year) || currentYear();
+      var max = 0;
+      (collection.features || []).forEach(function (f) {
+        if (featureSeason(f) !== y) return;
+        var n = Number(nestNum(f.properties || {}));
+        if (isFinite(n) && n > max) max = n;
+      });
+      return String(max + 1);
+    }
+
+    function suggestNestNumber() {
+      if (editId) return;
+      var el = $("nest");
+      if (!el) return;
+      if (el.value && el.dataset.manual === "1") return;
+      el.value = nextNestNumber(currentYear());
+      el.dataset.manual = "";
+    }
+
     function csvEscape(v) {
       var s = v == null ? "" : String(v);
       if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
@@ -519,7 +579,7 @@
 
     function toSeasonCsv() {
       var season = effectiveListSeason();
-      var rows = [["Season", "Nest #", "Status", "Laid Date", "Boil-Out Date", "Sponsor", "Sponsor Website", "Latitude", "Longitude", "Notes"]];
+      var rows = [["Season", "Nest #", "Status", "Species", "Laid Date", "Boil-Out Date", "Sponsor", "Sponsor Website", "Latitude", "Longitude", "Notes"]];
       var feats = (collection.features || []).slice().sort(function (a, b) {
         var sy = featureSeason(a) - featureSeason(b);
         if (sy) return sy;
@@ -537,6 +597,7 @@
           featureSeason(f),
           nestNum(p),
           p.status || "",
+          p.species || "",
           p.laid || "",
           p.boil_out_date || "",
           p.sponsor || "",
@@ -566,8 +627,25 @@
       el.value = status;
     }
 
+    function setSpeciesOptions(value) {
+      var el = $("species");
+      if (!el) return;
+      var species = value || "Loggerhead";
+      var found = false;
+      for (var i = 0; i < el.options.length; i++) {
+        if (el.options[i].value === species) found = true;
+      }
+      if (!found) {
+        var opt = document.createElement("option");
+        opt.value = species;
+        opt.textContent = species;
+        el.appendChild(opt);
+      }
+      el.value = species;
+    }
+
     function toPrettyJson() {
-      var season = Number(collection.season) || 2027;
+      var season = Number(collection.season) || currentYear();
       var out = {
         type: "FeatureCollection",
         season: season,
@@ -579,10 +657,12 @@
             season: nestSeason,
             laid: p.laid || "",
             hatch_est: p.hatch_est || addDays(p.laid, 60),
+            species: p.species || "Loggerhead",
             status: p.status || "Incubating",
             notes: p.notes || "",
             name: nestNum(p) ? "Nest #" + nestNum(p) : (p.name || "Sea turtle nest")
           };
+          if (p.id) props.id = p.id;
           if (p.sponsor) props.sponsor = String(p.sponsor).trim();
           if (p.sponsor_url) {
             var url = normalizeSponsorUrl(p.sponsor_url);
@@ -590,7 +670,7 @@
           }
           if (p.boil_out_date) props.boil_out_date = p.boil_out_date;
           if (p.archived === true || p.archived === "true") props.archived = true;
-          return {
+          var feat = {
             type: "Feature",
             properties: props,
             geometry: {
@@ -601,13 +681,11 @@
               ]
             }
           };
+          if (featureId(f)) feat.id = featureId(f);
+          return feat;
         })
       };
       return JSON.stringify(out, null, 2) + "\n";
-    }
-
-    function refreshJson() {
-      $("json-box").value = toPrettyJson();
     }
 
     function setWarn(msg) {
@@ -622,6 +700,26 @@
       el.classList.toggle("show", !!msg);
     }
 
+    function setOk(msg) {
+      var el = $("form-ok");
+      if (!el) return;
+      if (!msg) { el.classList.remove("show"); return; }
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function updateReadout() {
+      var el = $("coord-readout");
+      if (!el) return;
+      var lat = parseCoord($("lat"));
+      var lng = parseCoord($("lng"));
+      if (lat == null || lng == null) {
+        el.textContent = "No pin yet — use GPS or tap the map.";
+        return;
+      }
+      el.textContent = "Pin: " + roundCoord(lat) + ", " + roundCoord(lng);
+    }
+
     function coordMessage(lat, lng) {
       if (lat == null || lng == null) return "";
       if (lat >= 33.78 && lat <= 34.40 && lng >= 77.80 && lng <= 78.70) {
@@ -629,20 +727,21 @@
       }
       if (inBox(lat, lng, HOLDEN)) return "";
       if (inBox(lat, lng, BRUNSWICK)) {
-        return "This pin looks a little off the island, but still in the Brunswick County area. Double-check the numbers if you meant a Holden Beach nest.";
+        return "This pin looks a little off the island, but still in the Brunswick County area. Double-check if you meant a Holden Beach nest.";
       }
-      return "This pin looks like it’s outside the Holden Beach / Brunswick County area. Please check the latitude and longitude — longitude for Holden Beach should start with a minus sign (for example -78.2680). You can still add it if you’re sure.";
+      return "This pin looks like it’s outside the Holden Beach / Brunswick County area. Longitude for Holden Beach should start with a minus sign (for example -78.2680).";
     }
 
     function checkCoords() {
       var lat = parseCoord($("lat"));
       var lng = parseCoord($("lng"));
+      updateReadout();
       if (lat == null || lng == null) { setWarn(""); return; }
       setWarn(coordMessage(lat, lng));
       moveDraft(lat, lng);
     }
 
-    function moveDraft(lat, lng) {
+    function moveDraft(lat, lng, center) {
       if (!map || !isFinite(lat) || !isFinite(lng)) return;
       var ll = L.latLng(lat, lng);
       if (!draftMarker) {
@@ -652,32 +751,39 @@
           $("lat").value = String(roundCoord(p.lat));
           $("lng").value = String(roundCoord(p.lng));
           setWarn(coordMessage(p.lat, p.lng));
+          updateReadout();
         });
         draftMarker.addTo(map);
       } else {
         draftMarker.setLatLng(ll);
       }
+      if (center) map.setView(ll, Math.max(map.getZoom(), 17), { animate: true });
     }
 
     function clearDraft() {
       if (draftMarker && map) map.removeLayer(draftMarker);
       draftMarker = null;
+      $("lat").value = "";
+      $("lng").value = "";
+      updateReadout();
     }
 
     function redrawNests() {
+      if (!nestLayer) return;
       nestLayer.clearLayers();
-      (collection.features || []).forEach(function (f, i) {
+      (collection.features || []).forEach(function (f) {
         var c = f.geometry && f.geometry.coordinates;
         if (!c || c.length < 2) return;
         var p = f.properties || {};
         var num = nestNum(p);
         var retired = isRetiredNest(p);
+        var id = featureId(f);
         var m = L.marker([c[1], c[0]], { icon: turtleIcon(num), title: num ? "Nest #" + num : "Nest", zIndexOffset: 200, opacity: retired ? 0.55 : 1 });
         m.bindPopup("<strong>" + escapeHtml(num ? "Nest #" + num : "Nest") + "</strong>"
           + (p.status ? "<br>" + escapeHtml(p.status) : "")
           + (p.laid ? "<br>Laid " + escapeHtml(formatDate(p.laid)) : "")
           + (p.sponsor ? "<br>Sponsored by " + escapeHtml(p.sponsor) : ""));
-        m.on("click", function () { startEdit(i); });
+        m.on("click", function () { startEdit(id); });
         m.addTo(nestLayer);
       });
     }
@@ -689,13 +795,13 @@
       var countsEl = $("season-counts");
       var season = effectiveListSeason();
       var rows = [];
-      (collection.features || []).forEach(function (f, i) {
+      (collection.features || []).forEach(function (f) {
         if (season !== "all" && featureSeason(f) !== season) return;
-        rows.push({ f: f, i: i });
+        rows.push(f);
       });
       var counts = seasonCounts(season);
       if (heading) {
-        heading.textContent = season === "all" ? "Nests — all seasons" : ("Nests — " + season + " season");
+        heading.textContent = season === "all" ? "Season nests — all seasons" : ("Season nests — " + season);
       }
       if (countsEl) {
         countsEl.textContent = counts.total
@@ -709,127 +815,136 @@
         empty.textContent = season === "all"
           ? "No nests in the log yet."
           : ("No nests added yet for the " + season + " season.");
-        refreshJson();
         redrawNests();
         return;
       }
       empty.hidden = true;
       list.hidden = false;
-      list.innerHTML = rows.map(function (row) {
-        var f = row.f, i = row.i;
+      list.innerHTML = rows.map(function (f) {
         var p = f.properties || {};
-        var c = f.geometry.coordinates;
-        var num = nestNum(p);
+        var id = featureId(f);
         var retired = isRetiredNest(p);
+        var num = nestNum(p);
         var bits = [];
-        if (season === "all") bits.push("Season " + featureSeason(f));
         if (p.status) bits.push(p.status);
         if (p.laid) bits.push("Laid " + formatDate(p.laid));
         if (p.boil_out_date) bits.push("Boiled out " + formatDate(p.boil_out_date));
-        bits.push(roundCoord(c[1]) + ", " + roundCoord(c[0]));
         var sponsor = p.sponsor ? '<div class="nest-sponsor">Sponsored by ' + escapeHtml(p.sponsor) + "</div>" : "";
-        var boilBtn = retired ? "" : '<button type="button" class="mini boil" data-boil="' + i + '">Mark Boiled Out</button>';
-        return '<li><div><h3>Nest #' + escapeHtml(num || "?")
-          + (p.status ? ' <span class="status-pill' + (retired ? " logged" : "") + '">' + escapeHtml(p.status) + "</span>" : "")
+        var boilBtn = retired ? "" : '<button type="button" class="mini boil" data-boil="' + escapeHtml(id) + '">Mark Boiled Out</button>';
+        var pill = '<span class="status-pill' + (retired ? " logged" : "") + '">' + escapeHtml(retired ? "Logged" : "Active") + "</span>";
+        return "<li><div><h3>Nest #" + escapeHtml(num || "—") + " " + pill
           + "</h3><div class=\"meta\">" + escapeHtml(bits.join(" · ")) + "</div>" + sponsor + "</div>"
-          + '<div class="row-btns">'
-          + boilBtn
-          + '<button type="button" class="mini" data-edit="' + i + '">Edit</button>'
-          + '<button type="button" class="mini delete" data-del="' + i + '">Delete</button>'
-          + "</div></li>";
+          + '<div class="row-btns">' + boilBtn
+          + '<button type="button" class="mini" data-edit="' + escapeHtml(id) + '">Edit</button>'
+          + '<button type="button" class="mini delete" data-del="' + escapeHtml(id) + '">Delete</button></div></li>';
       }).join("");
-      refreshJson();
       redrawNests();
     }
 
-    function sortFeatures() {
-      collection.features.sort(function (a, b) {
-        var sy = featureSeason(b) - featureSeason(a);
-        if (sy) return sy;
-        var an = Number(nestNum(a.properties));
-        var bn = Number(nestNum(b.properties));
-        var aOk = isFinite(an), bOk = isFinite(bn);
-        if (aOk && bOk && an !== bn) return an - bn;
-        return String(nestNum(a.properties)).localeCompare(String(nestNum(b.properties)), undefined, { numeric: true });
+    function applyCollection(data) {
+      collection = {
+        type: "FeatureCollection",
+        season: Number(data && data.season) || currentYear(),
+        features: Array.isArray(data && data.features) ? data.features.slice() : []
+      };
+      var maxYear = collection.season;
+      collection.features.forEach(function (f) {
+        var y = featureSeason(f);
+        if (y > maxYear) maxYear = y;
       });
+      collection.season = maxYear || currentYear();
+      refreshSeasonFilter();
+      renderList();
+      suggestNestNumber();
     }
 
-    function resetForm(keepSeason) {
-      var season = keepSeason ? $("season").value : (collection.season || 2027);
+    function resetForm() {
       $("nest-form").reset();
-      $("season").value = season;
+      $("laid").value = todayIso();
       $("status").value = "Incubating";
-      editIndex = -1;
-      $("btn-add").textContent = "Add nest";
+      $("species").value = "Loggerhead";
+      $("edit-id").value = "";
+      editId = "";
+      $("btn-publish").textContent = "Publish Nest Live";
       $("btn-cancel").hidden = true;
+      $("optional-details").open = false;
+      $("nest").dataset.manual = "";
       setErr("");
       setWarn("");
       clearDraft();
+      suggestNestNumber();
     }
 
-    function startEdit(i) {
-      var f = collection.features[i];
+    function findById(id) {
+      if (!id) return null;
+      for (var i = 0; i < (collection.features || []).length; i++) {
+        if (featureId(collection.features[i]) === id) return collection.features[i];
+      }
+      return null;
+    }
+
+    function startEdit(id) {
+      var f = findById(id);
       if (!f) return;
       var p = f.properties || {};
       var c = f.geometry.coordinates;
-      editIndex = i;
+      editId = id;
+      $("edit-id").value = id;
       $("nest").value = nestNum(p);
-      $("season").value = p.season || collection.season || 2027;
+      $("nest").dataset.manual = "1";
       $("lat").value = String(roundCoord(c[1]));
       $("lng").value = String(roundCoord(c[0]));
       $("laid").value = p.laid || "";
       setStatusOptions(p.status || "Incubating");
+      setSpeciesOptions(p.species || "Loggerhead");
       $("boil_out_date").value = p.boil_out_date || "";
       $("sponsor").value = p.sponsor || "";
       $("sponsor_url").value = p.sponsor_url || "";
       $("notes").value = p.notes || "";
-      $("btn-add").textContent = "Save changes";
+      $("btn-publish").textContent = "Save Changes Live";
       $("btn-cancel").hidden = false;
+      $("optional-details").open = true;
       setErr("");
+      setOk("");
       checkCoords();
-      $("nest").focus();
+      if (map) map.setView([c[1], c[0]], Math.max(map.getZoom(), 16), { animate: true });
       window.scrollTo({ top: $("form-heading").getBoundingClientRect().top + window.scrollY - 16, behavior: "smooth" });
     }
 
-    function currentFeatureFromForm() {
+    function currentPayload() {
       var nest = ($("nest").value || "").trim();
-      var season = Number(($("season").value || "").trim());
       var lat = parseCoord($("lat"));
       var lng = parseCoord($("lng"));
-      var laid = ($("laid").value || "").trim();
+      var laid = ($("laid").value || "").trim() || todayIso();
       var status = $("status").value || "Incubating";
+      var species = ($("species").value || "").trim() || "Loggerhead";
       var boilOut = ($("boil_out_date").value || "").trim();
       var sponsor = ($("sponsor").value || "").trim();
       var sponsorUrlRaw = ($("sponsor_url").value || "").trim();
       var notes = ($("notes").value || "").trim();
       if (!nest) return { error: "Please enter a nest number, such as 1." };
-      if (!isFinite(season) || season < 2000 || season > 2100) return { error: "Please enter a valid season year, such as 2027." };
-      if (lat == null || lng == null) return { error: "Please enter a latitude and longitude, or tap the map to drop a pin." };
+      if (lat == null || lng == null) return { error: "Tap Drop Nest at My GPS, or tap the map to place the pin." };
       if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return { error: "Those coordinates don’t look valid. Latitude should be around 33.91, and longitude should be around -78.27." };
       var sponsorUrl = "";
       if (sponsorUrlRaw) {
         sponsorUrl = normalizeSponsorUrl(sponsorUrlRaw);
         if (!sponsorUrl) return { error: "The sponsor website should be a regular web address, such as https://example.com." };
       }
-      var props = {
+      var season = Number(String(laid).slice(0, 4)) || currentYear();
+      var body = {
         nest: nest,
         season: season,
+        lat: lat,
+        lng: lng,
         laid: laid,
-        hatch_est: addDays(laid, 60),
+        species: species,
         status: status,
-        notes: notes,
-        name: "Nest #" + nest
+        notes: notes
       };
-      if (sponsor) props.sponsor = sponsor;
-      if (sponsorUrl) props.sponsor_url = sponsorUrl;
-      if (boilOut) props.boil_out_date = boilOut;
-      return {
-        feature: {
-          type: "Feature",
-          properties: props,
-          geometry: { type: "Point", coordinates: [roundCoord(lng), roundCoord(lat)] }
-        }
-      };
+      if (sponsor) body.sponsor = sponsor;
+      if (sponsorUrl) body.sponsor_url = sponsorUrl;
+      if (boilOut) body.boil_out_date = boilOut;
+      return { body: body };
     }
 
     function setupMap() {
@@ -854,6 +969,7 @@
         $("lng").value = String(roundCoord(e.latlng.lng));
         setWarn(coordMessage(e.latlng.lat, e.latlng.lng));
         moveDraft(e.latlng.lat, e.latlng.lng);
+        updateReadout();
       });
       $("bm-sat").addEventListener("click", function () {
         if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
@@ -870,104 +986,219 @@
       setTimeout(function () { map.invalidateSize(); }, 200);
     }
 
-    function loadData() {
+    function setLoadState(msg) {
       var state = $("load-state");
+      if (state) state.textContent = msg || "";
+    }
+
+    function loadFallback() {
       return fetch(DATA_URL, { cache: "no-store" }).then(function (r) {
-        if (!r.ok) throw new Error("Could not load the live nest file.");
+        if (!r.ok) throw new Error("Could not load the nest file.");
+        return r.json();
+      });
+    }
+
+    function loadData() {
+      setLoadState("Loading this season’s nests…");
+      return fetch(apiBase() + "/nests", { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("Could not load live nests.");
         return r.json();
       }).then(function (data) {
-        if (!data || data.type !== "FeatureCollection") throw new Error("The nest file is not valid GeoJSON.");
-        collection = {
-          type: "FeatureCollection",
-          season: data.season || 2027,
-          features: Array.isArray(data.features) ? data.features.slice() : []
-        };
-        $("season").value = collection.season || 2027;
-        sortFeatures();
-        refreshSeasonFilter();
-        renderList();
+        if (!data || data.type !== "FeatureCollection") throw new Error("The nest list is not valid GeoJSON.");
+        liveOk = true;
+        applyCollection(data);
         var n = collection.features.length;
-        var years = presentSeasons();
-        state.textContent = n
-          ? "Loaded " + n + " nest" + (n === 1 ? "" : "s") + " from the live map. Current season is " + (collection.season || "") + (years.length > 1 ? " (" + years.length + " seasons in the log)." : ".")
-          : "The live map has no sea turtle nests recorded yet for the " + (collection.season || 2027) + " season. You can add the first one here.";
-      }).catch(function (err) {
-        collection = { type: "FeatureCollection", season: 2027, features: [] };
-        refreshSeasonFilter();
-        renderList();
-        state.textContent = "Couldn’t load the live nest file, so this page is starting empty. " + (err && err.message ? err.message : "");
+        setLoadState(n
+          ? ("Loaded " + n + " nest" + (n === 1 ? "" : "s") + " from the live map. Current season is " + collection.season + ".")
+          : ("The live map has no sea turtle nests recorded yet for the " + collection.season + " season. You can add the first one here."));
+      }).catch(function () {
+        return loadFallback().then(function (data) {
+          liveOk = false;
+          if (!data || data.type !== "FeatureCollection") throw new Error("invalid");
+          applyCollection(data);
+          setLoadState("Couldn’t reach the live nest service, so this page is showing the offline backup. Publishing needs a connection.");
+        }).catch(function () {
+          liveOk = false;
+          applyCollection({ type: "FeatureCollection", season: currentYear(), features: [] });
+          setLoadState("Couldn’t load live nests, so this page is starting empty. Publishing needs a connection.");
+        });
+      });
+    }
+
+    function requestPosition(highAccuracy, timeout, maximumAge) {
+      return new Promise(function (resolve, reject) {
+        if (!navigator.geolocation) {
+          reject({ code: 0, message: "unsupported" });
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: !!highAccuracy,
+          timeout: timeout,
+          maximumAge: maximumAge
+        });
+      });
+    }
+
+    function applyGps(pos) {
+      var coords = pos && pos.coords;
+      if (!coords || !isFinite(coords.latitude) || !isFinite(coords.longitude)) {
+        setErr("Couldn’t read your location. You can tap the map instead.");
+        return;
+      }
+      var lat = roundCoord(coords.latitude);
+      var lng = roundCoord(coords.longitude);
+      $("lat").value = String(lat);
+      $("lng").value = String(lng);
+      setErr("");
+      setOk("");
+      checkCoords();
+      moveDraft(lat, lng, true);
+    }
+
+    function dropAtGps() {
+      if (gpsBusy) return;
+      if (!navigator.geolocation) {
+        setErr("This browser can’t share GPS. Tap the map to place the pin.");
+        return;
+      }
+      gpsBusy = true;
+      var btn = $("btn-gps");
+      if (btn) { btn.disabled = true; btn.textContent = "Finding your location…"; }
+      setErr("");
+      requestPosition(true, 8000, 30000).then(applyGps).catch(function (err) {
+        if (err && err.code === 1) {
+          setErr("Location permission is off. Turn it on, or tap the map to place the pin.");
+          return;
+        }
+        setLoadState("Still trying… using a quicker location fix.");
+        return requestPosition(false, 10000, 60000).then(applyGps);
+      }).catch(function () {
+        setErr("Location is taking too long. Check that Location is on, or tap the map to place the pin.");
+      }).then(function () {
+        gpsBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = "Drop Nest at My GPS"; }
+      });
+    }
+
+    function publishNest() {
+      if (publishBusy) return;
+      setErr("");
+      setOk("");
+      var result = currentPayload();
+      if (result.error) { setErr(result.error); return; }
+      publishBusy = true;
+      var btn = $("btn-publish");
+      if (btn) { btn.disabled = true; }
+      var isEdit = !!editId;
+      var url = apiBase() + (isEdit ? "/nests/" + encodeURIComponent(editId) : "/nests");
+      fetch(url, {
+        method: isEdit ? "PATCH" : "POST",
+        headers: authHeaders(),
+        cache: "no-store",
+        body: JSON.stringify(result.body)
+      }).then(function (res) {
+        return res.json().then(function (data) {
+          return { res: res, data: data };
+        }).catch(function () {
+          return { res: res, data: null };
+        });
+      }).then(function (out) {
+        var data = out.data || {};
+        if (!out.res.ok || !data.ok || !data.nest) {
+          setErr(data.error || (out.res.status === 401 ? "Volunteer PIN required." : "Couldn’t publish that nest. Please try again."));
+          return;
+        }
+        liveOk = true;
+        if (data.collection && data.collection.type === "FeatureCollection") {
+          applyCollection(data.collection);
+        } else {
+          return loadData();
+        }
+        resetForm();
+        setOk("Live on map!");
+        setTimeout(function () { setOk(""); }, 5000);
+      }).catch(function () {
+        setErr("Couldn’t reach the live nest service. Check your connection and try again.");
+      }).then(function () {
+        publishBusy = false;
+        if (btn) btn.disabled = false;
+      });
+    }
+
+    function markBoiledOut(id) {
+      var f = findById(id);
+      if (!f) return;
+      var label = "Nest #" + (nestNum(f.properties) || "");
+      if (!confirm("Mark " + label + " as Boiled Out / Complete? It will stay in the season log and hide from the public map right away.")) return;
+      fetch(apiBase() + "/nests/" + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: authHeaders(),
+        cache: "no-store",
+        body: JSON.stringify({ status: "Boiled Out / Complete", boil_out_date: todayIso() })
+      }).then(function (res) {
+        return res.json().then(function (data) { return { res: res, data: data }; });
+      }).then(function (out) {
+        var data = out.data || {};
+        if (!out.res.ok || !data.ok) {
+          alert(data.error || "Couldn’t update that nest. Please try again.");
+          return;
+        }
+        if (data.collection && data.collection.type === "FeatureCollection") applyCollection(data.collection);
+        else return loadData();
+      }).catch(function () {
+        alert("Couldn’t reach the live nest service. Please try again.");
+      });
+    }
+
+    function deleteNest(id) {
+      var f = findById(id);
+      var label = f ? "Nest #" + nestNum(f.properties) : "this nest";
+      if (!confirm("Delete " + label + " from the live map? To retire a finished nest, use Mark Boiled Out instead.")) return;
+      fetch(apiBase() + "/nests/" + encodeURIComponent(id), {
+        method: "DELETE",
+        headers: authHeaders(),
+        cache: "no-store"
+      }).then(function (res) {
+        return res.json().then(function (data) { return { res: res, data: data }; });
+      }).then(function (out) {
+        var data = out.data || {};
+        if (!out.res.ok || !data.ok) {
+          alert(data.error || "Couldn’t delete that nest. Please try again.");
+          return;
+        }
+        if (editId === id) resetForm();
+        return loadData();
+      }).catch(function () {
+        alert("Couldn’t reach the live nest service. Please try again.");
       });
     }
 
     $("nest-form").addEventListener("submit", function (e) {
       e.preventDefault();
-      setErr("");
-      var result = currentFeatureFromForm();
-      if (result.error) { setErr(result.error); return; }
-      var feat = result.feature;
-      var num = nestNum(feat.properties);
-      var dup = -1;
-      collection.features.forEach(function (f, i) {
-        if (i !== editIndex && nestNum(f.properties) === num && String(f.properties.season || collection.season) === String(feat.properties.season)) {
-          dup = i;
-        }
-      });
-      if (dup >= 0 && editIndex < 0) {
-        if (!confirm("Nest #" + num + " is already on the list for this season. Replace it?")) return;
-        collection.features[dup] = feat;
-      } else if (editIndex >= 0) {
-        collection.features[editIndex] = feat;
-      } else {
-        collection.features.push(feat);
-      }
-      bumpActiveSeason(feat.properties.season);
-      sortFeatures();
-      refreshSeasonFilter();
-      renderList();
-      resetForm(true);
+      publishNest();
     });
-
-    $("btn-cancel").addEventListener("click", function () { resetForm(true); });
-    $("lat").addEventListener("input", checkCoords);
-    $("lng").addEventListener("input", checkCoords);
-    $("lat").addEventListener("change", checkCoords);
-    $("lng").addEventListener("change", checkCoords);
+    $("btn-cancel").addEventListener("click", function () { resetForm(); });
+    $("btn-gps").addEventListener("click", dropAtGps);
+    $("nest").addEventListener("input", function () {
+      $("nest").dataset.manual = "1";
+    });
+    $("laid").addEventListener("change", function () {
+      if (editId) return;
+      if ($("nest").dataset.manual === "1") return;
+      var y = Number((($("laid").value) || "").slice(0, 4)) || currentYear();
+      $("nest").value = nextNestNumber(y);
+    });
 
     $("nest-list").addEventListener("click", function (e) {
       var edit = e.target.closest("[data-edit]");
       var del = e.target.closest("[data-del]");
       var boil = e.target.closest("[data-boil]");
-      if (edit) startEdit(Number(edit.getAttribute("data-edit")));
-      if (boil) {
-        var bi = Number(boil.getAttribute("data-boil"));
-        var bf = collection.features[bi];
-        if (!bf) return;
-        var bp = bf.properties || {};
-        bp.status = "Boiled Out / Complete";
-        if (!bp.boil_out_date) bp.boil_out_date = todayIso();
-        bf.properties = bp;
-        if (editIndex === bi) {
-          setStatusOptions(bp.status);
-          $("boil_out_date").value = bp.boil_out_date || "";
-        }
-        renderList();
-      }
-      if (del) {
-        var i = Number(del.getAttribute("data-del"));
-        var f = collection.features[i];
-        var label = f ? "Nest #" + nestNum(f.properties) : "this nest";
-        if (!confirm("Delete " + label + " from this list? This does not change the live map until you save. To retire a finished nest, use Mark Boiled Out instead.")) return;
-        collection.features.splice(i, 1);
-        if (editIndex === i) resetForm(true);
-        else if (editIndex > i) editIndex -= 1;
-        refreshSeasonFilter();
-        renderList();
-      }
+      if (edit) startEdit(edit.getAttribute("data-edit"));
+      if (boil) markBoiledOut(boil.getAttribute("data-boil"));
+      if (del) deleteNest(del.getAttribute("data-del"));
     });
 
-    $("season-filter").addEventListener("change", function () {
-      renderList();
-    });
+    $("season-filter").addEventListener("change", function () { renderList(); });
 
     $("btn-csv").addEventListener("click", function () {
       var season = effectiveListSeason();
@@ -985,27 +1216,7 @@
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     });
 
-    $("btn-clear").addEventListener("click", function () {
-      var season = effectiveListSeason();
-      if (season === "all") {
-        alert("Choose a season in the filter first. This keeps past years from being cleared by accident.");
-        return;
-      }
-      var counts = seasonCounts(season);
-      if (!counts.total) {
-        alert("There are no nests to clear for the " + season + " season.");
-        return;
-      }
-      if (!confirm("This will remove all " + counts.total + " nest" + (counts.total === 1 ? "" : "s") + " for the " + season + " season from this list. Nests from other years will be kept. This does not change the live map until you save. Continue?")) return;
-      collection.features = (collection.features || []).filter(function (f) {
-        return featureSeason(f) !== season;
-      });
-      if (editIndex >= 0) resetForm(true);
-      refreshSeasonFilter();
-      renderList();
-    });
-
-    $("btn-download").addEventListener("click", function () {
+    $("btn-export-geojson").addEventListener("click", function () {
       var blob = new Blob([toPrettyJson()], { type: "application/geo+json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1014,27 +1225,6 @@
       a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     });
-
-    $("btn-copy").addEventListener("click", function () {
-      var text = toPrettyJson();
-      $("json-box").value = text;
-      function ok() {
-        var el = $("copy-ok");
-        el.classList.add("show");
-        setTimeout(function () { el.classList.remove("show"); }, 4000);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(ok).catch(function () {
-          $("json-box").select();
-          try { document.execCommand("copy"); ok(); } catch (err) { alert("Select the text in the box and copy it."); }
-        });
-      } else {
-        $("json-box").select();
-        try { document.execCommand("copy"); ok(); } catch (err) { alert("Select the text in the box and copy it."); }
-      }
-    });
-
-    $("btn-github").setAttribute("href", GITHUB_EDIT);
 
     function sha256Hex(str) {
       if (!window.crypto || !crypto.subtle || !window.TextEncoder) {
@@ -1059,9 +1249,6 @@
       return sha256Hex(PIN_SALT + ":" + String(pin || "").trim());
     }
 
-
-    var PIN_SESSION_KEY = "hb-volunteer-pin-session";
-
     function sessionPin(pin) {
       if (arguments.length) {
         try {
@@ -1073,7 +1260,7 @@
     }
 
     function setupSeashellExport() {
-      var year = new Date().toLocaleString("en-US", { timeZone: "America/New_York", year: "numeric" });
+      var year = String(currentYear());
       var sel = $("seashell-season");
       if (sel) {
         var hasYear = false;
@@ -1107,8 +1294,7 @@
           return;
         }
         var season = (sel && sel.value) || year;
-        var base = (window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev";
-        var url = String(base).replace(/\/+$/, "") + "/api/seashells/export?season=" + encodeURIComponent(season);
+        var url = apiBase() + "/api/seashells/export?season=" + encodeURIComponent(season);
         show("");
         btn.disabled = true;
         fetch(url, {
@@ -1156,6 +1342,7 @@
       if (body) body.hidden = false;
       var lead = $("hero-lead");
       if (lead) lead.textContent = UNLOCKED_LEAD;
+      $("laid").value = todayIso();
       setupMap();
       loadData();
       setupSeashellExport();
@@ -1193,6 +1380,7 @@
           }
           showPinError("");
           rememberUnlock(digest);
+          sessionPin(pin);
           startTool();
         }).catch(function () {
           showPinError("This browser can’t verify the PIN. Please try again in a current browser over https.");

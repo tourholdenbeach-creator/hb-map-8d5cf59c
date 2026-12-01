@@ -1,26 +1,5 @@
 {
   "type": "FeatureCollection",
-  "season": 2027,
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "nest": "1",
-        "season": 2026,
-        "laid": "2026-11-30",
-        "hatch_est": "2027-01-29",
-        "status": "Incubating",
-        "notes": "Test location",
-        "name": "Nest #1",
-        "sponsor": "The Smith Family"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          -78.26932,
-          33.91304
-        ]
-      }
-    }
-  ]
+  "season": 2026,
+  "features": []
 }

@@ -439,11 +439,14 @@
     return item.kind + ":" + (p.id || p.zone || p.pin || "") + ":" + (item.latlng && item.latlng.lat) + "," + (item.latlng && item.latlng.lng);
   }
 
+  /* Live nests are fetched by map.js from the Seashells Worker /nests
+     endpoint (falling back to data/turtle_nests.geojson). What's Near Me
+     hides boiled-out / complete nests so they stay in the volunteer log only. */
   function isPublicTurtle(item) {
     var p = (item && item.props) || {};
     if (p.archived === true || p.archived === "true") return false;
     var status = String(p.status || "").trim().toLowerCase();
-    if (status === "boiled out / complete" || status === "inventory complete") return false;
+    if (status === "boiled out / complete" || status === "inventory complete" || status === "boiled out") return false;
     var active = api && api.state && api.state.turtleSeason;
     if (active) {
       var y = Number(p.season);

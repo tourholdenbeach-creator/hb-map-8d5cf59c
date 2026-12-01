@@ -436,6 +436,25 @@
     });
   }
 
+  /* Live turtle nests from the Worker; fall back to the static GeoJSON file if offline. */
+  function loadTurtleNests() {
+    var empty = { type: "FeatureCollection", features: [] };
+    var fallback = function () {
+      return loadJSON("data/turtle_nests.geojson").catch(function () { return empty; });
+    };
+    var url = seashellsApiUrl("/nests");
+    if (!url || url.indexOf("http") !== 0) return fallback();
+    return fetch(url, { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("nests " + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || data.type !== "FeatureCollection" || !Array.isArray(data.features)) {
+        throw new Error("bad nests payload");
+      }
+      return data;
+    }).catch(fallback);
+  }
+
   function addParks(fc) {
     var group = L.layerGroup();
     var count = 0;
@@ -990,6 +1009,7 @@
       + (laid ? '<p class="popup-meta"><strong>Laid Date:</strong> ' + escapeHtml(laid) + "</p>" : "")
       + (hatch ? '<p class="popup-meta"><strong>Est. Hatch Date:</strong> ' + escapeHtml(hatch) + "</p>" : "")
       + (p.status ? '<div class="popup-status">' + escapeHtml(p.status) + "</div>" : "")
+      + (p.species ? '<p class="popup-meta"><strong>Species:</strong> ' + escapeHtml(p.species) + "</p>" : "")
       + sponsorLineHtml(p)
       + (notes ? '<p class="popup-notes">' + escapeHtml(notes) + "</p>" : "")
       + '<p class="popup-protect">Please keep lights off at night and stay clear of marked nest areas.</p>'
@@ -2165,9 +2185,7 @@
       loadJSON("data/restrooms.geojson"),
       loadJSON("data/businesses.geojson"),
       loadJSON("data/parking.geojson"),
-      loadJSON("data/turtle_nests.geojson").catch(function () {
-        return { type: "FeatureCollection", season: 2027, features: [] };
-      }),
+      loadTurtleNests(),
       loadJSON("data/safety_stations.geojson").catch(function () {
         return { type: "FeatureCollection", features: [] };
       })
