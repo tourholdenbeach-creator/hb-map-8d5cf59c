@@ -181,8 +181,9 @@
       <div class="rental-content">
         <form id="rental-form" class="rental-form" action="#" method="get">
           <label class="sr-only" for="rental-address">Beach house address</label>
-          <input id="rental-address" type="search" enterkeyhint="search" autocomplete="street-address" autocorrect="off" spellcheck="false"
+          <input id="rental-address" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rental-suggest" spellcheck="false"
                  placeholder="105 Durham St or 441 Ocean Blvd W">
+          <ul id="rental-suggest" class="rental-suggest" role="listbox" hidden></ul>
           <button type="submit" class="rental-submit" id="rental-submit">Find what’s nearby</button>
         </form>
         <p class="rental-or"><span>or</span></p>
@@ -216,6 +217,7 @@
   <script src="js/name-tile-index.js"></script>
   <script src="js/map.js"></script>
   <script src="js/rental.js"></script>
+  <script src="js/rental-suggest.js"></script>
   <script src="js/brief.js"></script>
   <script src="js/pwa.js"></script>
 </body>

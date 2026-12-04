@@ -962,7 +962,8 @@
     setup: setup,
     open: function () { setOpen(true); if (rental) renderResults(); },
     close: function () { setOpen(false); },
-    station911Line: station911Line
+    station911Line: station911Line,
+    apply: function (hit, typed) { applyRental(hit, typed); }
   };
 
   function bootEvents() { setupEvents(); }
