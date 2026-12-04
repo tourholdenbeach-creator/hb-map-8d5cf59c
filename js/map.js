@@ -10,6 +10,8 @@
   var ILL_Z18 = L.latLngBounds([[33.91290, -78.27260], [33.91909, -78.26340]]);
   /* Tri-Beach VFD Station 8 (854 Sabbath Home Rd SW): separate 0.5 m z18 patch (3x2 tiles, trimmed 1e-5 deg so edge-touching neighbours are not requested). Downtown ILL_Z18 is untouched. */
   var ILL_Z18_FIRE = L.latLngBounds([[33.930837, -78.265218], [33.933096, -78.261118]]);
+  /* Holden Beach Fishing Pier (441 Ocean Blvd W): true-scale 0.5 m z18 patch (3x4 tiles, trimmed 1e-5 deg). */
+  var ILL_Z18_PIER = L.latLngBounds([[33.908045, -78.299551], [33.912584, -78.295451]]);
   var ILL_BOUNDS = L.latLngBounds(ILL_MAIN.getSouthWest(), ILL_MAIN.getNorthEast()).extend(ILL_SUPPLY);
   // everything with a pin (Supply pins and Oak & Anchor sit outside the plain tiles)
   var VIEW_BOUNDS = L.latLngBounds(TILE_BOUNDS.getSouthWest(), TILE_BOUNDS.getNorthEast()).extend(ILL_SUPPLY).extend([33.93, -78.2150]);
@@ -1808,7 +1810,7 @@
     function on(l, yes) { if (!l) return; if (yes && !map.hasLayer(l)) l.addTo(map); if (!yes && map.hasLayer(l)) map.removeLayer(l); }
     on(t.streets, !ill && names);
     on(t.base, !ill && !names);
-    on(t.ill, ill); on(t.ill18, ill); on(t.ill18fire, ill); on(t.names, ill && names);
+    on(t.ill, ill); on(t.ill18, ill); on(t.ill18fire, ill); on(t.ill18pier, ill); on(t.names, ill && names);
     // Supply art sits far north of the island; only show it when a Supply listing is opened,
     // so the whole-island phone view is not a floating inset on empty paper.
     on(t.illSupply, ill && state.includeSupply);
@@ -2239,6 +2241,7 @@
     state.tiles.illSupply = illLayer(false, ILL_SUPPLY);
     state.tiles.ill18 = illLayer(true, ILL_Z18);
     state.tiles.ill18fire = illLayer(true, ILL_Z18_FIRE);
+    state.tiles.ill18pier = illLayer(true, ILL_Z18_PIER);
     state.tiles.names = L.tileLayer("tiles/names/{z}/{x}/{y}.png", {
       minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, maxNativeZoom: 18,
       bounds: TILE_BOUNDS, noWrap: true, errorTileUrl: "tiles/clear.png", zIndex: 4, className: "hb-names"
