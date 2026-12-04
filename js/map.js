@@ -10,8 +10,8 @@
   var ILL_Z18 = L.latLngBounds([[33.91290, -78.27260], [33.91909, -78.26340]]);
   /* Tri-Beach VFD Station 8 (854 Sabbath Home Rd SW): separate 0.5 m z18 patch (3x2 tiles, trimmed 1e-5 deg so edge-touching neighbours are not requested). Downtown ILL_Z18 is untouched. */
   var ILL_Z18_FIRE = L.latLngBounds([[33.930837, -78.265218], [33.933096, -78.261118]]);
-  /* Holden Beach Fishing Pier (441 Ocean Blvd W): true-scale 0.5 m z18 patch (3x4 tiles, trimmed 1e-5 deg). */
-  var ILL_Z18_PIER = L.latLngBounds([[33.908045, -78.299551], [33.912584, -78.295451]]);
+  /* Holden Beach Fishing Pier (441 Ocean Blvd W): larger-than-life 0.5 m z18 patch (3x5 tiles, trimmed 1e-5 deg). */
+  var ILL_Z18_PIER = L.latLngBounds([[33.906906, -78.299551], [33.912584, -78.295451]]);
   var ILL_BOUNDS = L.latLngBounds(ILL_MAIN.getSouthWest(), ILL_MAIN.getNorthEast()).extend(ILL_SUPPLY);
   // everything with a pin (Supply pins and Oak & Anchor sit outside the plain tiles)
   var VIEW_BOUNDS = L.latLngBounds(TILE_BOUNDS.getSouthWest(), TILE_BOUNDS.getNorthEast()).extend(ILL_SUPPLY).extend([33.93, -78.2150]);

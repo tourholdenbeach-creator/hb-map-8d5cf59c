@@ -114,6 +114,7 @@
     "category": "civic",
     "icon": "pier",
     "address": "441 Ocean Blvd W (pier property)",
+    "notes": "Currently closed. The Town is working through the permitting process for a new pier.",
     "source": "OSM way/164850000 (man_made=pier, Holden Beach Fishing Pier), midpoint of the pier deck; Brunswick County address point 441 OCEAN BLVD W (-78.297255, 33.911188); hbtownhall.com/project-info",
     "precision": "osm_way_midpoint",
     "sources": [
@@ -123,7 +124,7 @@
     ],
     "views": "all",
     "layer": "landmarks",
-    "status_note": "Pier's future is under discussion: closed to the public since 2022; condemned by the town inspections director Oct 12, 2026; on Oct 27, 2026 the Board voted to pursue demolition and apply for demolition and replacement permits at the same time. No replacement design yet (hbtownhall.com/project-info; Brunswick Beacon). Marker may need updating."
+    "status_note": "Currently closed. The Town is working through the permitting process for a new pier."
    }
   },
   {
