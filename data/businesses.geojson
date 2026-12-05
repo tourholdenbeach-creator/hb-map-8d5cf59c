@@ -2850,8 +2850,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -78.2943328,
-          33.9307461
+          -78.286050,
+          33.926978
         ]
       },
       "properties": {
@@ -2860,14 +2860,14 @@
         "name": "ABC Store",
         "category": "Shopping & Groceries",
         "area": "causeway",
-        "address": "2567 Holden Beach Road",
+        "address": "2839 Holden Beach Road SW, Supply",
         "shared_with": [],
         "layer": "businesses",
         "true_point": [
-          -78.2943328,
-          33.9307461
+          -78.286050,
+          33.926978
         ],
-        "source": "Keith's sheet",
+        "source": "NC ABC Commission; Brunswick County GIS parcel + ortho storefront",
         "phone": "(910) 842-8839",
         "website": "https://brunswickco.ncabcboard.com/store-locator/",
         "paid": false,

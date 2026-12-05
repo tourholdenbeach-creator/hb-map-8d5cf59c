@@ -412,7 +412,7 @@
     "status": "REQUEST_DENIED"
   },
   "biz-70-abc-store": {
-    "query": "2567 Holden Beach Road, NC",
+    "query": "2839 Holden Beach Road SW, Supply, NC 28462",
     "query_kind": "address",
     "status": "REQUEST_DENIED"
   },
