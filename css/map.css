@@ -1,6 +1,6 @@
 @font-face {
-  font-family: "Pacifico";
-  src: url("../fonts/pacifico.woff") format("woff");
+  font-family: "Lilita One";
+  src: url("../fonts/lilita-one.woff") format("woff");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -81,7 +81,7 @@ button, input { font: inherit; }
 .brand-text { min-width: 0; }
 .brand h1 {
   margin: 0;
-  font-family: "Pacifico", Georgia, cursive;
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
   font-size: 1.08rem;
   font-weight: 400;
   letter-spacing: 0.01em;
@@ -1442,7 +1442,7 @@ body.hb-sheet-open .toast { visibility: hidden; }
 }
 .map-brand-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .map-brand-name {
-  font-family: "Pacifico", Georgia, cursive;
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
   font-weight: 400;
   font-size: 0.88rem;
   white-space: nowrap;

@@ -88,7 +88,7 @@
   function fontsReady() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     return Promise.all([
-      document.fonts.load('400 64px Pacifico'),
+      document.fonts.load('400 64px "Lilita One"'),
       document.fonts.load('400 28px "Josefin Sans"'),
       document.fonts.load('700 32px "Josefin Sans"')
     ]).catch(function () { /* use fallbacks */ });
@@ -542,7 +542,7 @@
     }
     var textX = mx + markSize + 22;
     ctx.fillStyle = CREAM;
-    ctx.font = '400 50px Pacifico, Georgia, cursive';
+    ctx.font = '400 50px "Lilita One", system-ui, sans-serif';
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     var titleY = headerH / 2 + 8;
