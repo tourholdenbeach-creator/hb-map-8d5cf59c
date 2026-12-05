@@ -1888,7 +1888,13 @@
   /* On phones the top UI stack (header, search, Beach Brief, Near You chip)
      covers a Leaflet popup that opens above its pin, and the card cannot be
      scrolled to reveal the hidden title. Present every pin card as a bottom
-     sheet instead. Desktop popups stay as they are. */
+     sheet instead. Desktop popups stay as they are.
+
+     Position the sheet with the visual viewport (not 100vh / layout bottom).
+     On Android Chrome the URL bar and system/tool bars make innerHeight and
+     100dvh taller than the visible area, so a bottom:0 sheet sits off-screen
+     and its content cannot be scrolled (there is no overflow inside the sheet).
+     Isolate touch events so Leaflet cannot swallow swipes on the card. */
   var SHEET_MQ = "(max-width: 720px)";
 
   function isPhoneSheet() {
@@ -1900,6 +1906,24 @@
     return bar ? Math.ceil(bar.getBoundingClientRect().bottom) : 136;
   }
 
+  function visualViewportRect() {
+    var vv = window.visualViewport;
+    if (vv && isFinite(vv.height) && vv.height > 50) {
+      return {
+        top: vv.offsetTop || 0,
+        left: vv.offsetLeft || 0,
+        width: vv.width,
+        height: vv.height
+      };
+    }
+    return {
+      top: 0,
+      left: 0,
+      width: window.innerWidth || document.documentElement.clientWidth || 0,
+      height: window.innerHeight || document.documentElement.clientHeight || 0
+    };
+  }
+
   function popupSheetEls() {
     return {
       sheet: $("popup-sheet"),
@@ -1908,7 +1932,7 @@
     };
   }
 
-  var sheetState = { popup: null };
+  var sheetState = { popup: null, dragging: false, viewportBound: false };
 
   function hidePopupSheet() {
     var els = popupSheetEls();
@@ -1916,10 +1940,16 @@
     els.sheet.hidden = true;
     els.sheet.style.transform = "";
     els.sheet.style.transition = "";
+    els.sheet.style.bottom = "";
+    els.sheet.style.top = "";
+    els.sheet.style.left = "";
+    els.sheet.style.width = "";
+    els.sheet.style.maxHeight = "";
     document.body.classList.remove("hb-sheet-open");
     if (els.body) els.body.innerHTML = "";
     var p = sheetState.popup;
     sheetState.popup = null;
+    sheetState.dragging = false;
     if (p && p._container) L.DomUtil.removeClass(p._container, "hb-popup-hidden");
   }
 
@@ -1932,14 +1962,42 @@
     }
   }
 
+  /* Pin the sheet inside the visible area: bottom aligns to the visual
+     viewport bottom (layout innerHeight minus visual bottom), max-height is
+     70% of the visible height but never under the top UI. */
+  function layoutPopupSheet() {
+    var els = popupSheetEls();
+    var sheet = els.sheet;
+    if (!sheet || sheet.hidden || !isPhoneSheet()) return;
+    if (sheetState.dragging) return;
+    var vis = visualViewportRect();
+    var layoutH = window.innerHeight || document.documentElement.clientHeight || vis.height;
+    var bottomGap = Math.max(0, Math.round(layoutH - vis.top - vis.height));
+    var barBottom = topUiBottom();
+    var topClear = Math.max(8, Math.round(barBottom - vis.top) + 8);
+    var maxH = Math.round(Math.min(vis.height * 0.7, vis.height - topClear - 8));
+    if (!isFinite(maxH) || maxH < 160) {
+      maxH = Math.max(120, Math.round(vis.height - topClear - 8));
+    }
+    sheet.style.position = "fixed";
+    sheet.style.left = Math.round(vis.left) + "px";
+    sheet.style.width = Math.round(vis.width) + "px";
+    sheet.style.right = "auto";
+    sheet.style.top = "auto";
+    sheet.style.bottom = bottomGap + "px";
+    sheet.style.maxHeight = maxH + "px";
+    sheet.style.setProperty("--sheet-top", topClear + "px");
+    sheet.style.transform = "";
+  }
+
   function panPinAboveSheet(popup, sheet) {
     if (!popup || !popup._latlng || !state.map || !sheet) return;
     var map = state.map;
+    var mapRect = map.getContainer().getBoundingClientRect();
+    var sheetRect = sheet.getBoundingClientRect();
     var padTop = topUiBottom() + 12;
-    var sheetH = sheet.getBoundingClientRect().height;
-    var size = map.getSize();
-    var yMin = padTop;
-    var yMax = size.y - sheetH - 12;
+    var yMin = padTop - mapRect.top;
+    var yMax = sheetRect.top - mapRect.top - 12;
     var mid = (yMax - yMin < 48) ? yMin + 24 : (yMin + yMax) / 2;
     var pt = map.latLngToContainerPoint(popup._latlng);
     if (pt.y < yMin || pt.y > yMax) {
@@ -1954,9 +2012,7 @@
     if (!html) return;
     els.body.innerHTML = html;
     els.body.scrollTop = 0;
-    els.sheet.style.transform = "";
     els.sheet.style.transition = "";
-    els.sheet.style.setProperty("--sheet-top", (topUiBottom() + 8) + "px");
     var heading = els.body.querySelector("h2, .popup-kicker, b");
     if (heading && heading.textContent) {
       els.sheet.setAttribute("aria-label", heading.textContent.replace(/\s+/g, " ").trim());
@@ -1966,13 +2022,17 @@
     els.sheet.hidden = false;
     document.body.classList.add("hb-sheet-open");
     sheetState.popup = popup;
+    sheetState.dragging = false;
     if (popup._container) L.DomUtil.addClass(popup._container, "hb-popup-hidden");
     if (popup.options) {
       popup.options.autoPan = false;
       popup.options.keepInView = false;
     }
+    layoutPopupSheet();
     requestAnimationFrame(function () {
+      layoutPopupSheet();
       requestAnimationFrame(function () {
+        layoutPopupSheet();
         panPinAboveSheet(popup, els.sheet);
       });
     });
@@ -1989,39 +2049,56 @@
     }
   }
 
+  function onSheetViewportChange() {
+    if (!sheetState.popup || !isPhoneSheet()) return;
+    layoutPopupSheet();
+  }
+
   function bindPopupSheet() {
     var els = popupSheetEls();
     if (!els.sheet || els.sheet._hbBound) return;
     els.sheet._hbBound = true;
-    if (els.close) {
-      els.close.addEventListener("click", function (e) {
-        e.preventDefault();
-        closePopupSheet();
-      });
-    }
+
     var startY = 0, startX = 0, startScroll = 0, tracking = false, dragging = false;
     var handle = els.sheet.querySelector(".popup-sheet-handle");
+    var head = els.sheet.querySelector(".popup-sheet-head");
+
+    function isFromChrome(el) {
+      return !!(el && el.closest && el.closest(".popup-sheet-close, a, button, input, textarea, select, label"));
+    }
+    function isFromHandle(el) {
+      return !!(head && el && (el === head || head.contains(el) || (handle && (el === handle || handle.contains(el)))));
+    }
+
+    /* Swipe listeners run in capture on the sheet itself, registered before
+       stopPropagation, so they still fire. */
     els.sheet.addEventListener("touchstart", function (e) {
       if (e.touches.length !== 1) { tracking = false; return; }
+      if (isFromChrome(e.target)) { tracking = false; return; }
       startY = e.touches[0].clientY;
       startX = e.touches[0].clientX;
       startScroll = els.body ? els.body.scrollTop : 0;
       tracking = true;
       dragging = false;
       els.sheet.style.transition = "none";
-    }, { passive: true });
+    }, { capture: true, passive: true });
+
     els.sheet.addEventListener("touchmove", function (e) {
       if (!tracking || e.touches.length !== 1) return;
       var dy = e.touches[0].clientY - startY;
       var dx = e.touches[0].clientX - startX;
-      var fromHandle = !!(handle && (e.target === handle || (handle.contains && handle.contains(e.target))));
       var atTop = !els.body || (startScroll <= 0 && els.body.scrollTop <= 0);
+      var fromHandle = isFromHandle(e.target);
+      /* Swipe down to close from the handle, or from the body when already
+         scrolled to the top. Swipe up is native overflow scroll. */
       if ((fromHandle || atTop) && dy > 10 && Math.abs(dy) > Math.abs(dx)) {
         dragging = true;
+        sheetState.dragging = true;
         els.sheet.style.transform = "translateY(" + dy + "px)";
         if (e.cancelable) e.preventDefault();
       }
-    }, { passive: false });
+    }, { capture: true, passive: false });
+
     function endSwipe(e) {
       if (!tracking) return;
       tracking = false;
@@ -2030,19 +2107,50 @@
       els.sheet.style.transition = "transform 0.2s ease";
       if (dragging && dy > 80) {
         els.sheet.style.transform = "translateY(100%)";
+        sheetState.dragging = false;
         setTimeout(closePopupSheet, 180);
       } else {
         els.sheet.style.transform = "";
+        sheetState.dragging = false;
       }
       dragging = false;
     }
-    els.sheet.addEventListener("touchend", endSwipe);
-    els.sheet.addEventListener("touchcancel", endSwipe);
+    els.sheet.addEventListener("touchend", endSwipe, { capture: true });
+    els.sheet.addEventListener("touchcancel", endSwipe, { capture: true });
+
+    /* Keep Leaflet (and any document-level map handlers) from seeing
+       touches that start on the sheet, so the card can scroll and swipe. */
+    ["touchstart", "touchmove", "touchend", "touchcancel",
+      "pointerdown", "pointermove", "pointerup", "pointercancel",
+      "mousedown", "mousemove", "mouseup", "wheel", "dblclick", "contextmenu"
+    ].forEach(function (type) {
+      els.sheet.addEventListener(type, function (e) {
+        e.stopPropagation();
+      }, { capture: true, passive: true });
+    });
+
+    if (els.close) {
+      els.close.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        closePopupSheet();
+      });
+    }
+
+    if (!sheetState.viewportBound) {
+      sheetState.viewportBound = true;
+      window.addEventListener("resize", onSheetViewportChange);
+      window.addEventListener("orientationchange", onSheetViewportChange);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", onSheetViewportChange);
+        window.visualViewport.addEventListener("scroll", onSheetViewportChange);
+      }
+    }
 
     window.addEventListener("resize", function () {
       if (!sheetState.popup) return;
       if (isPhoneSheet()) {
-        els.sheet.style.setProperty("--sheet-top", (topUiBottom() + 8) + "px");
+        layoutPopupSheet();
       } else {
         var p = sheetState.popup;
         hidePopupSheet();
