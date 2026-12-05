@@ -1,6 +1,6 @@
 # Tour Holden Beach: advertising sales site
 
-Live (unlisted, noindex): https://tourholdenbeach-creator.github.io/hb-map-8d5cf59c/advertise/
+Live (unlisted, noindex): https://holdenbeachfamilymap.com/advertise/
 
 | Page | What it is |
 |---|---|
@@ -57,7 +57,7 @@ The Buy buttons read **`data/payment-links.json`**. Any value that doesn't start
    - **Collect business details:** turn on "Collect customers' phone numbers" and add custom fields: `Business name` (text, required), `Website` (text, optional). Stripe allows up to 3 custom fields. Email is always collected.
    - **Limit the number of payments:** set it to the spaces left for that product (12 standard front, 20 standard back, 8 double, 4 premium corner, 6 half, 30 name, 4 realty, minus any sold). Premium Featured has no inventory limit. Stripe has no shared inventory, so the prepaid and deposit links each get their own limit; keep `sold` in `products.json` current and lower the limits as spaces sell.
    - Optional: "Require customers to accept your terms of service" pointing to `…/advertise/#terms`.
-   - **After payment:** choose "Don't show confirmation page, redirect customers to your website" and enter `https://tourholdenbeach-creator.github.io/hb-map-8d5cf59c/advertise/thanks/`.
+   - **After payment:** choose "Don't show confirmation page, redirect customers to your website" and enter `https://holdenbeachfamilymap.com/advertise/thanks/`.
    - Taxes: prices don't include tax. If tax applies, turn on Stripe Tax or add it to the price.
 4. **Logo and artwork upload:** Stripe can't take file uploads. The thanks page asks buyers to email their logo, ad, photo and deal to tourholdenbeach@gmail.com. (A HubSpot form can replace that email later: change the thanks page button link.)
 5. Copy each link (`https://buy.stripe.com/…`) into `data/payment-links.json` in place of `PASTE_STRIPE_PAYMENT_LINK`, commit, and wait a few minutes.
