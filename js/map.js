@@ -24,7 +24,7 @@
   var DEFAULT_ZOOM = 16;
   var MAX_ZOOM = 18;
   var CLUSTER_DISABLE_ZOOM = 16;
-  var MINOR_LAYER_MIN_ZOOM = 15; // hide accesses / restrooms / parking markers below this
+  var MINOR_LAYER_MIN_ZOOM = 15; // hide accesses / restrooms / parking / safety-station markers below this
 
   var COLORS = {
     park: "#1a4e2c",
@@ -1090,16 +1090,17 @@
     var badge = id
       ? '<span class="hb-safety-badge">' + escapeHtml(String(id)) + "</span>"
       : "";
-    var svg = '<svg viewBox="0 0 32 40" width="28" height="36" aria-hidden="true">'
-      + '<path d="M16 1c7.7 0 14 6.2 14 14 0 10.5-14 24-14 24S2 25.5 2 15C2 7.2 8.3 1 16 1z" fill="#d4452a" stroke="#fffbf4" stroke-width="1.6"/>'
+    /* 22x28 teardrop matches other map pins more closely than the old 28x36 pin. */
+    var svg = '<svg viewBox="0 0 32 40" width="22" height="28" aria-hidden="true">'
+      + '<path d="M16 1c7.7 0 14 6.2 14 14 0 10.5-14 24-14 24S2 25.5 2 15C2 7.2 8.3 1 16 1z" fill="#d4452a" stroke="#fffbf4" stroke-width="1.8"/>'
       + '<rect x="13.1" y="8" width="5.8" height="16.2" rx="2.8" fill="#f4b942" stroke="#081528" stroke-width="0.7"/>'
       + "</svg>";
     return L.divIcon({
       className: "hb-divicon",
       html: '<div class="hb-safety">' + svg + badge + "</div>",
-      iconSize: [28, 36],
-      iconAnchor: [14, 34],
-      popupAnchor: [0, -30]
+      iconSize: [22, 28],
+      iconAnchor: [11, 26],
+      popupAnchor: [0, -24]
     });
   }
 
@@ -1775,7 +1776,8 @@
     vis(state.layers.adaParking, "ly-ada-parking", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     vis(state.layers.turtles, "ly-turtles", null);
     vis(state.layers.seashells, "ly-seashells", null);
-    vis(state.layers.safety, "ly-safety", null);
+    /* Same threshold as parking: hide at Whole Island, show from z15 (beach strand). */
+    vis(state.layers.safety, "ly-safety", MINOR_LAYER_MIN_ZOOM);
     applyMarkerModes();
   }
 

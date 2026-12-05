@@ -1106,34 +1106,44 @@ button, input { font: inherit; }
   line-height: 1.1;
 }
 
-/* Beach Safety Station markers */
+/* Beach Safety Station markers — same visual weight as other pins, including when selected. */
 .hb-safety {
-  width: 28px;
-  height: 36px;
+  width: 22px;
+  height: 28px;
   position: relative;
   filter: drop-shadow(0 1px 2px rgba(8, 21, 40, 0.45));
+  transform-origin: bottom center;
 }
 .hb-safety svg { display: block; }
 .hb-safety-badge {
   position: absolute;
-  top: -6px;
-  right: -10px;
-  max-width: 52px;
-  min-width: 18px;
-  height: 16px;
-  padding: 0 4px;
+  top: -4px;
+  right: -8px;
+  max-width: 36px;
+  min-width: 16px;
+  height: 13px;
+  padding: 0 3px;
   border-radius: 999px;
   background: #fffbf4;
   color: #7a1f14;
-  border: 1.5px solid #c23b22;
-  font-size: 9px;
+  border: 1.25px solid #c23b22;
+  font-size: 8px;
   font-weight: 800;
-  line-height: 13px;
+  line-height: 11px;
   text-align: center;
   box-sizing: border-box;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.z-low .hb-safety { transform: scale(0.85); }
+.leaflet-marker-icon.leaflet-zoom-animated .hb-safety,
+.leaflet-marker-icon:hover .hb-safety,
+.leaflet-marker-icon:focus .hb-safety,
+.leaflet-popup-open .hb-safety {
+  /* Keep the selected / hovered pin the same size as the resting pin. */
+  width: 22px;
+  height: 28px;
 }
 .popup-911 {
   margin: 8px 0 8px;
