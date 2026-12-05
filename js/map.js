@@ -1812,7 +1812,7 @@
     function on(l, yes) { if (!l) return; if (yes && !map.hasLayer(l)) l.addTo(map); if (!yes && map.hasLayer(l)) map.removeLayer(l); }
     on(t.streets, !ill && names);
     on(t.base, !ill && !names);
-    on(t.ill, ill); on(t.ill18, ill); on(t.ill18fire, ill); on(t.ill18pier, ill); on(t.names, ill && names);
+    on(t.backdrop, ill); on(t.ill, ill); on(t.ill18, ill); on(t.ill18fire, ill); on(t.ill18pier, ill); on(t.names, ill && names);
     // Supply art sits far north of the island; only show it when a Supply listing is opened,
     // so the whole-island phone view is not a floating inset on empty paper.
     on(t.illSupply, ill && state.includeSupply);
@@ -1820,8 +1820,8 @@
     try { localStorage.setItem("hb-basemap", ill ? "illustrated" : "plain"); } catch (e) { /* private mode */ }
   }
 
-  function illLayer(z18, bounds) {
-    return L.tileLayer("tiles/illustrated/{z}/{x}/{y}.webp", {
+  function illLayer(z18, bounds, dir) {
+    return L.tileLayer("tiles/" + (dir || "illustrated") + "/{z}/{x}/{y}.webp", {
       minZoom: z18 ? 18 : MIN_ZOOM,
       maxZoom: MAX_ZOOM,
       minNativeZoom: z18 ? 18 : 11,
@@ -1832,6 +1832,37 @@
       zIndex: z18 ? 3 : 2,
       attribution: 'Illustrated map: The Holden Beach Family Map • Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Brunswick County GIS'
     });
+  }
+
+  /* Land / ocean backdrop under the illustrated art. The art is a rotated rectangle whose outer ~48 px is alpha-feathered
+     (tiles/illustrated, see feather_edges.py), so what shows through the feather is this layer: mainland-tan north of the
+     shoreline (the art's north, west and east edges are all on land), and the container's ocean teal (#66a6a5, identical
+     to the art's water) south of it. Result: no visible card edge when zoomed out. Line is in z13 world pixels. */
+  var BACKDROP_LAND = "231,215,191";
+  var BACKDROP_LINE = [[591942, 838391], [592872, 838361]]; // shoreline through the art's west and east edges
+  function backdropLayer() {
+    var Backdrop = L.GridLayer.extend({
+      createTile: function (coords) {
+        var c = document.createElement("canvas"), size = this.getTileSize();
+        c.width = size.x; c.height = size.y;
+        var g = c.getContext("2d");
+        var k = Math.pow(2, 13 - coords.z); // z13 world px per this-zoom px
+        var x0 = BACKDROP_LINE[0][0], y0 = BACKDROP_LINE[0][1];
+        var slope = (BACKDROP_LINE[1][1] - y0) / (BACKDROP_LINE[1][0] - x0);
+        var half = 20; // soft shoreline half-width, screen px
+        for (var i = 0; i < size.x; i += 4) {
+          var yl = (y0 + slope * ((coords.x * size.x + i) * k - x0)) / k - coords.y * size.y; // shoreline row inside this tile
+          if (yl + half <= 0) continue;
+          var grad = g.createLinearGradient(0, yl - half, 0, yl + half);
+          grad.addColorStop(0, "rgba(" + BACKDROP_LAND + ",1)");
+          grad.addColorStop(1, "rgba(" + BACKDROP_LAND + ",0)");
+          g.fillStyle = yl - half >= size.y ? "rgba(" + BACKDROP_LAND + ",1)" : grad;
+          g.fillRect(i, 0, 4, size.y);
+        }
+        return c;
+      }
+    });
+    return new Backdrop({ zIndex: 0, tileSize: 256, minZoom: 0, maxZoom: MAX_ZOOM + 2, updateWhenZooming: false, keepBuffer: 2 });
   }
 
   function tileLayer(kind) {
@@ -2240,7 +2271,8 @@
     state.tiles.base = tileLayer("base");
     state.tiles.base.options.zIndex = 1; state.tiles.streets.options.zIndex = 1;
     state.tiles.ill = illLayer(false, ILL_MAIN);
-    state.tiles.illSupply = illLayer(false, ILL_SUPPLY);
+    state.tiles.illSupply = illLayer(false, ILL_SUPPLY, "illustrated-supply");
+    state.tiles.backdrop = backdropLayer();
     state.tiles.ill18 = illLayer(true, ILL_Z18);
     state.tiles.ill18fire = illLayer(true, ILL_Z18_FIRE);
     state.tiles.ill18pier = illLayer(true, ILL_Z18_PIER);
