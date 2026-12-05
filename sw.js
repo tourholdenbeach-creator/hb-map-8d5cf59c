@@ -1,9 +1,11 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261205a";
+var CACHE_VERSION = "20261205b";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 var TILES = "hb-tiles-" + CACHE_VERSION;
 
+/* Install-time cache is kept lean on purpose: the big app icons and addresses.json are not fetched here
+   (they are cached the first time something asks for them), which keeps a first visit light. */
 var PRECACHE = [
   "./",
   "./index.html",
@@ -11,6 +13,7 @@ var PRECACHE = [
   "./js/config.js",
   "./js/parking.js",
   "./js/name-tile-index.js",
+  "./js/wide-tile-index.js",
   "./js/map.js",
   "./js/rental.js",
   "./js/rental-suggest.js",
@@ -23,9 +26,6 @@ var PRECACHE = [
   "./fonts/josefin-sans-400.woff",
   "./fonts/josefin-sans-700.woff",
   "./claim.html",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png",
   "./assets/hbtwp-logo.png",
   "./vendor/leaflet/leaflet.js",
   "./vendor/leaflet/leaflet.css",
@@ -40,7 +40,6 @@ var PRECACHE = [
   "./data/parking.geojson",
   "./data/turtle_nests.geojson",
   "./data/safety_stations.geojson",
-  "./data/addresses.json",
   "./tiles/clear.png",
   "./tiles/empty.png"
 ];

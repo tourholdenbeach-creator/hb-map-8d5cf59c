@@ -141,6 +141,17 @@
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) { /* private mode */ }
   }
 
+  var UV_CACHE_KEY = "hb-uv-v1";
+  function getUvCache(day) {
+    try {
+      var o = JSON.parse(localStorage.getItem(UV_CACHE_KEY) || "null");
+      return o && o.day === day && o.uv ? o.uv : null;
+    } catch (e) { return null; }
+  }
+  function setUvCache(day, uv) {
+    try { localStorage.setItem(UV_CACHE_KEY, JSON.stringify({ day: day, uv: uv })); } catch (e) { /* private mode */ }
+  }
+
   function fetchJson(url, opts) {
     opts = opts || {};
     var headers = opts.headers || {};
@@ -318,7 +329,9 @@
     var westP = fetchJson(tideUrl(today, 60, westMeta.id));
     var eastP = fetchJson(tideUrl(today, 60, eastMeta.id));
     var wxP = fetchJson(NWS_FORECAST);
-    var uvP = fetchJson(UV_URL);
+    var uvToday = getUvCache(today);
+    /* UV max changes once a day: reuse today's reading and only call the free weather service when we have none. */
+    var uvP = uvToday ? Promise.resolve(null) : fetchJson(UV_URL);
     var ripP = loadRip();
     return Promise.all([
       settledValue(westP), settledValue(eastP),
@@ -351,11 +364,14 @@
         } else {
           data.forecastError = true;
         }
-        if (parts[3].ok && parts[3].value && parts[3].value.daily) {
+        if (uvToday) {
+          data.uv = uvToday;
+        } else if (parts[3].ok && parts[3].value && parts[3].value.daily) {
           var days = parts[3].value.daily.time || [];
           var uvs = parts[3].value.daily.uv_index_max || [];
           var i = days.indexOf(today);
           data.uv = uvLabel(i >= 0 ? uvs[i] : uvs[0]);
+          if (data.uv) setUvCache(today, data.uv);
         } else if (cached && cached.uv) {
           data.uv = cached.uv;
         }
@@ -651,10 +667,14 @@
     try {
       wantOpen = /(?:\?|&)brief=(1|open)\b/i.test(location.search);
     } catch (e) { wantOpen = false; }
-    loadAll(false).then(function (data) {
-      render(data);
-      if (wantOpen) setOpen(true);
-    });
+    /* The brief's tide, weather and UV calls wait until someone opens the Beach Brief
+       (or the page was opened with ?brief=1), so a normal map visit makes no weather requests. */
+    if (wantOpen) {
+      loadAll(false).then(function (data) {
+        render(data);
+        setOpen(true);
+      });
+    }
     window.HBBrief = {
       open: function () {
         setOpen(true);

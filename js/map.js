@@ -446,23 +446,67 @@
     });
   }
 
+  /* ---- Live data (seashell spots, turtle nests, events): ONE call to the Worker's /api/map-data.
+     The Worker caches the answer for about a minute, so a visit costs one request and almost no
+     database reads. The page asks again only every LIVE_REFRESH_MS, and not while the tab is hidden. */
+  var LIVE_REFRESH_MS = 12 * 60 * 1000;
+
+  function mapDataUrl(fresh) {
+    var url = seashellsApiUrl("/api/map-data");
+    if (!url || url.indexOf("http") !== 0) return "";
+    return fresh ? url + "?fresh=1" : url;
+  }
+
+  function fetchMapData(fresh) {
+    var url = mapDataUrl(fresh);
+    if (!url) return Promise.reject(new Error("no api"));
+    return fetch(url, fresh ? { cache: "no-store" } : {}).then(function (res) {
+      if (!res.ok) throw new Error("map-data " + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.ok) throw new Error("bad map-data payload");
+      state.liveAt = Date.now();
+      return data;
+    });
+  }
+
+  /* opts.renew: ask the Worker again (normal cache rules); opts.fresh: skip every cache (after the visitor posts). */
+  function getMapData(opts) {
+    opts = opts || {};
+    if (!opts.renew && !opts.fresh && state.mapDataPromise) return state.mapDataPromise;
+    var p = fetchMapData(!!opts.fresh);
+    if (!opts.fresh) state.mapDataPromise = p;
+    p.catch(function () { if (state.mapDataPromise === p) state.mapDataPromise = null; });
+    return p;
+  }
+
+  function liveProblem(kind) {
+    if (state.liveNoted) return;
+    state.liveNoted = true;
+    toast(kind === "old"
+      ? "Live seashell spots, nests and events may be a little out of date."
+      : "Live seashell spots, nests and events can't load right now. The rest of the map works.", 6500);
+  }
+
+  function liveDegraded(data, part) {
+    return !!(data && Array.isArray(data.degraded) && data.degraded.indexOf(part) >= 0);
+  }
+
   /* Live turtle nests from the Worker; fall back to the static GeoJSON file if offline. */
   function loadTurtleNests() {
     var empty = { type: "FeatureCollection", features: [] };
     var fallback = function () {
       return loadJSON("data/turtle_nests.geojson").catch(function () { return empty; });
     };
-    var url = seashellsApiUrl("/nests");
-    if (!url || url.indexOf("http") !== 0) return fallback();
-    return fetch(url, { cache: "no-store" }).then(function (res) {
-      if (!res.ok) throw new Error("nests " + res.status);
-      return res.json();
-    }).then(function (data) {
-      if (!data || data.type !== "FeatureCollection" || !Array.isArray(data.features)) {
+    if (!mapDataUrl()) return fallback();
+    return getMapData().then(function (data) {
+      var n = data && data.nests;
+      if (!n || n.type !== "FeatureCollection" || !Array.isArray(n.features)) {
         throw new Error("bad nests payload");
       }
-      return data;
-    }).catch(fallback);
+      if (liveDegraded(data, "nests")) liveProblem(n.features.length ? "old" : "down");
+      return n;
+    }).catch(function () { liveProblem("down"); return fallback(); });
   }
 
   function addParks(fc) {
@@ -1257,6 +1301,7 @@
     el.textContent = n ? "(" + n + ")" : "";
   }
 
+  /* Drop a spot from the map the moment it expires (no network call), then look again only on the slow live refresh. */
   function scheduleSeashellRefresh(spots) {
     if (state.seashellTimer) {
       clearTimeout(state.seashellTimer);
@@ -1269,10 +1314,32 @@
         if (soonest == null || t < soonest) soonest = t;
       }
     });
-    var wait = 5 * 60 * 1000;
-    if (soonest != null) wait = Math.max(15000, Math.min(wait, soonest - Date.now() + 1000));
-    state.seashellTimer = setTimeout(function () { loadSeashells(); }, wait);
+    if (soonest == null) return;
+    var wait = Math.max(15000, soonest - Date.now() + 1000);
+    state.seashellTimer = setTimeout(function () { renderSeashells(spots); }, wait);
   }
+
+  function refreshLive() {
+    state.liveDue = false;
+    return getMapData({ renew: true }).then(function (data) {
+      applyLiveSeashells(data);
+      applyLiveEvents(data);
+      applyOverlayVisibility();
+    }).catch(function () { liveProblem("down"); }).then(scheduleLiveRefresh);
+  }
+
+  function scheduleLiveRefresh() {
+    clearTimeout(state.liveTimer);
+    state.liveTimer = setTimeout(function () {
+      if (document.hidden) { state.liveDue = true; return; }
+      refreshLive();
+    }, LIVE_REFRESH_MS);
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden || !state.ready) return;
+    if (state.liveDue || (state.liveAt && Date.now() - state.liveAt > LIVE_REFRESH_MS)) refreshLive();
+  });
 
   function renderSeashells(spots) {
     if (state.layers.seashells && state.map && state.map.hasLayer(state.layers.seashells)) {
@@ -1302,17 +1369,18 @@
     return n;
   }
 
-  function loadSeashells() {
-    var url = seashellsApiUrl("/api/seashells");
-    if (!url || url.indexOf("http") !== 0) return Promise.resolve(0);
-    return fetch(url, { cache: "no-store" }).then(function (res) {
-      if (!res.ok) throw new Error("seashells " + res.status);
-      return res.json();
-    }).then(function (data) {
-      if (!data || !data.ok || !Array.isArray(data.spots)) return 0;
-      state.nextHighTide = data.next_high_tide || null;
-      return renderSeashells(data.spots);
-    }).catch(function () {
+  function applyLiveSeashells(data) {
+    var part = data && data.seashells;
+    if (!part || !Array.isArray(part.spots)) throw new Error("no seashells");
+    state.nextHighTide = part.next_high_tide || null;
+    if (liveDegraded(data, "seashells")) liveProblem(part.spots.length ? "old" : "down");
+    return renderSeashells(part.spots);
+  }
+
+  function loadSeashells(opts) {
+    if (!mapDataUrl()) return Promise.resolve(0);
+    return getMapData(opts).then(applyLiveSeashells).catch(function () {
+      liveProblem("down");
       if (!state.layers.seashells) {
         state.layers.seashells = L.layerGroup();
         updateSeashellCount(0);
@@ -1388,7 +1456,7 @@
       if (state.layers.seashells) {
         /* reload from the network so counts stay accurate */
       }
-      return loadSeashells().then(function () {
+      return loadSeashells({ fresh: true }).then(function () {
         var ll = L.latLng(data.spot.lat, data.spot.lng);
         if ($("ly-seashells")) $("ly-seashells").checked = true;
         applyOverlayVisibility();
@@ -1725,32 +1793,35 @@
       escapeHtml(ev.title || "Event") + "</h2>" + when + loc + fb + "</div>";
   }
 
+  function applyLiveEvents(data) {
+    var part = data && data.events;
+    if (!part || !Array.isArray(part.events)) throw new Error("no events");
+    if (liveDegraded(data, "events")) liveProblem(part.events.length ? "old" : "down");
+    var group = L.layerGroup();
+    var count = 0;
+    part.events.forEach(function (ev) {
+      if (ev.status && ev.status !== "published") return;
+      if (eventIsPast(ev)) return;
+      if (!isFinite(ev.lat) || !isFinite(ev.lng)) return;
+      var m = L.marker([ev.lat, ev.lng], { icon: eventIcon(), zIndexOffset: 900, title: ev.title || "Event", riseOnHover: true });
+      m.bindPopup(eventPopup(ev), { maxWidth: 280, className: "event-popup" });
+      group.addLayer(m);
+      count += 1;
+    });
+    if (state.layers.events && state.map && state.map.hasLayer(state.layers.events)) {
+      state.map.removeLayer(state.layers.events);
+    }
+    state.layers.events = group;
+    state.eventCount = count;
+    var el = $("ly-events-count");
+    if (el) el.textContent = count ? "(" + count + ")" : "";
+    if (isLayerChecked("ly-events") && state.map) group.addTo(state.map);
+  }
+
   function loadEvents() {
-    var base = (window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "";
-    if (!base) return Promise.resolve();
-    return fetch(base + "/events", { cache: "no-store" }).then(function (r) {
-      return r.ok ? r.json() : { events: [] };
-    }).then(function (data) {
-      var group = L.layerGroup();
-      var count = 0;
-      (data.events || []).forEach(function (ev) {
-        if (ev.status && ev.status !== "published") return;
-        if (eventIsPast(ev)) return;
-        if (!isFinite(ev.lat) || !isFinite(ev.lng)) return;
-        var m = L.marker([ev.lat, ev.lng], { icon: eventIcon(), zIndexOffset: 900, title: ev.title || "Event", riseOnHover: true });
-        m.bindPopup(eventPopup(ev), { maxWidth: 280, className: "event-popup" });
-        group.addLayer(m);
-        count += 1;
-      });
-      if (state.layers.events && state.map && state.map.hasLayer(state.layers.events)) {
-        state.map.removeLayer(state.layers.events);
-      }
-      state.layers.events = group;
-      state.eventCount = count;
-      var el = $("ly-events-count");
-      if (el) el.textContent = count ? "(" + count + ")" : "";
-      if (isLayerChecked("ly-events") && state.map) group.addTo(state.map);
-    }).catch(function () {
+    if (!mapDataUrl()) return Promise.resolve();
+    return getMapData().then(applyLiveEvents).catch(function () {
+      liveProblem("down");
       if (!state.layers.events) state.layers.events = L.layerGroup();
     });
   }
@@ -2628,10 +2699,30 @@
       minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, minNativeZoom: 11, maxNativeZoom: 16,
       bounds: ILL_WIDE, noWrap: true, errorTileUrl: "tiles/clear.png", zIndex: 1
     });
+    /* Ask only for wide tiles that exist (the island itself is covered by the main layer), so loading makes no 404 requests. */
+    var wideTiles = window.HB_WIDE_TILES || null;
+    var wideUrl = L.TileLayer.prototype.getTileUrl;
+    state.tiles.illWide.getTileUrl = function (coords) {
+      if (wideTiles) {
+        var z = this._getZoomForUrl();
+        var spec = wideTiles[z];
+        if (!spec) return "tiles/clear.png";
+        var b = spec.b, x = coords.x, y = coords.y;
+        if (x < b[0] || x > b[1] || y < b[2] || y > b[3]) return "tiles/clear.png";
+        for (var k = 0; k < spec.m.length; k++) {
+          var r = spec.m[k];
+          if (x >= r[0] && x <= r[1] && y >= r[2] && y <= r[3]) return "tiles/clear.png";
+        }
+      }
+      return wideUrl.call(this, coords);
+    };
     state.tiles.ill18 = illLayer(true, ILL_Z18);
     state.tiles.ill18fire = illLayer(true, ILL_Z18_FIRE);
     state.tiles.ill18pier = illLayer(true, ILL_Z18_PIER);
-    state.tiles.names = L.tileLayer("tiles/names/{z}/{x}/{y}.png", {
+    /* Street-name tiles are lossless WebP (58% smaller, pixel-identical to the PNGs); a browser that cannot show WebP gets the PNGs. */
+    var canWebp = false;
+    try { canWebp = document.createElement("canvas").toDataURL("image/webp").indexOf("data:image/webp") === 0; } catch (e) { canWebp = false; }
+    state.tiles.names = L.tileLayer("tiles/names/{z}/{x}/{y}." + (canWebp ? "webp" : "png"), {
       minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, maxNativeZoom: 18,
       bounds: TILE_BOUNDS, noWrap: true, errorTileUrl: "tiles/clear.png", zIndex: 4, className: "hb-names"
     });
@@ -2670,6 +2761,7 @@
     positionZoom();
     window.addEventListener("resize", positionZoom);
 
+    if (mapDataUrl()) getMapData().catch(function () {}); /* start the one live-data call now, in parallel with the files below */
     Promise.all([
       loadJSON("data/parks.geojson"),
       loadJSON("data/landmarks.geojson"),
@@ -2705,6 +2797,7 @@
       maybeEmptyTurtleToast();
       loadSeashells().then(function () { applyOverlayVisibility(); });
       loadEvents().then(function () { applyOverlayVisibility(); });
+      scheduleLiveRefresh();
       openBizFromQuery();
       state.ready = true;
       var counts = {
