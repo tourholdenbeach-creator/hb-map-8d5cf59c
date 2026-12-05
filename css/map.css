@@ -412,35 +412,41 @@ button, input { font: inherit; }
 }
 .z-low .hb-pin { transform: scale(0.72); }
 .z-low .hb-marker { transform: scale(0.85); }
-.leaflet-container a.dir-btn, .leaflet-container a.dir-btn:visited { color: var(--cream); }
+.leaflet-container a.dir-btn, .leaflet-container a.dir-btn:visited,
+.popup-sheet a.dir-btn, .popup-sheet a.dir-btn:visited { color: var(--cream); }
 
 /* Business cards in pin popups (Call / Directions / Claim; Website, photo, deal for paid listings) */
 .popup-biz .biz-card { margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid rgba(8,21,40,0.12); }
 .popup-biz .biz-card:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
 .biz-photo { display: block; width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px; margin: 0 0 8px; }
 .biz-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
-.leaflet-container a.biz-btn, .leaflet-container a.biz-btn:visited {
+.leaflet-container a.biz-btn, .leaflet-container a.biz-btn:visited,
+.popup-sheet a.biz-btn, .popup-sheet a.biz-btn:visited {
   flex: 1 1 auto; min-height: 40px; display: inline-flex; align-items: center; justify-content: center;
   padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; text-decoration: none;
   background: var(--navy); color: var(--cream);
 }
-.leaflet-container a.biz-btn.call { background: var(--teal); }
-.leaflet-container a.biz-btn.web { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
-.leaflet-container a.biz-claim, .leaflet-container a.biz-claim:visited {
+.leaflet-container a.biz-btn.call, .popup-sheet a.biz-btn.call { background: var(--teal); }
+.leaflet-container a.biz-btn.web, .popup-sheet a.biz-btn.web { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+.leaflet-container a.biz-claim, .leaflet-container a.biz-claim:visited,
+.popup-sheet a.biz-claim, .popup-sheet a.biz-claim:visited {
   display: block; margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; text-align: center; text-decoration: none;
   background: var(--gold); color: var(--navy); font-weight: 800; font-size: 0.95rem; letter-spacing: 0.01em;
   box-shadow: 0 2px 6px rgba(8,21,40,0.18);
 }
-.leaflet-container a.biz-claim:active, .leaflet-container a.biz-btn:active { opacity: 0.88; }
+.leaflet-container a.biz-claim:active, .leaflet-container a.biz-btn:active,
+.popup-sheet a.biz-claim:active, .popup-sheet a.biz-btn:active { opacity: 0.88; }
 
 .biz-claim-row { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0; }
-.leaflet-container a.biz-claim, .leaflet-container a.biz-claim:visited { margin: 0; }
-.leaflet-container a.biz-sample, .leaflet-container a.biz-sample:visited {
+.leaflet-container a.biz-claim, .leaflet-container a.biz-claim:visited,
+.popup-sheet a.biz-claim, .popup-sheet a.biz-claim:visited { margin: 0; }
+.leaflet-container a.biz-sample, .leaflet-container a.biz-sample:visited,
+.popup-sheet a.biz-sample, .popup-sheet a.biz-sample:visited {
   display: block; margin: 0; padding: 10px 12px; border-radius: 10px; text-align: center; text-decoration: none;
   background: #fff; color: var(--navy); font-weight: 800; font-size: 0.95rem; letter-spacing: 0.01em;
   box-shadow: inset 0 0 0 2px var(--navy);
 }
-.leaflet-container a.biz-sample:active { opacity: 0.88; }
+.leaflet-container a.biz-sample:active, .popup-sheet a.biz-sample:active { opacity: 0.88; }
 .biz-deal { display: block; margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: #fff2cc; color: var(--navy); font-weight: 700; font-size: 0.85rem; text-decoration: none; }
 .dir-claim { margin: 0; padding: 10px 16px 14px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid rgba(8,21,40,0.1); }
 
@@ -685,7 +691,9 @@ button, input { font: inherit; }
 .parking-btn.pay { background: var(--teal); color: var(--cream); }
 .parking-btn:active { opacity: 0.9; }
 .leaflet-container a.parking-btn,
-.leaflet-container a.parking-btn:visited { color: var(--cream); }
+.leaflet-container a.parking-btn:visited,
+.popup-sheet a.parking-btn,
+.popup-sheet a.parking-btn:visited { color: var(--cream); }
 .parking-apps, .parking-links { margin: 0 0 4px; font-size: 0.8rem; line-height: 1.45; }
 .parking-apps a, .parking-links a { color: var(--teal-dk); font-weight: 700; }
 .parking-note { margin: 6px 0 4px; font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
@@ -1251,3 +1259,79 @@ button, input { font: inherit; }
 .rental-suggest .sg-main b { font-weight: 800; }
 .rental-suggest .sg-sub { font-size: 13px; color: #607d8b; }
 .rental-suggest .sg-note { padding: 6px 14px; font-size: 12px; color: #78909c; }
+
+/* Phone pin cards: a bottom sheet so the title and details stay readable
+   under the fixed top UI. Desktop Leaflet popups are unchanged. */
+.leaflet-popup.hb-popup-hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.popup-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(70vh, calc(100dvh - var(--sheet-top, 12rem) - 8px));
+  background: var(--cream);
+  color: var(--navy);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -10px 32px rgba(8, 21, 40, 0.3);
+  padding: 0 0 var(--safe-bottom);
+  box-sizing: border-box;
+}
+.popup-sheet[hidden] { display: none !important; }
+.popup-sheet-head {
+  position: relative;
+  flex: none;
+  height: 36px;
+}
+.popup-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(8, 21, 40, 0.22);
+  margin: 12px auto 0;
+}
+.popup-sheet-close {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 44px;
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--navy);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.popup-sheet-close:active { opacity: 0.7; }
+.popup-sheet-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 4px 16px 16px;
+}
+.popup-sheet .popup-biz {
+  max-height: none;
+  overflow: visible;
+}
+body.hb-sheet-open .install-banner { display: none !important; }
+body.hb-sheet-open .toast { visibility: hidden; }
+.popup-sheet .turtle-popup .popup-patrol {
+  border-radius: 10px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+}
+@media (min-width: 721px) {
+  .popup-sheet { display: none !important; }
+}

@@ -1885,6 +1885,175 @@
     if (state.map) state.map.invalidateSize();
   }
 
+  /* On phones the top UI stack (header, search, Beach Brief, Near You chip)
+     covers a Leaflet popup that opens above its pin, and the card cannot be
+     scrolled to reveal the hidden title. Present every pin card as a bottom
+     sheet instead. Desktop popups stay as they are. */
+  var SHEET_MQ = "(max-width: 720px)";
+
+  function isPhoneSheet() {
+    return typeof window !== "undefined" && window.matchMedia && window.matchMedia(SHEET_MQ).matches;
+  }
+
+  function topUiBottom() {
+    var bar = document.querySelector(".topbar");
+    return bar ? Math.ceil(bar.getBoundingClientRect().bottom) : 136;
+  }
+
+  function popupSheetEls() {
+    return {
+      sheet: $("popup-sheet"),
+      body: $("popup-sheet-body"),
+      close: $("popup-sheet-close")
+    };
+  }
+
+  var sheetState = { popup: null };
+
+  function hidePopupSheet() {
+    var els = popupSheetEls();
+    if (!els.sheet) return;
+    els.sheet.hidden = true;
+    els.sheet.style.transform = "";
+    els.sheet.style.transition = "";
+    document.body.classList.remove("hb-sheet-open");
+    if (els.body) els.body.innerHTML = "";
+    var p = sheetState.popup;
+    sheetState.popup = null;
+    if (p && p._container) L.DomUtil.removeClass(p._container, "hb-popup-hidden");
+  }
+
+  function closePopupSheet() {
+    var p = sheetState.popup;
+    if (p && p.close) p.close();
+    else {
+      hidePopupSheet();
+      if (state.map) state.map.closePopup();
+    }
+  }
+
+  function panPinAboveSheet(popup, sheet) {
+    if (!popup || !popup._latlng || !state.map || !sheet) return;
+    var map = state.map;
+    var padTop = topUiBottom() + 12;
+    var sheetH = sheet.getBoundingClientRect().height;
+    var size = map.getSize();
+    var yMin = padTop;
+    var yMax = size.y - sheetH - 12;
+    var mid = (yMax - yMin < 48) ? yMin + 24 : (yMin + yMax) / 2;
+    var pt = map.latLngToContainerPoint(popup._latlng);
+    if (pt.y < yMin || pt.y > yMax) {
+      map.panBy([0, pt.y - mid], { animate: true });
+    }
+  }
+
+  function showPopupSheet(popup) {
+    var els = popupSheetEls();
+    if (!els.sheet || !els.body || !popup) return;
+    var html = popup._contentNode ? popup._contentNode.innerHTML : "";
+    if (!html) return;
+    els.body.innerHTML = html;
+    els.body.scrollTop = 0;
+    els.sheet.style.transform = "";
+    els.sheet.style.transition = "";
+    els.sheet.style.setProperty("--sheet-top", (topUiBottom() + 8) + "px");
+    var heading = els.body.querySelector("h2, .popup-kicker, b");
+    if (heading && heading.textContent) {
+      els.sheet.setAttribute("aria-label", heading.textContent.replace(/\s+/g, " ").trim());
+    } else {
+      els.sheet.setAttribute("aria-label", "Place details");
+    }
+    els.sheet.hidden = false;
+    document.body.classList.add("hb-sheet-open");
+    sheetState.popup = popup;
+    if (popup._container) L.DomUtil.addClass(popup._container, "hb-popup-hidden");
+    if (popup.options) {
+      popup.options.autoPan = false;
+      popup.options.keepInView = false;
+    }
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        panPinAboveSheet(popup, els.sheet);
+      });
+    });
+  }
+
+  function presentOpenPopup(popup) {
+    if (!popup) return;
+    allowMapGesturesThroughPopup(popup);
+    if (isPhoneSheet()) showPopupSheet(popup);
+    else {
+      hidePopupSheet();
+      if (popup._container) L.DomUtil.removeClass(popup._container, "hb-popup-hidden");
+      setTimeout(function () { keepPopupClear(popup); }, 320);
+    }
+  }
+
+  function bindPopupSheet() {
+    var els = popupSheetEls();
+    if (!els.sheet || els.sheet._hbBound) return;
+    els.sheet._hbBound = true;
+    if (els.close) {
+      els.close.addEventListener("click", function (e) {
+        e.preventDefault();
+        closePopupSheet();
+      });
+    }
+    var startY = 0, startX = 0, startScroll = 0, tracking = false, dragging = false;
+    var handle = els.sheet.querySelector(".popup-sheet-handle");
+    els.sheet.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { tracking = false; return; }
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      startScroll = els.body ? els.body.scrollTop : 0;
+      tracking = true;
+      dragging = false;
+      els.sheet.style.transition = "none";
+    }, { passive: true });
+    els.sheet.addEventListener("touchmove", function (e) {
+      if (!tracking || e.touches.length !== 1) return;
+      var dy = e.touches[0].clientY - startY;
+      var dx = e.touches[0].clientX - startX;
+      var fromHandle = !!(handle && (e.target === handle || (handle.contains && handle.contains(e.target))));
+      var atTop = !els.body || (startScroll <= 0 && els.body.scrollTop <= 0);
+      if ((fromHandle || atTop) && dy > 10 && Math.abs(dy) > Math.abs(dx)) {
+        dragging = true;
+        els.sheet.style.transform = "translateY(" + dy + "px)";
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    function endSwipe(e) {
+      if (!tracking) return;
+      tracking = false;
+      var touch = e.changedTouches && e.changedTouches[0];
+      var dy = touch ? touch.clientY - startY : 0;
+      els.sheet.style.transition = "transform 0.2s ease";
+      if (dragging && dy > 80) {
+        els.sheet.style.transform = "translateY(100%)";
+        setTimeout(closePopupSheet, 180);
+      } else {
+        els.sheet.style.transform = "";
+      }
+      dragging = false;
+    }
+    els.sheet.addEventListener("touchend", endSwipe);
+    els.sheet.addEventListener("touchcancel", endSwipe);
+
+    window.addEventListener("resize", function () {
+      if (!sheetState.popup) return;
+      if (isPhoneSheet()) {
+        els.sheet.style.setProperty("--sheet-top", (topUiBottom() + 8) + "px");
+      } else {
+        var p = sheetState.popup;
+        hidePopupSheet();
+        if (p && p.isOpen && p.isOpen() && p._container) {
+          L.DomUtil.removeClass(p._container, "hb-popup-hidden");
+          keepPopupClear(p);
+        }
+      }
+    });
+  }
+
   /* Leaflet popups call disableClickPropagation / disableScrollPropagation,
      which swallow mousedown, touchstart, and wheel so a drag or pinch that
      starts on the open popup never reaches the map. Unwrap those handlers
@@ -2299,9 +2468,19 @@
     };
     function zoomClass() { map.getContainer().classList.toggle("z-low", map.getZoom() < 14); }
     map.on("zoomend", zoomClass); zoomClass();
+    bindPopupSheet();
+    var _adjustPanOrig = L.Popup.prototype._adjustPan;
+    L.Popup.prototype._adjustPan = function () {
+      if (isPhoneSheet()) return;
+      return _adjustPanOrig.apply(this, arguments);
+    };
     map.on("popupopen", function (e) {
-      allowMapGesturesThroughPopup(e.popup);
-      setTimeout(function () { keepPopupClear(e.popup); }, 320);
+      presentOpenPopup(e.popup);
+    });
+    map.on("popupclose", function (e) {
+      if (sheetState.popup === e.popup || (e.popup && e.popup._container && L.DomUtil.hasClass(e.popup._container, "hb-popup-hidden"))) {
+        hidePopupSheet();
+      }
     });
     var saved = null;
     try { saved = localStorage.getItem("hb-basemap"); } catch (e) { saved = null; }
