@@ -237,8 +237,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -78.26775,
-     33.9163
+     -78.2679394,
+     33.9161689
     ]
    },
    "properties": {
@@ -247,16 +247,17 @@
     "map_label": "Fishing Pier (sound side)",
     "category": "civic",
     "icon": "pier",
-    "address": "End of Jordan Blvd at the ICW, beside the bridge",
+    "address": "End of Jordan Blvd at the ICW (street-end lot, west of the bridge)",
     "source": "Town of Holden Beach My Maps pin '131 Jordan Blvd' (fishing pier; the 'HB Pavilion' it also names is gone; per Keith 2026-11-15 the pavilion is now at Block Q); Placement from Keith 2026-11-15 (end of Jordan Blvd, next to the bridge); street end and shoreline from OSM",
-    "precision": "keith_described_end_of_street",
+    "precision": "esri_imagery_z20_measured",
+    "position_source": "Esri World Imagery z20 (server.arcgisonline.com World_Imagery), measured Dec 4, 2026; street end = OSM way 16431716 (Jordan Boulevard) north end at -78.2677552, 33.915934; no OSM pier way at this spot",
     "sources": [
      "Town of Holden Beach My Maps pin '131 Jordan Blvd' (fishing pier; the 'HB Pavilion' it also names is gone; per Keith 2026-11-15 the pavilion is now at Block Q)",
      "Placement from Keith 2026-11-15 (end of Jordan Blvd, next to the bridge); street end and shoreline from OSM"
     ],
     "views": "all",
     "layer": "landmarks",
-    "status_note": "Moved 2026-11-15 per Keith: not under the bridge; at the end of Jordan Blvd at the ICW, adjacent to (west of) the bridge. Placed just off the shoreline ~40 m north of the Jordan Blvd street end and ~30 m west of the bridge centerline."
+    "status_note": "Moved Dec 4, 2026 per Keith (\"move the ICW pier to the end of Jordan Blvd\"): pier measured on Esri World Imagery z20 at the north end of Jordan Blvd: ~28 m walkway at bearing ~345 deg from the street-end lot to an ~11.5 x 6 m T-head with a roofed gazebo (total ~35 m). Marker at mid-deck. The earlier drawing on the boat-ramp dock beside the bridge was wrong."
    }
   },
   {
@@ -365,8 +366,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -78.270180,
-     33.915860
+     -78.27018,
+     33.91586
     ]
    },
    "properties": {
