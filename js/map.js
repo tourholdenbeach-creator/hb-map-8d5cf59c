@@ -3,7 +3,8 @@
   "use strict";
 
   var TILE_BOUNDS = L.latLngBounds([[33.877387, -78.390334], [33.955684, -78.228504]]);
-  var ISLAND_BOUNDS = L.latLngBounds([[33.9028, -78.3700], [33.9205, -78.2315]]);
+  // Whole Island frames both inlets: Shallotte Inlet / Ocean Isle tip (W) and Lockwood Folly Inlet / Oak Island tip (E)
+  var ISLAND_BOUNDS = L.latLngBounds([[33.8990, -78.4050], [33.9205, -78.2100]]);
   // Illustrated base (final print art, UTM 17N rasters warped to Web Mercator): main map + Supply detail, z18 detail at the bridge
   var ILL_MAIN = L.latLngBounds([[33.85277, -78.38569], [33.94930, -78.22871]]);
   var ILL_SUPPLY = L.latLngBounds([[34.00249, -78.29403], [34.03329, -78.25208]]);
@@ -18,7 +19,10 @@
   // Default opening view: Holden Beach Bridge / causeway landing / Jordan Blvd (sharp to z18)
   var BRIDGE_CENTER = L.latLng(33.91600, -78.26800);
   var BRIDGE_BOUNDS = L.latLngBounds([[33.9125, -78.2735], [33.9200, -78.2625]]);
-  var MAIN_MAX_BOUNDS = ILL_MAIN.pad(0.02);
+  /* Online-only context art beyond the main map (tiles/illustrated-wide, z11-16, build_wide_tiles.py): both inlets, the
+     faded ends of Ocean Isle Beach and Oak Island (no pins/labels), and the mainland north of the island. */
+  var ILL_WIDE = L.latLngBounds([[33.860, -78.435], [34.068, -78.185]]);
+  var MAIN_MAX_BOUNDS = ILL_MAIN.pad(0.02).extend([[33.86, -78.425], [33.95, -78.192]]);
   var MIN_ZOOM = 11;          // floor when showing the whole island or Supply
   var DEFAULT_MIN_ZOOM = 14;  // everyday use: no zooming out into empty paper
   var DEFAULT_ZOOM = 16;
@@ -1812,7 +1816,7 @@
     function on(l, yes) { if (!l) return; if (yes && !map.hasLayer(l)) l.addTo(map); if (!yes && map.hasLayer(l)) map.removeLayer(l); }
     on(t.streets, !ill && names);
     on(t.base, !ill && !names);
-    on(t.backdrop, ill); on(t.ill, ill); on(t.ill18, ill); on(t.ill18fire, ill); on(t.ill18pier, ill); on(t.names, ill && names);
+    on(t.backdrop, ill); on(t.illWide, ill); on(t.ill, ill); on(t.ill18, ill); on(t.ill18fire, ill); on(t.ill18pier, ill); on(t.names, ill && names);
     // Supply art sits far north of the island; only show it when a Supply listing is opened,
     // so the whole-island phone view is not a floating inset on empty paper.
     on(t.illSupply, ill && state.includeSupply);
@@ -2273,6 +2277,10 @@
     state.tiles.ill = illLayer(false, ILL_MAIN);
     state.tiles.illSupply = illLayer(false, ILL_SUPPLY, "illustrated-supply");
     state.tiles.backdrop = backdropLayer();
+    state.tiles.illWide = L.tileLayer("tiles/illustrated-wide/{z}/{x}/{y}.webp", {
+      minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, minNativeZoom: 11, maxNativeZoom: 16,
+      bounds: ILL_WIDE, noWrap: true, errorTileUrl: "tiles/clear.png", zIndex: 1
+    });
     state.tiles.ill18 = illLayer(true, ILL_Z18);
     state.tiles.ill18fire = illLayer(true, ILL_Z18_FIRE);
     state.tiles.ill18pier = illLayer(true, ILL_Z18_PIER);
