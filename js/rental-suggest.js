@@ -1,4 +1,4 @@
-/* Google-Maps-style type-ahead for the My Rental address box.
+/* Google-Maps-style type-ahead for address boxes (My Rental and event location).
    Local index: data/addresses.json (Brunswick County GIS address points,
    Holden Beach + Supply). Fallback: Photon (OSM), debounced, keyless. */
 (function () {
@@ -6,7 +6,8 @@
   var TOWNS = ["Holden Beach", "Supply"];
   var BBOX = { west: -78.365, south: 33.852, east: -78.215, north: 34.040 };
   var MAX = 8;
-  var index = null, loading = null, remoteTimer = null, remoteSeq = 0, active = -1, items = [];
+  var index = null, loading = null;
+  var dataUrl = "data/addresses.json";
   var ABBR = { street: "st", st: "st", drive: "dr", dr: "dr", road: "rd", rd: "rd", boulevard: "blvd", blvd: "blvd",
     avenue: "ave", ave: "ave", lane: "ln", ln: "ln", court: "ct", ct: "ct", circle: "cir", cir: "cir",
     place: "pl", pl: "pl", trail: "trl", way: "way", east: "e", west: "w", southwest: "sw", southeast: "se" };
@@ -18,10 +19,19 @@
     return norm(s).replace(/\b(holden beach|supply|nc|north carolina|28462)\b/g, " ").split(" ").filter(Boolean);
   }
 
-  function load() {
+  function distMeters(lat1, lng1, lat2, lng2) {
+    var R = 6371000, toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad, dLng = (lng2 - lng1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+
+  function load(url) {
+    if (url) dataUrl = url;
     if (index) return Promise.resolve(index);
     if (loading) return loading;
-    loading = fetch("data/addresses.json").then(function (r) { return r.json(); }).then(function (d) {
+    loading = fetch(dataUrl).then(function (r) { return r.json(); }).then(function (d) {
       index = (d.a || []).map(function (r) {
         var parts = norm(r[0]).split(" ");
         return { label: r[0], lat: r[1], lng: r[2], town: TOWNS[r[3]] || "", num: parts[0],
@@ -78,6 +88,20 @@
     }).catch(function () { return []; });
   }
 
+  function nearest(lat, lng, maxMeters) {
+    maxMeters = maxMeters == null ? 80 : maxMeters;
+    return load().then(function (list) {
+      if (!list || !list.length) return null;
+      var best = null, bestD = Infinity;
+      for (var i = 0; i < list.length; i++) {
+        var d = distMeters(lat, lng, list[i].lat, list[i].lng);
+        if (d < bestD) { bestD = d; best = list[i]; }
+      }
+      if (!best || bestD > maxMeters) return null;
+      return { label: best.label, sub: best.town + ", NC", lat: best.lat, lng: best.lng, source: "county-gis", meters: bestD };
+    });
+  }
+
   function highlight(label, q) {
     var toks = tokens(q), words = label.split(" ");
     return words.map(function (w) {
@@ -91,63 +115,69 @@
 
   var PIN = '<svg class="sg-pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 
-  function render(list, q, note) {
-    var ul = $("rental-suggest"), input = $("rental-address");
-    items = list; active = -1;
-    if (!list.length) { hide(); return; }
-    ul.innerHTML = list.map(function (h, i) {
-      return '<li role="option" id="sg-' + i + '"><button type="button" data-i="' + i + '">' + PIN +
-        '<span class="sg-text"><span class="sg-main">' + highlight(h.label, q) + '</span><span class="sg-sub">' + esc(h.sub || "") + "</span></span></button></li>";
-    }).join("") + (note ? '<li class="sg-note">' + esc(note) + "</li>" : "");
-    ul.hidden = false;
-    if (input) input.setAttribute("aria-expanded", "true");
-  }
+  function attach(opts) {
+    opts = opts || {};
+    var input = typeof opts.input === "string" ? $(opts.input) : opts.input;
+    var ul = typeof opts.list === "string" ? $(opts.list) : opts.list;
+    var form = typeof opts.form === "string" ? $(opts.form) : opts.form;
+    var onPick = opts.onPick;
+    if (opts.dataUrl) dataUrl = opts.dataUrl;
+    if (!input || !ul) return null;
 
-  function hide() {
-    var ul = $("rental-suggest"), input = $("rental-address");
-    if (ul) { ul.hidden = true; ul.innerHTML = ""; }
-    if (input) input.setAttribute("aria-expanded", "false");
-    items = []; active = -1;
-  }
+    var items = [], active = -1, remoteTimer = null, remoteSeq = 0;
 
-  function pick(i) {
-    var h = items[i];
-    if (!h) return;
-    hide();
-    var input = $("rental-address");
-    if (input) { input.value = h.label; input.blur(); }
-    if (window.HBRental && window.HBRental.apply) {
-      window.HBRental.apply({ lat: h.lat, lng: h.lng, label: h.label + (h.sub ? ", " + h.sub : ""), source: h.source }, h.label);
+    function hide() {
+      ul.hidden = true;
+      ul.innerHTML = "";
+      input.setAttribute("aria-expanded", "false");
+      items = [];
+      active = -1;
     }
-  }
 
-  function onInput() {
-    var q = $("rental-address").value;
-    clearTimeout(remoteTimer);
-    var seq = ++remoteSeq;
-    if (norm(q).length < 2) { hide(); return; }
-    load().then(function () {
-      if (seq !== remoteSeq) return;
-      var hits = searchLocal(q);
-      render(hits, q, hits.length ? "Holden Beach area addresses · Brunswick County GIS" : "");
-      if (!hits.length && norm(q).length >= 4) {
-        remoteTimer = setTimeout(function () {
-          searchPhoton(q).then(function (r) { if (seq === remoteSeq && r.length) render(r, q, "Results from OpenStreetMap (Photon)"); });
-        }, 450);
-      }
-    });
-  }
+    function render(list, q, note) {
+      items = list;
+      active = -1;
+      if (!list.length) { hide(); return; }
+      ul.innerHTML = list.map(function (h, i) {
+        return '<li role="option" id="' + esc(input.id || "sg") + "-opt-" + i + '"><button type="button" data-i="' + i + '">' + PIN +
+          '<span class="sg-text"><span class="sg-main">' + highlight(h.label, q) + '</span><span class="sg-sub">' + esc(h.sub || "") + "</span></span></button></li>";
+      }).join("") + (note ? '<li class="sg-note">' + esc(note) + "</li>" : "");
+      ul.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
 
-  function setActive(n) {
-    var ul = $("rental-suggest");
-    if (!items.length) return;
-    active = (n + items.length) % items.length;
-    Array.prototype.forEach.call(ul.querySelectorAll("button"), function (b, i) { b.classList.toggle("is-active", i === active); });
-  }
+    function pick(i) {
+      var h = items[i];
+      if (!h) return;
+      hide();
+      input.value = h.label;
+      input.blur();
+      if (typeof onPick === "function") onPick(h, h.label);
+    }
 
-  function boot() {
-    var input = $("rental-address"), ul = $("rental-suggest");
-    if (!input || !ul) return;
+    function onInput() {
+      var q = input.value;
+      clearTimeout(remoteTimer);
+      var seq = ++remoteSeq;
+      if (norm(q).length < 2) { hide(); return; }
+      load().then(function () {
+        if (seq !== remoteSeq) return;
+        var hits = searchLocal(q);
+        render(hits, q, hits.length ? "Holden Beach area addresses · Brunswick County GIS" : "");
+        if (!hits.length && norm(q).length >= 4) {
+          remoteTimer = setTimeout(function () {
+            searchPhoton(q).then(function (r) { if (seq === remoteSeq && r.length) render(r, q, "Results from OpenStreetMap (Photon)"); });
+          }, 450);
+        }
+      });
+    }
+
+    function setActive(n) {
+      if (!items.length) return;
+      active = (n + items.length) % items.length;
+      Array.prototype.forEach.call(ul.querySelectorAll("button"), function (b, i) { b.classList.toggle("is-active", i === active); });
+    }
+
     input.addEventListener("input", onInput);
     input.addEventListener("focus", function () { load(); if (input.value) onInput(); });
     input.addEventListener("keydown", function (e) {
@@ -157,16 +187,41 @@
       else if (e.key === "Escape") { hide(); }
       else if (e.key === "Enter" && active >= 0) { e.preventDefault(); e.stopPropagation(); pick(active); }
     });
-    /* pointerdown keeps the tap from being lost when the keyboard closes on blur */
     ul.addEventListener("pointerdown", function (e) { e.preventDefault(); });
     ul.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-i]");
       if (b) pick(Number(b.getAttribute("data-i")));
     });
     input.addEventListener("blur", function () { setTimeout(hide, 200); });
-    var form = $("rental-form");
     if (form) form.addEventListener("submit", function () { hide(); }, true);
+
+    return { hide: hide, load: load };
   }
+
+  function boot() {
+    if ($("rental-address") && $("rental-suggest")) {
+      attach({
+        input: "rental-address",
+        list: "rental-suggest",
+        form: "rental-form",
+        onPick: function (h, label) {
+          if (window.HBRental && window.HBRental.apply) {
+            window.HBRental.apply({ lat: h.lat, lng: h.lng, label: h.label + (h.sub ? ", " + h.sub : ""), source: h.source }, label || h.label);
+          }
+        }
+      });
+    }
+  }
+
+  window.HBAddressSuggest = {
+    load: load,
+    searchLocal: searchLocal,
+    searchPhoton: searchPhoton,
+    nearest: nearest,
+    attach: attach,
+    bbox: BBOX
+  };
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

@@ -1343,3 +1343,23 @@ body.hb-sheet-open .toast { visibility: hidden; }
 @media (min-width: 721px) {
   .popup-sheet { display: none !important; }
 }
+
+.hb-event-pin {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #d65440; color: #fffbf4;
+  border: 3px solid #f2e09c;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(8,21,40,0.5);
+}
+.popup .event-source-tag {
+  display: inline-block;
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #f6ead3; color: var(--navy, #12304b);
+  border-radius: 999px; padding: 2px 8px; margin: 0 0 6px;
+}
+.popup-fb-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-top: 8px; min-height: 40px; padding: 8px 12px; border-radius: 999px;
+  background: #1877f2; color: #fff !important; font-weight: 800; text-decoration: none; font-size: 0.9rem;
+}

@@ -13,11 +13,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../advertise/assets/site.css">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 <style>
   body.page main{max-width:960px;padding-top:28px}
   .events-nav a{display:inline-flex!important}
   .sponsor-banner[hidden],.calendar-tools[hidden],#calendar-live[hidden],
-  #calendar-placeholder[hidden],#copy-box[hidden],#form-status[hidden],#cal-subscribe[hidden]{display:none!important}
+  #calendar-placeholder[hidden],#copy-box[hidden],#form-status[hidden],#cal-subscribe[hidden],
+  #ev-map-wrap[hidden],#ev-loc-status[hidden],#when-error[hidden],#fb-status[hidden],
+  #admin-panel[hidden],#admin-gate[hidden],#approvals[hidden],#event-list[hidden]{display:none!important}
   @media(max-width:560px){
     .events-nav .cta{display:none!important}
     .top .wrap{gap:10px}
@@ -92,6 +95,79 @@
   .copy-box textarea{min-height:168px;font-size:.95rem;margin-bottom:10px}
   .note{font-size:.92rem;color:var(--muted);margin:14px 0 0}
   .form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+
+  .when-block{margin:0 0 16px}
+  .allday-toggle{display:flex;align-items:center;gap:12px;background:var(--sand-l);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;cursor:pointer;font-weight:800;color:var(--navy);min-height:48px}
+  .allday-toggle:has(input:checked){border-color:var(--teal);background:#eef8f8}
+  .allday-toggle input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--teal)}
+  .allday-toggle small{display:block;font-weight:600;color:var(--muted);margin-top:1px}
+  .when-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
+  .when-field{min-width:0}
+  .when-field input{margin-bottom:0;min-height:48px;font-size:16px}
+  .when-field .opt{font-weight:700;color:var(--muted);font-size:.78rem;letter-spacing:.02em}
+  .when-block.is-allday .when-rows{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .when-block.is-allday .when-row{display:contents;margin:0}
+  .when-block.is-allday [data-time-field]{display:none}
+  @media(max-width:560px){
+    .when-row{grid-template-columns:1fr 1fr}
+    .when-block.is-allday .when-rows{grid-template-columns:1fr}
+  }
+  .when-error{color:var(--coral-d);font-weight:700;font-size:.92rem;margin:0 0 12px}
+  .event-preview{margin:4px 0 16px}
+  .event-preview-label{font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+  .event-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .event-card .biz{font-weight:800;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-d);margin:0 0 4px}
+  .event-card h3{margin:0 0 6px;font-size:1.25rem}
+  .event-card .when{display:flex;align-items:flex-start;gap:8px;font-weight:800;color:var(--navy);margin:0 0 4px;line-height:1.35}
+  .event-card .when svg{flex:none;margin-top:2px;color:var(--coral)}
+  .event-card .where,.event-card .blurb{margin:0;color:var(--muted);font-size:.95rem}
+  .event-card .where{font-weight:700;color:var(--ink);margin:0 0 4px}
+  .event-card.is-placeholder .when,.event-card.is-placeholder h3{color:var(--muted)}
+  .event-card .card-img{display:block;width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin:0 0 10px;background:#efe4cf}
+  .event-card .source-tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#f6ead3;color:var(--navy);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:0 0 8px}
+  .event-card .fb-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;min-height:44px;padding:8px 14px;border-radius:999px;background:#1877f2;color:#fff;font-weight:800;text-decoration:none;font-size:.92rem}
+  .event-card .fb-link:hover{filter:brightness(1.06)}
+  .event-card .map-link{display:inline-flex;align-items:center;gap:6px;margin:8px 10px 0 0;font-weight:800;color:var(--teal-d)}
+  .event-list{display:grid;gap:14px;margin:0 0 8px}
+  .loc-block{margin:0 0 16px}
+  .loc-suggest-wrap{position:relative;margin-bottom:12px}
+  .loc-suggest-wrap input{margin-bottom:0;min-height:48px}
+  .rental-suggest{list-style:none;margin:4px 0 0;padding:4px 0;background:#fff;border:1px solid #cfd8dc;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:absolute;left:0;right:0;z-index:20}
+  .rental-suggest li{margin:0}
+  .rental-suggest button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:0;background:none;text-align:left;font:inherit;font-size:16px;color:#1b2a33;cursor:pointer}
+  .rental-suggest button:hover,.rental-suggest button.is-active{background:#eef6f8}
+  .rental-suggest .sg-pin{flex:0 0 auto;width:18px;height:18px;color:#c0392b}
+  .rental-suggest .sg-text{display:flex;flex-direction:column;min-width:0}
+  .rental-suggest .sg-main{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rental-suggest .sg-main b{font-weight:800}
+  .rental-suggest .sg-sub{font-size:13px;color:#607d8b}
+  .rental-suggest .sg-note{padding:6px 14px;font-size:12px;color:#78909c}
+  .loc-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+  .loc-actions button,.admin-actions button,.approval-actions button{appearance:none;flex:1 1 160px;min-height:48px;font:inherit;font-weight:800;font-size:.95rem;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--navy);cursor:pointer;padding:10px 14px}
+  .loc-actions button:hover,.admin-actions button:hover{border-color:var(--teal);background:#eef8f8}
+  .loc-actions button:disabled{opacity:.7;cursor:wait}
+  .ev-map-wrap{margin:0 0 14px}
+  .ev-map{height:240px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#66a6a5}
+  .ev-map-hint{font-size:.88rem;color:var(--muted);margin:8px 0 0}
+  .hb-divicon{background:none;border:0;overflow:visible}
+  .hb-rental-pin{width:36px;height:36px;border-radius:50%;background:#d65440;color:#fffbf4;border:3px solid #f2e09c;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(8,21,40,.5)}
+  .fb-block,.admin-box{margin:0 0 16px}
+  .fb-block input{min-height:48px}
+  #fb-status,.loc-status{font-size:.92rem;margin:0 0 12px;font-weight:700}
+  #fb-status.ok,.loc-status.ok,.form-status.ok{color:var(--teal-d)}
+  #fb-status.err{color:var(--coral-d)}
+  .hp-field{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .admin-box{background:var(--sand-l);border:1px dashed var(--line);border-radius:14px;padding:14px 16px;margin-top:18px}
+  .admin-box h3{font-size:1.15rem;margin:0 0 8px}
+  .admin-gate{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .admin-gate .when-field{flex:1 1 140px}
+  .admin-gate input{margin-bottom:0;min-height:48px}
+  .admin-gate button{flex:0 0 auto;min-width:120px}
+  .approval-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+  .approval-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .approval-actions .btn-approve{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .approval-actions .btn-reject{background:#fff;color:var(--coral-d);border-color:var(--coral)}
+  #event-list-empty{color:var(--muted);margin:0}
   footer .foot-nav{display:flex;flex-wrap:wrap;gap:12px 18px;margin:10px 0 0}
 </style>
 </head>
@@ -134,6 +210,13 @@
     <span class="sponsor-cta">Get on the map</span>
   </a>
 
+  <section class="cal-card" aria-labelledby="upcoming-heading">
+    <h2 id="upcoming-heading">Upcoming events</h2>
+    <p class="lead">Community events and local specials on and around the island.</p>
+    <div id="event-list" class="event-list" hidden></div>
+    <p id="event-list-empty">No upcoming events are posted yet. Add one with the form below.</p>
+  </section>
+
   <section class="cal-card" aria-labelledby="calendar-heading">
     <h2 id="calendar-heading">Holden Beach Events &amp; Specials</h2>
     <p class="lead">A shared calendar of what’s happening on and around the island.</p>
@@ -173,7 +256,7 @@
   <section class="form-card" id="submit" aria-labelledby="submit-heading">
     <div class="eyebrow">For local businesses</div>
     <h2 id="submit-heading">Add, Update, or Remove an Event or Special</h2>
-    <p class="lead">Tell us what to post, change, or take down. We’ll review it and update the calendar.</p>
+    <p class="lead">Anyone can submit a public Facebook event. We’ll review it before it appears on the map. Staff can also post straight from Holden Beach Happenings.</p>
 
     <p id="form-status" class="form-status" hidden></p>
 
@@ -198,25 +281,119 @@
           <input id="ev-title" name="title" type="text" required placeholder="Friday fish fry, live music, weekly special…">
         </div>
       </div>
-      <div class="row">
-        <div>
-          <label for="ev-when">Date(s) &amp; time</label>
-          <input id="ev-when" name="when" type="text" required placeholder="Sat, June 6, 5–8 p.m., or June 6–8">
+      <div class="fb-block">
+        <label for="ev-facebook" id="ev-facebook-label">Paste Facebook event link</label>
+        <input id="ev-facebook" name="facebook_url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.facebook.com/events/…">
+        <p id="fb-status" hidden></p>
+        <p class="note" id="fb-hint" style="margin-top:0">Public submissions need a Facebook event link. We’ll try to fill in the title, date, and place from the link.</p>
+      </div>
+
+      <div class="when-block" id="when-block">
+        <p style="font-weight:800;font-size:.9rem;color:var(--navy);margin:0 0 8px">Date and time</p>
+        <label class="allday-toggle" for="ev-allday-toggle">
+          <input id="ev-allday-toggle" type="checkbox">
+          <span>All day<small>Hide start and end times</small></span>
+        </label>
+        <div class="when-rows">
+          <div class="when-row">
+            <div class="when-field">
+              <label for="ev-start-date">Start date</label>
+              <input id="ev-start-date" name="start_date" type="date" required autocomplete="off">
+            </div>
+            <div class="when-field" data-time-field>
+              <label for="ev-start-time">Start time</label>
+              <input id="ev-start-time" name="start_time" type="time" required autocomplete="off">
+            </div>
+          </div>
+          <div class="when-row">
+            <div class="when-field">
+              <label for="ev-end-date">End date <span class="opt">optional</span></label>
+              <input id="ev-end-date" name="end_date" type="date" autocomplete="off">
+            </div>
+            <div class="when-field" data-time-field>
+              <label for="ev-end-time">End time <span class="opt">optional</span></label>
+              <input id="ev-end-time" name="end_time" type="time" autocomplete="off">
+            </div>
+          </div>
         </div>
-        <div>
-          <label for="ev-location">Location</label>
-          <input id="ev-location" name="location" type="text" placeholder="Address or place on the island">
+        <p id="when-error" class="when-error" hidden></p>
+        <input type="hidden" id="ev-when" name="when" value="">
+        <input type="hidden" id="ev-start" name="start" value="">
+        <input type="hidden" id="ev-end" name="end" value="">
+        <input type="hidden" id="ev-allday" name="all_day" value="false">
+      </div>
+
+      <div class="loc-block" id="loc-block">
+        <label for="ev-location">Location</label>
+        <div class="loc-suggest-wrap">
+          <input id="ev-location" name="location" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ev-location-suggest" placeholder="Start typing an address, like 105 Durham">
+          <ul id="ev-location-suggest" class="rental-suggest" role="listbox" hidden></ul>
         </div>
+        <div class="loc-actions">
+          <button type="button" id="ev-pick-map">Pick on map</button>
+          <button type="button" id="ev-use-location">Use my location</button>
+        </div>
+        <p id="ev-loc-status" class="loc-status" hidden></p>
+        <div id="ev-map-wrap" hidden>
+          <div id="ev-map" class="ev-map" role="application" aria-label="Event location map"></div>
+          <p class="ev-map-hint">Drag the marker or tap the map to set the spot.</p>
+        </div>
+        <input type="hidden" id="ev-lat" name="lat" value="">
+        <input type="hidden" id="ev-lng" name="lng" value="">
+        <input type="hidden" id="ev-image" name="image" value="">
+        <input type="hidden" id="ev-source" name="source" value="">
+        <input type="hidden" id="ev-edit-id" name="edit_id" value="">
+      </div>
+
+      <div class="event-preview" id="event-preview">
+        <div class="event-preview-label">Listing preview</div>
+        <article class="event-card is-placeholder" id="event-card" aria-live="polite">
+          <img class="card-img" id="event-card-image" alt="" hidden>
+          <span class="source-tag" id="event-card-source" hidden></span>
+          <p class="biz" id="event-card-biz"></p>
+          <h3 id="event-card-title">Your event or special</h3>
+          <p class="when" id="event-card-when">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm13 8H4v10h16V10z"/></svg>
+            <span id="event-card-when-text">Choose a date and time</span>
+          </p>
+          <p class="where" id="event-card-where" hidden></p>
+          <p class="blurb" id="event-card-blurb" hidden></p>
+          <a class="fb-link" id="event-card-fb" hidden target="_blank" rel="noopener">View on Facebook</a>
+        </article>
       </div>
       <label for="ev-description">Short description</label>
       <textarea id="ev-description" name="description" rows="4" placeholder="A short note visitors will see — what’s on, who it’s for, and any details that help."></textarea>
-      <label for="ev-contact">Contact email / phone</label>
-      <input id="ev-contact" name="contact" type="text" autocomplete="email" required placeholder="How we can reach you about this listing">
+      <label for="ev-contact">Contact email / phone <span class="opt" style="font-weight:700;color:var(--muted);font-size:.78rem">optional</span></label>
+      <input id="ev-contact" name="contact" type="text" autocomplete="email" placeholder="How we can reach you about this listing">
+      <div class="hp-field" aria-hidden="true">
+        <label for="ev-website">Website</label>
+        <input id="ev-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
 
       <div class="form-actions">
         <button type="submit" class="btn btn-coral" id="submit-btn">Submit</button>
       </div>
     </form>
+
+    <div class="admin-box" id="admin-box">
+      <h3>Calendar staff</h3>
+      <div id="admin-gate">
+        <div class="when-field">
+          <label for="admin-pin">Volunteer PIN</label>
+          <input id="admin-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" placeholder="PIN">
+        </div>
+        <button type="button" id="admin-unlock">Unlock</button>
+      </div>
+      <div id="admin-panel" hidden>
+        <p class="note" style="margin-top:0">You’re in staff mode. Happenings group links can be published right away, and you can approve public submissions below.</p>
+        <p id="admin-status" class="loc-status" hidden></p>
+        <div class="admin-actions" style="margin-bottom:12px">
+          <button type="button" id="admin-lock">Lock staff mode</button>
+        </div>
+        <h3 id="approvals-heading">Pending submissions</h3>
+        <div id="approvals"></div>
+      </div>
+    </div>
 
     <div id="copy-box" class="copy-box" hidden>
       <label for="copy-text">Submission details</label>
@@ -257,6 +434,9 @@
     });
   })();
 </script>
+<script src="../js/config.js"></script>
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../js/rental-suggest.js"></script>
 <script src="events.js"></script>
 </body>
 </html>
