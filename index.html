@@ -3,18 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#081528">
+  <meta name="theme-color" content="#064e5c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="googlebot" content="noindex, nofollow">
   <meta name="description" content="The Holden Beach Family Map — A Map for Every Generation. Illustrated interactive map of Holden Beach, North Carolina — businesses, parks, landmarks, beach accesses, restrooms, parking, tides, sea turtle nests and seashell spots.">
+  <link rel="canonical" href="https://tourholdenbeach-creator.github.io/hb-map-8d5cf59c/">
   <link rel="icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-title" content="Family Map">
-  <title>The Holden Beach Family Map</title>
+  <title>The Holden Beach Family Map — A Map for Every Generation</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Holden Beach Family Map">
+  <meta property="og:title" content="The Holden Beach Family Map">
+  <meta property="og:description" content="A Map for Every Generation. Illustrated interactive map of Holden Beach, North Carolina — businesses, parks, landmarks, beach accesses, restrooms, parking, tides, sea turtle nests and seashell spots.">
+  <meta property="og:url" content="https://tourholdenbeach-creator.github.io/hb-map-8d5cf59c/">
+  <meta property="og:image" content="https://tourholdenbeach-creator.github.io/hb-map-8d5cf59c/assets/og-family-map.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Holden Beach Family Map — A Map for Every Generation">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Holden Beach Family Map">
+  <meta name="twitter:description" content="A Map for Every Generation. Illustrated interactive map of Holden Beach, North Carolina.">
+  <meta name="twitter:image" content="https://tourholdenbeach-creator.github.io/hb-map-8d5cf59c/assets/og-family-map.jpg">
+  <link rel="preload" href="fonts/pacifico.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="fonts/josefin-sans-400.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="fonts/josefin-sans-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/leaflet.markercluster/MarkerCluster.css">
   <link rel="stylesheet" href="css/map.css">
@@ -26,7 +43,6 @@
     @media (max-width: 420px) {
       .home-btn span { display: none; }
       .home-btn { width: 44px; padding: 0; }
-      .brand h1 { font-size: 0.95rem; }
     }
   </style>
 </head>
@@ -35,9 +51,9 @@
     <header class="topbar">
       <div class="topbar-row">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <div>
-            <h1>Holden Beach Family Map</h1>
+          <img class="brand-mark" src="assets/family-mark.png" width="40" height="40" alt="">
+          <div class="brand-text">
+            <h1><span class="brand-the">The </span>Holden Beach Family Map</h1>
             <p class="tagline">A Map for Every Generation</p>
           </div>
         </div>
@@ -100,6 +116,14 @@
     </header>
 
     <div id="map" role="application" aria-label="Holden Beach interactive map"></div>
+
+    <div class="map-brand" role="img" aria-label="The Holden Beach Family Map — A Map for Every Generation">
+      <img src="assets/family-mark.png" width="28" height="28" alt="">
+      <span class="map-brand-copy">
+        <span class="map-brand-name">The Holden Beach Family Map</span>
+        <span class="map-brand-tag">A Map for Every Generation</span>
+      </span>
+    </div>
 
     <div id="seashell-pick-banner" class="seashell-pick-banner" hidden role="status">
       <p>Tap the beach where you found shells (no notes needed — disappears at next high tide)</p>

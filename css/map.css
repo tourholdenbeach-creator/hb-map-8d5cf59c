@@ -1,3 +1,25 @@
+@font-face {
+  font-family: "Pacifico";
+  src: url("../fonts/pacifico.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Josefin Sans";
+  src: url("../fonts/josefin-sans-400.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Josefin Sans";
+  src: url("../fonts/josefin-sans-700.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --navy: #081528;
   --navy-mid: #102a4a;
@@ -7,6 +29,8 @@
   --sand: #f2e4c6;
   --teal: #0a7080;
   --teal-dk: #064e5c;
+  --header: #064e5c;
+  --water: #66a6a5;
   --park: #1a4e2c;
   --coral: #d65440;
   --blue: #1a73e8;
@@ -20,12 +44,13 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --bar-h: 0px;
   --dock: calc(18px + var(--safe-bottom));
-  font-family: "Roboto", "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  font-family: "Josefin Sans", "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  font-weight: 400;
 }
 
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; height: 100svh; height: 100dvh; }
-html, body { margin: 0; background: var(--navy); color: var(--cream); overflow: hidden; }
+html, body { margin: 0; background: var(--header); color: var(--cream); overflow: hidden; }
 #map { position: absolute; inset: 0; height: 100%; height: 100svh; height: 100dvh; width: 100%; }
 button, input { font: inherit; }
 
@@ -41,21 +66,49 @@ button, input { font: inherit; }
   top: 0; left: 0; right: 0;
   z-index: 1200;
   padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) 12px calc(12px + var(--safe-left));
-  background: linear-gradient(180deg, rgba(8,21,40,0.94) 0%, rgba(8,21,40,0.88) 70%, rgba(8,21,40,0.0) 100%);
+  background: linear-gradient(180deg, rgba(6,78,92,0.96) 0%, rgba(6,78,92,0.88) 72%, rgba(6,78,92,0.0) 100%);
   pointer-events: none;
 }
 .topbar > * { pointer-events: auto; }
-.topbar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.topbar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.brand { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .brand-mark {
-  width: 14px; height: 14px; border-radius: 50%;
-  background: var(--gold); border: 2px solid var(--gold-hi); flex: none;
+  width: 40px; height: 40px; border-radius: 50%;
+  flex: none; display: block; object-fit: cover;
+  background: var(--cream);
+  box-shadow: 0 1px 4px rgba(8,21,40,0.35);
 }
+.brand-text { min-width: 0; }
 .brand h1 {
-  margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.01em; line-height: 1.15;
+  margin: 0;
+  font-family: "Pacifico", Georgia, cursive;
+  font-size: 1.08rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
   color: var(--cream);
+  text-shadow: 0 1px 2px rgba(4, 40, 48, 0.45);
 }
-.tagline { margin: 1px 0 0; font-size: 0.72rem; color: var(--gold-hi); opacity: 0.9; }
+.tagline {
+  margin: 1px 0 0;
+  font-family: "Josefin Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sand);
+  opacity: 0.95;
+}
+@media (max-width: 420px) {
+  .brand-mark { width: 36px; height: 36px; }
+  .brand h1 { font-size: 0.98rem; }
+}
+@media (max-width: 520px) {
+  /* Keep the header compact on phones: the script title already brands the map. */
+  .tagline { display: none; }
+}
+@media (max-width: 360px) {
+  .brand-the { display: none; }
+}
 
 
 .home-btn {
@@ -252,13 +305,14 @@ button, input { font: inherit; }
 }
 
 @media (min-width: 800px) {
-  .brand h1 { font-size: 1.2rem; }
+  .brand h1 { font-size: 1.42rem; line-height: 1.2; }
   .tagline { font-size: 0.8rem; }
+  .brand-mark { width: 44px; height: 44px; }
   #search { height: 50px; }
 }
 
 /* ---- illustrated base, directory, numbered pins, parking (Nov 2026) ---- */
-.leaflet-container.illustrated { background: #66a6a5; } /* matches illustrated water so empty space reads as ocean/sound */
+.leaflet-container.illustrated { background: var(--water, #66a6a5); } /* matches illustrated water so empty space reads as ocean/sound */
 .leaflet-tile-pane img.hb-names, .leaflet-overlay-pane img.hb-names { pointer-events: none; }
 .layer-sub { margin: 6px 12px 0; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--teal-dk); }
 .layer-panel { max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom)); overflow: auto; }
@@ -1363,3 +1417,44 @@ body.hb-sheet-open .toast { visibility: hidden; }
   margin-top: 8px; min-height: 40px; padding: 8px 12px; border-radius: 999px;
   background: #1877f2; color: #fff !important; font-weight: 800; text-decoration: none; font-size: 0.9rem;
 }
+
+/* Corner brand badge: desktop only, sits above the zoom controls.
+   Phones already have the branded header and tight map space. */
+.map-brand {
+  position: absolute;
+  z-index: 1100;
+  left: calc(14px + var(--safe-left));
+  bottom: calc(var(--dock) + 108px);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  max-width: min(280px, calc(100vw - 28px));
+  padding: 4px 12px 4px 4px;
+  background: rgba(6, 78, 92, 0.9);
+  color: var(--cream);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.map-brand img {
+  width: 28px; height: 28px; border-radius: 50%;
+  flex: none; display: block; background: var(--cream);
+}
+.map-brand-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.map-brand-name {
+  font-family: "Pacifico", Georgia, cursive;
+  font-weight: 400;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.map-brand-tag {
+  font-family: "Josefin Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sand);
+}
+@media (min-width: 721px) {
+  .map-brand { display: flex; }
+}
+body.hb-sheet-open .map-brand { display: none !important; }
