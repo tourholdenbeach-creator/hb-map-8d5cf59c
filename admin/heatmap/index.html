@@ -41,7 +41,7 @@
   .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
   ol { margin: 0; padding-left: 22px; } li { margin: 3px 0; } li b { float: right; }
   #meta { font-size: 13px; color: #556; margin-top: 8px; }
-  #map { height: 100%; width: 100%; background: #cfe3ea; }
+  #map { height: 100%; width: 100%; background: #08121f; }
   @media (max-width: 760px) { #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } #side { max-height: 42vh; border-right: 0; border-bottom: 1px solid #d8d2c0; } }
 </style>
 </head>
@@ -101,8 +101,8 @@
   function ensureMap() {
     if (map) return;
     map = L.map("map", { minZoom: 11, maxZoom: 18, zoomControl: true });
-    L.tileLayer("../../tiles/base/{z}/{x}/{y}.png", { minZoom: 11, maxZoom: 18, maxNativeZoom: 16, noWrap: true, errorTileUrl: "../../tiles/empty.png" }).addTo(map);
-    map.fitBounds([[33.8990, -78.4050], [33.9205, -78.2100]]);
+    L.tileLayer("../../tiles/base/{z}/{x}/{y}.png", { minZoom: 11, maxZoom: 18, maxNativeZoom: 16, noWrap: true, bounds: [[33.877387, -78.390334], [33.955684, -78.228504]], errorTileUrl: "../../tiles/empty.png" }).addTo(map);
+    map.fitBounds([[33.8990, -78.3700], [33.9205, -78.2300]]);
     circles = L.layerGroup().addTo(map);
   }
 
@@ -113,7 +113,7 @@
     var pts = (data.points || []).filter(function (p) { return on(p.type); });
     var max = pts.reduce(function (m, p) { return Math.max(m, p.count); }, 1);
     if (heat) { map.removeLayer(heat); heat = null; }
-    heat = L.heatLayer(pts.map(function (p) { return [p.lat, p.lng, p.count / max]; }), { radius: 28, blur: 22, maxZoom: 17, minOpacity: 0.35 }).addTo(map);
+    heat = L.heatLayer(pts.map(function (p) { return [p.lat, p.lng, p.count / max]; }), { radius: 28, blur: 22, maxZoom: 17, minOpacity: 0.4, gradient: { 0.3: "#ffd43b", 0.6: "#ff922b", 1: "#e03131" } }).addTo(map);
     circles.clearLayers();
     pts.forEach(function (p) {
       L.circleMarker([p.lat, p.lng], { radius: 4, color: "#fff", weight: 1, fillColor: COLORS[p.type], fillOpacity: 0.95 })
