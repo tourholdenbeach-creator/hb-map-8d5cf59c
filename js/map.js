@@ -1750,7 +1750,7 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         hide();
-        $("layer-panel").hidden = true;
+        closeLayerPanel();
         $("dir-panel").hidden = true;
         if (window.HBRental && window.HBRental.close) window.HBRental.close();
         if (state.seashellPick) cancelSeashellPick();
@@ -1919,15 +1919,40 @@
     applyMarkerModes();
   }
 
+  function closeLayerPanel() {
+    var panel = $("layer-panel");
+    if (!panel) return;
+    panel.hidden = true;
+    if ($("btn-layers")) $("btn-layers").setAttribute("aria-expanded", "false");
+  }
+
   function setupLayerPanel() {
     var panel = $("layer-panel");
+    var btn = $("btn-layers");
     function toggle() {
       panel.hidden = !panel.hidden;
       if (!panel.hidden) $("dir-panel").hidden = true;
-      $("btn-layers").setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+      btn.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
     }
-    $("btn-layers").addEventListener("click", toggle);
-    $("btn-layers-close").addEventListener("click", function () { panel.hidden = true; });
+    btn.addEventListener("click", toggle);
+    $("btn-layers-close").addEventListener("click", function () { closeLayerPanel(); });
+    // Close on outside tap/click (without also opening a pin) and on Escape.
+    var swallowMapClick = false;
+    document.addEventListener("pointerdown", function (e) {
+      if (panel.hidden) return;
+      if (panel.contains(e.target) || btn.contains(e.target)) return;
+      closeLayerPanel();
+      if (state.map && state.map.getContainer().contains(e.target)) {
+        swallowMapClick = true;
+        L.DomEvent.stop(e);
+      }
+    }, true);
+    document.addEventListener("click", function (e) {
+      if (!swallowMapClick) return;
+      swallowMapClick = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }, true);
 
     $("ly-streets").addEventListener("change", applyBase);
     $("bm-illustrated").addEventListener("change", applyBase);
@@ -1950,7 +1975,7 @@
     function on(l, yes) { if (!l) return; if (yes && !map.hasLayer(l)) l.addTo(map); if (!yes && map.hasLayer(l)) map.removeLayer(l); }
     on(t.streets, !ill && names);
     on(t.base, !ill && !names);
-    on(t.backdrop, ill); on(t.illWide, ill); on(t.ill, ill); on(t.ill18, ill); on(t.ill18fire, ill); on(t.ill18pier, ill); on(t.names, ill && names);
+    on(t.backdrop, ill); on(t.backdropPlain, !ill); on(t.illWide, ill); on(t.ill, ill); on(t.ill18, ill); on(t.ill18fire, ill); on(t.ill18pier, ill); on(t.names, ill && names);
     // Supply art sits far north of the island; only show it when a Supply listing is opened,
     // so the whole-island phone view is not a floating inset on empty paper.
     on(t.illSupply, ill && state.includeSupply);
@@ -1978,7 +2003,8 @@
      to the art's water) south of it. Result: no visible card edge when zoomed out. Line is in z13 world pixels. */
   var BACKDROP_LAND = "231,215,191";
   var BACKDROP_LINE = [[591942, 838391], [592872, 838361]]; // shoreline through the art's west and east edges
-  function backdropLayer() {
+  function backdropLayer(landRgb) {
+    var land = landRgb || BACKDROP_LAND;
     var Backdrop = L.GridLayer.extend({
       createTile: function (coords) {
         var c = document.createElement("canvas"), size = this.getTileSize();
@@ -1992,9 +2018,9 @@
           var yl = (y0 + slope * ((coords.x * size.x + i) * k - x0)) / k - coords.y * size.y; // shoreline row inside this tile
           if (yl + half <= 0) continue;
           var grad = g.createLinearGradient(0, yl - half, 0, yl + half);
-          grad.addColorStop(0, "rgba(" + BACKDROP_LAND + ",1)");
-          grad.addColorStop(1, "rgba(" + BACKDROP_LAND + ",0)");
-          g.fillStyle = yl - half >= size.y ? "rgba(" + BACKDROP_LAND + ",1)" : grad;
+          grad.addColorStop(0, "rgba(" + land + ",1)");
+          grad.addColorStop(1, "rgba(" + land + ",0)");
+          g.fillStyle = yl - half >= size.y ? "rgba(" + land + ",1)" : grad;
           g.fillRect(i, 0, 4, size.y);
         }
         return c;
@@ -2008,7 +2034,7 @@
       minZoom: MIN_ZOOM,
       maxZoom: MAX_ZOOM,
       maxNativeZoom: 16,
-      bounds: TILE_BOUNDS,
+      bounds: ILL_WIDE,
       noWrap: true,
       errorTileUrl: "tiles/empty.png",
       attribution: 'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
@@ -2696,6 +2722,7 @@
     state.tiles.ill = illLayer(false, ILL_MAIN);
     state.tiles.illSupply = illLayer(false, ILL_SUPPLY, "illustrated-supply");
     state.tiles.backdrop = backdropLayer();
+    state.tiles.backdropPlain = backdropLayer("242,228,198"); // plain map sand (#f2e4c6)
     state.tiles.illWide = L.tileLayer("tiles/illustrated-wide/{z}/{x}/{y}.webp", {
       minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, minNativeZoom: 11, maxNativeZoom: 16,
       bounds: ILL_WIDE, noWrap: true, errorTileUrl: "tiles/clear.png", zIndex: 1
