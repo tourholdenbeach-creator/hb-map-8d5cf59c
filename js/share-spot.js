@@ -876,6 +876,7 @@
       if (err && err.code === 1) throw err;
       return getPos(false, 10000, 60000);
     }).then(function (pos) {
+      try { window.HBTrack && HBTrack.open(pos.coords.latitude, pos.coords.longitude); } catch (e) { /* ignore */ }
       return {
         lat: pos.coords.latitude,
         lng: pos.coords.longitude,

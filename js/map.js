@@ -1833,6 +1833,7 @@
     function onFound(latlng, accuracy) {
       locating = false;
       state.userLatLng = latlng;
+      try { window.HBTrack && HBTrack.open(latlng.lat, latlng.lng); } catch (e) { /* ignore */ }
       btn.classList.remove("locating");
       btn.classList.add("active");
       if (!state.locMarker) {

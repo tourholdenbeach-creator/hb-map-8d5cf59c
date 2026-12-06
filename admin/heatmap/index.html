@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2HSLP6G157"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-2HSLP6G157');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Heat map (private) — Holden Beach Family Map</title>
+<link rel="stylesheet" href="../../vendor/leaflet/leaflet.css">
+<style>
+  @font-face { font-family: "Lilita One"; src: url("../../fonts/lilita-one.woff") format("woff"); font-display: swap; }
+  @font-face { font-family: "Josefin Sans"; src: url("../../fonts/josefin-sans-400.woff") format("woff"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Josefin Sans"; src: url("../../fonts/josefin-sans-700.woff") format("woff"); font-weight: 700; font-display: swap; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: "Josefin Sans", system-ui, sans-serif; color: #12384a; background: #f4efe2; }
+  h1, h2 { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; margin: 0; }
+  #gate { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.15); padding: 24px; width: min(360px, 100%); }
+  .card h1 { font-size: 28px; color: #0b5d7a; }
+  .card p { margin: 8px 0 14px; line-height: 1.4; }
+  input[type=password] { width: 100%; font-size: 22px; padding: 10px 12px; border: 2px solid #9bb8c4; border-radius: 10px; letter-spacing: 4px; }
+  button { font: 700 16px "Josefin Sans", sans-serif; background: #0b5d7a; color: #fff; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; }
+  button.ghost { background: #e5eef2; color: #0b5d7a; }
+  #err { color: #b3261e; min-height: 1.3em; margin-top: 8px; font-weight: 700; }
+  #app { display: none; height: 100%; grid-template-columns: 320px 1fr; }
+  #side { overflow: auto; padding: 14px; background: #fff; border-right: 1px solid #d8d2c0; }
+  #side h1 { font-size: 26px; color: #0b5d7a; }
+  #side h2 { font-size: 18px; margin: 16px 0 6px; color: #0b5d7a; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row button { flex: 1; padding: 8px 6px; }
+  .row button.on { background: #0b5d7a; color: #fff; }
+  .row button:not(.on) { background: #e5eef2; color: #0b5d7a; }
+  label.tg { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-weight: 700; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  ol { margin: 0; padding-left: 22px; } li { margin: 3px 0; } li b { float: right; }
+  #meta { font-size: 13px; color: #556; margin-top: 8px; }
+  #map { height: 100%; width: 100%; background: #cfe3ea; }
+  @media (max-width: 760px) { #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } #side { max-height: 42vh; border-right: 0; border-bottom: 1px solid #d8d2c0; } }
+</style>
+</head>
+<body>
+<div id="gate">
+  <form class="card" id="pinform" autocomplete="off">
+    <h1>Heat map</h1>
+    <p>Private. Enter the advertiser admin PIN to see where people use the map.</p>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="off" aria-label="PIN">
+    <div id="err" role="alert"></div>
+    <button type="submit" style="margin-top:8px;width:100%">Open</button>
+  </form>
+</div>
+<div id="app">
+  <div id="side">
+    <h1>Where people are</h1>
+    <h2>Date range</h2>
+    <div class="row" id="range"><button data-d="7" class="on">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button></div>
+    <h2>Show</h2>
+    <label class="tg"><input type="checkbox" id="t-rental" checked><span class="dot" style="background:#e8590c"></span>Address lookups</label>
+    <label class="tg"><input type="checkbox" id="t-nearme" checked><span class="dot" style="background:#1971c2"></span>Near Me Now</label>
+    <label class="tg"><input type="checkbox" id="t-open" checked><span class="dot" style="background:#2f9e44"></span>Map opens</label>
+    <div id="meta"></div>
+    <h2>Top streets (address lookups)</h2>
+    <ol id="streets"></ol>
+    <p style="margin-top:16px"><button class="ghost" id="lock" type="button">Lock</button></p>
+  </div>
+  <div id="map"></div>
+</div>
+<script src="../../vendor/leaflet/leaflet.js"></script>
+<script src="../../vendor/leaflet.heat/leaflet-heat.js"></script>
+<script>
+(function () {
+  "use strict";
+  var API = "https://hb-seashells-api.tourholdenbeach.workers.dev/api/loc-log";
+  var KEY = "hb-heat-pin";
+  var $ = function (id) { return document.getElementById(id); };
+  var map = null, heat = null, circles = null, days = 7, data = null;
+  var COLORS = { rental: "#e8590c", nearme: "#1971c2", open: "#2f9e44" };
+
+  function load() {
+    var pin = sessionStorage.getItem(KEY) || "";
+    return fetch(API + "?days=" + days, { headers: { "X-Admin-Pin": pin }, cache: "no-store" }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+    });
+  }
+
+  function lock(msg) {
+    sessionStorage.removeItem(KEY);
+    data = null;
+    $("app").style.display = "none";
+    $("gate").style.display = "flex";
+    $("pin").value = "";
+    $("err").textContent = msg || "";
+  }
+
+  function ensureMap() {
+    if (map) return;
+    map = L.map("map", { minZoom: 11, maxZoom: 18, zoomControl: true });
+    L.tileLayer("../../tiles/base/{z}/{x}/{y}.png", { minZoom: 11, maxZoom: 18, maxNativeZoom: 16, noWrap: true, errorTileUrl: "../../tiles/empty.png" }).addTo(map);
+    map.fitBounds([[33.8990, -78.4050], [33.9205, -78.2100]]);
+    circles = L.layerGroup().addTo(map);
+  }
+
+  function on(t) { return $("t-" + t).checked; }
+
+  function draw() {
+    if (!data) return;
+    var pts = (data.points || []).filter(function (p) { return on(p.type); });
+    var max = pts.reduce(function (m, p) { return Math.max(m, p.count); }, 1);
+    if (heat) { map.removeLayer(heat); heat = null; }
+    heat = L.heatLayer(pts.map(function (p) { return [p.lat, p.lng, p.count / max]; }), { radius: 28, blur: 22, maxZoom: 17, minOpacity: 0.35 }).addTo(map);
+    circles.clearLayers();
+    pts.forEach(function (p) {
+      L.circleMarker([p.lat, p.lng], { radius: 4, color: "#fff", weight: 1, fillColor: COLORS[p.type], fillOpacity: 0.95 })
+        .bindTooltip(({ rental: "Address lookup", nearme: "Near Me Now", open: "Map open" })[p.type] + ": " + p.count).addTo(circles);
+    });
+    var total = pts.reduce(function (s, p) { return s + p.count; }, 0);
+    $("meta").textContent = total + " events at " + pts.length + " spots, " + data.from + " to " + data.to + ".";
+    var ol = $("streets");
+    ol.innerHTML = "";
+    var list = data.streets || [];
+    if (!list.length) { var li = document.createElement("li"); li.textContent = "No address lookups yet."; ol.appendChild(li); }
+    list.slice(0, 15).forEach(function (s) {
+      var li = document.createElement("li");
+      li.textContent = s.street;
+      var b = document.createElement("b"); b.textContent = s.count; li.appendChild(b);
+      ol.appendChild(li);
+    });
+  }
+
+  function show() {
+    return load().then(function (res) {
+      if (res.status !== 200 || !res.body.ok) {
+        lock(res.status === 429 ? "Too many tries. Wait 15 minutes." : (res.status === 401 ? "That PIN didn't work." : "Could not load. Try again."));
+        return;
+      }
+      data = res.body;
+      $("gate").style.display = "none";
+      $("app").style.display = "grid";
+      ensureMap();
+      map.invalidateSize();
+      draw();
+    }).catch(function () { lock("Could not reach the server."); });
+  }
+
+  $("pinform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = $("pin").value.trim();
+    if (!v) return;
+    sessionStorage.setItem(KEY, v);
+    $("err").textContent = "Checking…";
+    show();
+  });
+  ["rental", "nearme", "open"].forEach(function (t) { $("t-" + t).addEventListener("change", draw); });
+  $("range").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    days = Number(b.getAttribute("data-d"));
+    Array.prototype.forEach.call($("range").children, function (x) { x.classList.toggle("on", x === b); });
+    show();
+  });
+  $("lock").addEventListener("click", function () { lock(""); });
+  if (sessionStorage.getItem(KEY)) show();
+})();
+</script>
+</body>
+</html>

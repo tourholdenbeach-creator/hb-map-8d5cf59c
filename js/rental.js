@@ -715,10 +715,12 @@
     geocode(q).then(function (hits) {
       if (btn) btn.disabled = false;
       if (!hits || !hits.length) {
+        try { window.HBTrack && HBTrack.rentalFail(); } catch (e) { /* ignore */ }
         setStatus("We couldn’t find that address in the Holden Beach area. Try a house number and street, or use your current location.", true);
         return;
       }
       applyRental(hits[0], q);
+      try { window.HBTrack && HBTrack.rental(hits[0], q, hits.length); } catch (e) { /* ignore */ }
       if (hits.length > 1) {
         var alt = hits.slice(1, 3).filter(function (h) {
           return distMeters(L.latLng(hits[0].lat, hits[0].lng), L.latLng(h.lat, h.lng)) > 40;
@@ -834,11 +836,13 @@
         return;
       }
       applyGpsLocation(coords.lat, coords.lng, coords.accuracy);
+      try { window.HBTrack && HBTrack.nearMe(coords.lat, coords.lng); } catch (e) { /* ignore */ }
     }
 
     function finishErr(err) {
       locateInFlight = false;
       setLocateBusy(false);
+      try { window.HBTrack && HBTrack.nearDenied(err); } catch (e) { /* ignore */ }
       setStatus(geoErrorMessage(err), true);
     }
 
