@@ -17,7 +17,7 @@
 
 <link rel="canonical" href="https://holdenbeachfamilymap.com/events/">
 
-<meta name="theme-color" content="#0b1f33">
+<meta name="theme-color" content="#064e5c">
 
 <title>Holden Beach Events &amp; Specials — The Holden Beach Family Map</title>
 
@@ -29,17 +29,123 @@
 <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 
 <style>
+  /* Family Map branded header */
+  @font-face {
+    font-family: "Lilita One";
+    src: url("../fonts/lilita-one.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Josefin Sans";
+    src: url("../fonts/josefin-sans-400.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Josefin Sans";
+    src: url("../fonts/josefin-sans-700.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  .top {
+    background: #064e5c !important;
+    color: #fffbf4;
+  }
+
+  .top .events-header {
+    display: flex;
+    align-items: center;
+    height: auto !important;
+    min-height: 82px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .events-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fffbf4;
+    text-decoration: none;
+    min-width: 0;
+  }
+
+  .events-brand img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex: 0 0 48px;
+  }
+
+  .events-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.1;
+  }
+
+  .events-brand-text strong {
+    font-family: "Lilita One", sans-serif !important;
+    font-size: clamp(1.35rem, 3vw, 1.9rem);
+    font-weight: 400;
+    color: #fffbf4 !important;
+    line-height: 1.15;
+  }
+
+  .events-brand-text span {
+    font-family: "Josefin Sans", sans-serif !important;
+    font-size: clamp(.9rem, 2vw, 1.08rem);
+    font-weight: 700;
+    color: #f2e4c6 !important;
+    margin-top: 4px;
+    line-height: 1.2;
+  }
+
+  .events-brand:hover {
+    opacity: .92;
+  }
+
+  @media(max-width:560px) {
+    .top .events-header {
+      min-height: 72px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .events-brand {
+      gap: 9px;
+    }
+
+    .events-brand img {
+      width: 42px;
+      height: 42px;
+      flex-basis: 42px;
+    }
+
+    .events-brand-text strong {
+      font-size: 1.3rem;
+    }
+
+    .events-brand-text span {
+      font-size: .9rem;
+    }
+  }
+
   body.page main{max-width:960px;padding-top:28px}
-  .events-nav a{display:inline-flex!important}
+
   .sponsor-banner[hidden],.calendar-tools[hidden],#calendar-live[hidden],
   #calendar-placeholder[hidden],#copy-box[hidden],#form-status[hidden],#cal-subscribe[hidden],
   #ev-map-wrap[hidden],#ev-loc-status[hidden],#when-error[hidden],#fb-status[hidden],
   #admin-panel[hidden],#admin-gate[hidden],#approvals[hidden],#event-list[hidden]{display:none!important}
-  @media(max-width:560px){
-    .events-nav .cta{display:none!important}
-    .top .wrap{gap:10px}
-    .events-nav{gap:12px}
-  }
+
   .intro{text-align:center;margin:0 0 22px}
   .intro .mini-family{width:200px;margin:-6px auto 2px}
   .intro .tagline{margin:0}
@@ -185,24 +291,18 @@
   footer .foot-nav{display:flex;flex-wrap:wrap;gap:12px 18px;margin:10px 0 0}
 </style>
 </head>
+
 <body class="page">
+
 <header class="top">
   <div class="wrap events-header">
-    <a class="events-brand" href="../" aria-label="The Holden Beach Family Map">
-      <img src="../assets/family-mark.png" width="40" height="40" alt="">
+    <a class="events-brand" href="../" aria-label="The Holden Beach Family Map homepage">
+      <img src="../assets/family-mark.png" width="48" height="48" alt="">
       <span class="events-brand-text">
         <strong>The Holden Beach Family Map</strong>
         <span>A Map for Every Generation</span>
       </span>
     </a>
-
-    <nav class="nav events-nav" aria-label="Page">
-      <a href="../visit/">Home</a>
-      <a href="../events/">Events</a>
-      <a href="../?layers=directory">Business Directory</a>
-      <a href="../">Map Layers</a>
-      <a class="cta" href="#submit">Add Event</a>
-    </nav>
   </div>
 </header>
 
@@ -465,4 +565,3 @@
 <script src="events.js"></script>
 </body>
 </html>
-```
