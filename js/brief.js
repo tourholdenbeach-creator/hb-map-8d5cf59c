@@ -414,8 +414,8 @@
       }).join("");
     }
     return '<div class="brief-split">' +
-      '<div><h4>Today</h4><table class="brief-table">' + rows(groups[today]) + "</table></div>" +
-      '<div><h4>Tomorrow</h4><table class="brief-table">' + rows(groups[tomorrow]) + "</table></div>" +
+      '<div class="brief-tide-day" data-day="today"><h4>Today</h4><table class="brief-table">' + rows(groups[today]) + "</table></div>" +
+      '<div class="brief-tide-day" data-day="tomorrow"><h4>Tomorrow</h4><table class="brief-table">' + rows(groups[tomorrow]) + "</table></div>" +
       "</div>";
   }
 
@@ -433,6 +433,7 @@
       "</article>";
   }
 
+  var tideDay = "today";
   function renderTides(data, today, tomorrow) {
     var stations = data.stations || {};
     var hasAny = (stations.west && stations.west.predictions) ||
@@ -440,7 +441,11 @@
     if (data.tideError && !hasAny) {
       return '<p class="brief-error">Tide times could not be loaded right now.</p>';
     }
-    return '<div class="brief-tides">' +
+    return '<div class="brief-tide-toggle" role="group" aria-label="Choose tide day">' +
+      '<button type="button" class="brief-tide-btn" data-tide-day="today" aria-pressed="' + (tideDay === "today") + '">Today</button>' +
+      '<button type="button" class="brief-tide-btn" data-tide-day="tomorrow" aria-pressed="' + (tideDay === "tomorrow") + '">Tomorrow</button>' +
+      "</div>" +
+      '<div class="brief-tides" data-show="' + tideDay + '">' +
       renderStationCard(stationMeta("west"), stations.west, today, tomorrow) +
       renderStationCard(stationMeta("east"), stations.east, today, tomorrow) +
       "</div>" +
@@ -509,7 +514,7 @@
       '" target="_blank" rel="noopener">NWS Wilmington beach forecast</a>' +
       ' · <a href="' + RIP_SAFETY_URL + '" target="_blank" rel="noopener">Rip current safety</a></p>';
     if (inRipSeason() && rip.level) {
-      return '<p class="brief-lead"><strong>Rip current risk:</strong> ' +
+      return '<p class="brief-lead"><strong>NWS rip current risk:</strong> ' +
         escapeHtml(rip.level) + "</p>" +
         '<p class="brief-meta">' + escapeHtml(rip.zone || "Brunswick County beaches") + ".</p>" +
         links;
@@ -564,6 +569,108 @@
     if (el) el.textContent = briefSummary(data || lastBriefData);
   }
 
+  /* Beach Parking: all existing parking info, collapsed behind one button. */
+  function parkingBlock(parkingHtml) {
+    if (!parkingHtml) return "";
+    return '<section class="brief-sec brief-sec-parking" data-sec="parking">' +
+      '<details class="brief-parking"><summary class="brief-parking-btn">' +
+      '<span>BEACH PARKING &amp; RATES</span><span class="brief-parking-plus" aria-hidden="true">+</span></summary>' +
+      '<div class="brief-parking-body">' + parkingHtml + "</div></details></section>";
+  }
+
+  /* LIVE Tri-Beach VFD status via the map's Worker (which reads tribeachfire.com and
+     caches 5 minutes). Refreshes every 5 minutes on its own, separate from the
+     30-minute brief cache, and never guesses a flag when the read fails. */
+  var TriBeach = (function () {
+    var URL_ = "https://hb-seashells-api.tourholdenbeach.workers.dev/api/tribeach-flag";
+    var SOURCE = "https://www.tribeachfire.com/beachwater-safety";
+    var EVERY_MS = 5 * 60 * 1000;
+    var STALE_MS = 20 * 60 * 1000;
+    var state = null, failed = false, timer = null, ageTimer = null, loading = false, lastTry = 0;
+
+    function etClock(iso) {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return null;
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York", hour: "numeric", minute: "2-digit"
+      }).format(d) + " ET";
+    }
+    function etDateTime(iso) {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return null;
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+      }).format(d) + " ET";
+    }
+    function html() {
+      var src = '<a href="' + SOURCE + '" target="_blank" rel="noopener">Tri-Beach beach &amp; water safety page</a>';
+      var authority = '<p class="brief-meta brief-tb-authority"><strong>Posted flags on the beach and fire department guidance are the authority.</strong> Holden Beach has no lifeguards.</p>';
+      if (!state) {
+        return (failed
+          ? '<p class="brief-tb-warn">⚠️ Live Tri-Beach status could not be loaded. Check the ' + src + ".</p>"
+          : '<p class="brief-meta">Checking Tri-Beach Fire Dept. status…</p>') + authority;
+      }
+      var age = state.fetched_at ? Date.now() - new Date(state.fetched_at).getTime() : Infinity;
+      var tooOld = !(age < STALE_MS);
+      var out = "";
+      if (state.parse === "ok" && state.status) {
+        out += '<div class="brief-tb-badge" style="background:' + escapeHtml(state.color || "#64748b") +
+          ";color:" + escapeHtml(state.text_color || "#fff") + '">' +
+          '<span aria-hidden="true">' + escapeHtml(state.icon || "") + "</span> " + escapeHtml(state.label || state.status) + "</div>";
+        if (state.summary) out += '<p class="brief-line brief-tb-summary">' + escapeHtml(state.summary) + "</p>";
+        if (state.beach_hazards && state.beach_hazards.active) {
+          out += '<p class="brief-tb-warn">⚠️ ' + escapeHtml(state.beach_hazards.headline || "Beach Hazards Statement in effect.") + "</p>";
+        }
+        var n = state.nws || {};
+        var bits = [];
+        if (n.surf) bits.push("Surf " + escapeHtml(n.surf));
+        if (n.water_temp) bits.push("Water " + escapeHtml(n.water_temp));
+        if (bits.length) out += '<p class="brief-line">' + bits.join(" · ") + "</p>";
+        if (state.mode === "page_widget_nws") {
+          out += '<p class="brief-meta">Tri-Beach’s page builds this badge from the NWS surf zone forecast' +
+            (n.issued_at ? " (NWS issued " + escapeHtml(etDateTime(n.issued_at)) + ")" : "") + ".</p>";
+        }
+      } else {
+        out += '<p class="brief-tb-warn">⚠️ The Tri-Beach page could not be read, so no status is shown. Check the ' + src + ".</p>";
+      }
+      if (tooOld || state.stale) {
+        out += '<p class="brief-tb-warn">⚠️ This status may be out of date' +
+          (state.fetched_at ? " (last read " + escapeHtml(etClock(state.fetched_at)) + ")" : "") + ".</p>";
+      }
+      out += '<p class="brief-meta">' + (state.fetched_at ? "As of " + escapeHtml(etClock(state.fetched_at)) + " · " : "") +
+        "updates every 5 minutes · Source: " + src + "</p>";
+      if (state.physical_flag_note) out += '<p class="brief-meta">' + escapeHtml(state.physical_flag_note) + "</p>";
+      return out + authority;
+    }
+    function paint() {
+      var el = $("brief-tribeach");
+      if (el) el.innerHTML = html();
+    }
+    function load() {
+      if (loading) return;
+      loading = true;
+      lastTry = Date.now();
+      fetchJson(URL_).then(function (d) {
+        if (d && d.fetched_at) { state = d; failed = false; } else { failed = true; }
+      }, function () { failed = true; }).then(function () {
+        loading = false;
+        paint();
+      });
+    }
+    function start() {
+      if (timer) { paint(); return; }
+      load();
+      timer = setInterval(function () {
+        if (document.visibilityState !== "hidden") load();
+      }, EVERY_MS);
+      ageTimer = setInterval(paint, 60 * 1000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && Date.now() - lastTry >= EVERY_MS) load();
+      });
+    }
+    return { html: html, start: start, refresh: load };
+  })();
+
   function render(data) {
     var body = $("brief-content");
     if (!body) return;
@@ -575,18 +682,27 @@
     if (!data || (!data.tides && !data.forecast)) {
       body.innerHTML = '<p class="brief-error">Today’s beach brief could not be loaded. Check your connection and try again.</p>' +
         '<p class="brief-links"><a href="' + BEACH_FORECAST_URL + '" target="_blank" rel="noopener">NWS Wilmington beach forecast</a></p>' +
-        parking;
+        '<section class="brief-sec brief-sec-safety" data-sec="safety"><h3>Beach Safety</h3>' +
+        '<div class="brief-sub"><h4 class="brief-subhead">Tri-Beach Fire Dept. live status</h4>' +
+        '<div id="brief-tribeach" class="brief-tribeach" aria-live="polite">' + TriBeach.html() + "</div></div></section>" +
+        parkingBlock(parking);
+      TriBeach.start();
       return;
     }
     var today = nyDateStr(new Date());
     var tomorrow = addDaysYmd(today, 1);
     var stale = data.stale ? '<p class="brief-meta">Showing the last saved brief. Some information may be out of date.</p>' : "";
     body.innerHTML = stale +
-      '<section class="brief-sec"><h3>Tides</h3>' + renderTides(data, today, tomorrow) + "</section>" +
-      '<section class="brief-sec"><h3>Weather</h3>' + renderWeather(data) + "</section>" +
-      parking +
-      '<section class="brief-sec"><h3>Fishing window</h3>' + renderFishing(data, today, tomorrow) + "</section>" +
-      '<section class="brief-sec"><h3>Rip current</h3>' + renderRip(data) + "</section>";
+      '<section class="brief-sec brief-sec-weather" data-sec="weather"><h3>Weather &amp; Beach Conditions</h3>' + renderWeather(data) + "</section>" +
+      '<section class="brief-sec brief-sec-safety" data-sec="safety"><h3>Beach Safety</h3>' +
+        '<div class="brief-sub"><h4 class="brief-subhead">Tri-Beach Fire Dept. live status</h4>' +
+        '<div id="brief-tribeach" class="brief-tribeach" aria-live="polite">' + TriBeach.html() + "</div></div>" +
+        '<div class="brief-sub"><h4 class="brief-subhead">NWS rip current forecast</h4>' + renderRip(data) + "</div>" +
+      "</section>" +
+      '<section class="brief-sec brief-sec-fishing" data-sec="fishing"><h3>Fishing Windows</h3>' + renderFishing(data, today, tomorrow) + "</section>" +
+      parkingBlock(parking) +
+      '<section class="brief-sec brief-sec-tides" data-sec="tides"><h3>Tides</h3>' + renderTides(data, today, tomorrow) + "</section>";
+    TriBeach.start();
   }
 
   function positionPanel() {
@@ -624,6 +740,16 @@
     var btn = $("btn-brief");
     var panel = $("brief-panel");
     if (!btn || !panel) return;
+    panel.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-tide-day]") : null;
+      if (!b) return;
+      tideDay = b.getAttribute("data-tide-day") === "tomorrow" ? "tomorrow" : "today";
+      var wrap = panel.querySelector(".brief-tides");
+      if (wrap) wrap.setAttribute("data-show", tideDay);
+      Array.prototype.forEach.call(panel.querySelectorAll("[data-tide-day]"), function (x) {
+        x.setAttribute("aria-pressed", String(x.getAttribute("data-tide-day") === tideDay));
+      });
+    });
     $("btn-brief-close").addEventListener("click", function () {
       setOpen(false);
     });
@@ -660,7 +786,7 @@
       var content = $("brief-content");
       if (content) {
         content.innerHTML = '<p class="brief-meta">Loading tides, weather and rip current info…</p>' +
-          window.HBParking.briefSection();
+          parkingBlock(window.HBParking.briefSection());
       }
     }
     var wantOpen = false;

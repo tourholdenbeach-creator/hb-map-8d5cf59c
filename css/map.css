@@ -1458,3 +1458,55 @@ body.hb-sheet-open .toast { visibility: hidden; }
   .map-brand { display: flex; }
 }
 body.hb-sheet-open .map-brand { display: none !important; }
+
+/* Today's Beach Brief overhaul (Dec 2026): Lilita One section heads, Tri-Beach live
+   status, collapsed parking, Today/Tomorrow tide toggle. */
+#brief-panel .brief-sec h3 {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-weight: 400; font-size: 1.02rem; letter-spacing: 0.02em; text-transform: none;
+  color: var(--navy); margin: 0 0 8px;
+}
+.brief-sub { margin: 0 0 10px; }
+.brief-sub:last-child { margin-bottom: 0; }
+.brief-sec h4.brief-subhead {
+  margin: 0 0 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--teal-dk);
+}
+.brief-tb-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+  font-weight: 800; font-size: 0.82rem; letter-spacing: 0.02em; margin: 0 0 6px;
+}
+.brief-tb-summary { color: var(--navy); }
+.brief-tb-warn {
+  margin: 6px 0 0; padding: 6px 8px; border-radius: 8px; background: #fff2cc;
+  color: #6b4500; font-size: 0.78rem; line-height: 1.35;
+}
+.brief-tribeach a { color: var(--teal-dk); font-weight: 700; }
+.brief-tb-authority { color: var(--navy); }
+.brief-parking { border-radius: 10px; }
+.brief-parking-btn {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; min-height: 44px; padding: 10px 14px; border-radius: 10px;
+  background: var(--navy); color: #fff;
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-size: 1rem; letter-spacing: 0.03em;
+}
+.brief-parking-btn::-webkit-details-marker { display: none; }
+.brief-parking-plus { font-size: 1.35rem; line-height: 1; transition: transform 0.15s ease; }
+.brief-parking[open] .brief-parking-plus { transform: rotate(45deg); }
+.brief-parking-btn:focus-visible { outline: 3px solid var(--teal-dk); outline-offset: 2px; }
+.brief-parking-body { padding: 8px 2px 0; }
+.brief-parking-body .parking-sec { margin: 0; padding: 0; border: 0; }
+.brief-parking-body .parking-sec > h3 { display: none; }
+.brief-tide-toggle {
+  display: inline-flex; gap: 0; margin: 0 0 8px; border: 1px solid rgba(8,21,40,0.18);
+  border-radius: 999px; overflow: hidden;
+}
+.brief-tide-btn {
+  border: 0; background: #fff; color: var(--navy); font: inherit; font-size: 0.82rem;
+  font-weight: 800; padding: 7px 16px; min-height: 36px; cursor: pointer;
+}
+.brief-tide-btn[aria-pressed="true"] { background: var(--teal-dk); color: #fff; }
+.brief-tides[data-show="today"] .brief-tide-day[data-day="tomorrow"],
+.brief-tides[data-show="tomorrow"] .brief-tide-day[data-day="today"] { display: none; }
+.brief-tides .brief-split { grid-template-columns: 1fr; }
