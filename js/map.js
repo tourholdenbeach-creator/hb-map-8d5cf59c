@@ -1936,23 +1936,8 @@
     }
     btn.addEventListener("click", toggle);
     $("btn-layers-close").addEventListener("click", function () { closeLayerPanel(); });
-    // Close on outside tap/click (without also opening a pin) and on Escape.
-    var swallowMapClick = false;
-    document.addEventListener("pointerdown", function (e) {
-      if (panel.hidden) return;
-      if (panel.contains(e.target) || btn.contains(e.target)) return;
-      closeLayerPanel();
-      if (state.map && state.map.getContainer().contains(e.target)) {
-        swallowMapClick = true;
-        L.DomEvent.stop(e);
-      }
-    }, true);
-    document.addEventListener("click", function (e) {
-      if (!swallowMapClick) return;
-      swallowMapClick = false;
-      e.stopPropagation();
-      e.preventDefault();
-    }, true);
+    /* Outside-tap and Escape closing for the layer menu (and every other window)
+       is handled by the shared helper in js/dismiss.js. */
 
     $("ly-streets").addEventListener("change", applyBase);
     $("bm-illustrated").addEventListener("change", applyBase);

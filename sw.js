@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261210d";
+var CACHE_VERSION = "20261210e";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 var TILES = "hb-tiles-" + CACHE_VERSION;
 
@@ -22,6 +22,7 @@ var PRECACHE = [
   "./js/brief.js",
   "./js/pwa.js",
   "./js/share-spot.js",
+  "./js/dismiss.js",
   "./css/share-spot.css",
   "./manifest.json",
   "./favicon.ico",
