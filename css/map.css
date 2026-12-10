@@ -1487,7 +1487,7 @@ body.hb-sheet-open .map-brand { display: none !important; }
 .brief-parking-btn {
   list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
   gap: 8px; min-height: 44px; padding: 10px 14px; border-radius: 10px;
-  background: var(--navy); color: #fff;
+  background: var(--teal-dk); color: #fff;
   font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
   font-size: 1rem; letter-spacing: 0.03em;
 }

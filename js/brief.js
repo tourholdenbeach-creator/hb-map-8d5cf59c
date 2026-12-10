@@ -33,6 +33,13 @@
   var OFFSEASON_NOTE = "The National Weather Service issues the daily rip current forecast from " +
     RIP_FORECAST_SEASON + ". " +
     "Rip currents can happen any time of year, so check the posted flags before you go in.";
+  /* Seasonal "posted flag" lines in the Tri-Beach status (Keith, Dec 10 2026):
+     1. the Fire Station flag line from the Tri-Beach page, and
+     2. "Posted flags on the beach and fire department guidance are the authority…"
+     Shown April 1 through October 31, hidden November 1 through March 31
+     (America/New_York date), so they return on their own on April 1. */
+  var FLAG_LINES_SEASON_START_MONTH = 4;  // April
+  var FLAG_LINES_SEASON_END_MONTH = 10;   // October
   var UV_URL = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT +
     "&longitude=" + LON + "&daily=uv_index_max&timezone=America%2FNew_York";
   var ADVERTISE_URL = "advertise/";
@@ -610,7 +617,11 @@
     }
     function html() {
       var src = '<a href="' + SOURCE + '" target="_blank" rel="noopener">Tri-Beach beach &amp; water safety page</a>';
-      var authority = '<p class="brief-meta brief-tb-authority"><strong>Posted flags on the beach and fire department guidance are the authority.</strong> Holden Beach has no lifeguards.</p>';
+      var showFlagLines = (function () {
+        var m = nyMonth(new Date());
+        return m >= FLAG_LINES_SEASON_START_MONTH && m <= FLAG_LINES_SEASON_END_MONTH;
+      })();
+      var authority = !showFlagLines ? "" : '<p class="brief-meta brief-tb-authority"><strong>Posted flags on the beach and fire department guidance are the authority.</strong> Holden Beach has no lifeguards.</p>';
       if (!state) {
         return (failed
           ? '<p class="brief-tb-warn">⚠️ Live Tri-Beach status could not be loaded. Check the ' + src + ".</p>"
@@ -653,7 +664,7 @@
       }
       out += '<p class="brief-meta">' + (state.fetched_at ? "As of " + escapeHtml(etClock(state.fetched_at)) + " · " : "") +
         "Source: " + src + "</p>";
-      if (state.physical_flag_note) out += '<p class="brief-meta">' + escapeHtml(state.physical_flag_note) + "</p>";
+      if (showFlagLines && state.physical_flag_note) out += '<p class="brief-meta">' + escapeHtml(state.physical_flag_note) + "</p>";
       return out + authority;
     }
     function paint() {
