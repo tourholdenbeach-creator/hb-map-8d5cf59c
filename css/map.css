@@ -1498,18 +1498,50 @@ body.hb-sheet-open .map-brand { display: none !important; }
 .brief-parking-body { padding: 8px 2px 0; }
 .brief-parking-body .parking-sec { margin: 0; padding: 0; border: 0; }
 .brief-parking-body .parking-sec > h3 { display: none; }
-.brief-tide-toggle {
-  display: inline-flex; gap: 0; margin: 0 0 8px; border: 1px solid rgba(8,21,40,0.18);
-  border-radius: 999px; overflow: hidden;
+/* Weather "right now" tiles */
+.brief-now { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+.brief-now:empty { display: none; }
+.brief-now-tile {
+  display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 12px;
+  background: #eef6f6; border: 1px solid rgba(6,78,92,0.14); min-width: 0;
 }
-.brief-tide-btn {
-  border: 0; background: #fff; color: var(--navy); font: inherit; font-size: 0.82rem;
-  font-weight: 800; padding: 7px 16px; min-height: 36px; cursor: pointer;
+.brief-now-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.brief-now-label {
+  font-size: 0.64rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal-dk);
 }
-.brief-tide-btn[aria-pressed="true"] { background: var(--teal-dk); color: #fff; }
-.brief-tides[data-show="today"] .brief-tide-day[data-day="tomorrow"],
-.brief-tides[data-show="tomorrow"] .brief-tide-day[data-day="today"] { display: none; }
-.brief-tides .brief-split { grid-template-columns: 1fr; }
+.brief-now-val { font-size: 1.12rem; font-weight: 800; color: var(--navy); line-height: 1.2; }
+.brief-now-sub { font-size: 0.66rem; color: var(--muted); line-height: 1.3; }
+
+/* Tides: segmented tabs, next-tide card, row highlight */
+.brief-seg {
+  display: flex; margin: 0 0 8px; border: 2px solid var(--teal-dk); border-radius: 14px; overflow: hidden; background: #fff;
+}
+.brief-tab-btn {
+  flex: 1 1 0; min-height: 48px; padding: 6px 8px; border: 0; background: #fff; color: var(--teal-dk);
+  font: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15;
+  -webkit-tap-highlight-color: transparent;
+}
+.brief-tab-btn + .brief-tab-btn { border-left: 2px solid var(--teal-dk); }
+.brief-tab-btn small { font-size: 0.66rem; font-weight: 600; opacity: 0.85; }
+.brief-tab-btn[aria-selected="true"] { background: var(--teal-dk); color: #fff; }
+.brief-tab-btn:focus-visible { outline: 3px solid var(--gold, #f4c430); outline-offset: -4px; }
+.brief-next-tide {
+  margin: 4px 0 8px; padding: 10px 12px; border-radius: 12px; background: #e5f4ea;
+  border-left: 5px solid var(--teal-dk); color: var(--navy);
+}
+.brief-next-main { font-size: 1rem; line-height: 1.3; }
+.brief-next-in { font-weight: 700; color: var(--teal-dk); }
+.brief-next-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+.brief-tide-table { font-size: 0.92rem; }
+.brief-tide-table th, .brief-tide-table td { padding: 7px 8px; border-bottom: 1px solid rgba(8,21,40,0.08); }
+.brief-tide-table td { color: var(--navy); }
+.brief-tide-table tr.is-past { opacity: 0.45; }
+.brief-tide-table tr.is-next { background: #e5f4ea; font-weight: 800; }
+.brief-tide-table tr.is-next th { border-left: 4px solid var(--teal-dk); }
+.brief-tide-table td.brief-tide-flag {
+  text-align: right; font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal-dk); width: 1%; white-space: nowrap;
+}
 .brief-tb-note {
   margin: 0 0 6px; padding: 9px 12px; border-radius: 10px;
   background: #eef6f6; border-left: 4px solid var(--teal-dk);

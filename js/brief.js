@@ -411,42 +411,106 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function tideDayTables(predictions, today, tomorrow) {
-    var groups = {};
-    groups[today] = [];
-    groups[tomorrow] = [];
-    (predictions || []).forEach(function (p) {
-      var d = parseTideDate(p.t);
-      if (groups[d]) groups[d].push(p);
-    });
-    function rows(list) {
-      if (!list.length) return "<tr><td colspan=\"3\">Not available</td></tr>";
-      return list.map(function (p) {
-        var kind = p.type === "H" ? "High" : "Low";
-        return "<tr><th>" + kind + "</th><td>" + formatClock(p.t) + "</td><td>" + ft(p.v) + "</td></tr>";
+  /* ---------- Tides: station + day tabs, next-tide card, highlighted/dimmed rows ---------- */
+  var tideDay = "today";
+  var tideEnd = "west";
+
+  function tideNaiveMin(t) { // "YYYY-MM-DD HH:MM" (station local = ET) -> minutes on a naive clock
+    var p = t.split(" ");
+    var d = p[0].split("-").map(Number);
+    var hm = (p[1] || "00:00").split(":").map(Number);
+    return Date.UTC(d[0], d[1] - 1, d[2], hm[0], hm[1]) / 60000;
+  }
+
+  function nyNaiveNowMin() { // "now" on the same naive Eastern clock
+    var parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "numeric", hourCycle: "h23"
+    }).formatToParts(new Date());
+    var v = {};
+    parts.forEach(function (x) { v[x.type] = parseInt(x.value, 10); });
+    return Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute) / 60000;
+  }
+
+  function nextTideOf(predictions) {
+    var now = nyNaiveNowMin();
+    var list = predictions || [];
+    for (var i = 0; i < list.length; i++) {
+      if (tideNaiveMin(list[i].t) >= now) return { p: list[i], inMin: Math.round(tideNaiveMin(list[i].t) - now) };
+    }
+    return null;
+  }
+
+  function inText(mins) {
+    if (mins < 1) return "now";
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (h && m) return "in " + h + " h " + m + " min";
+    if (h) return "in " + h + " h";
+    return "in " + m + " min";
+  }
+
+  function eastOffsetNote(data, today) {
+    var w = data.stations && data.stations.west && data.stations.west.predictions;
+    var e = data.stations && data.stations.east && data.stations.east.predictions;
+    if (!w || !e) return "";
+    var wt = w.filter(function (p) { return parseTideDate(p.t) === today; });
+    var et = e.filter(function (p) { return parseTideDate(p.t) === today; });
+    if (!wt.length || wt.length !== et.length) return "";
+    var diffs = [];
+    for (var i = 0; i < wt.length; i++) {
+      if (wt[i].type !== et[i].type) return "";
+      diffs.push(Math.round(tideNaiveMin(et[i].t) - tideNaiveMin(wt[i].t)));
+    }
+    var lo = Math.min.apply(null, diffs), hi = Math.max.apply(null, diffs);
+    if (lo < 0 || hi > 180) return "";
+    return " Today the East End runs " + (lo === hi ? lo : lo + "–" + hi) + " minutes after the West End.";
+  }
+
+  function tidePanelHtml(data, today, tomorrow) {
+    var meta = stationMeta(tideEnd);
+    var rec = (data.stations || {})[tideEnd];
+    if (!rec || rec.error || !rec.predictions) {
+      return '<p class="brief-error">Tide times could not be loaded right now for the ' + escapeHtml(meta.end) + ".</p>";
+    }
+    var nowMin = nyNaiveNowMin();
+    var nx = nextTideOf(rec.predictions);
+    var day = tideDay === "tomorrow" ? tomorrow : today;
+    var html = "";
+    if (nx) {
+      var nd = parseTideDate(nx.p.t);
+      var when = nd === today ? "" : (nd === tomorrow ? " tomorrow" : "");
+      html += '<div class="brief-next-tide"><div class="brief-next-main"><strong>Next: ' +
+        (nx.p.type === "H" ? "High" : "Low") + " tide " + formatClock(nx.p.t) + escapeHtml(when) + "</strong> " +
+        '<span class="brief-next-in">(' + inText(nx.inMin) + ")</span></div>" +
+        '<div class="brief-next-sub">' + ft(nx.p.v) + " · " + escapeHtml(meta.end) + ", " + escapeHtml(meta.place) + "</div></div>";
+    }
+    var list = rec.predictions.filter(function (p) { return parseTideDate(p.t) === day; });
+    var rows;
+    if (!list.length) {
+      rows = '<tr><td colspan="4">Not available</td></tr>';
+    } else {
+      rows = list.map(function (p) {
+        var cls = "";
+        if (nx && nx.p.t === p.t) cls = "is-next";
+        else if (day === today && tideNaiveMin(p.t) < nowMin) cls = "is-past";
+        return '<tr class="' + cls + '"><th scope="row">' + (p.type === "H" ? "High" : "Low") + "</th><td>" +
+          formatClock(p.t) + "</td><td>" + ft(p.v) + "</td>" +
+          '<td class="brief-tide-flag">' + (cls === "is-next" ? "Next" : "") + "</td></tr>";
       }).join("");
     }
-    return '<div class="brief-split">' +
-      '<div class="brief-tide-day" data-day="today"><h4>Today</h4><table class="brief-table">' + rows(groups[today]) + "</table></div>" +
-      '<div class="brief-tide-day" data-day="tomorrow"><h4>Tomorrow</h4><table class="brief-table">' + rows(groups[tomorrow]) + "</table></div>" +
-      "</div>";
+    html += '<table class="brief-table brief-tide-table" aria-label="' + escapeHtml(meta.end + " tides, " + (day === today ? "today" : "tomorrow")) + '">' + rows + "</table>";
+    html += '<p class="brief-meta">NOAA tide predictions for ' + escapeHtml(rec.name || meta.name) + " (station " + escapeHtml(rec.id || meta.id) +
+      "). Heights are in feet, MLLW. East end / Lockwoods Folly River typically runs about 40–55 minutes later than the west end." +
+      (tideEnd === "east" ? escapeHtml(eastOffsetNote(data, today)) : "") + "</p>";
+    return html;
   }
 
-  function renderStationCard(meta, rec, today, tomorrow) {
-    var body;
-    if (!rec || rec.error || !rec.predictions) {
-      body = '<p class="brief-error">Tide times could not be loaded right now.</p>';
-    } else {
-      body = tideDayTables(rec.predictions, today, tomorrow);
-    }
-    return '<article class="brief-tide-station">' +
-      '<div class="brief-tide-end">' + escapeHtml(meta.end) + "</div>" +
-      '<h4 class="brief-tide-place">' + escapeHtml(meta.place) + "</h4>" +
-      body +
-      "</article>";
+  function tabBtn(attr, value, selected, label, sub, group) {
+    return '<button type="button" role="tab" class="brief-tab-btn" id="brief-tt-' + group + "-" + value + '" ' + attr + '="' + value +
+      '" aria-selected="' + selected + '" aria-controls="brief-tide-panel" tabindex="' + (selected ? "0" : "-1") + '">' +
+      "<span>" + label + "</span>" + (sub ? '<small>' + sub + "</small>" : "") + "</button>";
   }
 
-  var tideDay = "today";
   function renderTides(data, today, tomorrow) {
     var stations = data.stations || {};
     var hasAny = (stations.west && stations.west.predictions) ||
@@ -454,16 +518,240 @@
     if (data.tideError && !hasAny) {
       return '<p class="brief-error">Tide times could not be loaded right now.</p>';
     }
-    return '<div class="brief-tide-toggle" role="group" aria-label="Choose tide day">' +
-      '<button type="button" class="brief-tide-btn" data-tide-day="today" aria-pressed="' + (tideDay === "today") + '">Today</button>' +
-      '<button type="button" class="brief-tide-btn" data-tide-day="tomorrow" aria-pressed="' + (tideDay === "tomorrow") + '">Tomorrow</button>' +
-      "</div>" +
-      '<div class="brief-tides" data-show="' + tideDay + '">' +
-      renderStationCard(stationMeta("west"), stations.west, today, tomorrow) +
-      renderStationCard(stationMeta("east"), stations.east, today, tomorrow) +
-      "</div>" +
-      '<p class="brief-meta">Heights are in feet, MLLW, from NOAA. East end / Lockwoods Folly River typically runs about 40–55 minutes later than the west end.</p>';
+    return '<div class="brief-seg" role="tablist" aria-label="Choose tide station">' +
+      tabBtn("data-tide-end", "west", tideEnd === "west", "West End", "Shallotte Inlet", "end") +
+      tabBtn("data-tide-end", "east", tideEnd === "east", "East End", "Lockwoods Folly", "end") + "</div>" +
+      '<div class="brief-seg" role="tablist" aria-label="Choose tide day">' +
+      tabBtn("data-tide-day", "today", tideDay === "today", "Today", "", "day") +
+      tabBtn("data-tide-day", "tomorrow", tideDay === "tomorrow", "Tomorrow", "", "day") + "</div>" +
+      '<div id="brief-tide-panel" class="brief-tide-panel" role="tabpanel" aria-live="off">' +
+      tidePanelHtml(data, today, tomorrow) + "</div>";
   }
+
+  function paintTidePanel() {
+    var el = $("brief-tide-panel");
+    if (!el || !lastBriefData) return;
+    var today = nyDateStr(new Date());
+    el.innerHTML = tidePanelHtml(lastBriefData, today, addDaysYmd(today, 1));
+  }
+
+  function syncTideTabs() {
+    Array.prototype.forEach.call(document.querySelectorAll("#brief-content [data-tide-day], #brief-content [data-tide-end]"), function (x) {
+      var on = x.hasAttribute("data-tide-day")
+        ? x.getAttribute("data-tide-day") === tideDay
+        : x.getAttribute("data-tide-end") === tideEnd;
+      x.setAttribute("aria-selected", String(on));
+      x.setAttribute("tabindex", on ? "0" : "-1");
+    });
+  }
+
+  function onTideTab(el) {
+    if (el.hasAttribute("data-tide-day")) tideDay = el.getAttribute("data-tide-day") === "tomorrow" ? "tomorrow" : "today";
+    else tideEnd = el.getAttribute("data-tide-end") === "east" ? "east" : "west";
+    syncTideTabs();
+    paintTidePanel();
+  }
+
+  var tideTimer = null;
+  function startTideTimer() {
+    if (tideTimer) return;
+    tideTimer = setInterval(function () {
+      var panel = $("brief-panel");
+      if (!panel || panel.hidden) return;
+      paintTidePanel();
+    }, 60 * 1000);
+  }
+
+  /* ---------- Weather & Beach Conditions: sunrise/sunset, feels-like, wind now, water temp ---------- */
+  var HB_LAT = 33.913, HB_LON = -78.30;
+
+  function nyClockFromDate(d) {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York", hour: "numeric", minute: "2-digit"
+    }).format(new Date(d.getTime() + 30000)).replace(/\u202f/g, " ");
+  }
+
+  /* NOAA solar-position method (declination + equation of time), iterated at the event
+     time; computed in the browser, accurate to about a minute. Sunrise/sunset at -0.833 deg. */
+  function sunTimes(ymd, lat, lon) {
+    var p = ymd.split("-").map(Number);
+    var rad = Math.PI / 180;
+    var midnightUtc = Date.UTC(p[0], p[1] - 1, p[2]);
+    function solar(ms) { // returns { decl, eqTime (min) } for an instant
+      var jd = ms / 86400000 + 2440587.5;
+      var T = (jd - 2451545.0) / 36525;
+      var L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
+      var M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+      var e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+      var C = Math.sin(M * rad) * (1.914602 - T * (0.004817 + 0.000014 * T)) +
+        Math.sin(2 * M * rad) * (0.019993 - 0.000101 * T) + Math.sin(3 * M * rad) * 0.000289;
+      var trueLong = L0 + C;
+      var omega = 125.04 - 1934.136 * T;
+      var lam = trueLong - 0.00569 - 0.00478 * Math.sin(omega * rad);
+      var eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60;
+      var eps = eps0 + 0.00256 * Math.cos(omega * rad);
+      var decl = Math.asin(Math.sin(eps * rad) * Math.sin(lam * rad)) / rad;
+      var y = Math.tan(eps * rad / 2); y = y * y;
+      var eq = 4 / rad * (y * Math.sin(2 * L0 * rad) - 2 * e * Math.sin(M * rad) +
+        4 * e * y * Math.sin(M * rad) * Math.cos(2 * L0 * rad) - 0.5 * y * y * Math.sin(4 * L0 * rad) -
+        1.25 * e * e * Math.sin(2 * M * rad));
+      return { decl: decl, eq: eq };
+    }
+    function event(rise) {
+      var ms = midnightUtc + (rise ? 11 : 22) * 3600000; // first guess (UTC)
+      for (var i = 0; i < 4; i++) {
+        var sol = solar(ms);
+        var cosH = (Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(sol.decl * rad))) -
+          Math.tan(lat * rad) * Math.tan(sol.decl * rad);
+        if (cosH < -1 || cosH > 1) return null;
+        var ha = Math.acos(cosH) / rad;
+        var minutesUtc = 720 - 4 * (lon + (rise ? ha : -ha)) - sol.eq;
+        ms = midnightUtc + minutesUtc * 60000;
+      }
+      return new Date(ms);
+    }
+    var r = event(true), st = event(false);
+    return r && st ? { rise: r, set: st } : null;
+  }
+
+  function compass16(deg) {
+    if (deg == null || isNaN(deg)) return "";
+    return ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"][Math.round(Number(deg) / 22.5) % 16];
+  }
+
+  function milesBetween(lat1, lon1, lat2, lon2) {
+    var rad = Math.PI / 180, R = 3958.8;
+    var dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  var NowConditions = (function () {
+    var FRESH_MS = 2 * 60 * 60 * 1000;      // observations older than 2 h are not shown
+    var REFRESH_MS = 10 * 60 * 1000;
+    var OBS_STATIONS = [
+      { id: "KSUT", name: "Brunswick County Airport" },
+      { id: "KCRE", name: "Grand Strand Airport, N. Myrtle Beach" }
+    ];
+    /* Nearest NOAA CO-OPS stations that report water temperature (checked Dec 2026). */
+    var WATER_STATIONS = [
+      { id: "8658163", name: "Wrightsville Beach pier" },
+      { id: "8661070", name: "Springmaid Pier" }
+    ];
+    var OM_URL = "https://api.open-meteo.com/v1/forecast?latitude=" + HB_LAT + "&longitude=" + HB_LON +
+      "&current=apparent_temperature&temperature_unit=fahrenheit&timezone=America%2FNew_York";
+    var st = { wind: null, feels: null, water: null }, at = 0, loading = false;
+
+    function cToF(c) { return c * 9 / 5 + 32; }
+    function kmhToMph(k) { return k / 1.609344; }
+    function fresh(iso) { var t = new Date(iso).getTime(); return !isNaN(t) && Date.now() - t < FRESH_MS && t - Date.now() < 10 * 60 * 1000; }
+
+    function readObs(i) {
+      if (i >= OBS_STATIONS.length) return Promise.resolve(null);
+      var s = OBS_STATIONS[i];
+      return fetchJson("https://api.weather.gov/stations/" + s.id + "/observations/latest").then(function (o) {
+        var p = (o && o.properties) || {};
+        if (!p.timestamp || !fresh(p.timestamp)) throw new Error("stale obs");
+        var ws = p.windSpeed && p.windSpeed.value;
+        if (ws == null) throw new Error("no wind");
+        return { station: s, p: p };
+      }).catch(function () { return readObs(i + 1); });
+    }
+
+    function readWater(i) {
+      if (i >= WATER_STATIONS.length) return Promise.resolve(null);
+      var s = WATER_STATIONS[i];
+      var url = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_temperature&application=HoldenBeachMap&station=" +
+        s.id + "&date=latest&units=english&time_zone=lst_ldt&format=json";
+      return fetchJson(url).then(function (j) {
+        var d = j && j.data && j.data[0];
+        var m = j && j.metadata;
+        if (!d || d.v === "" || d.v == null || !m) throw new Error("no data");
+        var flags = String(d.f || "").split(",");
+        if (flags.some(function (x) { return x !== "0"; })) throw new Error("flagged");
+        var v = parseFloat(d.v);
+        if (isNaN(v) || v < 25 || v > 100) throw new Error("implausible");
+        var ageMin = nyNaiveNowMin() - tideNaiveMin(d.t);
+        if (ageMin > 180 || ageMin < -10) throw new Error("stale");
+        return { f: v, t: d.t, name: s.name, id: s.id,
+          miles: milesBetween(HB_LAT, HB_LON, parseFloat(m.lat), parseFloat(m.lon)) };
+      }).catch(function () { return readWater(i + 1); });
+    }
+
+    function readApparent() {
+      return fetchJson(OM_URL).then(function (j) {
+        var c = j && j.current;
+        if (!c || c.apparent_temperature == null) return null;
+        var t = tideNaiveMin(String(c.time).replace("T", " "));
+        if (Math.abs(nyNaiveNowMin() - t) > 120) return null;
+        return { f: Number(c.apparent_temperature), t: String(c.time).replace("T", " ") };
+      }).catch(function () { return null; });
+    }
+
+    function load(force) {
+      if (loading) return;
+      if (!force && at && Date.now() - at < REFRESH_MS) return;
+      loading = true;
+      Promise.all([readObs(0).catch(function () { return null; }), readWater(0).catch(function () { return null; }), readApparent()])
+        .then(function (r) {
+          var obs = r[0];
+          st.wind = null; st.feels = null;
+          if (obs) {
+            var p = obs.p;
+            var mph = kmhToMph(p.windSpeed.value);
+            var gust = p.windGust && p.windGust.value != null ? kmhToMph(p.windGust.value) : null;
+            st.wind = { mph: mph, gust: gust, dir: p.windDirection && p.windDirection.value, ts: p.timestamp, station: obs.station.name };
+            var hi = p.heatIndex && p.heatIndex.value, wc = p.windChill && p.windChill.value;
+            if (hi != null) st.feels = { f: cToF(hi), kind: "Heat index", src: "NWS observation, " + obs.station.name };
+            else if (wc != null) st.feels = { f: cToF(wc), kind: "Wind chill", src: "NWS observation, " + obs.station.name };
+          }
+          if (!st.feels && r[2]) st.feels = { f: r[2].f, kind: "Apparent temp", src: "Open-Meteo model" };
+          st.water = r[1];
+          at = Date.now();
+          loading = false;
+          paint();
+        }, function () { loading = false; });
+    }
+
+    function etFromIso(iso) { return nyClockFromDate(new Date(iso)) + " ET"; }
+    function etFromTide(t) { return formatClock(t) + " ET"; }
+
+    function tile(label, value, sub) {
+      return '<div class="brief-now-tile"><span class="brief-now-label">' + label + '</span><strong class="brief-now-val">' +
+        value + "</strong>" + (sub ? '<span class="brief-now-sub">' + sub + "</span>" : "") + "</div>";
+    }
+
+    function html() {
+      var out = "";
+      if (st.feels) {
+        out += tile("Feels like", Math.round(st.feels.f) + "°F", escapeHtml(st.feels.kind + " · " + st.feels.src));
+      }
+      if (st.wind) {
+        var w = st.wind, mph = Math.round(w.mph), dir = compass16(w.dir);
+        var val = mph < 1 ? "Calm" : (dir ? dir + " " : "") + mph + " mph" +
+          (w.gust != null && Math.round(w.gust) > mph ? ", gusts " + Math.round(w.gust) : "");
+        out += tile("Wind now", escapeHtml(val), escapeHtml(w.station + " · " + etFromIso(w.ts)));
+      }
+      var sun = sunTimes(nyDateStr(new Date()), HB_LAT, HB_LON);
+      if (sun) {
+        out += tile("Sunrise", nyClockFromDate(sun.rise), "Eastern Time");
+        out += tile("Sunset", nyClockFromDate(sun.set), "Eastern Time");
+      }
+      if (st.water) {
+        var m = Math.round(st.water.miles);
+        out += tile("Water temp", (Math.round(st.water.f * 10) / 10).toFixed(1) + "°F",
+          escapeHtml("NOAA " + st.water.name + " (station " + st.water.id + "), about " + m + " mi away · " + etFromTide(st.water.t)));
+      }
+      return out;
+    }
+
+    function paint() {
+      var el = $("brief-now");
+      if (el) el.innerHTML = html();
+    }
+    return { html: html, load: load, paint: paint };
+  })();
 
   function renderWeather(data) {
     if (data.forecastError && !data.forecast) {
@@ -718,7 +1006,8 @@
     var tomorrow = addDaysYmd(today, 1);
     var stale = data.stale ? '<p class="brief-meta">Showing the last saved brief. Some information may be out of date.</p>' : "";
     body.innerHTML = stale +
-      '<section class="brief-sec brief-sec-weather" data-sec="weather"><h3>Weather &amp; Beach Conditions</h3>' + renderWeather(data) + "</section>" +
+      '<section class="brief-sec brief-sec-weather" data-sec="weather"><h3>Weather &amp; Beach Conditions</h3>' +
+        '<div id="brief-now" class="brief-now">' + NowConditions.html() + "</div>" + renderWeather(data) + "</section>" +
       '<section class="brief-sec brief-sec-safety" data-sec="safety"><h3>Beach Safety</h3>' +
         '<div class="brief-sub"><h4 class="brief-subhead">Tri-Beach Fire Dept. live status</h4>' +
         '<div id="brief-tribeach" class="brief-tribeach" aria-live="polite">' + TriBeach.html() + "</div></div>" +
@@ -727,6 +1016,8 @@
       parkingBlock(parking) +
       '<section class="brief-sec brief-sec-tides" data-sec="tides"><h3>Tides</h3>' + renderTides(data, today, tomorrow) + "</section>";
     TriBeach.start();
+    NowConditions.load(false);
+    startTideTimer();
   }
 
   function positionPanel() {
@@ -765,14 +1056,22 @@
     var panel = $("brief-panel");
     if (!btn || !panel) return;
     panel.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest ? e.target.closest("[data-tide-day]") : null;
-      if (!b) return;
-      tideDay = b.getAttribute("data-tide-day") === "tomorrow" ? "tomorrow" : "today";
-      var wrap = panel.querySelector(".brief-tides");
-      if (wrap) wrap.setAttribute("data-show", tideDay);
-      Array.prototype.forEach.call(panel.querySelectorAll("[data-tide-day]"), function (x) {
-        x.setAttribute("aria-pressed", String(x.getAttribute("data-tide-day") === tideDay));
-      });
+      var b = e.target && e.target.closest ? e.target.closest("[data-tide-day], [data-tide-end]") : null;
+      if (b) onTideTab(b);
+    });
+    panel.addEventListener("keydown", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[role="tab"]') : null;
+      if (!t) return;
+      var tabs = Array.prototype.slice.call(t.parentNode.querySelectorAll('[role="tab"]'));
+      var i = tabs.indexOf(t), n = i;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") n = (i + 1) % tabs.length;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") n = 0;
+      else if (e.key === "End") n = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      tabs[n].focus();
+      onTideTab(tabs[n]);
     });
     $("btn-brief-close").addEventListener("click", function () {
       setOpen(false);
