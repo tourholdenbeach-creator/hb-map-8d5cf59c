@@ -631,17 +631,19 @@
     var FRESH_MS = 2 * 60 * 60 * 1000;      // observations older than 2 h are not shown
     var REFRESH_MS = 10 * 60 * 1000;
     var OBS_STATIONS = [
-      { id: "KSUT", name: "Brunswick County Airport" },
-      { id: "KCRE", name: "Grand Strand Airport, N. Myrtle Beach" }
+      /* Keith's pick: Cape Fear Regional Jetport (Oak Island) is the source for every current
+         condition. KCRE is used only if KSUT is missing or its report is older than 2 h. */
+      { id: "KSUT", name: "Cape Fear Regional Jetport" },
+      { id: "KCRE", name: "Grand Strand Airport (North Myrtle Beach)" }
     ];
-    /* Nearest NOAA CO-OPS stations that report water temperature (checked Dec 2026). */
-    var WATER_STATIONS = [
-      { id: "8658163", name: "Wrightsville Beach pier" },
-      { id: "8661070", name: "Springmaid Pier" }
-    ];
-    var OM_URL = "https://api.open-meteo.com/v1/forecast?latitude=" + HB_LAT + "&longitude=" + HB_LON +
-      "&current=apparent_temperature&temperature_unit=fahrenheit&timezone=America%2FNew_York";
-    var st = { wind: null, feels: null, water: null }, at = 0, loading = false;
+    /* Water temperature (Keith's picks, Dec 10 2026): NDBC buoy 41024 Sunset Beach Nearshore
+       (UNCW CORMP) is the main reading; NDBC 41108 Wilmington Harbor (CDIP 200 waverider) is
+       shown alongside as the offshore reading. NDBC has no CORS, so both come through the map's
+       Worker (/api/buoy). If 41024 is missing or older than 3 h, NOAA CO-OPS Wrightsville Beach
+       pier (8658163) takes its place. Missing or stale readings are hidden, never estimated. */
+    var WORKER = "https://hb-seashells-api.tourholdenbeach.workers.dev";
+    var WATER_FALLBACK = { id: "8658163", name: "Wrightsville Beach pier (NOAA CO-OPS)" };
+    var st = { temp: null, wind: null, feels: null, water: null }, at = 0, loading = false;
 
     function cToF(c) { return c * 9 / 5 + 32; }
     function kmhToMph(k) { return k / 1.609344; }
@@ -653,17 +655,28 @@
       return fetchJson("https://api.weather.gov/stations/" + s.id + "/observations/latest").then(function (o) {
         var p = (o && o.properties) || {};
         if (!p.timestamp || !fresh(p.timestamp)) throw new Error("stale obs");
-        var ws = p.windSpeed && p.windSpeed.value;
-        if (ws == null) throw new Error("no wind");
+        var hasT = p.temperature && p.temperature.value != null;
+        var hasW = p.windSpeed && p.windSpeed.value != null;
+        if (!hasT && !hasW) throw new Error("no values");
         return { station: s, p: p };
       }).catch(function () { return readObs(i + 1); });
     }
 
-    function readWater(i) {
-      if (i >= WATER_STATIONS.length) return Promise.resolve(null);
-      var s = WATER_STATIONS[i];
+    function readBuoy(id, label, kind) {
+      return fetchJson(WORKER + "/api/buoy?station=" + id).then(function (j) {
+        if (!j || !j.ok || j.wtmp_f == null || !j.observed_at) throw new Error("no data");
+        var t = new Date(j.observed_at).getTime();
+        if (isNaN(t) || Date.now() - t > 3 * 60 * 60 * 1000 || t - Date.now() > 10 * 60 * 1000) throw new Error("stale");
+        var f = Number(j.wtmp_f);
+        if (isNaN(f) || f < 25 || f > 100) throw new Error("implausible");
+        return { f: f, clock: nyClockFromDate(new Date(t)) + " ET", label: label, id: id, kind: kind,
+          miles: milesBetween(HB_LAT, HB_LON, j.lat, j.lon) };
+      });
+    }
+
+    function readCoops() {
       var url = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_temperature&application=HoldenBeachMap&station=" +
-        s.id + "&date=latest&units=english&time_zone=lst_ldt&format=json";
+        WATER_FALLBACK.id + "&date=latest&units=english&time_zone=lst_ldt&format=json";
       return fetchJson(url).then(function (j) {
         var d = j && j.data && j.data[0];
         var m = j && j.metadata;
@@ -674,40 +687,66 @@
         if (isNaN(v) || v < 25 || v > 100) throw new Error("implausible");
         var ageMin = nyNaiveNowMin() - tideNaiveMin(d.t);
         if (ageMin > 180 || ageMin < -10) throw new Error("stale");
-        return { f: v, t: d.t, name: s.name, id: s.id,
+        return { f: v, clock: formatClock(d.t) + " ET", label: WATER_FALLBACK.name, id: WATER_FALLBACK.id, kind: "Nearshore",
           miles: milesBetween(HB_LAT, HB_LON, parseFloat(m.lat), parseFloat(m.lon)) };
-      }).catch(function () { return readWater(i + 1); });
+      });
     }
 
-    function readApparent() {
-      return fetchJson(OM_URL).then(function (j) {
-        var c = j && j.current;
-        if (!c || c.apparent_temperature == null) return null;
-        var t = tideNaiveMin(String(c.time).replace("T", " "));
-        if (Math.abs(nyNaiveNowMin() - t) > 120) return null;
-        return { f: Number(c.apparent_temperature), t: String(c.time).replace("T", " ") };
-      }).catch(function () { return null; });
+    function readWater() {
+      var none = function () { return null; };
+      var near = readBuoy("41024", "Sunset Beach Nearshore buoy (UNCW CORMP)", "Nearshore").catch(readCoops).catch(none);
+      var off = readBuoy("41108", "Wilmington Harbor buoy (CDIP 200)", "Offshore").catch(none);
+      return Promise.all([near, off]);
+    }
+
+    /* NWS wind chill / heat index formulas, applied to the station's own observed values and
+       only inside the ranges where NWS defines them. */
+    function windChillF(tF, mph) {
+      if (tF > 50 || mph <= 3) return null;
+      var v = Math.pow(mph, 0.16);
+      return 35.74 + 0.6215 * tF - 35.75 * v + 0.4275 * tF * v;
+    }
+    function heatIndexF(tF, rh) {
+      if (tF < 80 || rh == null) return null;
+      var simple = 0.5 * (tF + 61 + (tF - 68) * 1.2 + rh * 0.094);
+      var hi = (simple + tF) / 2;
+      if (hi < 80) return null;
+      hi = -42.379 + 2.04901523 * tF + 10.14333127 * rh - 0.22475541 * tF * rh - 0.00683783 * tF * tF -
+        0.05481717 * rh * rh + 0.00122874 * tF * tF * rh + 0.00085282 * tF * rh * rh - 0.00000199 * tF * tF * rh * rh;
+      if (rh < 13 && tF <= 112) hi -= ((13 - rh) / 4) * Math.sqrt((17 - Math.abs(tF - 95)) / 17);
+      else if (rh > 85 && tF <= 87) hi += ((rh - 85) / 10) * ((87 - tF) / 5);
+      return hi >= 80 ? hi : null;
     }
 
     function load(force) {
       if (loading) return;
       if (!force && at && Date.now() - at < REFRESH_MS) return;
       loading = true;
-      Promise.all([readObs(0).catch(function () { return null; }), readWater(0).catch(function () { return null; }), readApparent()])
+      Promise.all([readObs(0).catch(function () { return null; }), readWater()])
         .then(function (r) {
           var obs = r[0];
-          st.wind = null; st.feels = null;
+          st.temp = null; st.wind = null; st.feels = null;
           if (obs) {
-            var p = obs.p;
-            var mph = kmhToMph(p.windSpeed.value);
-            var gust = p.windGust && p.windGust.value != null ? kmhToMph(p.windGust.value) : null;
-            st.wind = { mph: mph, gust: gust, dir: p.windDirection && p.windDirection.value, ts: p.timestamp, station: obs.station.name };
+            var p = obs.p, who = obs.station.name;
+            var tF = p.temperature && p.temperature.value != null ? cToF(p.temperature.value) : null;
+            var rh = p.relativeHumidity && p.relativeHumidity.value != null ? p.relativeHumidity.value : null;
+            var mph = p.windSpeed && p.windSpeed.value != null ? kmhToMph(p.windSpeed.value) : null;
+            if (tF != null) st.temp = { f: tF, ts: p.timestamp, station: who, rh: rh };
+            if (mph != null) {
+              var gust = p.windGust && p.windGust.value != null ? kmhToMph(p.windGust.value) : null;
+              st.wind = { mph: mph, gust: gust, dir: p.windDirection && p.windDirection.value, ts: p.timestamp, station: who };
+            }
             var hi = p.heatIndex && p.heatIndex.value, wc = p.windChill && p.windChill.value;
-            if (hi != null) st.feels = { f: cToF(hi), kind: "Heat index", src: "NWS observation, " + obs.station.name };
-            else if (wc != null) st.feels = { f: cToF(wc), kind: "Wind chill", src: "NWS observation, " + obs.station.name };
+            if (hi != null) st.feels = { f: cToF(hi), kind: "Heat index", src: who + " report" };
+            else if (wc != null) st.feels = { f: cToF(wc), kind: "Wind chill", src: who + " report" };
+            else if (tF != null) {
+              var hF = heatIndexF(tF, rh), cF = mph != null ? windChillF(tF, mph) : null;
+              if (hF != null) st.feels = { f: hF, kind: "Heat index", src: "NWS formula, " + who + " report" };
+              else if (cF != null) st.feels = { f: cF, kind: "Wind chill", src: "NWS formula, " + who + " report" };
+            }
+            if (st.feels) st.feels.ts = p.timestamp;
           }
-          if (!st.feels && r[2]) st.feels = { f: r[2].f, kind: "Apparent temp", src: "Open-Meteo model" };
-          st.water = r[1];
+          st.water = r[1] || [null, null];
           at = Date.now();
           loading = false;
           paint();
@@ -724,8 +763,13 @@
 
     function html() {
       var out = "";
+      if (st.temp) {
+        out += tile("Temperature now", Math.round(st.temp.f) + "°F",
+          escapeHtml(st.temp.station + " · " + etFromIso(st.temp.ts)));
+      }
       if (st.feels) {
-        out += tile("Feels like", Math.round(st.feels.f) + "°F", escapeHtml(st.feels.kind + " · " + st.feels.src));
+        out += tile("Feels like", Math.round(st.feels.f) + "°F",
+          escapeHtml(st.feels.kind + " · " + st.feels.src + " · " + etFromIso(st.feels.ts)));
       }
       if (st.wind) {
         var w = st.wind, mph = Math.round(w.mph), dir = compass16(w.dir);
@@ -738,11 +782,12 @@
         out += tile("Sunrise", nyClockFromDate(sun.rise), "Eastern Time");
         out += tile("Sunset", nyClockFromDate(sun.set), "Eastern Time");
       }
-      if (st.water) {
-        var m = Math.round(st.water.miles);
-        out += tile("Water temp", (Math.round(st.water.f * 10) / 10).toFixed(1) + "°F",
-          escapeHtml("NOAA " + st.water.name + " (station " + st.water.id + "), about " + m + " mi away · " + etFromTide(st.water.t)));
-      }
+      (st.water || []).forEach(function (w) {
+        if (!w) return;
+        out += tile("Water temp · " + w.kind, (Math.round(w.f * 10) / 10).toFixed(1) + "°F",
+          escapeHtml(w.label + " (" + (w.id.length === 5 ? "NDBC " : "station ") + w.id + "), about " +
+            Math.round(w.miles) + " mi away · " + w.clock));
+      });
       return out;
     }
 
