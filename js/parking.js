@@ -64,7 +64,8 @@
       : "";
     var source = opts.sourceNote
       || "Zone info per Town of Holden Beach (May 2025 table); check posted signs.";
-    var kicker = opts.ada ? "ADA parking zone" : "Town parking zone";
+    var kicker = opts.kicker || (opts.ada ? "ADA parking zone" : "Town parking zone");
+    var paid = opts.paidInfo !== false;   // false = not a Town paid-parking zone: no rates / SurfCAST block
     var adaRule = opts.ada
       ? '<p class="parking-ada-rule"><strong>Free in marked HC spaces with a handicap plate or hangtag.</strong></p>'
       : "";
@@ -74,8 +75,7 @@
       + loc
       + chipsHtml(opts.chips)
       + adaRule
-      + infoHtml(opts)
-      + actionsHtml()
+      + (paid ? infoHtml(opts) + actionsHtml() : "")
       + '<p class="parking-source">' + escapeHtml(source) + "</p>"
       + dirs
       + "</div>";

@@ -855,7 +855,9 @@
           location: p.location || "",
           chips: chips,
           dirUrl: mapsDirUrl(ll.lat, ll.lng, "driving"),
-          sourceNote: "Zone info per Town of Holden Beach (May 2025 table); check posted signs."
+          paidInfo: p.paid_zone !== false,
+          kicker: p.paid_zone === false ? "Public parking" : undefined,
+          sourceNote: p.paid_zone === false ? "Check posted signs." : "Zone info per Town of Holden Beach (May 2025 table); check posted signs."
         });
       };
       var opts = parkingPopupOpts();

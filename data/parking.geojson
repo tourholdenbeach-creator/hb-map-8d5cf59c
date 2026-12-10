@@ -4484,6 +4484,7 @@
     ],
     "notes": "Avenue E is not a named OSM way. Location is the official Scribble handicap / unnamed stall polygons at the east end of McCray Street by beach access PW-1 (343.5 Ocean Blvd East)."
    }
-  }
+  },
+  {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-78.2673305, 33.9154561], [-78.2670732, 33.915426], [-78.2670515, 33.9155545], [-78.2673088, 33.9155846], [-78.2673305, 33.9154561]]]}, "properties": {"id": "block_q_restroom_lot", "name": "Public Parking (Restrooms)", "kind": "Off-street lot", "placement": "off-street", "center": [-78.267191, 33.9155053], "layer": "parking", "paid_zone": false, "source": "Lot drawn on the Illustrated map north of the Block Q public restroom (approved Dec 10, 2026)"}}
  ]
 }
