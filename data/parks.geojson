@@ -187,8 +187,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -78.335802,
-     33.912825
+     -78.335982,
+     33.912728
     ]
    },
    "properties": {
@@ -198,8 +198,8 @@
     "website_list_name": "Sailfish Park",
     "address": "188 Sailfish Drive (also cited as 197 Sailfish Drive / 188 Sailfish Street)",
     "location_description": "Master Plan: small passive park on the western end of the island along the sound / ICWW. Open space, fishing dock, picnic tables, nature observation, and a sand beach with water access. OSM name is Sailfish Park (way/1106981444) at the north end of Sailfish Drive.",
-    "precision": "osm_park_polygon_centroid",
-    "precision_note": "way/1106981444",
+    "precision": "inside_osm_park_polygon_offset_from_centroid",
+    "precision_note": "Moved about 20 m west-southwest of the OSM way/1106981444 centroid ([-78.335802, 33.912825]) so the park pin no longer sits exactly under the Sailfish Park Memory Mailbox pin, which stays at the centroid. New point is inside the OSM park polygon, about 10 m from its edge (checked 2026-12-10).",
     "sources": [
      "2021 Master Plan §2.1 p.7",
      "https://hbtownhall.com/parks-%26-recreation",

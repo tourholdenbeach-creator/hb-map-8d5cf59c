@@ -531,11 +531,54 @@
       var m = L.marker(ll, { icon: parkIcon(), title: p.map_label || p.name, keyboard: true, riseOnHover: true });
       m.addTo(group);
       addSearchable("park", "Parks & Fit Trail", f, m, ll);
+      if (p.id === "sailfish_park") state.sailfishParkMarker = m;
       count += 1;
     });
     group.addTo(state.map);
     state.layers.parks = group;
+    setupSailfishParkNudge();
     return count;
+  }
+
+  /* Sailfish Park: its pin and the Sailfish Park Memory Mailbox pin (landmarks) are only ~20 m apart,
+     and the OSM park polygon is small, so at z16-z17 the two 28 px icons overlap. From z16 up (not at
+     z18, where they are already ~40 px apart) the park icon is drawn a little to the north, into the
+     illustrated park green, so both pins show and can be tapped. Only the drawing moves: the marker's
+     lat/lng, popup, tooltip and search still use the data point. Below z16 no nudge (whole-island zooms). */
+  var SAILFISH_MAILBOX_LL = [-78.335802, 33.912825]; // landmarks.geojson mailbox_sailfish
+  var SAILFISH_NUDGE_MIN_ZOOM = 16;
+  var SAILFISH_NUDGE_TARGET_PX = 34;  // wanted centre-to-centre spacing on screen
+  var SAILFISH_NUDGE_MAX_M = 80;      // never draw the park icon more than ~80 m north (shoreline)
+
+  function setupSailfishParkNudge() {
+    if (!state.sailfishParkMarker || state.sailfishNudgeHooked) return;
+    state.sailfishNudgeHooked = true;
+    state.map.on("zoomend", updateSailfishParkNudge);
+    updateSailfishParkNudge();
+  }
+
+  function updateSailfishParkNudge() {
+    var m = state.sailfishParkMarker;
+    var el = m && m.getElement && m.getElement();
+    if (!el) return;
+    var dy = 0;
+    var z = state.map.getZoom();
+    if (z >= SAILFISH_NUDGE_MIN_ZOOM) {
+      var a = state.map.project(m.getLatLng(), z);
+      var b = state.map.project(L.latLng(SAILFISH_MAILBOX_LL[1], SAILFISH_MAILBOX_LL[0]), z);
+      var dx = a.x - b.x, dyy = a.y - b.y;          // park icon centre relative to mailbox, screen px (y down)
+      var sep = Math.sqrt(dx * dx + dyy * dyy);
+      if (sep < SAILFISH_NUDGE_TARGET_PX) {
+        var disc = SAILFISH_NUDGE_TARGET_PX * SAILFISH_NUDGE_TARGET_PX - dx * dx;
+        if (disc > 0) dy = dyy + Math.sqrt(disc);    // move north (negative y) until spacing reaches target
+        var mpp = 156543.03392 * Math.cos(m.getLatLng().lat * Math.PI / 180) / Math.pow(2, z);
+        dy = Math.min(dy, SAILFISH_NUDGE_MAX_M / mpp);
+        dy = Math.max(dy, 0);
+      }
+    }
+    var inner = el.querySelector(".hb-marker");
+    if (inner) inner.style.transform = dy > 0.5 ? "translateY(" + (-dy).toFixed(1) + "px)" : "";
+    el.classList.toggle("hb-nudged-north", dy > 0.5);
   }
 
   function addLandmarks(fc) {

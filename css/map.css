@@ -1547,3 +1547,9 @@ body.hb-sheet-open .map-brand { display: none !important; }
   background: #eef6f6; border-left: 4px solid var(--teal-dk);
   color: var(--navy); font-size: 0.86rem; line-height: 1.4;
 }
+
+/* Sailfish Park pin: from z16 the icon is drawn north of its marker box (updateSailfishParkNudge in js/map.js)
+   so it no longer covers the Sailfish Park Memory Mailbox pin. Let taps on the empty marker box pass
+   through to whatever is underneath; the drawn icon itself still takes taps. */
+.leaflet-marker-icon.hb-nudged-north { pointer-events: none; }
+.leaflet-marker-icon.hb-nudged-north .hb-marker { pointer-events: auto; }
