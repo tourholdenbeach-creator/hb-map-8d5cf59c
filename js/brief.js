@@ -27,11 +27,11 @@
   var NWS_SRF_LIST = "https://api.weather.gov/products/types/SRF/locations/ILM";
   var BEACH_FORECAST_URL = "https://www.weather.gov/beach/ilm";
   var RIP_SAFETY_URL = "https://www.weather.gov/safety/ripcurrent";
-  /* Start date of the NWS daily rip current forecast season, e.g. "April 1".
-     Leave "" until Keith confirms; when set, the off-season note in the Tri-Beach
-     status adds "The forecast returns [date]." */
-  var RIP_FORECAST_SEASON_START = "";
-  var OFFSEASON_NOTE = "The National Weather Service issues the daily rip current forecast during beach season. " +
+  /* NWS daily rip current forecast season (Keith, Dec 10 2026: April 1 or mid-April
+     through October 31, so no day is named). Used in the off-season note below. */
+  var RIP_FORECAST_SEASON = "April through October";
+  var OFFSEASON_NOTE = "The National Weather Service issues the daily rip current forecast from " +
+    RIP_FORECAST_SEASON + ". " +
     "Rip currents can happen any time of year, so check the posted flags before you go in.";
   var UV_URL = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT +
     "&longitude=" + LON + "&daily=uv_index_max&timezone=America%2FNew_York";
@@ -626,8 +626,7 @@
       var offSeason = state.parse === "ok" && state.mode === "page_widget_nws" &&
         state.status === "UNAVAILABLE" && nwsInfo.srf_available === false && !state.error;
       if (offSeason) {
-        out += '<p class="brief-tb-note">' + escapeHtml(OFFSEASON_NOTE) +
-          (RIP_FORECAST_SEASON_START ? " The forecast returns " + escapeHtml(RIP_FORECAST_SEASON_START) + "." : "") + "</p>";
+        out += '<p class="brief-tb-note">' + escapeHtml(OFFSEASON_NOTE) + "</p>";
       } else if (state.parse === "ok" && state.status) {
         out += '<div class="brief-tb-badge" style="background:' + escapeHtml(state.color || "#64748b") +
           ";color:" + escapeHtml(state.text_color || "#fff") + '">' +
