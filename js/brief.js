@@ -638,7 +638,7 @@
           (state.fetched_at ? " (last read " + escapeHtml(etClock(state.fetched_at)) + ")" : "") + ".</p>";
       }
       out += '<p class="brief-meta">' + (state.fetched_at ? "As of " + escapeHtml(etClock(state.fetched_at)) + " · " : "") +
-        "updates every 5 minutes · Source: " + src + "</p>";
+        "Source: " + src + "</p>";
       if (state.physical_flag_note) out += '<p class="brief-meta">' + escapeHtml(state.physical_flag_note) + "</p>";
       return out + authority;
     }
@@ -697,7 +697,6 @@
       '<section class="brief-sec brief-sec-safety" data-sec="safety"><h3>Beach Safety</h3>' +
         '<div class="brief-sub"><h4 class="brief-subhead">Tri-Beach Fire Dept. live status</h4>' +
         '<div id="brief-tribeach" class="brief-tribeach" aria-live="polite">' + TriBeach.html() + "</div></div>" +
-        '<div class="brief-sub"><h4 class="brief-subhead">NWS rip current forecast</h4>' + renderRip(data) + "</div>" +
       "</section>" +
       '<section class="brief-sec brief-sec-fishing" data-sec="fishing"><h3>Fishing Windows</h3>' + renderFishing(data, today, tomorrow) + "</section>" +
       parkingBlock(parking) +
