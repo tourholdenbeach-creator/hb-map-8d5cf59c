@@ -27,6 +27,12 @@
   var NWS_SRF_LIST = "https://api.weather.gov/products/types/SRF/locations/ILM";
   var BEACH_FORECAST_URL = "https://www.weather.gov/beach/ilm";
   var RIP_SAFETY_URL = "https://www.weather.gov/safety/ripcurrent";
+  /* Start date of the NWS daily rip current forecast season, e.g. "April 1".
+     Leave "" until Keith confirms; when set, the off-season note in the Tri-Beach
+     status adds "The forecast returns [date]." */
+  var RIP_FORECAST_SEASON_START = "";
+  var OFFSEASON_NOTE = "The National Weather Service issues the daily rip current forecast during beach season. " +
+    "Rip currents can happen any time of year, so check the posted flags before you go in.";
   var UV_URL = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT +
     "&longitude=" + LON + "&daily=uv_index_max&timezone=America%2FNew_York";
   var ADVERTISE_URL = "advertise/";
@@ -613,7 +619,16 @@
       var age = state.fetched_at ? Date.now() - new Date(state.fetched_at).getTime() : Infinity;
       var tooOld = !(age < STALE_MS);
       var out = "";
-      if (state.parse === "ok" && state.status) {
+      /* Off-season: NWS answered but lists no surf zone forecast for ILM, and nothing
+         failed. Then a calm note replaces the "RIP CURRENT FORECAST UNAVAILABLE" badge.
+         Real errors (page unreadable, NWS request failed) and stale warnings stay. */
+      var nwsInfo = state.nws || {};
+      var offSeason = state.parse === "ok" && state.mode === "page_widget_nws" &&
+        state.status === "UNAVAILABLE" && nwsInfo.srf_available === false && !state.error;
+      if (offSeason) {
+        out += '<p class="brief-tb-note">' + escapeHtml(OFFSEASON_NOTE) +
+          (RIP_FORECAST_SEASON_START ? " The forecast returns " + escapeHtml(RIP_FORECAST_SEASON_START) + "." : "") + "</p>";
+      } else if (state.parse === "ok" && state.status) {
         out += '<div class="brief-tb-badge" style="background:' + escapeHtml(state.color || "#64748b") +
           ";color:" + escapeHtml(state.text_color || "#fff") + '">' +
           '<span aria-hidden="true">' + escapeHtml(state.icon || "") + "</span> " + escapeHtml(state.label || state.status) + "</div>";

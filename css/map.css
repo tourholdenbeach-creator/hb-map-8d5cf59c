@@ -1510,3 +1510,8 @@ body.hb-sheet-open .map-brand { display: none !important; }
 .brief-tides[data-show="today"] .brief-tide-day[data-day="tomorrow"],
 .brief-tides[data-show="tomorrow"] .brief-tide-day[data-day="today"] { display: none; }
 .brief-tides .brief-split { grid-template-columns: 1fr; }
+.brief-tb-note {
+  margin: 0 0 6px; padding: 9px 12px; border-radius: 10px;
+  background: #eef6f6; border-left: 4px solid var(--teal-dk);
+  color: var(--navy); font-size: 0.86rem; line-height: 1.4;
+}
