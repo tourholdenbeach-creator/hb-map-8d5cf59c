@@ -1,8 +1,8 @@
 /* Privacy-safe location events for the Holden Beach Family Map.
    - Google Analytics 4 events (only when gtag exists).
    - A tiny anonymous tally on our own Worker (POST /api/loc-log) for a future heat map.
-   Only street NAMES (no house numbers) and coordinates rounded to 3 decimals (~100 m) are ever sent.
-   No IDs, no addresses. Everything is fire-and-forget and can never break the map. */
+   Google Analytics only ever gets street NAMES (no house numbers) and coordinates rounded to 3 decimals (~100 m).
+   For address lookups the full typed address goes ONLY to the private Worker log (admin-only). No IDs. Everything is fire-and-forget and can never break the map. */
 (function () {
   "use strict";
   var ISLAND = { s: 33.8990, w: -78.4050, n: 33.9205, e: -78.2100 };
@@ -15,7 +15,7 @@
     return isFinite(lat) && isFinite(lng) && lat >= AREA.s && lat <= AREA.n && lng >= AREA.w && lng <= AREA.e;
   }
 
-  /* "105 Durham St, Unit 4, Holden Beach" -> "Durham St" */
+  /* "123 Example St, Unit 4, Holden Beach" -> "Example St" */
   function streetOnly(text) {
     var s = String(text || "").split(",")[0];
     s = s.replace(/\b(apt|apartment|unit|ste|suite|bldg|building|lot)\b\.?\s*\S*/ig, " ").replace(/#\s*\S*/g, " ");
@@ -74,16 +74,28 @@
         var lat = r3(hit.lat), lng = r3(hit.lng);
         var street = streetOnly(hit.label) || streetOnly(typed);
         ga("rental_lookup", { street: street, lat3: lat, lng3: lng, source: hit.source || "geocode", results_count: count || 1 });
-        if (inArea(lat, lng)) log({ type: "rental", lat3: lat, lng3: lng, street: street });
+        /* The full typed/geocoded address (with house number) goes ONLY to our private Worker log
+           (admin-only, PIN-protected). It is never sent to Google Analytics. */
+        if (inArea(lat, lng)) {
+          log({ type: "rental", lat3: lat, lng3: lng, street: street,
+            addr: String(typed || "").replace(/\s+/g, " ").trim().slice(0, 160),
+            geo: String(hit.label || "").replace(/\s+/g, " ").trim().slice(0, 200),
+            source: String(hit.source || "geocode").slice(0, 20) });
+        }
+        try { window.HBClicks && HBClicks.add("rental_lookup", inArea(lat, lng) ? "found" : "found_outside_area"); } catch (e) { /* ignore */ }
       } catch (e) { /* ignore */ }
     },
-    rentalFail: function () { ga("rental_lookup_fail", {}); },
+    rentalFail: function () {
+      ga("rental_lookup_fail", {});
+      try { window.HBClicks && HBClicks.add("rental_lookup", "not_found"); } catch (e) { /* ignore */ }
+    },
     nearMe: function (lat, lng) {
       try {
         lat = r3(lat); lng = r3(lng);
         var on = lat >= ISLAND.s && lat <= ISLAND.n && lng >= ISLAND.w && lng <= ISLAND.e;
         ga("near_me_now", { lat3: lat, lng3: lng, on_island: on });
         if (inArea(lat, lng)) log({ type: "nearme", lat3: lat, lng3: lng });
+        try { window.HBClicks && HBClicks.add("near_me", on ? "location_on_island" : "location_off_island"); } catch (e) { /* ignore */ }
         open(lat, lng);
       } catch (e) { /* ignore */ }
     },

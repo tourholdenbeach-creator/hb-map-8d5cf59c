@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Admin (private) — Holden Beach Family Map</title>
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+<style>
+  @font-face { font-family: "Lilita One"; src: url("../fonts/lilita-one.woff") format("woff"); font-display: swap; }
+  @font-face { font-family: "Josefin Sans"; src: url("../fonts/josefin-sans-400.woff") format("woff"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Josefin Sans"; src: url("../fonts/josefin-sans-700.woff") format("woff"); font-weight: 700; font-display: swap; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; font-family: "Josefin Sans", system-ui, sans-serif; color: #12384a; background: #f4efe2; }
+  h1, h2, h3 { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; margin: 0; color: #0b5d7a; }
+  #gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: 20px; }
+  #gate .card { width: min(360px, 100%); }
+  #gate h1 { font-size: 30px; }
+  #gate p { margin: 8px 0 14px; line-height: 1.4; }
+  input[type=password] { width: 100%; font-size: 22px; padding: 10px 12px; border: 2px solid #9bb8c4; border-radius: 10px; letter-spacing: 4px; }
+  button, .btn { font: 700 15px "Josefin Sans", sans-serif; background: #0b5d7a; color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+  .ghost { background: #e5eef2; color: #0b5d7a; }
+  #err { color: #b3261e; min-height: 1.3em; margin-top: 8px; font-weight: 700; }
+  #app { display: none; max-width: 1200px; margin: 0 auto; padding: 14px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  header img { width: 48px; height: 48px; }
+  header h1 { font-size: 30px; flex: 1; min-width: 200px; }
+  nav.jump { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  nav.jump a { background: #fff; color: #0b5d7a; padding: 6px 10px; border-radius: 999px; font-weight: 700; text-decoration: none; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .range button { padding: 8px 12px; }
+  .range button:not(.on) { background: #e5eef2; color: #0b5d7a; }
+  section { margin: 14px 0; }
+  section > h2 { font-size: 24px; margin-bottom: 8px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .grid2 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .stat .k { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #4f6b78; font-weight: 700; }
+  .stat .v { font-family: "Lilita One", sans-serif; font-size: 36px; color: #0b5d7a; line-height: 1.1; }
+  .stat .s { font-size: 13px; color: #4f6b78; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ece6d6; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; color: #4f6b78; }
+  td.n { text-align: right; font-weight: 700; white-space: nowrap; }
+  .scroll { max-height: 420px; overflow: auto; }
+  .muted { color: #6b7f88; font-size: 13px; }
+  .chart { width: 100%; height: 190px; display: block; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; margin-right: 12px; font-size: 13px; font-weight: 700; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  #map { height: 460px; border-radius: 12px; background: #08121f; }
+  .private { background: #fff3cd; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-bottom: 8px; }
+  .tg { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font-weight: 700; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="gate">
+  <form class="card" id="pinform" autocomplete="off">
+    <h1>Map Admin</h1>
+    <p>Private. Enter the advertiser admin PIN.</p>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="off" aria-label="PIN">
+    <div id="err" role="alert"></div>
+    <button type="submit" style="margin-top:8px;width:100%">Open</button>
+  </form>
+</div>
+
+<div id="app">
+  <header>
+    <img src="../assets/family-mark.png" alt="">
+    <h1>Holden Beach Family Map — Admin</h1>
+    <div class="range" id="range"><button data-d="7">7 days</button> <button data-d="30" class="on">30 days</button> <button data-d="90">90 days</button></div>
+    <button class="ghost" id="lock" type="button">Lock</button>
+  </header>
+  <nav class="jump">
+    <a href="#overview">Overview</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
+    <a href="#clicks">Click reports</a><a href="#heat">Heat map</a><a href="#ga">Google Analytics</a>
+  </nav>
+  <p class="muted" id="meta"></p>
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <div class="grid" id="stats"></div>
+  </section>
+
+  <section id="trends" class="card">
+    <h2>Daily trends</h2>
+    <div class="legend"><span><i class="dot" style="background:#0b5d7a"></i>Page views</span><span><i class="dot" style="background:#f2a541"></i>Taps</span><span><i class="dot" style="background:#e8590c"></i>Address lookups</span><span><i class="dot" style="background:#1971c2"></i>Near Me Now</span></div>
+    <svg class="chart" id="chart" viewBox="0 0 1000 190" preserveAspectRatio="none" role="img" aria-label="Daily trend chart"></svg>
+    <div class="scroll" style="max-height:220px"><table id="daytable"></table></div>
+  </section>
+
+  <section id="addresses" class="card">
+    <h2>Address lookups (private)</h2>
+    <p class="private">Full addresses with house numbers. Admin-only: never sent to Google Analytics or shown publicly. Kept about 400 days.</p>
+    <p><button class="ghost" id="csv" type="button">Download CSV</button> <span class="muted" id="addrcount"></span></p>
+    <div class="scroll"><table id="addrtable"></table></div>
+  </section>
+
+  <section id="streets" class="card">
+    <h2>Top streets</h2>
+    <div class="scroll" style="max-height:320px"><table id="streettable"></table></div>
+  </section>
+
+  <section id="clicks">
+    <h2>Click reports</h2>
+    <div class="grid2">
+      <div class="card"><h3>Top businesses</h3><p class="muted">Pin opens, calls, directions, website taps</p><div class="scroll"><table id="biztable"></table></div></div>
+      <div class="card"><h3>Map features</h3><p class="muted">Safety stations, turtle nests, events, parks and other pins</p><div class="scroll"><table id="feattable"></table></div></div>
+      <div class="card"><h3>Layers &amp; map style</h3><div class="scroll"><table id="layertable"></table></div></div>
+      <div class="card"><h3>Buttons &amp; controls</h3><p class="muted">Near Me, rental lookup, beach brief, directory, search, install</p><div class="scroll"><table id="ctrltable"></table></div></div>
+      <div class="card"><h3>Share my spot</h3><div class="scroll"><table id="sharetable"></table></div></div>
+      <div class="card"><h3>Pages &amp; links</h3><p class="muted">Page views, site navigation, outside links</p><div class="scroll"><table id="pagetable"></table></div></div>
+    </div>
+  </section>
+
+  <section id="heat" class="card">
+    <h2>Heat map</h2>
+    <p>
+      <label class="tg"><input type="checkbox" id="t-rental" checked><i class="dot" style="background:#e8590c"></i>Address lookups</label>
+      <label class="tg"><input type="checkbox" id="t-nearme" checked><i class="dot" style="background:#1971c2"></i>Near Me Now</label>
+      <label class="tg"><input type="checkbox" id="t-open" checked><i class="dot" style="background:#2f9e44"></i>Map opens</label>
+    </p>
+    <div id="map"></div>
+    <p class="muted" id="heatmeta"></p>
+  </section>
+
+  <section id="ga" class="card">
+    <h2>Google Analytics</h2>
+    <p>Visitors, cities, devices and traffic sources are in Google Analytics (property G-2HSLP6G157). It only gets street names, never house numbers.</p>
+    <p><a class="btn" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener noreferrer">Open Google Analytics</a></p>
+  </section>
+  <p class="muted" id="budget"></p>
+</div>
+
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../vendor/leaflet.heat/leaflet-heat.js"></script>
+<script>
+(function () {
+  "use strict";
+  var API = "https://hb-seashells-api.tourholdenbeach.workers.dev/api/admin/report";
+  var KEY = "hb-admin-pin"; /* sessionStorage only: gone when the tab closes */
+  var $ = function (id) { return document.getElementById(id); };
+  var days = 30, data = null, map = null, heat = null, dots = null;
+  var COLORS = { rental: "#e8590c", nearme: "#1971c2", open: "#2f9e44" };
+
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = String(text); if (cls) e.className = cls; return e; }
+  function fmt(n) { return Number(n || 0).toLocaleString("en-US"); }
+  function et(iso) {
+    if (!iso) return "";
+    try { return new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET"; } catch (e) { return iso; }
+  }
+  function table(id, head, rows, empty) {
+    var t = $(id); t.innerHTML = "";
+    var tr = el("tr"); head.forEach(function (h, i) { var th = el("th", h); if (i === head.length - 1 && /count|taps|#/i.test(h)) th.style.textAlign = "right"; tr.appendChild(th); }); t.appendChild(tr);
+    if (!rows.length) { var r = el("tr"); var td = el("td", empty || "Nothing yet.", "muted"); td.colSpan = head.length; r.appendChild(td); t.appendChild(r); return; }
+    rows.forEach(function (row) {
+      var r = el("tr");
+      row.forEach(function (c, i) { r.appendChild(el("td", c, (typeof c === "number" && i === row.length - 1) ? "n" : "")); });
+      t.appendChild(r);
+    });
+  }
+
+  function load() {
+    var pin = sessionStorage.getItem(KEY) || "";
+    return fetch(API + "?days=" + days, { headers: { "X-Admin-Pin": pin }, cache: "no-store", credentials: "omit" }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+    });
+  }
+
+  function lock(msg) {
+    sessionStorage.removeItem(KEY);
+    data = null;
+    $("app").style.display = "none";
+    $("gate").style.display = "flex";
+    $("pin").value = "";
+    $("err").textContent = msg || "";
+  }
+
+  function sumDays(n, field) {
+    var list = (data.by_day || []).slice(-n);
+    return list.reduce(function (s, d) { return s + (Number(d[field]) || 0); }, 0);
+  }
+
+  function renderStats() {
+    var s = $("stats"); s.innerHTML = "";
+    var today = (data.by_day || []).filter(function (d) { return d.day === data.to; })[0] || {};
+    [["Page views", "page_views"], ["Address lookups", "rental"], ["Near Me Now taps", "nearme"], ["Map opens with location", "open"], ["Total taps", "clicks"]].forEach(function (m) {
+      var c = el("div", null, "card stat");
+      c.appendChild(el("div", m[0], "k"));
+      c.appendChild(el("div", fmt(sumDays(days, m[1])), "v"));
+      c.appendChild(el("div", "Today " + fmt(today[m[1]]) + " · 7 days " + fmt(sumDays(7, m[1])) + (days > 7 ? " · " + days + " days total" : ""), "s"));
+      s.appendChild(c);
+    });
+    var c2 = el("div", null, "card stat");
+    c2.appendChild(el("div", "Addresses looked up", "k"));
+    c2.appendChild(el("div", fmt((data.addresses || []).length), "v"));
+    c2.appendChild(el("div", "Different addresses in " + days + " days", "s"));
+    s.appendChild(c2);
+  }
+
+  function renderChart() {
+    var svg = $("chart"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var NS = "http://www.w3.org/2000/svg";
+    var list = [];
+    var byDay = {}; (data.by_day || []).forEach(function (d) { byDay[d.day] = d; });
+    var end = new Date(data.to + "T12:00:00");
+    for (var i = days - 1; i >= 0; i--) {
+      var d = new Date(end.getTime() - i * 86400000);
+      var k = d.toISOString().slice(0, 10);
+      list.push(byDay[k] || { day: k, page_views: 0, clicks: 0, rental: 0, nearme: 0, open: 0 });
+    }
+    var series = [["page_views", "#0b5d7a"], ["clicks", "#f2a541"], ["rental", "#e8590c"], ["nearme", "#1971c2"]];
+    var max = 1; list.forEach(function (d) { series.forEach(function (s) { max = Math.max(max, d[s[0]] || 0); }); });
+    var w = 1000 / list.length, H = 170;
+    list.forEach(function (d, i) {
+      series.forEach(function (s, j) {
+        var v = d[s[0]] || 0; if (!v) return;
+        var h = Math.max(2, v / max * H);
+        var r = document.createElementNS(NS, "rect");
+        var bw = Math.max(1, (w - 2) / series.length);
+        r.setAttribute("x", i * w + 1 + j * bw); r.setAttribute("y", H - h + 10); r.setAttribute("width", bw); r.setAttribute("height", h); r.setAttribute("fill", s[1]);
+        var t = document.createElementNS(NS, "title"); t.textContent = d.day + " " + s[0] + ": " + v; r.appendChild(t);
+        svg.appendChild(r);
+      });
+    });
+    table("daytable", ["Day", "Page views", "Taps", "Lookups", "Near Me", "Opens"],
+      list.slice().reverse().filter(function (d) { return d.page_views || d.clicks || d.rental || d.nearme || d.open; })
+        .map(function (d) { return [d.day, d.page_views, d.clicks, d.rental, d.nearme, d.open]; }), "No activity in this range yet.");
+  }
+
+  function renderAddresses() {
+    var a = data.addresses || [];
+    $("addrcount").textContent = a.length + " addresses in the last " + days + " days";
+    table("addrtable", ["Address typed", "Matched to", "Street", "First", "Last", "Count"],
+      a.map(function (r) { return [r.typed, r.geocoded || "", r.street || "", et(r.first_at), et(r.last_at), Number(r.n) || 0]; }),
+      "No address lookups yet.");
+    table("streettable", ["Street", "Lookups"], (data.streets || []).map(function (s) { return [s.street, Number(s.count) || 0]; }), "No address lookups yet.");
+  }
+
+  var LABEL = {
+    biz_open: "Opened pin", biz_call: "Call", biz_directions: "Directions", biz_website: "Website", biz_deal: "Deal", biz_claim: "Claim listing", biz_sample_ad: "Sample ad",
+    safety_open: "Safety station", turtle_open: "Turtle nest", event_open: "Event", seashell_open: "Seashell spot", place_open: "Place", popup_link: "Popup link",
+    layer_on: "Turned on", layer_off: "Turned off", basemap: "Map style", control: "Control", near_me: "Near Me", rental_open: "Rental panel", rental_lookup: "Rental lookup",
+    rental_locate: "Rental: my location", brief: "Beach brief", install: "Install", directory_pick: "Directory pick", search_pick: "Search pick", button: "Button",
+    share: "Share my spot", nav: "Page link", outbound: "Outside link", link: "Link"
+  };
+  function renderClicks() {
+    var top = data.top_clicks || [];
+    function pick(evs) { return top.filter(function (r) { return evs.indexOf(r.ev) !== -1; }); }
+    /* Businesses: group by pin/name across event types */
+    var biz = {};
+    pick(["biz_open", "biz_call", "biz_directions", "biz_website", "biz_deal", "biz_claim", "biz_sample_ad", "directory_pick"]).forEach(function (r) {
+      var k = r.target || "(unknown)";
+      if (r.ev === "biz_open") { (biz[k] = biz[k] || { open: 0, call: 0, dirs: 0, web: 0, other: 0 }).open += r.n; return; }
+      var name = k.replace(/^Pin \d+: /, "");
+      var key = Object.keys(biz).filter(function (b) { return b.indexOf(name) !== -1; })[0] || k;
+      var o = biz[key] = biz[key] || { open: 0, call: 0, dirs: 0, web: 0, other: 0 };
+      if (r.ev === "biz_call") o.call += r.n; else if (r.ev === "biz_directions") o.dirs += r.n; else if (r.ev === "biz_website") o.web += r.n; else o.other += r.n;
+    });
+    var bizRows = Object.keys(biz).map(function (k) { var o = biz[k]; return [k, o.open, o.call, o.dirs, o.web, o.open + o.call + o.dirs + o.web + o.other]; })
+      .sort(function (a, b) { return b[5] - a[5]; }).slice(0, 60);
+    table("biztable", ["Business", "Opens", "Calls", "Directions", "Website", "Total"], bizRows, "No business taps yet.");
+    function simple(id, evs, empty) {
+      table(id, ["What", "Detail", "Taps"], pick(evs).map(function (r) { return [LABEL[r.ev] || r.ev, r.target, Number(r.n) || 0]; }), empty);
+    }
+    simple("feattable", ["safety_open", "turtle_open", "event_open", "seashell_open", "place_open", "popup_link"], "No feature taps yet.");
+    simple("layertable", ["layer_on", "layer_off", "basemap"], "No layer changes yet.");
+    simple("ctrltable", ["control", "near_me", "rental_open", "rental_lookup", "rental_locate", "brief", "install", "search_pick", "button"], "No button taps yet.");
+    simple("sharetable", ["share"], "Nobody has used Share my spot yet.");
+    var pages = (data.pages || []).map(function (r) { return ["Page view", r.target, Number(r.n) || 0]; });
+    pick(["nav", "outbound", "link"]).forEach(function (r) { pages.push([LABEL[r.ev] || r.ev, r.target, Number(r.n) || 0]); });
+    table("pagetable", ["What", "Detail", "Count"], pages, "No page data yet.");
+  }
+
+  function ensureMap() {
+    if (map) return;
+    map = L.map("map", { minZoom: 11, maxZoom: 18, zoomControl: true, scrollWheelZoom: false });
+    L.tileLayer("../tiles/base/{z}/{x}/{y}.png", { minZoom: 11, maxZoom: 18, maxNativeZoom: 16, noWrap: true, bounds: [[33.877387, -78.390334], [33.955684, -78.228504]], errorTileUrl: "../tiles/empty.png" }).addTo(map);
+    map.fitBounds([[33.8990, -78.3700], [33.9205, -78.2300]]);
+    dots = L.layerGroup().addTo(map);
+  }
+  function on(t) { return $("t-" + t).checked; }
+  function renderHeat() {
+    ensureMap();
+    map.invalidateSize();
+    var pts = (data.points || []).filter(function (p) { return on(p.type); });
+    var max = pts.reduce(function (m, p) { return Math.max(m, p.count); }, 1);
+    if (heat) { map.removeLayer(heat); heat = null; }
+    if (L.heatLayer) heat = L.heatLayer(pts.map(function (p) { return [p.lat, p.lng, p.count / max]; }), { radius: 28, blur: 22, maxZoom: 17, minOpacity: 0.4, gradient: { 0.3: "#ffd43b", 0.6: "#ff922b", 1: "#e03131" } }).addTo(map);
+    dots.clearLayers();
+    pts.forEach(function (p) {
+      L.circleMarker([p.lat, p.lng], { radius: 4, color: "#fff", weight: 1, fillColor: COLORS[p.type], fillOpacity: 0.95 })
+        .bindTooltip(({ rental: "Address lookup", nearme: "Near Me Now", open: "Map open" })[p.type] + ": " + p.count).addTo(dots);
+    });
+    var total = pts.reduce(function (s, p) { return s + p.count; }, 0);
+    $("heatmeta").textContent = total + " located events at " + pts.length + " spots (rounded to about a block). Only visitors who allow location show here.";
+  }
+
+  function render() {
+    $("meta").textContent = "Showing " + data.from + " to " + data.to + " (Eastern Time days). Updated " + et(new Date().toISOString()) + ".";
+    renderStats(); renderChart(); renderAddresses(); renderClicks(); renderHeat();
+    var b = data.budget_today;
+    $("budget").textContent = "Storage: " + (data.storage === "d1" ? "Cloudflare D1" : "KV") + (b ? " · today " + fmt(b.rows) + " of 60,000 daily rows used" : "") + (data.d1_error ? " · D1 read problem, showing partial data" : "");
+  }
+
+  function show() {
+    return load().then(function (res) {
+      if (res.status !== 200 || !res.body.ok) {
+        lock(res.status === 429 ? "Too many tries. Wait 15 minutes." : (res.status === 401 ? "That PIN didn't work." : "Could not load. Try again."));
+        return;
+      }
+      data = res.body;
+      $("gate").style.display = "none";
+      $("app").style.display = "block";
+      render();
+    }).catch(function () { lock("Could not reach the server."); });
+  }
+
+  function csv() {
+    if (!data) return;
+    var rows = [["address_typed", "matched_to", "street", "lat", "lng", "count", "first_et", "last_et"]];
+    (data.addresses || []).forEach(function (r) { rows.push([r.typed, r.geocoded, r.street, r.lat, r.lng, r.n, et(r.first_at), et(r.last_at)]); });
+    var text = rows.map(function (r) { return r.map(function (v) { v = v == null ? "" : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+    a.download = "address-lookups-" + data.from + "-to-" + data.to + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  $("pinform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = $("pin").value.trim();
+    if (!v) return;
+    sessionStorage.setItem(KEY, v);
+    $("err").textContent = "Checking…";
+    show();
+  });
+  ["rental", "nearme", "open"].forEach(function (t) { $("t-" + t).addEventListener("change", function () { if (data) renderHeat(); }); });
+  $("range").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    days = Number(b.getAttribute("data-d"));
+    Array.prototype.forEach.call($("range").querySelectorAll("button"), function (x) { x.classList.toggle("on", x === b); });
+    show();
+  });
+  $("csv").addEventListener("click", csv);
+  $("lock").addEventListener("click", function () { lock(""); });
+  if (sessionStorage.getItem(KEY)) show();
+})();
+</script>
+</body>
+</html>
