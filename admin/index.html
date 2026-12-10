@@ -187,7 +187,7 @@
       var c = el("div", null, "card stat");
       c.appendChild(el("div", m[0], "k"));
       c.appendChild(el("div", fmt(sumDays(days, m[1])), "v"));
-      c.appendChild(el("div", "Today " + fmt(today[m[1]]) + " · 7 days " + fmt(sumDays(7, m[1])) + (days > 7 ? " · " + days + " days total" : ""), "s"));
+      c.appendChild(el("div", "Today " + fmt(today[m[1]]) + " · Last 7 days " + fmt(sumDays(7, m[1])) + " · Big number = last " + days + " days", "s"));
       s.appendChild(c);
     });
     var c2 = el("div", null, "card stat");
@@ -248,7 +248,9 @@
     function pick(evs) { return top.filter(function (r) { return evs.indexOf(r.ev) !== -1; }); }
     /* Businesses: group by pin/name across event types */
     var biz = {};
-    pick(["biz_open", "biz_call", "biz_directions", "biz_website", "biz_deal", "biz_claim", "biz_sample_ad", "directory_pick"]).forEach(function (r) {
+    var bizRowsRaw = pick(["biz_open", "biz_call", "biz_directions", "biz_website", "biz_deal", "biz_claim", "biz_sample_ad", "directory_pick"])
+      .sort(function (a, b) { return (a.ev === "biz_open" ? 0 : 1) - (b.ev === "biz_open" ? 0 : 1); }); /* pin opens first so taps merge into them */
+    bizRowsRaw.forEach(function (r) {
       var k = r.target || "(unknown)";
       if (r.ev === "biz_open") { (biz[k] = biz[k] || { open: 0, call: 0, dirs: 0, web: 0, other: 0 }).open += r.n; return; }
       var name = k.replace(/^Pin \d+: /, "");
