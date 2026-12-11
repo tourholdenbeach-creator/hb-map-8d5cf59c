@@ -1655,3 +1655,7 @@ body.hb-sheet-open .map-brand { display: none !important; }
   }
   .header-find #search { height: 48px; }
 }
+
+/* ---- Near My Beach House: leave room above the address input so its 3px gold focus ring
+   isn't clipped by the top edge of the scrolling .rental-content (overflow:auto). ---- */
+.rental-content { padding-top: 6px; }
