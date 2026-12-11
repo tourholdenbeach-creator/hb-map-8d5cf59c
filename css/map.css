@@ -1659,3 +1659,43 @@ body.hb-sheet-open .map-brand { display: none !important; }
 /* ---- Near My Beach House: leave room above the address input so its 3px gold focus ring
    isn't clipped by the top edge of the scrolling .rental-content (overflow:auto). ---- */
 .rental-content { padding-top: 6px; }
+
+/* ---- MOCK (mock/bars): compact status pills instead of two full-width bars ---- */
+.status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.status-row > .view-chip.status-pill {
+  display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px;
+  width: auto; max-width: 100%; margin-top: 6px;
+  background: #fff; color: #000;
+  border: 1.5px solid rgba(8,21,40,0.14); border-radius: 999px;
+  padding: 4px 6px 4px 12px; min-height: 34px;
+  box-shadow: var(--shadow);
+  font-size: 0.82rem; font-weight: 700; line-height: 1.2;
+}
+.status-pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status-pill-k { color: #4c5a6a; font-weight: 700; }
+.status-pill-pin { flex: none; color: var(--coral); }
+.status-row .status-pill-clear, .status-row .status-pill-action {
+  appearance: none; border: 0; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px;
+  border-radius: 999px; background: var(--sand); color: #000;
+  font: inherit; font-weight: 800; white-space: nowrap;
+}
+.status-row .status-pill-action { background: #eef6f6; color: var(--teal-dk); }
+.status-pill-x {
+  appearance: none; border: 0; cursor: pointer;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: #4c5a6a; font-size: 0.9rem; line-height: 1; padding: 0;
+}
+.status-pill-x:hover, .status-pill-x:focus-visible { background: var(--sand); color: #000; }
+#rental-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Pills ship tuning: bigger invisible tap areas, tighter phone spacing ---- */
+.status-row .status-pill-clear, .status-row .status-pill-action, .status-pill-x { position: relative; }
+.status-row .status-pill-clear::after, .status-row .status-pill-action::after, .status-pill-x::after {
+  content: ""; position: absolute; left: -4px; right: -4px; top: -10px; bottom: -10px;
+}
+@media (max-width: 899px) {
+  .status-row { gap: 2px; }
+  .status-row > .view-chip.status-pill { margin-top: 3px; min-height: 30px; padding-top: 1px; padding-bottom: 1px; }
+}

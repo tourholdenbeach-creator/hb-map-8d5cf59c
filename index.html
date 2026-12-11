@@ -117,15 +117,19 @@
         Today’s Beach Brief
         <span class="brief-chevron" aria-hidden="true"></span>
       </button>
-      <div id="view-chip" class="view-chip" hidden>
-        <span id="view-chip-label"></span>
-        <a href="./">Show everything</a>
+      <div class="status-row" id="status-row">
+      <div id="view-chip" class="view-chip status-pill" hidden>
+        <span class="status-pill-text"><span class="status-pill-k">Showing only:</span> <span id="view-chip-label"></span></span>
+        <a href="./" class="status-pill-clear" aria-label="Clear this view and show everything">✕ Clear</a>
+      </div>
+      <div id="rental-chip" class="view-chip rental-chip status-pill" hidden>
+        <svg class="status-pill-pin" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+        <span id="rental-chip-label">Near your rental</span>
+        <button type="button" class="rental-chip-open status-pill-action" id="rental-chip-open">See list ›</button>
+        <button type="button" class="status-pill-x" id="rental-chip-clear" aria-label="Clear nearby results">✕</button>
+      </div>
       </div>
       <p id="view-chip-note" class="view-chip-note" hidden></p>
-      <div id="rental-chip" class="view-chip rental-chip" hidden>
-        <span id="rental-chip-label">Near your rental</span>
-        <button type="button" class="rental-chip-open" id="rental-chip-open">View list</button>
-      </div>
     </header>
 
     <div id="map" role="application" aria-label="Holden Beach interactive map"></div>

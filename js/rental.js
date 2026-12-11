@@ -420,8 +420,8 @@
     var label = $("rental-chip-label");
     if (label && rental) {
       label.textContent = "Near " + (rental.source === "gps"
-        ? "your current location"
-        : (rental.address || rental.label || "your rental"));
+        ? "me"
+        : (rental.address || rental.label || "my rental"));
     }
   }
 
@@ -885,6 +885,17 @@
         setOpen(true);
       });
     }
+    var chipClear = $("rental-chip-clear");
+    if (chipClear) chipClear.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      clearSaved();
+      removeMarker();
+      setStatus("");
+      var inp = $("rental-address");
+      if (inp) inp.value = "";
+      renderResults();
+      updateChip();
+    });
     var chipOpen = $("rental-chip-open");
     if (chipOpen) chipOpen.addEventListener("click", function (e) { e.preventDefault(); setOpen(true); });
 
