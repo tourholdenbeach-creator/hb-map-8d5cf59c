@@ -531,17 +531,66 @@ button, input { font: inherit; }
 .view-btn:active { transform: scale(0.97); }
 .view-btn[aria-pressed="true"] { background: var(--navy); color: var(--gold-hi); }
 
-/* Numbered-pin clusters at low zoom */
+/* Cluster bubbles ("several close together"). Number in Lilita One.
+   gold + rust ring = numbered business pins; navy = landmarks; green = parks. Each carries a soft halo so a
+   bubble reads as a group, not as a single pin. */
 .hb-cluster {
   border-radius: 50%;
   background: #f2cf6a; border: 3px solid #c4512f; color: #0d2240;
   display: flex; align-items: center; justify-content: center;
-  font-weight: 800; line-height: 1;
-  box-shadow: 0 1px 4px rgba(8,21,40,0.5);
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-weight: 400; line-height: 1; letter-spacing: 0.01em;
+  box-shadow: 0 0 0 4px rgba(242,207,106,0.38), 0 1px 4px rgba(8,21,40,0.5);
+  box-sizing: border-box;
 }
-.hb-cluster.sm { width: 36px; height: 36px; font-size: 13px; }
-.hb-cluster.md { width: 42px; height: 42px; font-size: 14px; }
-.hb-cluster.lg { width: 50px; height: 50px; font-size: 15px; }
+.hb-cluster.sm { width: 36px; height: 36px; font-size: 16px; }
+.hb-cluster.md { width: 42px; height: 42px; font-size: 18px; }
+.hb-cluster.lg { width: 50px; height: 50px; font-size: 20px; }
+.hb-cluster.navy, .hb-cluster.green { border-color: #d6b03e; color: #fffbf4; }
+.hb-cluster.navy { background: #081528; box-shadow: 0 0 0 4px rgba(8,21,40,0.28), 0 1px 4px rgba(8,21,40,0.5); }
+.hb-cluster.green { background: #1a4e2c; box-shadow: 0 0 0 4px rgba(26,78,44,0.3), 0 1px 4px rgba(8,21,40,0.5); }
+.hb-cluster.navy.sm, .hb-cluster.green.sm { width: 34px; height: 34px; font-size: 15px; }
+.hb-cluster.navy.md, .hb-cluster.green.md { width: 40px; height: 40px; font-size: 17px; }
+.z-low .hb-cluster { transform: none; }
+
+/* Layers panel swatches + the on-map Key */
+.ly-sw { flex: none; display: inline-block; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 2.5px solid #d6b03e; box-shadow: 0 1px 2px rgba(8,21,40,0.4); }
+.ly-sw.pin { background: #f2cf6a; border-color: #c4512f; }
+.ly-sw.navy { background: #081528; }
+.ly-sw.green { background: #1a4e2c; }
+.ly-sw.teal { background: #0a7080; }
+.ly-sw.blue { background: #163a70; border-color: #fff; }
+.layer-row { gap: 10px; }
+.hb-key.leaflet-control { margin-left: calc(14px + var(--safe-left)) !important; margin-bottom: 8px !important; position: relative; }
+@media (min-width: 721px) {
+  /* Desktop: the brand watermark sits above the zoom buttons, so the Key goes beside them. */
+  .hb-key.leaflet-control { position: fixed; left: calc(66px + var(--safe-left)); bottom: var(--dock); margin: 0 !important; }
+}
+.key-open .leaflet-bottom.leaflet-left { z-index: 1300; } /* open card sits above the brand watermark */
+.hb-key-btn {
+  display: block; height: 30px; padding: 0 12px; border: 0; border-radius: 10px;
+  background: var(--cream); color: var(--navy); cursor: pointer;
+  font-family: "Lilita One", system-ui, sans-serif; font-size: 14px; letter-spacing: 0.02em;
+  box-shadow: var(--shadow);
+}
+.hb-key-btn.on { background: var(--navy); color: var(--gold-hi); }
+.hb-key-card {
+  position: absolute; left: 0; bottom: 38px; width: min(264px, calc(100vw - 28px));
+  background: var(--cream); color: var(--navy); border-radius: 14px; box-shadow: var(--shadow);
+  padding: 8px 10px; font-size: 0.8rem; line-height: 1.25; z-index: 1200;
+}
+.hb-key-card[hidden] { display: none; }
+.hb-key-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.hb-key-row > span:last-child { flex: 1; }
+.hb-key-row b { font-weight: 800; }
+.hb-key-row > .hb-cluster { flex: none; box-shadow: 0 0 0 3px rgba(8,21,40,0.25); }
+.key-sw { flex: none; width: 24px; height: 24px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  border: 3px solid #d6b03e; box-shadow: 0 1px 3px rgba(8,21,40,0.45); font-weight: 800; font-size: 10px; line-height: 1; color: #fffbf4; }
+.key-sw.pin { background: #f2cf6a; border-color: #c4512f; color: #0d2240; }
+.key-sw.navy { background: #081528; }
+.key-sw.green { background: #1a4e2c; }
+.key-sw.teal { background: #0a7080; }
+.key-sw.blue { background: #163a70; border: 2px solid #fff; width: 20px; height: 20px; margin: 0 2px; font-weight: 900; font-size: 11px; }
 .marker-cluster { background: transparent; }
 
 /* Today's Beach Brief */

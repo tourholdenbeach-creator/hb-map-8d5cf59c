@@ -509,8 +509,38 @@
     }).catch(function () { liveProblem("down"); return fallback(); });
   }
 
+  /* ---- Marker clustering for the unnumbered place markers (preview) ----
+     Numbered business pins keep their own clusters (addBusinesses; never merged with anything else).
+     Landmarks (navy) and Parks (green) each get their own cluster group, so a bubble always means
+     "several of ONE kind here" and carries that kind's colour. Clustering only joins icons that really
+     overlap at z16 and is switched off from z17, so the default z16 view stays as readable as before
+     and every pin stays tappable once you zoom in. Accesses, restrooms and parking are z15+ minor layers
+     with their own number/solo modes and are left alone. */
+  var PLACE_CLUSTER_OFF_ZOOM = 17;
+  function placeClusterGroup(tone) {
+    return L.markerClusterGroup({
+      showCoverageOnHover: false,
+      zoomToBoundsOnClick: true,
+      spiderfyOnMaxZoom: false,
+      disableClusteringAtZoom: PLACE_CLUSTER_OFF_ZOOM,
+      maxClusterRadius: function (z) { return z >= 16 ? 30 : z >= 14 ? 44 : 56; },
+      animate: false,
+      iconCreateFunction: function (cluster) {
+        var n = cluster.getChildCount();
+        var size = n >= 10 ? "md" : "sm";
+        var px = size === "md" ? 40 : 34;
+        return L.divIcon({
+          className: "hb-divicon",
+          html: '<div class="hb-cluster ' + tone + " " + size + '">' + n + "</div>",
+          iconSize: [px, px],
+          iconAnchor: [px / 2, px / 2]
+        });
+      }
+    });
+  }
+
   function addParks(fc) {
-    var group = L.layerGroup();
+    var group = placeClusterGroup("green");
     var count = 0;
     fc.features.forEach(function (f) {
       var g = f.geometry;
@@ -530,8 +560,9 @@
       var ll = L.latLng(g.coordinates[1], g.coordinates[0]);
       var m = L.marker(ll, { icon: parkIcon(), title: p.map_label || p.name, keyboard: true, riseOnHover: true });
       m.addTo(group);
+      m.__hbCluster = group;
       addSearchable("park", "Parks & Fit Trail", f, m, ll);
-      if (p.id === "sailfish_park") state.sailfishParkMarker = m;
+      if (p.id === "sailfish_park") { state.sailfishParkMarker = m; m.on("add", updateSailfishParkNudge); }
       count += 1;
     });
     group.addTo(state.map);
@@ -582,7 +613,7 @@
   }
 
   function addLandmarks(fc) {
-    var group = L.layerGroup();
+    var group = placeClusterGroup("navy");
     var count = 0;
     fc.features.forEach(function (f) {
       var g = f.geometry;
@@ -591,6 +622,7 @@
       var ll = L.latLng(g.coordinates[1], g.coordinates[0]);
       var m = L.marker(ll, { icon: landmarkIcon(p), title: p.map_label || p.name, keyboard: true, riseOnHover: true });
       m.addTo(group);
+      m.__hbCluster = group;
       addSearchable("landmark", "Landmarks", f, m, ll);
       count += 1;
     });
@@ -1574,10 +1606,16 @@
     var z = Math.max(zoom || DEFAULT_ZOOM, MINOR_LAYER_MIN_ZOOM);
     function after() {
       applyOverlayVisibility();
-      if (openPopup && marker && marker.openPopup) marker.openPopup(latlng);
+      if (!(openPopup && marker && marker.openPopup)) return;
+      var pg = marker.__hbCluster; // landmark / park markers can sit inside a place cluster
+      if (pg && pg.hasLayer && pg.hasLayer(marker) && pg.zoomToShowLayer) {
+        pg.zoomToShowLayer(marker, function () { marker.openPopup(latlng); });
+      } else {
+        marker.openPopup(latlng);
+      }
     }
     var group = state.layers.business;
-    if (marker && group && group.hasLayer && !group.hasLayer(marker) && marker.options) {
+    if (marker && group && group.hasLayer && !group.hasLayer(marker) && marker.options && !marker.__hbCluster) {
       group.addLayer(marker);
     }
     var inCluster = marker && group && group.hasLayer && group.hasLayer(marker) && group.zoomToShowLayer;
@@ -1934,6 +1972,35 @@
         }).catch(onError);
       });
     });
+  }
+
+  /* ---- Map key: small "Key" button above the zoom buttons; opens a compact card (preview) ---- */
+  function setupMapKey(map) {
+    var Key = L.Control.extend({
+      options: { position: "bottomleft" },
+      onAdd: function () {
+        var box = L.DomUtil.create("div", "hb-key");
+        box.innerHTML =
+          '<button type="button" class="hb-key-btn" aria-expanded="false" aria-controls="hb-key-card">Key</button>'
+          + '<div class="hb-key-card" id="hb-key-card" hidden role="group" aria-label="Map key">'
+          + '<div class="hb-key-row"><span class="key-sw pin">12</span><span><b>Numbered pins</b> businesses, same numbers as the printed map</span></div>'
+          + '<div class="hb-key-row"><span class="key-sw navy"></span><span><b>Navy</b> landmarks &amp; civic</span></div>'
+          + '<div class="hb-key-row"><span class="key-sw green"></span><span><b>Green</b> parks &amp; trails</span></div>'
+          + '<div class="hb-key-row"><span class="key-sw blue">P</span><span><b>Blue P</b> parking</span></div>'
+          + '<div class="hb-key-row"><span class="key-sw teal"></span><span><b>Turquoise</b> beach accesses &amp; restrooms</span></div>'
+          + '<div class="hb-key-row"><span class="hb-cluster navy sm">3</span><span><b>Bubble with a number</b> several close together. Tap it to zoom in.</span></div>'
+          + "</div>";
+        var btn = box.querySelector(".hb-key-btn"), card = box.querySelector(".hb-key-card");
+        function setOpen(open) { card.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false"); btn.classList.toggle("on", open); map.getContainer().classList.toggle("key-open", open); }
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.disableScrollPropagation(box);
+        btn.addEventListener("click", function () { setOpen(card.hidden); });
+        map.on("click movestart", function () { setOpen(false); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+        return box;
+      }
+    });
+    new Key().addTo(map);
   }
 
   /* ----------------------------- layers panel ----------------------------- */
@@ -2744,6 +2811,7 @@
     });
     state.map = map;
     L.control.zoom({ position: "bottomleft" }).addTo(map);
+    setupMapKey(map);
     // Deliberately no scale control and no measure tools.
 
     state.tiles.streets = tileLayer("streets");
