@@ -1602,3 +1602,56 @@ body.hb-sheet-open .map-brand { display: none !important; }
    through to whatever is underneath; the drawn icon itself still takes taps. */
 .leaflet-marker-icon.hb-nudged-north { pointer-events: none; }
 .leaflet-marker-icon.hb-nudged-north .hb-marker { pointer-events: auto; }
+
+/* ---- "Explore Near My Beach Rental" button (approved Dec 10, 2026): toned-down white "Explore Near My Beach Rental" ---- */
+.rental-hero { margin-top: 8px; }
+.rental-btn.rental-hero-btn {
+  width: 100%; min-height: 50px; height: auto; padding: 8px 16px;
+  border-radius: 14px;
+  background: #fff;
+  color: #000;
+  border: 1.5px solid rgba(8,21,40,0.14);
+  box-shadow: var(--shadow);
+  gap: 8px;
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-weight: 400; font-size: 1.12rem; letter-spacing: 0.02em; line-height: 1.1;
+  text-shadow: none;
+  white-space: nowrap; text-align: center;
+}
+.rental-btn.rental-hero-btn .rental-hero-label { display: inline; flex: 0 1 auto; white-space: nowrap; }
+.rental-btn.rental-hero-btn .rental-hero-pin { flex: none; color: var(--coral); filter: none; }
+.rental-btn.rental-hero-btn.open, .rental-btn.rental-hero-btn[aria-expanded="true"] {
+  background: var(--sand); color: #000; border-color: var(--coral);
+}
+.rental-btn.rental-hero-btn.open .rental-hero-pin,
+.rental-btn.rental-hero-btn[aria-expanded="true"] .rental-hero-pin { color: var(--coral); }
+.topbar .brief-toggle { margin-top: 8px; }
+@media (max-width: 340px) {
+  .rental-btn.rental-hero-btn { font-size: 1rem; padding: 8px 10px; gap: 6px; }
+}
+@media (min-width: 800px) {
+  /* Desktop: size the button to its content instead of edge-to-edge. */
+  .rental-hero { display: flex; flex-direction: column; align-items: center; }
+  .rental-btn.rental-hero-btn { width: auto; min-width: 440px; min-height: 52px; padding: 8px 36px; font-size: 1.3rem; }
+}
+
+/* ---- Header: recover screen space in the header (slightly tighter spacing, slightly shorter search) ---- */
+.topbar { padding-top: calc(6px + var(--safe-top)); padding-bottom: 8px; }
+.topbar-row { margin-bottom: 6px; }
+.rental-hero { margin-top: 6px; }
+.topbar .brief-toggle { margin-top: 6px; }
+#search { height: 42px; }
+@media (min-width: 800px) {
+  #search { height: 44px; }
+}
+
+/* ---- Header: laptop/desktop (>=900px) put search + rental button side by side, ~half and half ---- */
+@media (min-width: 900px) {
+  .header-find { display: flex; align-items: stretch; gap: 10px; margin-top: 6px; }
+  .header-find .search-row { flex: 1 1 0; min-width: 0; }
+  .header-find .rental-hero { flex: 1 1 0; min-width: 0; margin-top: 0; display: flex; }
+  .header-find .rental-btn.rental-hero-btn {
+    width: 100%; min-width: 0; height: 48px; min-height: 48px; padding: 6px 20px; font-size: 1.25rem;
+  }
+  .header-find #search { height: 48px; }
+}
