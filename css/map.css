@@ -611,6 +611,35 @@ button, input { font: inherit; }
 .brief-toggle.open .brief-chevron { transform: rotate(180deg); }
 .brief-toggle:active { transform: scale(0.98); }
 
+.share-beach-brief-btn {
+  position: fixed;
+  z-index: 1100;
+  left: calc(66px + var(--safe-left));
+  bottom: var(--dock);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--teal-dk, #064e5c);
+  color: var(--cream, #fffbf4);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+  white-space: nowrap;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.share-beach-brief-btn:hover { opacity: 0.92; }
+.share-beach-brief-btn:active { transform: scale(0.97); }
+.share-beach-brief-btn svg {
+  color: var(--gold-hi, #f2e09c);
+  flex-shrink: 0;
+}
+
 .brief-tab {
   display: none;
   position: absolute;
@@ -1013,6 +1042,9 @@ button, input { font: inherit; }
     /* ~76px above the visual bottom, plus the safe area, so controls clear
        the Android nav bar and the browser toolbar. */
     --dock: calc(76px + var(--safe-bottom));
+  }
+  .share-beach-brief-btn {
+    bottom: calc(var(--dock) + 28px);
   }
   .toast { bottom: calc(var(--dock) + 280px); }
   /* Sit above the Beach Brief tab (dock + 116px, ~36px tall) and zoom. */

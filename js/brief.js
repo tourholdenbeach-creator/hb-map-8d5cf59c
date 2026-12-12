@@ -1097,6 +1097,16 @@
   }
 
   function setup() {
+    var shareBtn = document.getElementById("btn-share-beach-brief");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        var url = "https://holdenbeachfamilymap.com";
+        var text = "Today's Beach Brief · Holden Beach\n\nCheck today’s weather, tides, fishing windows & beach safety on the Family Map.";
+        var shareUrl = "https://www.facebook.com/sharer/sharer.php?u=" +
+          encodeURIComponent(url) + "&quote=" + encodeURIComponent(text);
+        window.open(shareUrl, "_blank", "noopener,noreferrer,width=600,height=480");
+      });
+    }
     var btn = $("btn-brief");
     var panel = $("brief-panel");
     if (!btn || !panel) return;
