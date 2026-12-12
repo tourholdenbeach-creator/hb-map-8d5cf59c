@@ -348,5 +348,17 @@
     });
   }
 
-  window.HBBriefPost = { open: open, close: close, build: build, caption: function () { return gather().then(buildCaption); } };
+  /* Used by the daily automatic post (Cloudflare Worker cron, through a Cloudflare browser): draw the graphic and POST the
+     JPEG straight to the Worker's ingest address with its one-time token. Returns the Worker's answer. */
+  function sendTo(url, token) {
+    return build().then(function (b) {
+      return new Promise(function (res) { b.canvas.toBlob(res, "image/jpeg", 0.9); }).then(function (blob) {
+        return fetch(url + "?t=" + encodeURIComponent(token) + "&c=" + encodeURIComponent(b.caption), {
+          method: "POST", headers: { "Content-Type": "text/plain" }, body: blob
+        }).then(function (r) { return r.json().catch(function () { return { ok: false, error: "bad reply" }; }); });
+      });
+    });
+  }
+
+  window.HBBriefPost = { open: open, close: close, build: build, sendTo: sendTo, caption: function () { return gather().then(buildCaption); } };
 })();
