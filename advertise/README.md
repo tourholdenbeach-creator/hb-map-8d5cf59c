@@ -53,7 +53,7 @@ The Buy buttons read **`data/payment-links.json`**. Any value that doesn't start
    | `realty.deposit` | Family Map Partner, 50% deposit (season rate $2,500) | $1,250 |
    | `online-basic.prepaid` | Basic Online Listing, paid in full (2027) | $75 |
    | `premium-online.annual` | Premium Online Listing, annual | $299 a year |
-   | `name.prepaid` | Name listing, paid in full (2027) | $70 |
+   | `name.prepaid` | Name listing, paid in full (2027) | $75 |
 
    Deposit balances are due in full before March 31, 2027; if unpaid, 10% of the deposit is kept as an administrative fee and 90% is refunded.
 3. **Payment Links** (Payment Links > New). For each price above:

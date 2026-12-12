@@ -225,8 +225,8 @@
         "Your business name in the printed business directory, under its category",
         "An online name listing on the interactive map"
       ],
-      "season_price": 75,
-      "prepaid_price": 70,
+      "season_price": 99,
+      "prepaid_price": 75,
       "deposit": null,
       "total": 30
     }
