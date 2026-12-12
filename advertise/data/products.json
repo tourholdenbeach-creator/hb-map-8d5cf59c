@@ -1,12 +1,12 @@
 {
-  "_admin_note": "Edit prices and inventory here. 'total' = spaces for sale, 'sold' = spaces already sold. The site shows 'X of Y available' and switches the Buy buttons to 'Sold out' when sold >= total. Prices are whole US dollars except deposits, which may have cents. Set a 'deposit' to null to offer pay-in-full only. For an online listing billed by the year or the month, set annual_price and monthly_price and leave season_price and prepaid_price null. Leave all prices null for a product with no price yet: the card shows 'Pricing coming soon' and an interest button. Set 'total' to null for online products with no inventory limit.",
+  "_admin_note": "Edit prices here. 'total' = spaces for sale (internal; never shown on the site), 'sold' = spaces already sold. When sold >= total the Buy buttons switch to 'Sold out: join the waitlist'. 'group' is a small label on each card. Prices are whole US dollars except deposits, which may have cents. Set a 'deposit' to null to offer pay-in-full only. An online listing billed by the year sets annual_price. Back Double uses two Back Standard spaces, so it has no 'total' of its own: count each double as two sold in the Back Standard 'sold' number. Set 'total' to null for online products with no inventory limit.",
   "season": "2027",
   "contact_email": "tourholdenbeach@gmail.com",
   "dates": [
     {
       "label": "Early-bird deadline",
       "date": "December 31, 2026",
-      "note": "Payment in by this date locks placement preference and prepaid pricing."
+      "note": "Payment in by this date locks your placement preference."
     },
     {
       "label": "Contracts due",
@@ -26,124 +26,199 @@
   ],
   "products": [
     {
+      "sold": 0,
+      "inventory_note": "",
+      "featured": false,
+      "id": "cover-front",
+      "group": "Outside cover",
+      "name": "Exclusive Front Cover",
+      "summary": "The exclusive ad on the outside front panel of the folded map, the first thing visitors see when they pick it up.",
+      "includes": [
+        "Exclusive ad on the outside front panel of the folded map",
+        "Premium online listing included: expanded profile with photos, services, hours, menus and website links where supported"
+      ],
+      "season_price": 2100,
+      "prepaid_price": 1950,
+      "total": 1,
+      "deposit": 1050
+    },
+    {
+      "sold": 0,
+      "inventory_note": "",
+      "featured": false,
+      "id": "cover-back",
+      "group": "Outside cover",
+      "name": "Exclusive Back Cover",
+      "summary": "The exclusive sponsor band across the bottom of the outside back panel, under the business directory.",
+      "includes": [
+        "Exclusive sponsor band across the bottom of the outside back panel, under the business directory",
+        "Premium online listing included: expanded profile with photos, services, hours, menus and website links where supported"
+      ],
+      "season_price": 1500,
+      "prepaid_price": 1395,
+      "total": 1,
+      "deposit": 750
+    },
+    {
+      "sold": 0,
+      "inventory_note": "",
+      "featured": false,
+      "id": "premium",
+      "group": "Front interior",
+      "name": "Front Premium Corner",
+      "summary": "One of the corners of the front map border, the most visible interior print spot.",
+      "includes": [
+        "A two-space ad in a front-border corner",
+        "A Premium online listing: expanded profile with photos, services, hours, menus and website links where supported",
+        "Your offers in the Holden Beach Insiders Club",
+        "Complimentary ad layout, up to two hours"
+      ],
+      "season_price": 1699,
+      "prepaid_price": 1595,
+      "total": 4,
+      "deposit": 849.5
+    },
+    {
+      "sold": 0,
+      "inventory_note": "",
+      "featured": false,
       "id": "standard",
-      "name": "Standard space, front",
+      "group": "Front interior",
+      "name": "Front Standard",
       "summary": "One full-color ad on the front map border.",
       "includes": [
         "One full-color ad on the front map border",
-        "A featured pin with your name at your location on the illustrated map",
-        "An online listing with a link on the interactive map",
+        "A Featured online listing: a featured pin with your name on the illustrated map and a link on the interactive map",
+        "Upgrade to a Premium online listing for $50 a year",
         "Your offers in the Holden Beach Insiders Club",
         "Complimentary ad layout, up to two hours"
       ],
       "season_price": 690,
       "prepaid_price": 640,
-      "deposit": 345,
       "total": 12,
-      "sold": 0,
-      "inventory_note": "12 on the front border",
-      "featured": false
+      "deposit": 345
     },
     {
-      "id": "standard-back",
-      "name": "Standard space, back",
-      "summary": "One full-color ad in a category zone on the back of the map.",
-      "includes": [
-        "One full-color ad in a category zone on the back of the map",
-        "A featured pin with your name at your location on the illustrated map",
-        "An online listing with a link on the interactive map",
-        "Your offers in the Holden Beach Insiders Club",
-        "Complimentary ad layout, up to two hours"
-      ],
-      "season_price": 574,
-      "prepaid_price": 535,
-      "deposit": 287,
-      "total": 20,
       "sold": 0,
-      "inventory_note": "20 on the back, in the category sections",
-      "featured": true
-    },
-    {
-      "id": "double",
-      "name": "Double space",
-      "summary": "Two adjacent standard spaces in a category zone on the back of the map, about 14% less than two standard spaces on the back.",
-      "includes": [
-        "A two-space full-color ad on the back of the map, in the matching category zone",
-        "A featured pin with your name at your location on the illustrated map",
-        "An online listing with a link on the interactive map",
-        "Your offers in the Holden Beach Insiders Club",
-        "Complimentary ad layout, up to two hours"
-      ],
-      "season_price": 980,
-      "prepaid_price": 910,
-      "deposit": 490,
-      "total": 8,
-      "sold": 0,
-      "inventory_note": "8 double spaces on the back",
-      "featured": false
-    },
-    {
-      "id": "featured",
-      "name": "Premium Featured Listing",
-      "summary": "Online. A full business profile and a promotional offer on the interactive map. Add it on its own, or bundle it with any print ad.",
-      "includes": [
-        "A full business profile: photos, description, hours and website",
-        "Your promotional offer (Deal) on your listing",
-        "Enhanced visibility, with a subtle Featured badge on your pin and in search",
-        "A spot in the rotating Featured Businesses section, coming to the visitor site",
-        "Bundles with any print ad space"
-      ],
-      "season_price": null,
-      "prepaid_price": null,
-      "deposit": null,
-      "total": null,
-      "sold": 0,
-      "inventory_note": "Online only",
+      "inventory_note": "",
       "featured": false,
-      "online_only": true,
-      "annual_price": 299,
-      "monthly_price": 29
-    },
-    {
-      "id": "premium",
-      "name": "Premium corner",
-      "summary": "One of the four corners of the front map border, the most visible print spot.",
-      "includes": [
-        "A two-space ad in a front-border corner",
-        "A featured pin with your name at your location on the illustrated map",
-        "An online listing with a link on the interactive map",
-        "Your offers in the Holden Beach Insiders Club",
-        "Complimentary ad layout, up to two hours"
-      ],
-      "season_price": 1750,
-      "prepaid_price": 1595,
-      "deposit": 875.0,
-      "total": 4,
-      "sold": 0,
-      "inventory_note": "4 front corners",
-      "featured": false
-    },
-    {
       "id": "half",
-      "name": "Half space",
+      "group": "Front interior",
+      "name": "Front Half",
       "summary": "A smaller full-color ad on the front map border.",
       "includes": [
         "A half-size full-color ad on the front border",
-        "Your business name in the printed directory",
-        "An online name listing on the interactive map",
+        "A Basic online listing on the interactive map",
+        "Upgrade to a Premium online listing for $200 a year",
         "Your offers in the Holden Beach Insiders Club",
         "Complimentary ad layout, up to one hour"
       ],
       "season_price": 395,
       "prepaid_price": 365,
-      "deposit": 197.5,
       "total": 6,
-      "sold": 0,
-      "inventory_note": "",
-      "featured": false
+      "deposit": 197.5
     },
     {
+      "sold": 0,
+      "inventory_note": "",
+      "featured": false,
+      "id": "standard-back",
+      "group": "Back interior",
+      "name": "Back Standard",
+      "summary": "One full-color ad in a category zone on the back of the map.",
+      "includes": [
+        "One full-color ad in a category zone on the back of the map",
+        "A Featured online listing: a featured pin with your name on the illustrated map and a link on the interactive map",
+        "Upgrade to a Premium online listing for $50 a year",
+        "Your offers in the Holden Beach Insiders Club",
+        "Complimentary ad layout, up to two hours"
+      ],
+      "season_price": 574,
+      "prepaid_price": 535,
+      "total": 32,
+      "deposit": 287
+    },
+    {
+      "sold": 0,
+      "inventory_note": "",
+      "featured": false,
+      "id": "double",
+      "group": "Back interior",
+      "name": "Back Double",
+      "summary": "A double-size ad that uses two adjacent Back Standard spaces in a category zone on the back of the map.",
+      "includes": [
+        "A two-space full-color ad on the back of the map, in the matching category zone",
+        "A Featured online listing: a featured pin with your name on the illustrated map and a link on the interactive map",
+        "Upgrade to a Premium online listing for $50 a year",
+        "Your offers in the Holden Beach Insiders Club",
+        "Complimentary ad layout, up to two hours"
+      ],
+      "season_price": 980,
+      "prepaid_price": 910,
+      "total": null,
+      "deposit": 490
+    },
+    {
+      "sold": 0,
+      "inventory_note": "",
+      "featured": false,
+      "id": "realty",
+      "group": "Sponsorship",
+      "name": "Family Map Partner",
+      "summary": "Become a primary partner of the Holden Beach Family Map, with premium branding on the front of the map.",
+      "includes": [
+        "Primary partner of the Family Map",
+        "Premium branding on the front of the map",
+        "5,000 copies of the map"
+      ],
+      "season_price": 2500,
+      "prepaid_price": 2325,
+      "total": 4,
+      "deposit": 1250
+    },
+    {
+      "sold": 0,
+      "inventory_note": "",
+      "featured": false,
+      "id": "online-basic",
+      "group": "Online only",
+      "name": "Basic Online Listing",
+      "summary": "An online listing on the interactive map, on its own.",
+      "includes": [
+        "A Basic online listing on the interactive map",
+        "Add it on its own, without a print ad"
+      ],
+      "season_price": 99,
+      "prepaid_price": 75,
+      "deposit": null,
+      "total": null,
+      "online_only": true
+    },
+    {
+      "sold": 0,
+      "inventory_note": "",
+      "featured": false,
+      "id": "premium-online",
+      "group": "Online only",
+      "name": "Premium Online Listing",
+      "summary": "Online. An expanded business profile on the interactive map. Add it on its own, or upgrade any print ad.",
+      "includes": [
+        "Expanded profile: photos, services, hours, menus and website links where supported",
+        "Add it on its own, or upgrade a print ad"
+      ],
+      "season_price": null,
+      "prepaid_price": null,
+      "deposit": null,
+      "total": null,
+      "online_only": true,
+      "annual_price": 299
+    },
+    {
+      "sold": 0,
+      "inventory_note": "",
+      "featured": false,
       "id": "name",
+      "group": "Directory",
       "name": "Name listing",
       "summary": "Your business name in the printed directory and on the online map.",
       "includes": [
@@ -153,27 +228,7 @@
       "season_price": 75,
       "prepaid_price": 70,
       "deposit": null,
-      "total": 30,
-      "sold": 0,
-      "inventory_note": "",
-      "featured": false
-    },
-    {
-      "id": "realty",
-      "name": "Family Map Partner",
-      "summary": "5,000 personalized copies of the map with your logo on the cover. The cover reads “Compliments of our Family Map Partner” above your logo, and the Family Map family and logo are resized beneath it. Only 4 available, realty and vacation rental companies only.",
-      "includes": [
-        "5,000 personalized copies of the map with your logo on the cover. The cover reads “Compliments of our Family Map Partner” above your logo, and the Family Map family and logo are resized beneath it",
-        "A featured pin at your office on the illustrated map",
-        "An online listing on the interactive map"
-      ],
-      "season_price": 2500,
-      "prepaid_price": 2325,
-      "deposit": 1250,
-      "total": 4,
-      "sold": 0,
-      "inventory_note": "",
-      "featured": false
+      "total": 30
     }
   ]
 }

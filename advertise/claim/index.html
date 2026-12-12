@@ -65,11 +65,11 @@
   HB.load("../").then(function () {
     var nm = HB.product("name"), st = HB.product("standard"), stb = HB.product("standard-back");
     opts = [];
-    if (nm && HB.left(nm) > 0) opts.push({ id: "name", plan: "prepaid", t: "Name listing", d: "Your business name in the printed directory, plus an online name listing.", price: HB.money(nm.prepaid_price), left: HB.left(nm) + " of " + nm.total + " left" });
+    if (nm && HB.left(nm) > 0) opts.push({ id: "name", plan: "prepaid", t: "Name listing", d: "Your business name in the printed directory, plus an online name listing.", price: HB.money(nm.prepaid_price), left: "" });
     function addStd(p, id, label, where) {
       if (!p || HB.left(p) <= 0) return;
-      opts.push({ id: id, plan: "prepaid", t: label + ", paid in full", d: "A full-color ad " + where + ", a featured pin with your name, an online listing with Website, photo and Deal buttons, and the Insiders Club.", price: HB.money(p.prepaid_price), left: HB.left(p) + " of " + p.total + " left" });
-      if (p.deposit) opts.push({ id: id, plan: "deposit", t: label + ", 50% deposit", d: "Season rate " + HB.money(p.season_price) + ". The balance is due within 30 days or before the map goes to press, whichever comes first.", price: HB.money(p.deposit), left: "" });
+      opts.push({ id: id, plan: "prepaid", t: label + ", paid in full", d: "A full-color ad " + where + ", a featured pin with your name, an online listing with Website, photo and Deal buttons, and the Insiders Club.", price: HB.money(p.prepaid_price), left: "" });
+      if (p.deposit) opts.push({ id: id, plan: "deposit", t: label + ", 50% deposit", d: "Season rate " + HB.money(p.season_price) + ". The balance is due in full before March 31, 2027.", price: HB.money(p.deposit), left: "" });
     }
     addStd(st, "standard", "Standard space, front", "on the front map border");
     addStd(stb, "standard-back", "Standard space, back", "in a category zone on the back");

@@ -109,7 +109,7 @@
     "standard-back": { img: "back", box: slotPct(38, 856, 702, 704), cap: "A standard space in a category zone on the back of the map." },
     double: { img: "back", box: slotPct(38, 132, 1424, 704), cap: "A double space: two adjacent standard cells in a category zone on the back of the map." },
     premium: { img: "front", box: slotPct(36, 36, 1150, 410), cap: "A premium corner on the front map border (highest-visibility corner)." },
-    realty: { img: "back", box: slotPct(4500, 0, 1500, 2318), cap: "Family Map Partner: 5,000 personalized copies of the map with your logo on the cover, included in the 25,000 print run. The cover reads “Compliments of our Family Map Partner” above your logo. The Family Map family and logo are resized beneath it. Only 4 available." }
+    realty: { img: "back", box: slotPct(4500, 0, 1500, 2318), cap: "Family Map Partner: primary partner of the Family Map, with premium branding on the front of the map and 5,000 copies of the map." }
   };
 
   var CAT_TO_ZONE = {
@@ -325,7 +325,7 @@
   }
   function renderOnline(biz, tier) {
     var featured = tier === "featured";
-    var h = '<article class="online-card ' + (featured ? "featured" : "enhanced") + '" aria-label="' + (featured ? "Premium" : "Enhanced") + ' online listing sample">';
+    var h = '<article class="online-card ' + (featured ? "featured" : "enhanced") + '" aria-label="' + (featured ? "Premium" : "Featured") + ' online listing sample">';
     h += '<div class="wm">SAMPLE</div>';
     if (featured) h += '<span class="badge">Featured</span>' + mediaBox(biz, "photo", "featured");
     h += "<b>" + HB.esc(biz.name) + "</b>";
@@ -413,7 +413,7 @@
     var stb = HB.product("standard-back") || {};
     var pr = HB.product("premium") || {};
     var ry = HB.product("realty") || {};
-    var ft = HB.product("featured") || {};
+    var ft = HB.product("premium-online") || {};
     var name = biz.name;
     var claimBase = "../claim/?business=" + encodeURIComponent(name)
       + "&pin=" + encodeURIComponent(biz.pin || "")
@@ -430,7 +430,7 @@
       place: placementFig("standard-front", biz),
       price: moneyPair(st.season_price, st.prepaid_price),
       btn: chooseBtn(HB.buyUrl("../", "standard", "prepaid", name), "Choose this ad"),
-      fine: "12 spaces on the front border. A deposit of half the season price holds a space."
+      fine: "A deposit of half the season price reserves a space."
     }));
     parts.push(section({
       id: "fmt-standard-back",
@@ -440,7 +440,7 @@
       place: placementFig("standard-back", biz),
       price: moneyPair(stb.season_price, stb.prepaid_price),
       btn: chooseBtn(HB.buyUrl("../", "standard-back", "prepaid", name), "Choose this ad"),
-      fine: "20 spaces on the back, in the category sections. A deposit of half the season price holds a space."
+      fine: "In the category sections on the back. A deposit of half the season price reserves a space."
     }));
     parts.push(section({
       id: "fmt-double",
@@ -450,12 +450,12 @@
       place: placementFig("double", biz),
       price: moneyPair(dbl.season_price, dbl.prepaid_price),
       btn: chooseBtn(HB.buyUrl("../", "double", "prepaid", name), "Choose this ad"),
-      fine: "A double space is its own product on the rate card. Eight are available on the back."
+      fine: "A double space is its own product on the rate card. It uses two Back Standard spaces."
     }));
     parts.push(section({
       id: "fmt-premium",
       title: "Premium corner",
-      summary: "One of the four corners of the front map border, the most visible print spot.",
+      summary: "One of the corners of the front map border, the most visible interior print spot.",
       ad: renderPremium(biz),
       place: placementFig("premium", biz),
       price: moneyPair(pr.season_price, pr.prepaid_price),
@@ -466,39 +466,39 @@
       parts.push(section({
         id: "fmt-realty",
         title: "Family Map Partner",
-        summary: "5,000 personalized copies of the map with your logo on the cover, included in the 25,000 print run. The cover reads “Compliments of our Family Map Partner” above your logo, and the Family Map family and logo are resized beneath it. Includes a featured pin and an online listing. Only 4 available.",
+        summary: "Primary partner of the Family Map, with premium branding on the front of the map and 5,000 copies of the map.",
         ad: renderRealty(biz),
         place: coverFig(biz) + placementFig("realty", biz),
         price: moneyPair(ry.season_price, ry.prepaid_price),
         btn: chooseBtn(HB.buyUrl("../", "realty", "prepaid", name), "Choose this ad"),
-        fine: "Shown only for realty and vacation-rental companies. Four Family Map Partner slots are available, at $2,500 a season ($2,325 prepaid, $1,250 deposit). Each partner gets their own cover plate."
+        fine: "Shown only for realty and vacation-rental companies. Family Map Partner is $2,500 a season ($2,325 prepaid, $1,250 deposit): primary partner of the Family Map, premium branding on the front of the map, and 5,000 copies."
       }));
     }
     var featuredYearly = typeof ft.annual_price === "number";
     var featuredMonthly = typeof ft.monthly_price === "number";
     var featuredPriced = featuredYearly || featuredMonthly || typeof ft.prepaid_price === "number" || typeof ft.season_price === "number";
     var featuredBtn = featuredYearly
-      ? chooseBtn(HB.buyUrl("../", "featured", "annual", name), "Choose this ad · " + HB.money(ft.annual_price) + " a year")
-        + (featuredMonthly ? " " + chooseBtn(HB.buyUrl("../", "featured", "monthly", name), "Or " + HB.money(ft.monthly_price) + " a month") : "")
+      ? chooseBtn(HB.buyUrl("../", "premium-online", "annual", name), "Choose this ad · " + HB.money(ft.annual_price) + " a year")
+        + (featuredMonthly ? " " + chooseBtn(HB.buyUrl("../", "premium-online", "monthly", name), "Or " + HB.money(ft.monthly_price) + " a month") : "")
       : featuredPriced
-        ? chooseBtn(HB.buyUrl("../", "featured", "prepaid", name), "Choose this ad")
-        : chooseBtn(HB.mailto("Interest: Premium Featured Listing for " + name,
-            "Hi,\n\nI'd like to know when the Premium Featured Listing is available for " + name + ".\n\nPhone:\nWebsite: " + (biz.website || "") + "\n"),
+        ? chooseBtn(HB.buyUrl("../", "premium-online", "prepaid", name), "Choose this ad")
+        : chooseBtn(HB.mailto("Interest: Premium Online Listing for " + name,
+            "Hi,\n\nI'd like to know when the Premium Online Listing is available for " + name + ".\n\nPhone:\nWebsite: " + (biz.website || "") + "\n"),
             "Tell me when it's available");
     parts.push(section({
       id: "fmt-enhanced",
-      title: "Enhanced online listing",
-      summary: "How an enhanced listing could appear in a pin popup on the online map: name, category, phone, directions and a website button.",
+      title: "Featured online listing",
+      summary: "How a featured listing could appear in a pin popup on the online map: name, category, phone, directions and a website button.",
       ad: renderOnline(biz, "enhanced"),
       place: "",
-      price: '<div class="tbd">Included with a Standard print ad</div>',
+      price: '<div class="tbd">Included with Standard and Double ads</div>',
       btn: chooseBtn(claimBase + "&plan=standard", "Choose a print ad that includes this"),
-      fine: "A standalone Enhanced online price is not on the rate card yet, so this is shown as part of a Standard print ad."
+      fine: "The Featured level is included with Standard and Double ads and is not sold separately."
     }));
     parts.push(section({
       id: "fmt-featured",
       title: "Premium online listing",
-      summary: "How a Premium Featured Listing could appear on the online map: photo, a Featured badge, and your offer.",
+      summary: "How a Premium online listing could appear on the online map: an expanded profile with photos, services, hours, menus and website links where supported.",
       ad: renderOnline(biz, "featured"),
       place: "",
       price: featuredYearly || featuredMonthly
@@ -508,7 +508,7 @@
           + "</div>"
         : (featuredPriced ? moneyPair(ft.season_price, ft.prepaid_price) : '<div class="tbd">Pricing coming soon</div>'),
       btn: featuredBtn,
-      fine: featuredPriced ? "Add it on its own, or bundle it with any print ad." : "The Premium Featured Listing is listed on the sales site; a price has not been set yet."
+      fine: featuredPriced ? "Add it on its own, or upgrade a print ad to Premium." : "A price has not been set yet."
     }));
 
     var box = document.getElementById("formats");
