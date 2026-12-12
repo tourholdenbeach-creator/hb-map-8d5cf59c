@@ -1731,3 +1731,24 @@ body.hb-sheet-open .map-brand { display: none !important; }
   .status-row { gap: 2px; }
   .status-row > .view-chip.status-pill { margin-top: 3px; min-height: 30px; padding-top: 1px; padding-bottom: 1px; }
 }
+
+/* Post today's Beach Brief dialog (js/brief-share.js) */
+.bbp-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(8,21,40,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+.bbp-overlay[hidden] { display: none; }
+.bbp-card { position: relative; background: #fffbf4; border-radius: 18px; padding: 22px 20px 18px; width: min(420px, 100%); max-height: 100%; overflow-y: auto; box-shadow: 0 12px 40px rgba(0,0,0,0.35); color: #081528; }
+.bbp-card h2 { margin: 0 28px 6px 0; font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 1.5rem; color: var(--teal-dk, #064e5c); }
+.bbp-sub { margin: 0 0 14px; font-size: 0.92rem; line-height: 1.35; color: #46505f; }
+.bbp-x { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; border: 0; background: transparent; font-size: 1.8rem; line-height: 1; cursor: pointer; color: #46505f; }
+.bbp-form label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; }
+.bbp-pin { width: 100%; box-sizing: border-box; padding: 11px 12px; font-size: 1.1rem; border: 2px solid #ded6c6; border-radius: 10px; background: #fff; letter-spacing: 0.2em; }
+.bbp-pin:focus { outline: 3px solid var(--gold-hi, #f2e09c); border-color: #064e5c; }
+.bbp-go, .bbp-again { display: block; width: 100%; margin-top: 12px; padding: 12px 14px; border: 0; border-radius: 12px; background: #064e5c; color: #fffbf4; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.bbp-again { background: #e85d4a; }
+.bbp-go:disabled, .bbp-again:disabled, .bbp-link:disabled { opacity: 0.55; cursor: default; }
+.bbp-link { display: block; margin: 12px auto 0; background: none; border: 0; color: #064e5c; text-decoration: underline; font-size: 0.85rem; cursor: pointer; padding: 6px; }
+.bbp-status { min-height: 1.2em; margin: 10px 0 0; font-size: 0.9rem; font-weight: 700; color: #46505f; }
+.bbp-status.ok { color: #1c7a43; }
+.bbp-status.err { color: #c0392b; }
+.bbp-preview { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 10px; border: 1px solid #ded6c6; }
+.bbp-preview[hidden], .bbp-confirm[hidden] { display: none; }
+

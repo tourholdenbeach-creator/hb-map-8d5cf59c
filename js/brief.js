@@ -1100,6 +1100,9 @@
     var shareBtn = document.getElementById("btn-share-beach-brief");
     if (shareBtn) {
       shareBtn.addEventListener("click", function () {
+        /* Keith, Dec 11 2026: the button asks for the PIN, then posts today's brief to the Facebook Page
+           (js/brief-share.js). The old Facebook share dialog stays as the fallback if that file did not load. */
+        if (window.HBBriefPost && window.HBBriefPost.open) { window.HBBriefPost.open(); return; }
         var url = "https://holdenbeachfamilymap.com";
         var text = "Today's Beach Brief · Holden Beach\n\nCheck today’s weather, tides, fishing windows & beach safety on the Family Map.";
         var shareUrl = "https://www.facebook.com/sharer/sharer.php?u=" +
@@ -1180,6 +1183,8 @@
       });
     }
     window.HBBrief = {
+      loadData: loadAll,
+      beachRating: beachRating,
       open: function () {
         setOpen(true);
         loadAll(false).then(render);
