@@ -20,6 +20,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
+<style>
+.price .where{display:block;width:100%;margin:4px 0 16px;padding:0;border:1px solid var(--line);border-radius:12px;background:#eef6f8;cursor:zoom-in;overflow:hidden;text-align:left;font:inherit;color:inherit}
+.price .where:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.price .where img{display:block;width:100%;height:230px;object-fit:contain;background:#eef6f8;transition:transform .2s}
+.price .where:hover img{transform:scale(1.02)}
+.price .where .where-cap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;font-size:.86rem;font-weight:800;color:var(--teal-d);background:#fff;border-top:1px solid var(--line)}
+.price .where .where-cap span:last-child{font-weight:700;color:var(--coral-d);white-space:nowrap}
+.lb{position:fixed;inset:0;z-index:1000;background:rgba(11,31,51,.88);display:flex;align-items:center;justify-content:center;padding:64px 16px 16px}
+.lb[hidden]{display:none}
+.lb figure{margin:0;max-width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.lb img{max-width:100%;max-height:calc(100vh - 160px);width:auto;height:auto;border-radius:10px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.lb figcaption{color:#fff;font-weight:700;text-align:center;font-size:1rem}
+.lb .lb-x{position:absolute;top:12px;right:14px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:var(--navy);font-size:1.7rem;line-height:1;cursor:pointer;font-weight:800}
+.lb .lb-x:focus-visible{outline:3px solid var(--gold)}
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -323,6 +338,50 @@
 (function () {
   "use strict";
   var grid = document.getElementById("pricing-grid");
+  var WHERE = {
+    "cover-front": ["cover-front", "Exclusive Front Cover", "The outside front panel of the folded map, with the exclusive cover ad highlighted at the bottom."],
+    "cover-back": ["cover-back", "Exclusive Back Cover", "The outside back panel: the business directory, with the sponsor band highlighted at the bottom."],
+    "premium": ["front-premium-corner", "Front Premium Corner", "The front of the map, with the corner ad spaces highlighted."],
+    "standard": ["front-standard", "Front Standard", "The front of the map, with the standard ad spaces in the border highlighted."],
+    "half": ["front-half", "Front Half", "The front of the map, with the half-size ad spaces on the side borders highlighted."],
+    "standard-back": ["back-standard", "Back Standard", "A category ad panel on the back of the map, with one standard space highlighted."],
+    "double": ["back-double", "Back Double", "A category ad panel on the back of the map, with a double space highlighted. A double uses two standard spaces."],
+    "realty": ["family-map-partner", "Family Map Partner", "The front of the folded map, where Family Map Partners get premium branding."],
+    "online-basic": ["online", "Basic Online Listing", "The free online map at holdenbeachfamilymap.com."],
+    "premium-online": ["online", "Premium Online Listing", "The free online map at holdenbeachfamilymap.com."],
+    "name": ["name", "Name listing", "The printed business directory on the back of the map, where your business name is listed."]
+  };
+  function whereBtn(p) {
+    var w = WHERE[p.id];
+    if (!w) return "";
+    var online = w[0] === "online";
+    return '<button type="button" class="where" data-where="' + HB.esc(p.id) + '" aria-haspopup="dialog" aria-label="' + HB.esc(w[1] + ": see " + (online ? "the online map" : "where it sits on the map") + ", larger view") + '">'
+      + '<img src="assets/where/' + w[0] + '-thumb.webp" loading="lazy" decoding="async" alt="' + HB.esc(w[2] + (online ? "" : " Sample ad layout.")) + '">'
+      + '<span class="where-cap"><span>' + (online ? "See the online map" : "See where it sits on the map") + '</span><span aria-hidden="true">Enlarge</span></span></button>';
+  }
+  var lb = null, lbLast = null;
+  function closeLb() { if (lb) { lb.hidden = true; document.body.style.overflow = ""; if (lbLast) lbLast.focus(); } }
+  function openLb(id, from) {
+    var w = WHERE[id]; if (!w) return;
+    if (!lb) {
+      lb = document.createElement("div"); lb.className = "lb"; lb.hidden = true;
+      lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Larger view");
+      lb.innerHTML = '<button type="button" class="lb-x" aria-label="Close">&times;</button><figure><img alt=""><figcaption></figcaption></figure>';
+      lb.addEventListener("click", function (e) { if (e.target === lb || e.target.closest(".lb-x")) closeLb(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) closeLb(); if (e.key === "Tab" && !lb.hidden) { e.preventDefault(); lb.querySelector(".lb-x").focus(); } });
+      document.body.appendChild(lb);
+    }
+    var img = lb.querySelector("img");
+    img.src = "assets/where/" + w[0] + "-lg.webp";
+    img.alt = w[2];
+    lb.querySelector("figcaption").textContent = w[1] + ": " + w[2];
+    lbLast = from; lb.hidden = false; document.body.style.overflow = "hidden"; lb.querySelector(".lb-x").focus();
+  }
+  function bindWhere() {
+    Array.prototype.forEach.call(grid.querySelectorAll("button.where"), function (b) {
+      b.addEventListener("click", function () { openLb(b.getAttribute("data-where"), b); });
+    });
+  }
   HB.load("").then(function () {
     var ps = HB.data.products, html = "";
     ps.forEach(function (p) {
@@ -352,10 +411,12 @@
       }
       html += '<article class="price' + (p.featured ? " featured" : "") + (p.online_only ? " online" : "") + '" id="p-' + HB.esc(p.id) + '">'
         + (p.group ? '<span class="tag">' + HB.esc(p.group) + "</span>" : "") + "<h3>" + HB.esc(p.name) + '</h3><p class="sum">' + HB.esc(p.summary) + "</p>" + amt
+        + whereBtn(p)
         + '<ul class="ticks">' + p.includes.map(function (x) { return "<li>" + HB.esc(x) + "</li>"; }).join("") + "</ul>"
         + '<div class="buy">' + btns + "</div></article>";
     });
     grid.innerHTML = html;
+    bindWhere();
     var d = document.getElementById("dates");
     d.innerHTML = (HB.data.dates || []).map(function (x) { return "<div><b>" + HB.esc(x.label) + "</b><span>" + HB.esc(x.date) + "</span>" + (x.note ? "<small>" + HB.esc(x.note) + "</small>" : "") + "</div>"; }).join("");
     var sel = document.getElementById("c-topic");
