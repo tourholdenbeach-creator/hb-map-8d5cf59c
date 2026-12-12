@@ -18,7 +18,7 @@
   /* Top picture strip of the graphic: "" = the original art crop; "a" = full length of the island; "b" = pier to bridge
      (assets/brief-strip-a.jpg, brief-strip-b.jpg, cut from the illustrated map tiles). Keith picks one, then it is set here.
      ?briefstrip=a|b|og overrides it for previews. */
-  var STRIP = "";
+  var STRIP = "b";
   function stripChoice() {
     try { var q = new URLSearchParams(location.search).get("briefstrip"); if (q === "a" || q === "b") return q; if (q === "og") return ""; } catch (e) { /* ignore */ }
     return STRIP;
