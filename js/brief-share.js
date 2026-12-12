@@ -15,6 +15,14 @@
   var NAVY = "#081528", TEAL = "#0b5c6a", TEALDK = "#064e5c", SAND = "#fff8ec", CORAL = "#e85d4a", GOLD = "#f4c430", GREY = "#46505f";
   var STATIONS = { west: "Shallotte Inlet", east: "Lockwoods Folly" };
   var OBS = ["KSUT", "KCRE"];
+  /* Top picture strip of the graphic: "" = the original art crop; "a" = full length of the island; "b" = pier to bridge
+     (assets/brief-strip-a.jpg, brief-strip-b.jpg, cut from the illustrated map tiles). Keith picks one, then it is set here.
+     ?briefstrip=a|b|og overrides it for previews. */
+  var STRIP = "";
+  function stripChoice() {
+    try { var q = new URLSearchParams(location.search).get("briefstrip"); if (q === "a" || q === "b") return q; if (q === "og") return ""; } catch (e) { /* ignore */ }
+    return STRIP;
+  }
 
   function nyParts(d) {
     var f = function (opts) { return new Intl.DateTimeFormat("en-US", Object.assign({ timeZone: "America/New_York" }, opts)).format(d); };
@@ -162,7 +170,8 @@
   }
 
   function draw(d) {
-    return Promise.all([loadImg("assets/og-family-map-v2.jpg"), loadImg("assets/family-mark.png"), fontsReady()]).then(function (a) {
+    var strip = stripChoice();
+    return Promise.all([loadImg(strip ? "assets/brief-strip-" + strip + ".jpg" : "assets/og-family-map-v2.jpg"), loadImg("assets/family-mark.png"), fontsReady()]).then(function (a) {
       var og = a[0], mark = a[1];
       var c = document.createElement("canvas"); c.width = W; c.height = H;
       var x = c.getContext("2d");
@@ -179,7 +188,7 @@
       function card(y, h, title, size) { rr(40, y, W - 80, h, 26, "#fff", "#ded6c6"); text(title, 70, y + 18, L(size || 40), NAVY); return y + 72; }
 
       x.fillStyle = SAND; x.fillRect(0, 0, W, H);
-      x.drawImage(og, 0, 0, 1200, 400, 0, 0, W, 360);
+      if (strip) x.drawImage(og, 0, 0, og.width, og.height, 0, 0, W, 360); else x.drawImage(og, 0, 0, 1200, 400, 0, 0, W, 360);
       x.fillStyle = TEALDK; x.fillRect(0, 330, W, 190);
       x.fillStyle = SAND; x.beginPath(); x.arc(40 + 83, 342 + 83, 83, 0, Math.PI * 2); x.fill();
       x.drawImage(mark, 48, 350, 150, 150);
