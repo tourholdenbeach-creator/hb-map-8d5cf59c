@@ -95,11 +95,16 @@
       return [m[0], fmt(winSum(toDay, m[1])), fmt(winSum(d7, m[1])), fmt(winSum(mStart, m[1]))];
     });
     if (cityData) cmpRows.push(["Different visitor cities", fmt(winCities(toDay)), fmt(winCities(d7)), fmt(winCities(mStart))]);
+    var dv = d.devices || {}, dvTotal = Number(dv.total) || 0, dvP = dv.periods || {};
+    function pctOf(n, t) { return t > 0 ? Math.round(n / t * 100) : 0; }
+    function phoneShare(k) { var x = dvP[k] || {}; return x.total ? pctOf(x.phones, x.total) + "%" : "\u2014"; }
+    if (dvTotal > 0) cmpRows.push(["Share of page loads on phones", phoneShare("today"), phoneShare("last7"), phoneShare("mtd")]);
     var started = [];
     if (tapFirst) started.push("page loads and taps on " + dayLabel(tapFirst, true));
     started.push("address lookups and Near Me Now on " + dayLabel(first, true));
     if (cityData && cs.since) started.push("visitor cities on " + dayLabel(cs.since, true));
-    var anyAfterMonthStart = first > mStart || (tapFirst && tapFirst > mStart) || (cityData && cs.since && cs.since > mStart);
+    if (dvTotal > 0 && dv.since) started.push("device types on " + dayLabel(dv.since, true));
+    var anyAfterMonthStart = first > mStart || (tapFirst && tapFirst > mStart) || (cityData && cs.since && cs.since > mStart) || (dvTotal > 0 && dv.since && dv.since > mStart);
     blocks.push({ t: "h", text: "Today, last 7 days and month to date" });
     blocks.push({ t: "table", cols: ["", "Today so far", "Last 7 days", "Month to date"], rows: cmpRows, align: ["l", "r", "r", "r"] });
     blocks.push({ t: "caption", text: "Today is " + dayLabel(toDay, true) + " (a partial day). Last 7 days is " + rangeText(d7, toDay) + ". Month to date is " + rangeText(mStart, toDay) + ". Tracking began " + started.join(", ") + (anyAfterMonthStart ? ", so month to date covers only the tracked days." : ".") });
@@ -112,7 +117,7 @@
       { v: fmt(T.nearme), l: "Near Me Now taps", s: "Since " + dayLabel(first) },
       { v: fmt(T.open), l: "Map opens with location", s: "Since " + dayLabel(first) }
     ] });
-    blocks.push({ t: "p", text: "These are counts of page loads and taps, not unique people. One visitor can count several times, and the map owner\u2019s own visits are included. Visitor counts, cities and devices come from Google Analytics, which is not part of this report." });
+    blocks.push({ t: "p", text: "These are counts of page loads and taps, not unique people. One visitor can count several times, and the map owner\u2019s own visits are included. Unique-visitor counts come from Google Analytics, which is not part of this report." });
 
     if (pageRows.length) {
       blocks.push({ t: "h", text: "Most-visited pages" });
@@ -163,6 +168,26 @@
       blocks.push({ t: "caption", text: "Page loads by visitor location. City data comes from Cloudflare’s approximate location for each page load, so it can be off by a town or reflect a phone carrier. It is counted by page load, not by person, and started " + dayLabel(cs.since || "2026-12-13", true) + "." });
     }
 
+    /* What visitors use (device split from the same report data) */
+    var devHeadline = "";
+    blocks.push({ t: "h", text: "What visitors use" });
+    if (!dvTotal) {
+      blocks.push({ t: "p", text: "Device tracking started Dec 13, 2026, so check back soon." });
+    } else {
+      var dmix = {}; (dv.mix || []).forEach(function (m) { dmix[m.label] = Number(m.n) || 0; });
+      var phonePct = pctOf(dv.phones, dvTotal);
+      function dlab(name, n) { return name + " (" + pctOf(n, dvTotal) + "%)"; }
+      var devItems = [{ label: dlab("iPhone", dmix.iPhone || 0), value: dmix.iPhone || 0 }, { label: dlab("Android phone", dmix["Android phone"] || 0), value: dmix["Android phone"] || 0 }];
+      if (dmix["Other phone"]) devItems.push({ label: dlab("Other phone", dmix["Other phone"]), value: dmix["Other phone"] });
+      devItems.push({ label: dlab("Tablet", dmix.Tablet || 0), value: dmix.Tablet || 0 }, { label: dlab("Desktop", dmix.Desktop || 0), value: dmix.Desktop || 0 });
+      var topBr = (dv.browser || []).slice(0, 5).map(function (b) { return { label: dlab(b.label, Number(b.n) || 0), value: Number(b.n) || 0 }; });
+      devHeadline = phonePct + "% of page loads were on phones";
+      blocks.push({ t: "callout", lead: phonePct + "% on phones.", text: fmt(dv.phones) + " of " + fmt(dvTotal) + " page loads came from phones, " + fmt(dmix.Tablet || 0) + " from tablets and " + fmt(dmix.Desktop || 0) + " from desktop or laptop computers." });
+      blocks.push({ t: "sh", text: "Device type" }); blocks.push({ t: "bars", items: devItems });
+      if (topBr.length) { blocks.push({ t: "sh", text: "Top browsers" }); blocks.push({ t: "bars", items: topBr }); }
+      blocks.push({ t: "caption", text: "Page loads by device type since " + dayLabel(dv.since || "2026-12-13", true) + ", when device tracking began. Counted by page load, not by person, and read from the visitor\u2019s browser details without saving anything personal. An iPad set to desktop view counts as a tablet when it can be detected." });
+    }
+
     if (streets.length) {
       blocks.push({ t: "h", text: "Streets people looked up" });
       blocks.push({ t: "caption", text: "Address lookups by street name only. House numbers are never shown." });
@@ -191,7 +216,7 @@
     var summary = title + " \u2013 " + range + "\n\n" +
       fmt(T.page_views) + " page loads, " + fmt(T.clicks) + " taps and interactions, " + fmt(T.rental) + " address lookups and " + fmt(T.nearme) + " Near Me Now taps" +
       (pinOpens ? ", with " + fmt(pinOpens) + " business pin opens across " + (pinsAtLeast ? "at least " : "") + fmt(pins) + " businesses" : "") + ".\n" +
-      (cityHeadline ? "\n" + cityHeadline + "." : "") + "\nCounts are page loads and taps, not unique people." + (thin ? " This is an early baseline." : "") + "\n\n" + SITE + "/advertise";
+      (cityHeadline ? "\n" + cityHeadline + "." : "") + (devHeadline ? "\n" + devHeadline + "." : "") + "\nCounts are page loads and taps, not unique people." + (thin ? " This is an early baseline." : "") + "\n\n" + SITE + "/advertise";
     return { empty: false, blocks: blocks, title: title, range: range, first: first, last: last, summary: summary, updated: etNow(now),
       subject: "Holden Beach Family Map – Instant Report (" + range + ")",
       fileName: "Holden-Beach-Family-Map-Instant-Report-" + first + "-to-" + last + ".pdf" };
@@ -249,7 +274,7 @@
         n = el("div", "rpt-bars"); var mx = 1; b.items.forEach(function (i) { mx = Math.max(mx, i.value); });
         b.items.forEach(function (i) {
           var r = el("div", "row"); r.appendChild(el("div", "lab", i.label));
-          var tr = el("div", "track"); var f = el("div", "fill"); f.style.width = Math.max(1.5, i.value / mx * 100) + "%"; tr.appendChild(f); r.appendChild(tr);
+          var tr = el("div", "track"); var f = el("div", "fill"); f.style.width = (i.value > 0 ? Math.max(1.5, i.value / mx * 100) : 0) + "%"; tr.appendChild(f); r.appendChild(tr);
           r.appendChild(el("div", "val", fmt(i.value))); n.appendChild(r);
         });
       } else if (b.t === "chart") {
@@ -329,7 +354,7 @@
         var yy = y + k * 22; ctx.font = "400 13px " + F_BODY; ctx.fillStyle = C.ink; var lab = it.label;
         while (ctx.measureText(lab).width > labW - 6 && lab.length > 4) lab = lab.slice(0, -2); if (lab !== it.label) lab += "\u2026";
         ctx.fillText(lab, x, yy + 15); ctx.fillStyle = C.tint; roundRect(ctx, x + labW, yy + 4, trW, 13, 6); ctx.fill();
-        ctx.fillStyle = C.teal; roundRect(ctx, x + labW, yy + 4, Math.max(6, it.value / mx * trW), 13, 6); ctx.fill();
+        if (it.value > 0) { ctx.fillStyle = C.teal; roundRect(ctx, x + labW, yy + 4, Math.max(6, it.value / mx * trW), 13, 6); ctx.fill(); }
         ctx.fillStyle = C.ink; ctx.font = "700 13px " + F_BODY; ctx.textAlign = "right"; ctx.fillText(fmt(it.value), x + CW, yy + 15); ctx.textAlign = "left";
       });
       return b.items.length * 22 + 6;

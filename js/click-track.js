@@ -31,7 +31,8 @@
       var e = keys.slice(0, MAX_ENTRIES).map(function (k) { var p = k.split("\u0001"); return [p[0], p[1], Math.min(50, queue[k])]; });
       keys.slice(0, MAX_ENTRIES).forEach(function (k) { delete queue[k]; });
       sent += queued; queued = 0;
-      var body = JSON.stringify({ e: e });
+      /* tp = touch points: lets the Worker tell an iPad in desktop mode from a Mac (a number only, nothing identifying) */
+      var body = JSON.stringify({ e: e, tp: Math.max(0, Math.min(10, navigator.maxTouchPoints | 0)) });
       var ok = false;
       if (navigator.sendBeacon) {
         try { ok = navigator.sendBeacon(API, new Blob([body], { type: "text/plain" })); } catch (x) { ok = false; }
