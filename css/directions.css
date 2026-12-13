@@ -1,0 +1,46 @@
+/* Directions app chooser sheet (js/directions.js) */
+.hb-dirs-overlay {
+  position: fixed; inset: 0; z-index: 4000;
+  background: rgba(8, 21, 40, 0.55);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 12px 12px calc(12px + var(--safe-bottom, 0px));
+}
+.hb-dirs-overlay[hidden] { display: none; }
+.hb-dirs-sheet {
+  width: min(420px, 100%);
+  background: var(--cream, #fffbf4); color: var(--text, #081528);
+  border-radius: 18px; box-shadow: var(--shadow, 0 8px 24px rgba(8, 21, 40, 0.22));
+  padding: 18px 16px 14px;
+  font-family: "Josefin Sans", "Segoe UI", system-ui, sans-serif;
+}
+.hb-dirs-title {
+  margin: 0 0 2px; text-align: center;
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-weight: 400; font-size: 1.6rem; color: var(--teal-dk, #064e5c); letter-spacing: 0.01em;
+}
+.hb-dirs-place { margin: 0 0 12px; text-align: center; font-weight: 700; font-size: 1rem; color: var(--muted, #4c5a6a); }
+.hb-dirs-place[hidden] { display: none; }
+.hb-dirs-options { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.hb-dirs-option {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 54px; width: 100%; padding: 12px 16px;
+  border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--navy, #081528); color: var(--cream, #fffbf4);
+  font: 700 1.15rem "Josefin Sans", "Segoe UI", system-ui, sans-serif;
+}
+.hb-dirs-option.hb-dirs-apple { background: var(--teal, #0a7080); }
+.hb-dirs-option.hb-dirs-waze { background: var(--navy-mid, #102a4a); }
+.hb-dirs-option:active { opacity: 0.9; }
+.hb-dirs-option:focus-visible, .hb-dirs-cancel:focus-visible { outline: 3px solid var(--gold, #d6b03e); outline-offset: 2px; }
+.hb-dirs-last {
+  font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  background: var(--gold, #d6b03e); color: var(--navy, #081528);
+  border-radius: 999px; padding: 3px 9px;
+}
+.hb-dirs-cancel {
+  display: block; width: 100%; min-height: 50px; margin-top: 12px;
+  border: 2px solid var(--navy, #081528); border-radius: 14px; cursor: pointer;
+  background: #fff; color: var(--navy, #081528);
+  font: 700 1.05rem "Josefin Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (min-width: 700px) { .hb-dirs-overlay { align-items: center; } }
