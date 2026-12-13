@@ -13,6 +13,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Admin (private) — Holden Beach Family Map</title>
 <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="advertiser-report.css">
 <style>
   @font-face { font-family: "Lilita One"; src: url("../fonts/lilita-one.woff") format("woff"); font-display: swap; }
   @font-face { font-family: "Josefin Sans"; src: url("../fonts/josefin-sans-400.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -74,6 +75,7 @@
     <img src="../assets/family-mark.png" alt="">
     <h1>Holden Beach Family Map — Admin</h1>
     <div class="range" id="range"><button data-d="7">7 days</button> <button data-d="30" class="on">30 days</button> <button data-d="90">90 days</button></div>
+    <button id="adv-report" type="button" style="background:#e8590c">Advertiser Report</button>
     <button class="ghost" id="lock" type="button">Lock</button>
   </header>
   <nav class="jump">
@@ -137,8 +139,20 @@
   <p class="muted" id="budget"></p>
 </div>
 
+<div id="report" hidden>
+  <div class="rpt-bar">
+    <button class="ghost" id="rpt-back" type="button">&larr; Back to admin</button>
+    <button class="primary" id="rpt-share" type="button" disabled>Share</button>
+    <button id="rpt-print" type="button" disabled>Save / Print PDF</button>
+    <button class="ghost" id="rpt-dl" type="button" disabled>Download PDF</button>
+    <div class="rpt-status" id="rpt-status" role="status"></div>
+  </div>
+  <div id="rpt-body"></div>
+</div>
+
 <script src="../vendor/leaflet/leaflet.js"></script>
 <script src="../vendor/leaflet.heat/leaflet-heat.js"></script>
+<script src="advertiser-report.js"></script>
 <script>
 (function () {
   "use strict";
@@ -173,6 +187,7 @@
   }
 
   function lock(msg) {
+    if (window.HBReport) window.HBReport.close();
     sessionStorage.removeItem(KEY);
     data = null;
     $("app").style.display = "none";

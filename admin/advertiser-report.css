@@ -1,0 +1,55 @@
+/* Advertiser Report view (inside the PIN-gated /admin/ page). */
+#report { max-width: 840px; margin: 0 auto; padding: 0 0 40px; }
+#report[hidden] { display: none; }
+.rpt-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; background: #f4efe2; border-bottom: 1px solid #e0d8c3; }
+.rpt-bar button { padding: 10px 14px; }
+.rpt-bar button:disabled { opacity: .5; cursor: default; }
+.rpt-bar .primary { background: #e8590c; }
+.rpt-status { flex-basis: 100%; font-size: 13px; font-weight: 700; color: #2a7f62; min-height: 1em; }
+.rpt-status.bad { color: #b3261e; }
+#rpt-body { background: #fff; margin: 12px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.12); overflow: hidden; color: #12384a; }
+.rpt-head { display: flex; gap: 14px; align-items: center; background: #0b5d7a; color: #fff; padding: 18px 20px; border-bottom: 5px solid #f2a541; }
+.rpt-head h1 { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; font-size: 26px; line-height: 1.1; color: #fff; margin: 0; }
+.rpt-sub { margin: 6px 0 0; font-size: 14px; color: #d7e9ef; }
+.rpt-sec { padding: 4px 20px 6px; break-inside: avoid; }
+.rpt-sec h2 { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; font-size: 22px; color: #0b5d7a; margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #d9e4e8; }
+.rpt-p { margin: 8px 0; line-height: 1.45; font-size: 15px; }
+.rpt-cap { margin: 4px 0 8px; font-size: 13px; color: #5b7380; line-height: 1.35; }
+.rpt-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
+.rpt-metric { background: #e8f2f5; border-radius: 10px; padding: 10px 12px; }
+.rpt-metric .v { font-family: "Lilita One", system-ui, sans-serif; font-size: 30px; color: #0b5d7a; line-height: 1.1; }
+.rpt-metric .l { font-weight: 700; font-size: 13px; }
+.rpt-metric .s { font-size: 11px; color: #5b7380; }
+.rpt-tablewrap { overflow-x: auto; margin: 6px 0 10px; }
+.rpt-tablewrap table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rpt-tablewrap th { font-size: 11px; text-transform: uppercase; color: #5b7380; text-align: left; padding: 6px; border-bottom: 2px solid #d9e4e8; }
+.rpt-tablewrap td { padding: 6px; border-bottom: 1px solid #e6eef1; }
+.rpt-tablewrap .r, .rpt-tablewrap td:first-child { white-space: nowrap; }
+.rpt-tablewrap .r { text-align: right; }
+@media (max-width: 520px) { .rpt-tablewrap table { font-size: 13px; } .rpt-tablewrap th { font-size: 10px; } }
+.rpt-tablewrap tr.tot td { font-weight: 700; }
+.rpt-bars .row { display: grid; grid-template-columns: minmax(110px, 40%) 1fr 40px; gap: 8px; align-items: center; margin: 5px 0; font-size: 14px; }
+.rpt-bars .track { background: #e8f2f5; border-radius: 7px; height: 14px; overflow: hidden; }
+.rpt-bars .fill { background: #2a9d8f; height: 100%; border-radius: 7px; }
+.rpt-bars .val { font-weight: 700; text-align: right; }
+.rpt-chart svg { width: 100%; height: auto; display: block; font-family: "Josefin Sans", sans-serif; }
+.rpt-legend { font-size: 13px; font-weight: 700; margin: 2px 0 8px 34px; }
+.rpt-legend span { margin-right: 14px; display: inline-flex; align-items: center; gap: 5px; }
+.rpt-legend i { width: 11px; height: 11px; display: inline-block; }
+.rpt-list { margin: 8px 0; padding-left: 20px; line-height: 1.45; font-size: 15px; }
+.rpt-list li { margin: 5px 0; }
+.rpt-callout { background: #e8f2f5; border-left: 4px solid #0b5d7a; padding: 10px 12px; font-size: 15px; line-height: 1.4; margin: 8px 0; }
+.rpt-link { color: #0b5d7a; font-weight: 700; }
+@media (max-width: 520px) { .rpt-head h1 { font-size: 22px; } #rpt-body { margin: 8px 0; border-radius: 0; } }
+@media print {
+  @page { size: letter; margin: 0.5in; }
+  html, body { background: #fff !important; }
+  #gate, #app, .rpt-bar, .screen-only { display: none !important; }
+  #report, #report[hidden] { display: block !important; max-width: none; padding: 0; }
+  #rpt-body { margin: 0; box-shadow: none; border-radius: 0; font-size: 12px; }
+  .rpt-head, .rpt-metric, .rpt-callout, .rpt-bars .track, .rpt-bars .fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rpt-sec { break-inside: avoid; padding: 0 4px 2px; }
+  .rpt-sec h2 { margin-top: 8px; }
+  .rpt-p, .rpt-list { font-size: 12px; margin: 5px 0; }
+  .rpt-bars .row { margin: 2px 0; font-size: 12px; }
+}
