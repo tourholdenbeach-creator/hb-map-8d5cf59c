@@ -496,6 +496,49 @@
     return !!(data && Array.isArray(data.degraded) && data.degraded.indexOf(part) >= 0);
   }
 
+  /* Business self-service listings (owners edit their own info with an access code from Keith/Bo).
+     They ride along in /api/map-data ("listings"), so this adds no extra request. If the Worker is slow
+     or down, the static businesses file is used as is (waits at most 4 s). */
+  function mergeListings(fc, listings) {
+    if (!fc || !Array.isArray(fc.features) || !Array.isArray(listings) || !listings.length) return fc;
+    var by = {};
+    listings.forEach(function (l) { if (l && l.business_id) by[l.business_id] = l; });
+    var ok = function (u) { return /^https:\/\//i.test(u || "") ? u : ""; };
+    var out = {};
+    for (var k in fc) if (Object.prototype.hasOwnProperty.call(fc, k)) out[k] = fc[k];
+    out.features = fc.features.map(function (f) {
+      var p = f.properties || {};
+      var l = by[p.id];
+      if (!l) return f;
+      var q = Object.assign({}, p);
+      if (l.description) q.description = String(l.description);
+      if (l.hours) q.hours = String(l.hours);
+      if (l.phone) q.phone = String(l.phone);
+      if (l.featured) {
+        q.paid = true;
+        q.deal = l.deal ? String(l.deal) : "";
+        q.deal_url = ok(l.deal_url);
+        if (ok(l.website)) q.website = l.website;
+        q.instagram = ok(l.instagram);
+        q.facebook = ok(l.facebook);
+        q.photo = ok(l.photo);
+        q.logo = ok(l.logo);
+      }
+      return { type: "Feature", geometry: f.geometry, properties: q };
+    });
+    return out;
+  }
+
+  function loadBusinesses() {
+    var base = loadJSON("data/businesses.geojson");
+    if (!mapDataUrl()) return base;
+    var listings = getMapData().then(function (d) { return (d && d.listings) || []; }).catch(function () { return []; });
+    var capped = Promise.race([listings, new Promise(function (r) { setTimeout(function () { r([]); }, 4000); })]);
+    return Promise.all([base, capped]).then(function (r) {
+      try { return mergeListings(r[0], r[1]); } catch (e) { return r[0]; }
+    });
+  }
+
   /* Live turtle nests from the Worker; fall back to the static GeoJSON file if offline. */
   function loadTurtleNests() {
     var empty = { type: "FeatureCollection", features: [] };
@@ -745,7 +788,10 @@
     var ext = ' target="_blank" rel="noopener noreferrer"';
     var h = '<li class="biz-card' + (p.paid ? " paid" : "") + '">';
     if (p.paid && photoUrl(p.photo)) h += '<img class="biz-photo" src="' + escapeHtml(photoUrl(p.photo)) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">';
+    if (p.paid && safeUrl(p.logo)) h += '<img class="biz-logo" src="' + escapeHtml(p.logo) + '" alt="' + escapeHtml(p.name) + ' logo" loading="lazy">';
     h += "<b>" + escapeHtml(p.name) + "</b><span>" + catLabelHtml(p.category) + (p.address ? " • " + escapeHtml(p.address) : "") + "</span>";
+    if (p.description) h += '<p class="biz-desc">' + escapeHtml(p.description) + "</p>";
+    if (p.hours) h += '<p class="biz-hours"><span class="biz-hours-k">Hours</span> ' + escapeHtml(p.hours) + "</p>";
     if (p.paid && p.deal) {
       h += safeUrl(p.deal_url) ? '<a class="biz-deal" href="' + escapeHtml(p.deal_url) + '"' + ext + ">Deal: " + escapeHtml(p.deal) + "</a>"
                                : '<div class="biz-deal">Deal: ' + escapeHtml(p.deal) + "</div>";
@@ -754,6 +800,8 @@
     if (p.phone) h += '<a class="biz-btn call" href="' + telHref(p.phone) + '" aria-label="Call ' + escapeHtml(p.name) + '">Call ' + escapeHtml(p.phone) + "</a>";
     h += '<a class="biz-btn dirs" href="' + bizDirUrl(p, pin.latlng) + '"' + ext + ' aria-label="Directions to ' + escapeHtml(p.name) + '">Directions</a>';
     if (p.paid && safeUrl(p.website)) h += '<a class="biz-btn web" href="' + escapeHtml(p.website) + '"' + ext + ">Website</a>";
+    if (p.paid && safeUrl(p.instagram)) h += '<a class="biz-btn web" href="' + escapeHtml(p.instagram) + '"' + ext + ">Instagram</a>";
+    if (p.paid && safeUrl(p.facebook)) h += '<a class="biz-btn web" href="' + escapeHtml(p.facebook) + '"' + ext + ">Facebook</a>";
     h += "</div>";
     if (!p.paid) {
       h += '<div class="biz-claim-row">';
@@ -3116,7 +3164,7 @@
       loadJSON("data/landmarks.geojson"),
       loadJSON("data/beach-accesses.geojson"),
       loadJSON("data/restrooms.geojson"),
-      loadJSON("data/businesses.geojson"),
+      loadBusinesses(),
       loadJSON("data/parking.geojson"),
       loadTurtleNests(),
       loadJSON("data/safety_stations.geojson").catch(function () {

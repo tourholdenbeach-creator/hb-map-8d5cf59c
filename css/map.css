@@ -473,6 +473,10 @@ button, input { font: inherit; }
 .popup-biz .biz-card { margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid rgba(8,21,40,0.12); }
 .popup-biz .biz-card:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
 .biz-photo { display: block; width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px; margin: 0 0 8px; }
+.biz-logo { display: block; max-width: 160px; max-height: 64px; object-fit: contain; margin: 0 0 8px; }
+.biz-desc { margin: 6px 0 0; font-size: 0.88rem; line-height: 1.35; white-space: pre-line; }
+.biz-hours { margin: 4px 0 0; font-size: 0.82rem; line-height: 1.35; color: var(--muted, #4f6b78); white-space: pre-line; }
+.biz-hours .biz-hours-k { font-weight: 700; color: var(--teal-dk, #064e5c); margin-right: 4px; }
 .biz-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 .leaflet-container a.biz-btn, .leaflet-container a.biz-btn:visited,
 .popup-sheet a.biz-btn, .popup-sheet a.biz-btn:visited {

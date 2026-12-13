@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b5d7a">
+  <title>Business owners · The Holden Beach Family Map</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="business.css">
+</head>
+<body>
+  <header class="top">
+    <a href="../" class="brand"><img src="../assets/family-mark.png" alt=""><span><b>The Holden Beach Family Map</b><small>Business owners</small></span></a>
+    <button type="button" class="ghost small" id="btn-signout" hidden>Sign out</button>
+  </header>
+
+  <main id="screen-signin" class="wrap narrow">
+    <section class="card hero">
+      <h1>Update your listing</h1>
+      <p>Change your description, hours, phone, links, special and photos on the illustrated family map yourself, any time.</p>
+      <form id="signin-form" autocomplete="off" novalidate>
+        <label for="code">Your access code</label>
+        <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="XXXX-XXXX-XXXX" maxlength="16" aria-describedby="code-help">
+        <p class="hint" id="code-help">Keith or Bo gives each business its own code.</p>
+        <label class="chk"><input type="checkbox" id="remember" checked> Keep me signed in on this device</label>
+        <div class="err" id="signin-err" role="alert"></div>
+        <button type="submit" class="btn big" id="btn-signin">Sign in</button>
+      </form>
+    </section>
+    <p class="fine">Don't have a code? Ask Keith at <a href="mailto:tourholdenbeach@gmail.com">tourholdenbeach@gmail.com</a>.</p>
+  </main>
+
+  <main id="screen-edit" class="wrap" hidden>
+    <div class="hello">
+      <div><h1 id="biz-name">Your business</h1><p class="sub" id="biz-sub"></p></div>
+      <span class="chip" id="biz-chip">Free listing</span>
+    </div>
+    <div class="banner" id="demo-banner" hidden>Demo business: practice freely. It never shows on the public map.</div>
+    <div class="banner" id="pending-banner" hidden>Your last update is waiting for Keith's OK. You can keep editing; your newest version replaces it.</div>
+    <div class="layout">
+      <form id="edit-form" class="card form" autocomplete="off" novalidate>
+        <h2>About your business</h2>
+        <label for="f-description">Description</label>
+        <textarea id="f-description" rows="3" maxlength="400" placeholder="What makes your place special? (1–2 sentences)"></textarea>
+        <p class="count"><span id="c-description">0</span>/400</p>
+        <label for="f-hours">Hours</label>
+        <textarea id="f-hours" rows="3" maxlength="300" placeholder="Mon–Sat 11–9&#10;Sun 12–8&#10;Seasonal: closed Jan–Feb"></textarea>
+        <label for="f-phone">Phone</label>
+        <input id="f-phone" type="tel" inputmode="tel" maxlength="30" placeholder="(910) 555-0123">
+
+        <h2>Special <span class="feat-tag">Featured</span></h2>
+        <label for="f-deal">Today's special or deal</label>
+        <input id="f-deal" maxlength="160" placeholder="Example: Free sprinkles with any cone">
+        <label for="f-deal_url">Link for the special (optional)</label>
+        <input id="f-deal_url" type="url" inputmode="url" placeholder="https://">
+
+        <h2>Links <span class="feat-tag">Featured</span></h2>
+        <label for="f-website">Website</label>
+        <input id="f-website" type="url" inputmode="url" placeholder="yourbusiness.com">
+        <label for="f-instagram">Instagram</label>
+        <input id="f-instagram" placeholder="@yourhandle">
+        <label for="f-facebook">Facebook</label>
+        <input id="f-facebook" placeholder="facebook.com/yourpage">
+
+        <h2>Logo &amp; photo <span class="feat-tag">Featured</span></h2>
+        <div class="imgs">
+          <div class="imgbox">
+            <div class="thumb logo" id="logo-thumb"><span>No logo</span></div>
+            <label class="btn ghost">Choose logo<input type="file" accept="image/*" id="logo-file" hidden></label>
+            <button type="button" class="link" id="logo-remove" hidden>Remove logo</button>
+          </div>
+          <div class="imgbox">
+            <div class="thumb photo" id="photo-thumb"><span>No photo</span></div>
+            <label class="btn ghost">Take or choose photo<input type="file" accept="image/*" id="photo-file" hidden></label>
+            <button type="button" class="link" id="photo-remove" hidden>Remove photo</button>
+          </div>
+        </div>
+        <p class="hint">Pictures are resized on your phone before upload.</p>
+        <p class="note" id="feat-note" hidden>Your special, links, logo and photo are saved now and show on the map once your listing is <b>Featured</b>. Online sign-up is coming soon. For now, ask Keith and he'll invoice you.</p>
+      </form>
+      <aside class="card preview">
+        <h2>Live preview</h2>
+        <p class="hint">What visitors see when they tap your pin.</p>
+        <div class="pcard" id="pcard"></div>
+        <a class="btn ghost full" id="view-map" target="_blank" rel="noopener">See it on the map</a>
+      </aside>
+    </div>
+    <div class="savebar">
+      <div class="err" id="save-err" role="alert"></div>
+      <button type="button" class="btn big" id="btn-save">Save &amp; publish</button>
+    </div>
+  </main>
+
+  <main id="screen-done" class="wrap narrow" hidden>
+    <section class="card hero done">
+      <div class="big-check" aria-hidden="true">✓</div>
+      <h1 id="done-title">You're live!</h1>
+      <p id="done-msg">Your changes are on the map now. Visitors see them the next time they open it, usually within a minute.</p>
+      <a class="btn big" id="done-map" target="_blank" rel="noopener">See it on the map</a>
+      <button type="button" class="btn ghost big" id="btn-edit-again">Keep editing</button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="../js/config.js"></script>
+  <script src="business.js"></script>
+</body>
+</html>

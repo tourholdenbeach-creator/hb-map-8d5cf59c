@@ -102,7 +102,7 @@
     <span id="refresh-msg" role="status"></span>
   </div>
   <nav class="jump">
-    <a href="#overview">Overview</a><a href="#devices">Devices</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
+    <a href="#overview">Overview</a><a href="#biz-access">Businesses</a><a href="#devices">Devices</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
     <a href="#clicks">Click reports</a><a href="#heat">Heat map</a><a href="#ga">Google Analytics</a>
   </nav>
   <p class="muted" id="meta"></p>
@@ -111,6 +111,8 @@
     <h2>Overview</h2>
     <div class="grid" id="stats"></div>
   </section>
+
+  <section id="biz-access" class="card"></section>
 
   <section id="devices" class="card">
     <h2>Devices</h2>
@@ -182,6 +184,8 @@
 <script src="../vendor/leaflet/leaflet.js"></script>
 <script src="../vendor/leaflet.heat/leaflet-heat.js"></script>
 <script src="advertiser-report.js"></script>
+<script src="../vendor/qrcode-generator/qrcode.js"></script>
+<script src="business-access.js"></script>
 <script>
 (function () {
   "use strict";

@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261213g";
+var CACHE_VERSION = "20261213h";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 var TILES = "hb-tiles-" + CACHE_VERSION;
 
@@ -95,6 +95,8 @@ self.addEventListener("fetch", function (event) {
   /* /admin/ is its own installable app (Map Admin). Don't intercept or cache anything under
      /admin/, so the admin pages, its manifest and icons always load fresh from the network. */
   if (/^\/admin(?:\/|$)/.test(path)) return;
+  /* Business owners' listing editor: always fresh from the network, never cached. */
+  if (/^\/business(?:\/|$)/.test(path)) return;
   var isHtml = req.mode === "navigate" || (req.headers.get("accept") || "").indexOf("text/html") >= 0;
   var isScriptOrStyle = /\.(?:js|css)(?:\?|$)/.test(path);
   /* Network-first for HTML/JS/CSS so phones pick up map updates on the next visit,

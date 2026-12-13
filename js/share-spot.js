@@ -79,6 +79,8 @@
       var img = new Image();
       img.onload = function () { resolve(img); };
       img.onerror = function () { resolve(null); };
+      /* Business logos/photos come from the Worker (another origin): ask for CORS so the canvas stays exportable. */
+      if (/^https?:\/\//i.test(src) && src.indexOf(location.origin + "/") !== 0) img.crossOrigin = "anonymous";
       img.src = src;
     });
     assetCache[src] = p;
