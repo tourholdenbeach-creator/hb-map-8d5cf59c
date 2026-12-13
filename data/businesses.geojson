@@ -3541,6 +3541,39 @@
         "website_source": "official store directory",
         "logo": ""
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -78.269065,
+          33.920614
+        ]
+      },
+      "properties": {
+        "id": "biz-100-holden-beach-family-map",
+        "pin": 100,
+        "name": "Holden Beach Family Map",
+        "category": "Services & Lodging",
+        "area": "causeway",
+        "address": "3460 Holden Beach Rd SW, Supply, NC 28462",
+        "shared_with": [],
+        "layer": "businesses",
+        "true_point": [
+          -78.269065,
+          33.920614
+        ],
+        "source": "TEST listing requested by Keith Dec 13, 2026 (test address, does not exist); remove later",
+        "phone": "",
+        "website": "",
+        "paid": false,
+        "photo": "",
+        "deal": "",
+        "deal_url": "",
+        "website_source": "",
+        "logo": ""
+      }
     }
   ]
 }
