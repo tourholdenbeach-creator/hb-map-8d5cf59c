@@ -10,6 +10,8 @@
   var sec = $("biz-access");
   if (!sec) return;
   var all = [], data = null, loaded = false, busy = false;
+  /* The practice / test listing: #100 "Holden Beach Family Map" (public test listing, Keith Dec 13, 2026). */
+  var TEST_ID = "biz-100-holden-beach-family-map";
 
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function et(iso) { try { return new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET"; } catch (e) { return iso || ""; } }
@@ -23,6 +25,9 @@
   sec.innerHTML =
     '<div class="ba-head"><h2>Business self-service</h2><span class="ba-badge" id="ba-badge" hidden></span>' +
     '<button type="button" class="ghost" id="ba-reload">Reload</button></div>' +
+    '<div class="ba-practice" id="ba-practice"><b>Practice business:</b> listing <b>#100 Holden Beach Family Map</b> (causeway). ' +
+    'Practice on it freely: its changes show on the public map, so reset it afterwards. ' +
+    '<span id="ba-practice-acts"></span></div>' +
     '<p class="muted">Give a business its own access code. The owner goes to <b>holdenbeachfamilymap.com/business</b>, enters it, and updates their listing. ' +
     'Changes go live right away unless you switch on "Review first". Featured (logo, photo, special, links on the map) is billed manually for now; online payments are coming soon.</p>' +
     '<div class="ba-issue"><label for="ba-search"><b>Give a business its code</b></label>' +
@@ -45,11 +50,12 @@
     ".ba-card{border:1px solid #ece6d6;border-radius:12px;padding:12px;margin:10px 0;background:#fff}",
     ".ba-card h3{font-size:19px}.ba-card .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}",
     ".ba-tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#e5eef2;color:#0b5d7a;margin-right:4px}",
-    ".ba-tag.on{background:#d6b03e;color:#081528}.ba-tag.demo{background:#fff3cd;color:#7a5a00}.ba-tag.off{background:#f6d5d3;color:#8a1c14}",
+    ".ba-tag.on{background:#d6b03e;color:#081528}.ba-tag.demo{background:#fff3cd;color:#7a5a00}.ba-tag.off{background:#f6d5d3;color:#8a1c14}.ba-tag.test{background:#e7f0ff;color:#1c4e9c}",
     ".ba-tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin-right:10px}.ba-tog input{width:20px;height:20px}",
     ".ba-hist{font-size:13px;color:#4f6b78;margin:8px 0 0;padding-left:18px}",
     ".ba-pend{border:2px solid #e8590c;border-radius:12px;padding:12px;margin:10px 0;background:#fff8f2}",
     ".ba-pend table{margin:6px 0}.ba-pend img{max-width:140px;max-height:100px;border-radius:8px;margin:4px 6px 0 0}",
+    ".ba-practice{background:#e7f0ff;border-radius:12px;padding:10px 12px;margin:8px 0}.ba-practice button{margin-left:6px;padding:8px 12px}",
     ".ba-msg{font-weight:700;color:#2a7f62;min-height:1.2em}.ba-msg.err{color:#b3261e}",
     "button.warn{background:#b3261e}button.go{background:#2a7f62}"
   ].join("\n");
@@ -147,8 +153,12 @@
         .then(function (b) { if (b) img.src = URL.createObjectURL(b); });
     });
     var list = ((data && data.businesses) || []).slice().sort(function (a, b) { return String(b.updated_at || b.code_created).localeCompare(String(a.updated_at || a.code_created)); });
+    var t = list.filter(function (b) { return b.business_id === TEST_ID; })[0];
+    var pa = $("ba-practice-acts");
+    if (pa) pa.innerHTML = t ? '<button type="button" data-code="' + TEST_ID + '">' + (t.code_on ? "New code for #100" : "Make a code for #100") + "</button>" : "";
+    list.sort(function (a, b) { return (b.business_id === TEST_ID ? 1 : 0) - (a.business_id === TEST_ID ? 1 : 0); });
     $("ba-list").innerHTML = list.length ? list.map(function (b) {
-      var tags = (b.demo ? '<span class="ba-tag demo">DEMO · hidden from map</span>' : "") + (b.featured ? '<span class="ba-tag on">★ Featured</span>' : '<span class="ba-tag">Free listing</span>') +
+      var tags = (b.business_id === TEST_ID ? '<span class="ba-tag test">TEST #100 · practice listing · public</span>' : "") + (b.demo ? '<span class="ba-tag demo">DEMO · hidden from map</span>' : "") + (b.featured ? '<span class="ba-tag on">★ Featured</span>' : '<span class="ba-tag">Free listing</span>') +
         (b.code_on ? '<span class="ba-tag">Code ends ' + esc(b.code_hint) + "</span>" : '<span class="ba-tag off">Code off</span>') + (b.review ? '<span class="ba-tag">Review first</span>' : "");
       var hist = (b.history || []).slice(0, 5).map(function (h) {
         return "<li>" + esc(et(h.at)) + " · " + esc(h.by) + " · " + esc(h.action) + (h.changes && Object.keys(h.changes).length ? " (" + esc(Object.keys(h.changes).map(fieldLabel).join(", ")) + ")" : "") + "</li>";
