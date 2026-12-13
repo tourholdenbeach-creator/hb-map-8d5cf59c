@@ -457,7 +457,7 @@
 
   function nearbyLists(origin) {
     var features = (api && api.state && api.state.features) || [];
-    var groups = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [] };
+    var groups = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [], seashell: [], sharktooth: [] };
     var seenBiz = {};
     features.forEach(function (item) {
       if (!item || !item.latlng) return;
@@ -474,6 +474,12 @@
       }
       var d = formatDist(distMeters(origin, item.latlng));
       groups[kind].push({ item: item, dist: d });
+    });
+    /* Seashell Locator / Shark's Tooth Locator spots: live ones only (expired spots are already dropped), kinds whose layer is on. */
+    var spots = (api && typeof api.shellSpots === "function") ? api.shellSpots() : [];
+    spots.forEach(function (sp) {
+      if (!sp.selected || !groups[sp.kind]) return;
+      groups[sp.kind].push({ item: { kind: sp.kind, props: {}, latlng: sp.latlng, spot: sp }, dist: formatDist(distMeters(origin, sp.latlng)) });
     });
     Object.keys(groups).forEach(function (k) {
       groups[k].sort(function (a, b) { return a.dist.meters - b.dist.meters; });
@@ -534,6 +540,46 @@
       else if (!sub) sub = "Approximate location";
     }
     return { title: title, sub: sub };
+  }
+
+  var SPOT_LABEL = { seashell: "Seashell Locator", sharktooth: "Shark\u2019s Tooth Locator" };
+  var SPOT_TITLE = { seashell: "Seashell Spot", sharktooth: "Shark\u2019s Tooth Spot" };
+
+  function spotRow(kind, row) {
+    var sp = row.item.spot || {};
+    var bits = [];
+    if (sp.ageText) bits.push(sp.ageText);
+    if (sp.clearsText) bits.push("clears " + sp.clearsText);
+    return { group: kind, item: row.item, title: SPOT_TITLE[kind], sub: bits.join(" \u00b7 "), distLabel: row.dist.label };
+  }
+
+  function renderSpotChips() {
+    var all = (api && typeof api.shellSpots === "function") ? api.shellSpots() : [];
+    function chip(kind, id, cbId) {
+      var cb = $(cbId);
+      var on = !!(cb && cb.checked);
+      var n = all.filter(function (x) { return x.kind === kind; }).length;
+      return '<button type="button" class="rental-spotchip" id="' + id + '" data-spot-kind="' + kind + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span class="rental-spotchip-ico" data-ico="' + kind + '"></span>' + escapeHtml(SPOT_LABEL[kind]) + (n ? " (" + n + ")" : "") + "</button>";
+    }
+    return '<div class="rental-spotchips" role="group" aria-label="Show nearest spots">' +
+      chip("seashell", "rental-chip-seashell", "ly-seashells") + chip("sharktooth", "rental-chip-sharktooth", "ly-sharkteeth") + "</div>";
+  }
+
+  function renderSpotSections() {
+    var html = "";
+    var empties = [];
+    ["seashell", "sharktooth"].forEach(function (kind) {
+      var cb = $(kind === "seashell" ? "ly-seashells" : "ly-sharkteeth");
+      if (!cb || !cb.checked) return;
+      var rows = lastRows[kind] || [];
+      if (!rows.length) { empties.push(SPOT_LABEL[kind]); return; }
+      html += renderGroup("Closest " + SPOT_LABEL[kind] + " spots", rows);
+    });
+    if (empties.length) {
+      html += '<p class="rental-spot-empty">No ' + escapeHtml(empties.join(" or ")) + " spots posted right now. Spots clear at the next high tide.</p>";
+    }
+    return html;
   }
 
   function renderSafetyStation(rows) {
@@ -600,14 +646,14 @@
     return html;
   }
 
-  var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [], essentials: [] };
+  var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [], essentials: [], seashell: [], sharktooth: [] };
 
   function renderResults() {
     var box = $("rental-results");
     if (!box) return;
     if (!rental) {
       box.innerHTML = "";
-      lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [], essentials: [] };
+      lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [], essentials: [], seashell: [], sharktooth: [] };
       return;
     }
     var origin = L.latLng(rental.lat, rental.lng);
@@ -633,6 +679,8 @@
     lastRows.turtle = take("turtle", 3, turtleTitle, true);
     lastRows.place = take("place", 4, placeTitle, true);
     lastRows.safety = take("safety", 1, safetyTitle, true);
+    lastRows.seashell = g.seashell.slice(0, 8).map(function (row) { return spotRow("seashell", row); });
+    lastRows.sharktooth = g.sharktooth.slice(0, 8).map(function (row) { return spotRow("sharktooth", row); });
     lastRows.essentials = [
       essentialRow("Grocery store", pickClosestBusiness(g.business, function (p) { return /^food lion$/i.test(p.name || ""); })),
       essentialRow("Pharmacy", pickClosestBusiness(g.business, function (p) { return /^walgreens$/i.test(p.name || ""); })),
@@ -653,6 +701,8 @@
       ' <button type="button" class="rental-text-btn" id="rental-change">Change</button>' +
       ' · <button type="button" class="rental-text-btn" id="rental-clear">Clear</button></p>' +
       hereNote +
+      renderSpotChips() +
+      renderSpotSections() +
       renderGroup("Closest beach accesses", lastRows.access) +
       renderGroup("Closest parking & ADA parking", lastRows.parking) +
       renderEssentials(lastRows.essentials) +
@@ -663,6 +713,11 @@
       (lastRows.safety && lastRows.safety.length
         ? renderSafetyStation(lastRows.safety)
         : "");
+    /* Locator chips reuse the map's own icons. */
+    Array.prototype.forEach.call(box.querySelectorAll(".rental-spotchip-ico"), function (el) {
+      var svg = window.HBMap && window.HBMap.spotSvg ? window.HBMap.spotSvg(el.getAttribute("data-ico")) : "";
+      el.innerHTML = svg;
+    });
   }
 
   function applyRental(hit, typedAddress) {
@@ -690,6 +745,11 @@
   function focusHit(item) {
     if (!item || !api) return;
     var kind = item.kind;
+    if ((kind === "seashell" || kind === "sharktooth") && item.spot && api.openSpot) {
+      setOpen(false);
+      api.openSpot(item.spot.id);
+      return;
+    }
     var cb = {
       park: "ly-parks", trail: "ly-parks", landmark: "ly-landmarks",
       access: "ly-accesses", restroom: "ly-restrooms", porta_john: "ly-restrooms",
@@ -908,6 +968,16 @@
           if (api && api.applyOverlayVisibility) api.applyOverlayVisibility();
           return;
         }
+        var chipBtn = e.target.closest(".rental-spotchip");
+        if (chipBtn) {
+          var cbEl = $(chipBtn.getAttribute("data-spot-kind") === "sharktooth" ? "ly-sharkteeth" : "ly-seashells");
+          if (cbEl) {
+            cbEl.checked = !cbEl.checked;
+            if (api && api.applyOverlayVisibility) api.applyOverlayVisibility();
+            renderResults();
+          }
+          return;
+        }
         if (e.target.closest("#rental-change")) {
           var input = $("rental-address");
           if (input) { input.focus(); input.select(); }
@@ -978,6 +1048,7 @@
     open: function () { setOpen(true); if (rental) renderResults(); },
     close: function () { setOpen(false); },
     station911Line: station911Line,
+    refresh: function () { if (rental && api) renderResults(); },
     apply: function (hit, typed) { applyRental(hit, typed); }
   };
 

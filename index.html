@@ -149,8 +149,18 @@
     </div>
 
     <div id="seashell-pick-banner" class="seashell-pick-banner" hidden role="status">
-      <p>Tap the beach where you found shells (no notes needed — disappears at next high tide)</p>
+      <p id="seashell-pick-text">Tap the beach where you found shells (no notes needed — disappears at next high tide)</p>
       <button type="button" id="btn-seashell-cancel">Cancel</button>
+    </div>
+
+    <div id="spot-chooser" class="spot-chooser" hidden role="dialog" aria-label="Drop a spot here">
+      <p class="spot-chooser-title">Drop a spot here</p>
+      <div class="spot-chooser-btns">
+        <button type="button" id="spot-choose-seashell" class="spot-choose"><span class="spot-choose-ico" id="spot-ico-seashell" aria-hidden="true"></span>Seashell</button>
+        <button type="button" id="spot-choose-sharktooth" class="spot-choose"><span class="spot-choose-ico" id="spot-ico-sharktooth" aria-hidden="true"></span>Shark’s Tooth</button>
+      </div>
+      <button type="button" id="spot-choose-cancel" class="spot-chooser-cancel">Cancel</button>
+      <p class="spot-chooser-note">Clears at the next high tide.</p>
     </div>
 
     <aside id="layer-panel" class="layer-panel" hidden>
@@ -171,9 +181,12 @@
       <label class="layer-row"><input type="checkbox" id="ly-parking" checked> <i class="ly-sw blue" aria-hidden="true"></i>Parking zones</label>
       <label class="layer-row"><input type="checkbox" id="ly-ada-parking"> ADA Parking</label>
       <label class="layer-row"><input type="checkbox" id="ly-turtles"> Sea Turtle Nests</label>
-      <label class="layer-row"><input type="checkbox" id="ly-seashells" checked> Seashell Spots <span id="ly-seashells-count" class="layer-count"></span></label>
+      <label class="layer-row"><input type="checkbox" id="ly-seashells" checked> <span class="ly-ico" id="ly-ico-seashell" aria-hidden="true"></span>Seashell Locator <span id="ly-seashells-count" class="layer-count"></span></label>
+      <label class="layer-row"><input type="checkbox" id="ly-sharkteeth" checked> <span class="ly-ico" id="ly-ico-sharktooth" aria-hidden="true"></span>Shark’s Tooth Locator <span id="ly-sharkteeth-count" class="layer-count"></span></label>
       <div class="layer-seashell-actions">
         <button type="button" class="seashell-drop-btn" id="btn-drop-seashell">Drop Seashell Spot</button>
+        <button type="button" class="seashell-drop-btn" id="btn-drop-sharktooth">Drop Shark’s Tooth Spot</button>
+        <p class="layer-tip">Tip: press and hold on the beach to drop a spot.</p>
       </div>
       <label class="layer-row"><input type="checkbox" id="ly-events" checked> Events &amp; Specials <span id="ly-events-count" class="layer-count"></span></label>
       <label class="layer-row" id="ly-safety-row" hidden><input type="checkbox" id="ly-safety" checked> Beach Safety Stations</label>

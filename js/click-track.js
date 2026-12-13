@@ -102,7 +102,8 @@
     "btn-rental": ["rental_open", "header_button"], "btn-rental-close": ["rental_open", "close"],
     "rental-submit": ["rental_lookup", "submit"], "rental-locate": ["rental_locate", "use_my_location"],
     "rental-chip-open": ["rental_open", "view_list"], "btn-brief": ["brief", "open"], "brief-tab": ["brief", "tab"],
-    "btn-brief-close": ["brief", "close"], "btn-drop-seashell": ["control", "drop_seashell"],
+    "btn-brief-close": ["brief", "close"], "btn-drop-seashell": ["control", "drop_seashell"], "btn-drop-sharktooth": ["control", "drop_sharktooth"],
+    "spot-choose-seashell": ["control", "hold_drop_seashell"], "spot-choose-sharktooth": ["control", "hold_drop_sharktooth"], "spot-choose-cancel": ["control", "hold_drop_cancel"],
     "btn-seashell-cancel": ["control", "seashell_cancel"], "install-action": ["install", "add_to_phone"],
     "install-dismiss": ["install", "dismiss"], "popup-sheet-close": ["control", "popup_close"], "search-clear": ["control", "search_clear"]
   };
@@ -171,7 +172,7 @@
       if (root.querySelector(".turtle-popup")) return add("turtle_open", title || "nest");
       if (/safety station/i.test(k)) return add("safety_open", title);
       if (/^event/i.test(k)) return add("event_open", title);
-      if (/seashell/i.test(k)) return add("seashell_open", "spot");
+      if (/seashell|shark/i.test(k)) return add("seashell_open", /shark/i.test(k) ? "sharktooth spot" : "spot");
       add("place_open", (k ? k + ": " : "") + title);
     } catch (x) { /* ignore */ }
   }

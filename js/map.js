@@ -64,7 +64,9 @@
     adaMarks: [],
     turtleCount: 0,
     seashellCount: 0,
-    seashellPick: false
+    sharktoothCount: 0,
+    spotItems: [],
+    seashellPick: ""
   };
 
   function $(id) { return document.getElementById(id); }
@@ -251,6 +253,7 @@
       && !isLayerChecked("ly-ada-parking")
       && !isLayerChecked("ly-turtles")
       && !isLayerChecked("ly-seashells")
+      && !isLayerChecked("ly-sharkteeth")
       && !isLayerChecked("ly-safety")
       && !isLayerChecked("ly-events");
   }
@@ -266,6 +269,7 @@
       && !isLayerChecked("ly-parking")
       && !isLayerChecked("ly-turtles")
       && !isLayerChecked("ly-seashells")
+      && !isLayerChecked("ly-sharkteeth")
       && !isLayerChecked("ly-safety")
       && !isLayerChecked("ly-events");
   }
@@ -1343,24 +1347,47 @@
     }).format(d);
   }
 
-  function seashellIcon() {
+  var TOOTH_SVG = '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">'
+    + '<path d="M16 2.6C17.2 9.6 21.4 16.2 27.6 21.4c.7.6.9 1.6.3 2.4-.7 1-1.9 1.4-3 .9-3.2-1.4-6.2-1.8-8.9-4-2.7 2.2-5.7 2.6-8.9 4-1.1.5-2.3.1-3-.9-.6-.8-.4-1.8.3-2.4C10.6 16.2 14.8 9.6 16 2.6z" fill="#3f4a55" stroke="#fffbf4" stroke-width="1.6" stroke-linejoin="round"/>'
+    + '<path d="M16 8.6c.2 3.6 1.5 6.8 3.7 9.6M12.4 13.4c-.7 1.6-1.5 2.9-2.7 4.1" fill="none" stroke="#f2e09c" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>'
+    + '<path d="M6.5 22.6c3.2-1.1 6-1.3 9.5-.2 3.5-1.1 6.3-.9 9.5.2" fill="none" stroke="#0a7080" stroke-width="1.2" stroke-linecap="round"/>'
+    + "</svg>";
+
+  var SPOT_KINDS = {
+    seashell: {
+      kind: "seashell", label: "Seashell Locator", spot: "Seashell Spot", short: "Seashell",
+      svg: SHELL_SVG, cb: "ly-seashells", countId: "ly-seashells-count", layerKey: "seashells", posted: "Seashell spot"
+    },
+    sharktooth: {
+      kind: "sharktooth", label: "Shark\u2019s Tooth Locator", spot: "Shark\u2019s Tooth Spot", short: "Shark\u2019s Tooth",
+      svg: TOOTH_SVG, cb: "ly-sharkteeth", countId: "ly-sharkteeth-count", layerKey: "sharkteeth", posted: "Shark\u2019s tooth spot"
+    }
+  };
+  function spotKindOf(s) {
+    var k = String((s && s.kind) || "").toLowerCase();
+    return k === "sharktooth" ? "sharktooth" : "seashell";
+  }
+
+  function spotIcon(kind) {
+    var def = SPOT_KINDS[kind] || SPOT_KINDS.seashell;
     return L.divIcon({
       className: "hb-divicon",
-      html: '<div class="hb-seashell">' + SHELL_SVG + "</div>",
+      html: '<div class="hb-seashell hb-spot-' + def.kind + '">' + def.svg + "</div>",
       iconSize: [32, 32],
       iconAnchor: [16, 18],
       popupAnchor: [0, -16]
     });
   }
 
-  function seashellPopupHtml(spot, ll) {
+  function spotPopupHtml(spot, ll, kind) {
+    var def = SPOT_KINDS[kind] || SPOT_KINDS.seashell;
     var spotted = formatSpotted(spot.created_at);
     var clears = formatTideClock(spot.expires_at);
     var walk = mapsDirUrl(ll.lat, ll.lng, "walking");
     var bike = mapsDirUrl(ll.lat, ll.lng, "bicycling");
-    return '<div class="popup popup-seashell">'
-      + '<div class="popup-kicker">Seashell Spot</div>'
-      + "<h2>Seashell Spot</h2>"
+    return '<div class="popup popup-seashell popup-' + def.kind + '">'
+      + '<div class="popup-kicker">' + escapeHtml(def.label) + "</div>"
+      + "<h2>" + escapeHtml(def.spot) + "</h2>"
       + (spotted ? '<p class="popup-meta">' + escapeHtml(spotted) + "</p>" : "")
       + (clears
         ? '<p class="popup-meta">Clears at next high tide · ' + escapeHtml(clears) + "</p>"
@@ -1371,9 +1398,10 @@
       + "</div></div>";
   }
 
-  function updateSeashellCount(n) {
-    state.seashellCount = n;
-    var el = $("ly-seashells-count");
+  function updateSeashellCount(n, kind) {
+    var def = SPOT_KINDS[kind || "seashell"];
+    if ((kind || "seashell") === "seashell") state.seashellCount = n; else state.sharktoothCount = n;
+    var el = $(def.countId);
     if (!el) return;
     el.textContent = n ? "(" + n + ")" : "";
   }
@@ -1419,31 +1447,77 @@
   });
 
   function renderSeashells(spots) {
-    if (state.layers.seashells && state.map && state.map.hasLayer(state.layers.seashells)) {
-      state.map.removeLayer(state.layers.seashells);
-    }
-    var group = L.layerGroup();
-    var n = 0;
+    ["seashells", "sharkteeth"].forEach(function (k) {
+      if (state.layers[k] && state.map && state.map.hasLayer(state.layers[k])) state.map.removeLayer(state.layers[k]);
+    });
+    var groups = { seashell: L.layerGroup(), sharktooth: L.layerGroup() };
+    var counts = { seashell: 0, sharktooth: 0 };
+    state.spotItems = [];
     (spots || []).forEach(function (s) {
       if (!s || !isFinite(Number(s.lat)) || !isFinite(Number(s.lng))) return;
+      /* Same expiry for every kind: gone at the next high tide after it was dropped. */
       if (s.expires_at && Date.parse(s.expires_at) <= Date.now()) return;
+      var kind = spotKindOf(s);
+      var def = SPOT_KINDS[kind];
       var ll = L.latLng(Number(s.lat), Number(s.lng));
       var m = L.marker(ll, {
-        icon: seashellIcon(),
-        title: "Seashell Spot",
+        icon: spotIcon(kind),
+        title: def.spot,
         zIndexOffset: 260,
         keyboard: true,
         riseOnHover: true
       });
-      m.bindPopup(function () { return seashellPopupHtml(s, ll); }, { maxWidth: 340 });
-      m.addTo(group);
-      n += 1;
+      m.bindPopup(function () { return spotPopupHtml(s, ll, kind); }, { maxWidth: 340 });
+      m.addTo(groups[kind]);
+      counts[kind] += 1;
+      state.spotItems.push({ kind: kind, id: s.id, latlng: ll, spot: s, marker: m });
     });
-    state.layers.seashells = group;
-    updateSeashellCount(n);
-    if (isLayerChecked("ly-seashells") && state.map) group.addTo(state.map);
+    state.layers.seashells = groups.seashell;
+    state.layers.sharkteeth = groups.sharktooth;
+    updateSeashellCount(counts.seashell, "seashell");
+    updateSeashellCount(counts.sharktooth, "sharktooth");
+    ["seashell", "sharktooth"].forEach(function (kind) {
+      var def = SPOT_KINDS[kind];
+      if (isLayerChecked(def.cb) && state.map) groups[kind].addTo(state.map);
+    });
     scheduleSeashellRefresh(spots);
-    return n;
+    notifySpotsChanged();
+    return counts.seashell + counts.sharktooth;
+  }
+
+  function notifySpotsChanged() {
+    try { if (window.HBRental && typeof window.HBRental.refresh === "function") window.HBRental.refresh(); } catch (e) { /* ignore */ }
+  }
+
+  /* Live (not yet expired) Seashell / Shark's Tooth spots for the Near You list. Only kinds whose layer is on are "selected". */
+  function liveSpotList() {
+    var now = Date.now();
+    return (state.spotItems || []).filter(function (it) {
+      return !(it.spot.expires_at && Date.parse(it.spot.expires_at) <= now);
+    }).map(function (it) {
+      var def = SPOT_KINDS[it.kind];
+      return {
+        kind: it.kind, id: it.id, latlng: it.latlng, marker: it.marker,
+        created_at: it.spot.created_at, expires_at: it.spot.expires_at,
+        selected: isLayerChecked(def.cb),
+        ageText: formatSpotted(it.spot.created_at),
+        clearsText: formatTideClock(it.spot.expires_at)
+      };
+    });
+  }
+
+  function openSpot(id) {
+    var it = null;
+    (state.spotItems || []).forEach(function (x) { if (x.id === id) it = x; });
+    if (!it || !state.map) return;
+    var def = SPOT_KINDS[it.kind];
+    if ($(def.cb)) $(def.cb).checked = true;
+    applyOverlayVisibility();
+    var done = false;
+    function show() { if (done) return; done = true; if (it.marker && it.marker.openPopup) it.marker.openPopup(); }
+    state.map.once("moveend", function () { setTimeout(show, 60); });
+    state.map.setView(it.latlng, Math.max(state.map.getZoom(), 16), { animate: true });
+    setTimeout(show, 900);
   }
 
   function applyLiveSeashells(data) {
@@ -1460,7 +1534,11 @@
       liveProblem("down");
       if (!state.layers.seashells) {
         state.layers.seashells = L.layerGroup();
-        updateSeashellCount(0);
+        updateSeashellCount(0, "seashell");
+      }
+      if (!state.layers.sharkteeth) {
+        state.layers.sharkteeth = L.layerGroup();
+        updateSeashellCount(0, "sharktooth");
       }
       return 0;
     });
@@ -1475,33 +1553,43 @@
   }
 
   function cancelSeashellPick() {
-    state.seashellPick = false;
+    state.seashellPick = "";
     var banner = $("seashell-pick-banner");
     if (banner) banner.hidden = true;
-    var btn = $("btn-drop-seashell");
-    if (btn) btn.setAttribute("aria-pressed", "false");
+    ["btn-drop-seashell", "btn-drop-sharktooth"].forEach(function (id) {
+      if ($(id)) $(id).setAttribute("aria-pressed", "false");
+    });
     if (state.map) {
       state.map.getContainer().classList.remove("seashell-picking");
       state.map.off("click", onSeashellMapClick);
     }
   }
 
-  function startSeashellPick() {
-    state.seashellPick = true;
+  /* Layers fallback: kind is "seashell" or "sharktooth"; the next map tap drops that kind of spot. */
+  function startSeashellPick(kind) {
+    kind = kind === "sharktooth" ? "sharktooth" : "seashell";
+    closeSpotChooser();
+    if (state.seashellPick) cancelSeashellPick();
+    state.seashellPick = kind;
     if ($("layer-panel")) $("layer-panel").hidden = true;
     if ($("btn-layers")) $("btn-layers").setAttribute("aria-expanded", "false");
     var banner = $("seashell-pick-banner");
     if (banner) {
+      var p = $("seashell-pick-text");
+      if (p) p.textContent = kind === "sharktooth"
+        ? "Tap the beach where you found a shark\u2019s tooth (no notes needed \u2014 disappears at next high tide)"
+        : "Tap the beach where you found shells (no notes needed \u2014 disappears at next high tide)";
       setSeashellBannerPos();
       banner.hidden = false;
     }
-    var btn = $("btn-drop-seashell");
+    var btn = $(kind === "sharktooth" ? "btn-drop-sharktooth" : "btn-drop-seashell");
     if (btn) btn.setAttribute("aria-pressed", "true");
     if (state.map) {
       state.map.getContainer().classList.add("seashell-picking");
       state.map.on("click", onSeashellMapClick);
     }
-    if ($("ly-seashells")) $("ly-seashells").checked = true;
+    var cbId = SPOT_KINDS[kind].cb;
+    if ($(cbId)) $(cbId).checked = true;
     applyOverlayVisibility();
   }
 
@@ -1510,13 +1598,20 @@
     if (e.originalEvent) {
       L.DomEvent.stop(e);
     }
-    var lat = e.latlng.lat;
-    var lng = e.latlng.lng;
+    var kind = state.seashellPick;
     cancelSeashellPick();
+    postSpot(e.latlng.lat, e.latlng.lng, kind);
+  }
+
+  /* One submit path for both the Layers drop and the press-and-hold drop. The Worker applies the same
+     beach-bounds check, rate limit and next-high-tide expiry for every kind. */
+  function postSpot(lat, lng, kind) {
+    kind = kind === "sharktooth" ? "sharktooth" : "seashell";
+    var def = SPOT_KINDS[kind];
     fetch(seashellsApiUrl("/api/seashells"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lat: lat, lng: lng })
+      body: JSON.stringify({ lat: lat, lng: lng, kind: kind })
     }).then(function (res) {
       return res.json().then(function (data) {
         return { res: res, data: data };
@@ -1526,54 +1621,173 @@
     }).then(function (out) {
       var data = out.data || {};
       if (!out.res.ok || !data.ok || !data.spot) {
-        toast(data.error || "Couldn't post that seashell spot. Please try again.");
+        toast(data.error || "Couldn't post that " + def.short.toLowerCase() + " spot. Please try again.");
         return;
-      }
-      var spots = [];
-      if (state.layers.seashells) {
-        /* reload from the network so counts stay accurate */
       }
       return loadSeashells({ fresh: true }).then(function () {
         var ll = L.latLng(data.spot.lat, data.spot.lng);
-        if ($("ly-seashells")) $("ly-seashells").checked = true;
+        if ($(def.cb)) $(def.cb).checked = true;
         applyOverlayVisibility();
         var marker = null;
-        if (state.layers.seashells && state.layers.seashells.eachLayer) {
-          state.layers.seashells.eachLayer(function (m) {
-            if (marker) return;
-            var p = m.getLatLng && m.getLatLng();
-            if (p && Math.abs(p.lat - ll.lat) < 1e-6 && Math.abs(p.lng - ll.lng) < 1e-6) marker = m;
-          });
-        }
+        (state.spotItems || []).forEach(function (it) {
+          if (marker) return;
+          if (Math.abs(it.latlng.lat - ll.lat) < 1e-6 && Math.abs(it.latlng.lng - ll.lng) < 1e-6) marker = it.marker;
+        });
         if (state.map) state.map.setView(ll, Math.max(state.map.getZoom(), 16), { animate: true });
         if (marker && marker.openPopup) setTimeout(function () { marker.openPopup(); }, 250);
         var clock = formatTideClock(data.spot.expires_at);
         if (data.expires_reason === "fallback_12h") {
-          toast("Seashell spot posted! Tide times were unavailable, so this pin will clear in about 12 hours.");
+          toast(def.posted + " posted! Tide times were unavailable, so this pin will clear in about 12 hours.");
         } else if (clock) {
-          toast("Seashell spot posted! Clears automatically at next high tide (" + clock + ").", 5000);
+          toast(def.posted + " posted! Clears automatically at next high tide (" + clock + ").", 5000);
         } else {
-          toast("Seashell spot posted! Clears automatically at the next high tide.");
+          toast(def.posted + " posted! Clears automatically at the next high tide.");
         }
       });
     }).catch(function () {
-      toast("Couldn't post the seashell spot. Check your connection and try again.");
+      toast("Couldn't post the " + def.short.toLowerCase() + " spot. Check your connection and try again.");
     });
+  }
+
+  /* ---- Press-and-hold on the map: drop a spot ---- */
+  var HOLD_MS = 600;
+  var HOLD_SLOP_PX = 10;
+  var holdMarker = null;
+  var holdLatLng = null;
+  var holdFiredAt = 0;
+
+  function closeSpotChooser() {
+    var box = $("spot-chooser");
+    if (box) box.hidden = true;
+    if (holdMarker && state.map) state.map.removeLayer(holdMarker);
+    holdMarker = null;
+    holdLatLng = null;
+  }
+
+  function openSpotChooser(latlng) {
+    var box = $("spot-chooser");
+    if (!box || !state.map) return;
+    if (state.seashellPick) cancelSeashellPick();
+    closeLayerPanel();
+    closeSpotChooser();
+    holdLatLng = latlng;
+    holdFiredAt = Date.now();
+    holdMarker = L.marker(latlng, {
+      icon: L.divIcon({ className: "hb-divicon", html: '<div class="hb-spot-drop"></div>', iconSize: [28, 28], iconAnchor: [14, 14] }),
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: 1200
+    }).addTo(state.map);
+    box.hidden = false;
+    try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { /* ignore */ }
+    var first = $("spot-choose-seashell");
+    if (first && first.focus) { try { first.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+
+  function chooseHeldSpot(kind) {
+    var ll = holdLatLng;
+    closeSpotChooser();
+    if (!ll) return;
+    postSpot(ll.lat, ll.lng, kind);
+  }
+
+  function setupLongPressDrop() {
+    var map = state.map;
+    if (!map) return;
+    var el = map.getContainer();
+    var timer = null;
+    var start = null;
+    var lastType = "mouse";
+
+    function clearTimer() {
+      if (timer) { clearTimeout(timer); timer = null; }
+      start = null;
+    }
+    function skipTarget(t) {
+      return !!(t && t.closest && t.closest(".leaflet-marker-icon, .leaflet-popup, .leaflet-control, .leaflet-tooltip, .spot-chooser, .seashell-pick-banner, a, button, input, select, textarea, label"));
+    }
+    function latlngAt(x, y) {
+      var r = el.getBoundingClientRect();
+      return map.containerPointToLatLng(L.point(x - r.left, y - r.top));
+    }
+
+    el.addEventListener("pointerdown", function (e) {
+      lastType = e.pointerType || "mouse";
+      if (e.isPrimary === false) { clearTimer(); return; } /* second finger: pinch-zoom */
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (state.seashellPick || skipTarget(e.target)) return;
+      clearTimer();
+      var x = e.clientX, y = e.clientY;
+      start = { x: x, y: y };
+      timer = setTimeout(function () {
+        timer = null;
+        if (!start) return;
+        start = null;
+        openSpotChooser(latlngAt(x, y));
+      }, HOLD_MS);
+    }, true);
+    el.addEventListener("pointermove", function (e) {
+      if (!start) return;
+      var dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (dx * dx + dy * dy > HOLD_SLOP_PX * HOLD_SLOP_PX) clearTimer(); /* finger/mouse moved: it's a pan, not a hold */
+    }, true);
+    function release() { clearTimer(); }
+    el.addEventListener("pointerup", release, true);
+    el.addEventListener("pointercancel", release, true);
+    el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") clearTimer(); }, true);
+    ["dragstart", "movestart", "zoomstart"].forEach(function (ev) { map.on(ev, clearTimer); });
+    window.addEventListener("blur", clearTimer);
+    el.addEventListener("wheel", clearTimer, { passive: true });
+
+    /* Suppress the browser's native long-press / right-click menu on the map. A desktop right-click opens the chooser too.
+       On touch the 600 ms timer above does the work, so the native menu event is only swallowed. */
+    el.addEventListener("contextmenu", function (e) {
+      if (skipTarget(e.target)) return;
+      e.preventDefault();
+      if (state.seashellPick) return;
+      if (lastType === "mouse" && Date.now() - holdFiredAt > 1000) {
+        clearTimer();
+        openSpotChooser(latlngAt(e.clientX, e.clientY));
+      }
+    }, true);
+
+    /* The release of a hold can arrive as a click on the map; ignore it so it doesn't close the chooser. */
+    map.on("click", function () {
+      if (Date.now() - holdFiredAt < 700) return;
+      closeSpotChooser();
+    });
+    var hk = { "spot-choose-seashell": "seashell", "spot-choose-sharktooth": "sharktooth" };
+    Object.keys(hk).forEach(function (id) {
+      if ($(id)) $(id).addEventListener("click", function () { chooseHeldSpot(hk[id]); });
+    });
+    if ($("spot-choose-cancel")) $("spot-choose-cancel").addEventListener("click", closeSpotChooser);
+    if ($("spot-chooser")) {
+      L.DomEvent.disableClickPropagation($("spot-chooser"));
+    }
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeSpotChooser(); });
   }
 
   function setupSeashellUi() {
     var drop = $("btn-drop-seashell");
+    var dropShark = $("btn-drop-sharktooth");
     var cancel = $("btn-seashell-cancel");
-    if (drop) {
-      drop.addEventListener("click", function () {
-        if (state.seashellPick) cancelSeashellPick();
-        else startSeashellPick();
+    [["btn-drop-seashell", "seashell"], ["btn-drop-sharktooth", "sharktooth"]].forEach(function (pair) {
+      var b = $(pair[0]);
+      if (!b) return;
+      b.addEventListener("click", function () {
+        if (state.seashellPick === pair[1]) cancelSeashellPick();
+        else startSeashellPick(pair[1]);
       });
-    }
+    });
     if (cancel) cancel.addEventListener("click", cancelSeashellPick);
+    /* Same icons everywhere: layer rows and the chooser. */
+    [["ly-ico-seashell", "seashell"], ["ly-ico-sharktooth", "sharktooth"], ["spot-ico-seashell", "seashell"], ["spot-ico-sharktooth", "sharktooth"]].forEach(function (pair) {
+      if ($(pair[0])) $(pair[0]).innerHTML = SPOT_KINDS[pair[1]].svg;
+    });
     window.addEventListener("resize", function () {
       if (state.seashellPick) setSeashellBannerPos();
     });
+    setupLongPressDrop();
   }
 
   /* ----------------------------- navigate to a pin / place ----------------------------- */
@@ -2025,6 +2239,7 @@
     vis(state.layers.adaParking, "ly-ada-parking", relaxMinor ? null : MINOR_LAYER_MIN_ZOOM);
     vis(state.layers.turtles, "ly-turtles", null);
     vis(state.layers.seashells, "ly-seashells", null);
+    vis(state.layers.sharkteeth, "ly-sharkteeth", null);
     vis(state.layers.events, "ly-events", null);
     /* Same threshold as parking: hide at Whole Island, show from z15 (beach strand). */
     vis(state.layers.safety, "ly-safety", MINOR_LAYER_MIN_ZOOM);
@@ -2054,8 +2269,8 @@
     $("ly-streets").addEventListener("change", applyBase);
     $("bm-illustrated").addEventListener("change", applyBase);
     $("bm-plain").addEventListener("change", applyBase);
-    ["ly-business", "ly-parking", "ly-ada-parking", "ly-parks", "ly-landmarks", "ly-accesses", "ly-restrooms", "ly-turtles", "ly-seashells", "ly-safety", "ly-events"].forEach(function (id) {
-      if ($(id)) $(id).addEventListener("change", applyOverlayVisibility);
+    ["ly-business", "ly-parking", "ly-ada-parking", "ly-parks", "ly-landmarks", "ly-accesses", "ly-restrooms", "ly-turtles", "ly-seashells", "ly-sharkteeth", "ly-safety", "ly-events"].forEach(function (id) {
+      if ($(id)) $(id).addEventListener("change", function () { applyOverlayVisibility(); if (id === "ly-seashells" || id === "ly-sharkteeth") notifySpotsChanged(); });
     });
     if ($("ly-turtles")) {
       $("ly-turtles").addEventListener("change", maybeEmptyTurtleToast);
@@ -2600,28 +2815,28 @@
   var LAYER_PRESETS = {
     directory: {
       label: "Local Business Directory",
-      layers: { business: true, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, safety: false, events: false },
+      layers: { business: true, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, sharkteeth: false, safety: false, events: false },
       cats: DIR_CATS,
       view: "bridge",
       brief: false
     },
     beach: {
       label: "Beach Information",
-      layers: { business: false, parks: false, landmarks: false, accesses: true, restrooms: true, parking: true, ada: false, turtles: false, seashells: true, safety: true, events: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: true, restrooms: true, parking: true, ada: false, turtles: false, seashells: true, sharkteeth: true, safety: true, events: false },
       cats: null,
       view: "bridge",
       brief: true
     },
     todo: {
       label: "Things to Do",
-      layers: { business: false, parks: true, landmarks: true, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, safety: false, events: false },
+      layers: { business: false, parks: true, landmarks: true, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, sharkteeth: false, safety: false, events: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     parking: {
       label: "Parking zones",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: true, ada: false, turtles: false, seashells: false, safety: false, events: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: true, ada: false, turtles: false, seashells: false, sharkteeth: false, safety: false, events: false },
       cats: null,
       view: "bridge",
       brief: false,
@@ -2629,35 +2844,42 @@
     },
     ada: {
       label: "ADA Parking",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: true, turtles: false, seashells: false, safety: false, events: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: true, turtles: false, seashells: false, sharkteeth: false, safety: false, events: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     turtles: {
       label: "Sea Turtle Nests",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: true, seashells: false, safety: false, events: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: true, seashells: false, sharkteeth: false, safety: false, events: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     safety: {
       label: "Beach Safety Stations",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, safety: true, events: false },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, sharkteeth: false, safety: true, events: false },
+      cats: null,
+      view: "bridge",
+      brief: false
+    },
+    sharkteeth: {
+      label: "Shark\u2019s Tooth Locator",
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, sharkteeth: true, safety: false, events: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     seashells: {
-      label: "Seashell Spots",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: true, safety: false, events: false },
+      label: "Seashell Locator",
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: true, sharkteeth: false, safety: false, events: false },
       cats: null,
       view: "bridge",
       brief: false
     },
     events: {
       label: "Events & Specials",
-      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, safety: false, events: true },
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, sharkteeth: false, safety: false, events: true },
       cats: null,
       view: "bridge",
       brief: false
@@ -2673,6 +2895,7 @@
     if (raw === "ada" || raw === "ada-parking" || raw === "accessible") return "ada";
     if (raw === "turtles" || raw === "turtle" || raw === "turtle-nests" || raw === "sea-turtles" || raw === "nests") return "turtles";
     if (raw === "safety" || raw === "safety-stations" || raw === "beach-safety" || raw === "stations") return "safety";
+    if (raw === "sharkteeth" || raw === "sharktooth" || raw === "shark-teeth" || raw === "shark-tooth" || raw === "sharks-teeth" || raw === "shark") return "sharkteeth";
     if (raw === "seashells" || raw === "seashell" || raw === "shells" || raw === "shell") return "seashells";
     if (raw === "events" || raw === "event" || raw === "specials") return "events";
     return "";
@@ -2755,7 +2978,7 @@
     var layers = preset.layers;
     [["ly-business", layers.business], ["ly-parks", layers.parks], ["ly-landmarks", layers.landmarks],
      ["ly-accesses", layers.accesses], ["ly-restrooms", layers.restrooms], ["ly-parking", layers.parking],
-     ["ly-ada-parking", layers.ada], ["ly-turtles", layers.turtles], ["ly-seashells", layers.seashells], ["ly-safety", layers.safety], ["ly-events", layers.events]].forEach(function (pair) {
+     ["ly-ada-parking", layers.ada], ["ly-turtles", layers.turtles], ["ly-seashells", layers.seashells], ["ly-sharkteeth", layers.sharkteeth], ["ly-safety", layers.safety], ["ly-events", layers.events]].forEach(function (pair) {
       if ($(pair[0])) $(pair[0]).checked = !!pair[1];
     });
     applyBusinessFilter(preset.cats);
@@ -2937,6 +3160,7 @@
         adaParking: adaParking,
         turtles: turtles,
         seashells: state.seashellCount,
+        sharkteeth: state.sharktoothCount,
         safetyStations: safety,
         searchable: state.features.length
       };
@@ -2946,6 +3170,9 @@
         state: state,
         counts: counts,
         goTo: goTo,
+        shellSpots: liveSpotList,
+        spotSvg: function (k) { return (SPOT_KINDS[k] || SPOT_KINDS.seashell).svg; },
+        openSpot: openSpot,
         applyOverlayVisibility: applyOverlayVisibility,
         officialPwLabel: officialPwLabel,
         toast: toast
