@@ -13,6 +13,7 @@
 .rpt-sub { margin: 6px 0 0; font-size: 14px; color: #d7e9ef; }
 .rpt-sec { padding: 4px 20px 6px; break-inside: avoid; }
 .rpt-sec h2 { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; font-size: 22px; color: #0b5d7a; margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #d9e4e8; }
+.rpt-sec h3 { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; font-size: 17px; color: #12384a; margin: 12px 0 4px; }
 .rpt-p { margin: 8px 0; line-height: 1.45; font-size: 15px; }
 .rpt-cap { margin: 4px 0 8px; font-size: 13px; color: #5b7380; line-height: 1.35; }
 .rpt-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
@@ -24,7 +25,9 @@
 .rpt-tablewrap table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .rpt-tablewrap th { font-size: 11px; text-transform: uppercase; color: #5b7380; text-align: left; padding: 6px; border-bottom: 2px solid #d9e4e8; }
 .rpt-tablewrap td { padding: 6px; border-bottom: 1px solid #e6eef1; }
-.rpt-tablewrap .r, .rpt-tablewrap td:first-child { white-space: nowrap; }
+.rpt-tablewrap .r { white-space: nowrap; }
+.rpt-tablewrap.nf td:first-child { white-space: nowrap; }
+.rpt-tablewrap th { vertical-align: bottom; }
 .rpt-tablewrap .r { text-align: right; }
 @media (max-width: 520px) { .rpt-tablewrap table { font-size: 13px; } .rpt-tablewrap th { font-size: 10px; } }
 .rpt-tablewrap tr.tot td { font-weight: 700; }

@@ -75,7 +75,7 @@
     <img src="../assets/family-mark.png" alt="">
     <h1>Holden Beach Family Map — Admin</h1>
     <div class="range" id="range"><button data-d="7">7 days</button> <button data-d="30" class="on">30 days</button> <button data-d="90">90 days</button></div>
-    <button id="adv-report" type="button" style="background:#e8590c">Advertiser Report</button>
+    <button id="adv-report" type="button" style="background:#e8590c">Instant Report</button>
     <button class="ghost" id="lock" type="button">Lock</button>
   </header>
   <nav class="jump">
@@ -216,6 +216,18 @@
     c2.appendChild(el("div", fmt((data.addresses || []).length), "v"));
     c2.appendChild(el("div", "Different addresses in " + days + " days", "s"));
     s.appendChild(c2);
+    var cs = data.city_summary || {}, c3 = el("div", null, "card stat");
+    c3.appendChild(el("div", "Visitor cities", "k"));
+    if (Number(cs.total) > 0) {
+      var us = (data.regions || []).filter(function (r) { return r.country === "US" && r.region; }).length;
+      var top = (data.cities || [])[0];
+      c3.appendChild(el("div", fmt(cs.distinct_cities), "v"));
+      c3.appendChild(el("div", "Different cities in " + days + " days" + (us ? " · " + us + (us === 1 ? " state" : " states") : "") + (top ? " · Top: " + top.city + ", " + (top.country === "US" ? top.region : top.country) : ""), "s"));
+    } else {
+      c3.appendChild(el("div", "\u2014", "v"));
+      c3.appendChild(el("div", "City tracking started Dec 13, 2026", "s"));
+    }
+    s.appendChild(c3);
   }
 
   function renderChart() {

@@ -25,6 +25,7 @@
     return d.toLocaleString("en-US", { timeZone: "America/New_York", month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) + " ET";
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+  var STATES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "Washington, DC", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming" };
   var PAGE_NAMES = { "/": "Main map", "/advertise/": "Advertise", "/events/": "Events", "/visit/": "Visit" };
 
   /* ---------- model: turns the admin report into plain blocks ---------- */
@@ -80,18 +81,30 @@
     }
 
     var range = rangeText(first, last);
-    var title = "How People Use the Holden Beach Family Map";
+    var title = "Holden Beach Family Map – Instant Report";
     var blocks = [];
-    blocks.push({ t: "header", title: title, sub: "Site usage report \u00B7 " + range + " (Eastern Time days)" });
+    blocks.push({ t: "header", title: title, sub: range + " (Eastern Time days)", sub2: "Last updated " + etNow(now) });
 
-    blocks.push({ t: "h", text: "The period at a glance" });
-    blocks.push({ t: "p", text: (thin
-      ? "This is an early baseline, not a season total. The numbers are still small, so treat them as a starting point. "
-      : "These are totals since tracking began. ") +
-      (tapFirst && tapFirst !== first
-        ? "Location features have been counted since " + dayLabel(first, true) + ", and page loads and taps since " + dayLabel(tapFirst, true) + "."
-        : "Page loads, taps and location features have been counted since " + dayLabel(first, true) + ".") +
-      " The latest day is a partial day." });
+    /* Today vs last 7 days vs month to date (Eastern-time days from the same report data) */
+    var toDay = last, d7 = addDays(toDay, -6), mStart = toDay.slice(0, 8) + "01";
+    function winSum(from, field) { var t = 0; by.forEach(function (r) { if (r.day >= from && r.day <= toDay) t += Number(r[field]) || 0; }); return t; }
+    var cityDays = d.city_days || [], cs = d.city_summary || {};
+    var cityData = Number(cs.total) > 0;
+    function winCities(from) { var set = {}; cityDays.forEach(function (r) { if (r.day >= from && r.day <= toDay) set[r.country + "|" + r.region + "|" + r.city] = 1; }); return Object.keys(set).length; }
+    var cmpRows = [["Page loads", "page_views"], ["Taps and interactions", "clicks"], ["Address lookups", "rental"], ["Near Me Now taps", "nearme"]].map(function (m) {
+      return [m[0], fmt(winSum(toDay, m[1])), fmt(winSum(d7, m[1])), fmt(winSum(mStart, m[1]))];
+    });
+    if (cityData) cmpRows.push(["Different visitor cities", fmt(winCities(toDay)), fmt(winCities(d7)), fmt(winCities(mStart))]);
+    var started = [];
+    if (tapFirst) started.push("page loads and taps on " + dayLabel(tapFirst, true));
+    started.push("address lookups and Near Me Now on " + dayLabel(first, true));
+    if (cityData && cs.since) started.push("visitor cities on " + dayLabel(cs.since, true));
+    var anyAfterMonthStart = first > mStart || (tapFirst && tapFirst > mStart) || (cityData && cs.since && cs.since > mStart);
+    blocks.push({ t: "h", text: "Today, last 7 days and month to date" });
+    blocks.push({ t: "table", cols: ["", "Today so far", "Last 7 days", "Month to date"], rows: cmpRows, align: ["l", "r", "r", "r"] });
+    blocks.push({ t: "caption", text: "Today is " + dayLabel(toDay, true) + " (a partial day). Last 7 days is " + rangeText(d7, toDay) + ". Month to date is " + rangeText(mStart, toDay) + ". Tracking began " + started.join(", ") + (anyAfterMonthStart ? ", so month to date covers only the tracked days." : ".") });
+
+    blocks.push({ t: "h", text: "Totals since tracking began" });
     blocks.push({ t: "metrics", items: [
       { v: fmt(T.page_views), l: "Page loads", s: tapFirst ? "Since " + dayLabel(tapFirst) : "" },
       { v: fmt(T.clicks), l: "Taps and interactions", s: tapFirst ? "Since " + dayLabel(tapFirst) : "" },
@@ -129,6 +142,27 @@
       if (tx.length) blocks.push({ t: "p", text: tx.join(" ") });
     }
 
+    var regions = d.regions || [], citiesArr = d.cities || [];
+    var usRegions = regions.filter(function (r) { return r.country === "US" && r.region; });
+    function stName(c) { return STATES[c] || c; }
+    function cityLabel(r) { return r.city + ", " + (r.country === "US" ? r.region : (r.region ? r.region + ", " : "") + r.country); }
+    var nCities = Number(cs.distinct_cities) || 0, nStates = usRegions.length, nCountries = Number(cs.distinct_countries) || 0;
+    var topNC = citiesArr.filter(function (r) { return r.country === "US" && r.region === "NC"; }).slice(0, 5).map(function (r) { return { label: r.city, value: Number(r.n) }; });
+    var topStates = usRegions.slice(0, 5).map(function (r) { return { label: stName(r.region), value: Number(r.n) }; });
+    var topOut = citiesArr.filter(function (r) { return !(r.country === "US" && r.region === "NC"); }).slice(0, 5).map(function (r) { return { label: cityLabel(r), value: Number(r.n) }; });
+    var cityHeadline = "";
+    blocks.push({ t: "h", text: "Where visitors come from" });
+    if (!cityData) {
+      blocks.push({ t: "p", text: "City tracking started Dec 13, 2026, so check back soon." });
+    } else {
+      cityHeadline = "Visitors from " + fmt(nCities) + " " + (nCities === 1 ? "city" : "cities") + (nStates ? " in " + fmt(nStates) + " " + (nStates === 1 ? "state" : "states") : "") + (nCountries > 1 ? ", across " + fmt(nCountries) + " countries" : "");
+      blocks.push({ t: "p", text: cityHeadline + "." });
+      if (topNC.length) { blocks.push({ t: "sh", text: "Top North Carolina cities" }); blocks.push({ t: "bars", items: topNC }); }
+      if (topStates.length) { blocks.push({ t: "sh", text: "Top states" }); blocks.push({ t: "bars", items: topStates }); }
+      if (topOut.length) { blocks.push({ t: "sh", text: "Top cities outside North Carolina" }); blocks.push({ t: "bars", items: topOut }); }
+      blocks.push({ t: "caption", text: "Page loads by visitor location. City data comes from Cloudflare’s approximate location for each page load, so it can be off by a town or reflect a phone carrier. It is counted by page load, not by person, and started " + dayLabel(cs.since || "2026-12-13", true) + "." });
+    }
+
     if (streets.length) {
       blocks.push({ t: "h", text: "Streets people looked up" });
       blocks.push({ t: "caption", text: "Address lookups by street name only. House numbers are never shown." });
@@ -151,16 +185,16 @@
 
     blocks.push({ t: "h", text: "About these numbers" });
     blocks.push({ t: "callout", lead: thin ? "Early baseline." : "Counts, not people.", text: "Counts are page loads and taps, not unique people. Visitor counts come from Google Analytics." });
-    blocks.push({ t: "p", text: "Period covered: " + range + " (Eastern Time days; the latest day is partial). Source: Holden Beach Family Map first-party site analytics. Last updated " + etNow(now) + "." });
+    blocks.push({ t: "p", text: "Period covered: " + range + " (Eastern Time days; the latest day is partial). Source: Holden Beach Family Map first-party site analytics." });
     blocks.push({ t: "link", text: "Advertise on the Holden Beach Family Map: " + SITE + "/advertise", href: ADV_URL });
 
     var summary = title + " \u2013 " + range + "\n\n" +
       fmt(T.page_views) + " page loads, " + fmt(T.clicks) + " taps and interactions, " + fmt(T.rental) + " address lookups and " + fmt(T.nearme) + " Near Me Now taps" +
       (pinOpens ? ", with " + fmt(pinOpens) + " business pin opens across " + (pinsAtLeast ? "at least " : "") + fmt(pins) + " businesses" : "") + ".\n" +
-      "Counts are page loads and taps, not unique people." + (thin ? " This is an early baseline." : "") + "\n\n" + SITE + "/advertise";
+      (cityHeadline ? "\n" + cityHeadline + "." : "") + "\nCounts are page loads and taps, not unique people." + (thin ? " This is an early baseline." : "") + "\n\n" + SITE + "/advertise";
     return { empty: false, blocks: blocks, title: title, range: range, first: first, last: last, summary: summary, updated: etNow(now),
-      subject: "Holden Beach Family Map \u2013 Site Usage Report (" + range + ")",
-      fileName: "Holden-Beach-Family-Map-Site-Usage-Report-" + first + "-to-" + last + ".pdf" };
+      subject: "Holden Beach Family Map – Instant Report (" + range + ")",
+      fileName: "Holden-Beach-Family-Map-Instant-Report-" + first + "-to-" + last + ".pdf" };
   }
 
   /* ---------- chart geometry shared by screen + PDF ---------- */
@@ -196,16 +230,17 @@
       if (b.t === "header") {
         n = el("div", "rpt-head");
         var img = el("img"); img.src = "../assets/family-mark.png"; img.alt = ""; img.width = 56; img.height = 56; n.appendChild(img);
-        var w = el("div"); w.appendChild(el("h1", "", b.title)); w.appendChild(el("p", "rpt-sub", b.sub)); n.appendChild(w);
+        var w = el("div"); w.appendChild(el("h1", "", b.title)); w.appendChild(el("p", "rpt-sub", b.sub)); if (b.sub2) w.appendChild(el("p", "rpt-sub", b.sub2)); n.appendChild(w);
       } else if (b.t === "h") {
         cur = el("section", "rpt-sec"); host.appendChild(cur); n = el("h2", "", b.text);
-      } else if (b.t === "p") n = el("p", "rpt-p", b.text);
+      } else if (b.t === "sh") n = el("h3", "", b.text);
+      else if (b.t === "p") n = el("p", "rpt-p", b.text);
       else if (b.t === "caption") n = el("p", "rpt-cap", b.text);
       else if (b.t === "metrics") {
         n = el("div", "rpt-metrics");
         b.items.forEach(function (m) { var c = el("div", "rpt-metric"); c.appendChild(el("div", "v", m.v)); c.appendChild(el("div", "l", m.l)); if (m.s) c.appendChild(el("div", "s", m.s)); n.appendChild(c); });
       } else if (b.t === "table") {
-        n = el("div", "rpt-tablewrap" + (b.screenOnly ? " screen-only" : ""));
+        n = el("div", "rpt-tablewrap" + (b.screenOnly ? " screen-only" : "") + (b.cols.length >= 5 ? " nf" : ""));
         var t = el("table"); var hr = el("tr");
         b.cols.forEach(function (c, i) { var th = el("th", b.align[i] === "r" ? "r" : "", c); hr.appendChild(th); }); t.appendChild(hr);
         b.rows.forEach(function (row, ri) { var tr = el("tr", b.boldLast && ri === b.rows.length - 1 ? "tot" : ""); row.forEach(function (c, i) { tr.appendChild(el("td", b.align[i] === "r" ? "r" : "", c)); }); t.appendChild(tr); });
@@ -250,11 +285,12 @@
     var x = MX, lines, h = 0, i;
     ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
     if (b.t === "header") {
-      if (draw) { ctx.fillStyle = C.navy; ctx.fillRect(0, 0, PW, 104); ctx.fillStyle = C.gold; ctx.fillRect(0, 104, PW, 5);
-        ctx.fillStyle = "#fff"; ctx.font = "30px " + F_HEAD; ctx.fillText(b.title, MX, 54); ctx.font = "400 14px " + F_BODY; ctx.fillStyle = "#d7e9ef"; ctx.fillText(b.sub, MX, 80); }
-      return 124 - y;
+      if (draw) { ctx.fillStyle = C.navy; ctx.fillRect(0, 0, PW, 120); ctx.fillStyle = C.gold; ctx.fillRect(0, 120, PW, 5);
+        ctx.fillStyle = "#fff"; ctx.font = "30px " + F_HEAD; ctx.fillText(b.title, MX, 54); ctx.font = "400 14px " + F_BODY; ctx.fillStyle = "#d7e9ef"; ctx.fillText(b.sub, MX, 80); if (b.sub2) ctx.fillText(b.sub2, MX, 100); }
+      return 140 - y;
     }
     if (b.t === "h") { if (draw) { ctx.fillStyle = C.navy; ctx.font = "22px " + F_HEAD; ctx.fillText(b.text, x, y + 24); ctx.fillStyle = C.line; ctx.fillRect(x, y + 31, CW, 1.5); } return 40; }
+    if (b.t === "sh") { if (draw) { ctx.fillStyle = C.ink; ctx.font = "17px " + F_HEAD; ctx.fillText(b.text, x, y + 18); } return 28; }
     if (b.t === "p" || b.t === "caption") {
       var cap = b.t === "caption"; ctx.font = (cap ? "400 12px " : "400 13.5px ") + F_BODY; lines = wrap(ctx, b.text, CW); var lh = cap ? 16 : 19;
       if (draw) { ctx.fillStyle = cap ? C.muted : C.ink; lines.forEach(function (l, k) { ctx.fillText(l, x, y + 14 + k * lh); }); }
