@@ -56,6 +56,15 @@
   .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
   #map { height: 460px; border-radius: 12px; background: #08121f; }
   .private { background: #fff3cd; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-bottom: 8px; }
+  .refresh-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+  .refresh-btn { min-height: 46px; min-width: 132px; padding: 10px 18px; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #2a7f62; }
+  .refresh-btn:disabled { opacity: .7; cursor: default; }
+  .refresh-btn .ic { display: inline-block; font-size: 20px; line-height: 1; }
+  .refresh-btn.busy .ic { animation: hb-spin .8s linear infinite; }
+  @keyframes hb-spin { to { transform: rotate(360deg); } }
+  #updated { font-weight: 700; color: #12384a; font-size: 14px; }
+  #refresh-msg { font-weight: 700; font-size: 14px; color: #b3261e; }
+  #refresh-msg.ok { color: #2a7f62; }
   .tg { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font-weight: 700; font-size: 14px; }
 </style>
 </head>
@@ -78,6 +87,11 @@
     <button id="adv-report" type="button" style="background:#e8590c">Instant Report</button>
     <button class="ghost" id="lock" type="button">Lock</button>
   </header>
+  <div class="refresh-bar">
+    <button class="refresh-btn" id="refresh" type="button"><span class="ic" aria-hidden="true">&#8635;</span><span class="lbl">Refresh</span></button>
+    <span id="updated" aria-live="polite"></span>
+    <span id="refresh-msg" role="status"></span>
+  </div>
   <nav class="jump">
     <a href="#overview">Overview</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
     <a href="#clicks">Click reports</a><a href="#heat">Heat map</a><a href="#ga">Google Analytics</a>
@@ -142,6 +156,7 @@
 <div id="report" hidden>
   <div class="rpt-bar">
     <button class="ghost" id="rpt-back" type="button">&larr; Back to admin</button>
+    <button class="refresh-btn" id="rpt-refresh" type="button"><span class="ic" aria-hidden="true">&#8635;</span><span class="lbl">Refresh</span></button>
     <button class="primary" id="rpt-share" type="button" disabled>Share</button>
     <button id="rpt-print" type="button" disabled>Save / Print PDF</button>
     <button class="ghost" id="rpt-dl" type="button" disabled>Download PDF</button>
@@ -190,6 +205,7 @@
     if (window.HBReport) window.HBReport.close();
     sessionStorage.removeItem(KEY);
     data = null;
+    setMsg(""); $("updated").textContent = "";
     $("app").style.display = "none";
     $("gate").style.display = "flex";
     $("pin").value = "";
@@ -314,7 +330,10 @@
     dots = L.layerGroup().addTo(map);
   }
   function on(t) { return $("t-" + t).checked; }
+  var heatStale = false; /* set when the heat map was drawn while the dashboard was hidden */
   function renderHeat() {
+    if ($("app").style.display === "none") { heatStale = true; return; } /* Instant Report is open: redraw when back */
+    heatStale = false;
     ensureMap();
     map.invalidateSize();
     var pts = (data.points || []).filter(function (p) { return on(p.type); });
@@ -331,10 +350,49 @@
   }
 
   function render() {
-    $("meta").textContent = "Showing " + data.from + " to " + data.to + " (Eastern Time days). Updated " + et(new Date().toISOString()) + ".";
+    $("meta").textContent = "Showing " + data.from + " to " + data.to + " (Eastern Time days).";
+    setUpdated(new Date());
     renderStats(); renderChart(); renderAddresses(); renderClicks(); renderHeat();
     var b = data.budget_today;
     $("budget").textContent = "Storage: " + (data.storage === "d1" ? "Cloudflare D1" : "KV") + (b ? " · today " + fmt(b.rows) + " of 60,000 daily rows used" : "") + (data.d1_error ? " · D1 read problem, showing partial data" : "");
+  }
+
+  function etTime(d) {
+    try { return d.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) + " ET"; } catch (e) { return d.toLocaleTimeString(); }
+  }
+  function setUpdated(d) { $("updated").textContent = "Last updated " + etTime(d); }
+  function setMsg(t, ok) { var m = $("refresh-msg"); m.textContent = t || ""; m.className = ok ? "ok" : ""; }
+  function setBusy(on) {
+    [$("refresh"), $("rpt-refresh")].forEach(function (b) {
+      if (!b) return;
+      b.disabled = on; b.classList.toggle("busy", on);
+      b.querySelector(".lbl").textContent = on ? "Refreshing…" : "Refresh";
+    });
+  }
+  var refreshing = false;
+  /* Refresh in place: one request with the PIN already entered this session. Never retried automatically. */
+  function refresh() {
+    if (refreshing) return;
+    var pin = sessionStorage.getItem(KEY) || "";
+    if (!pin) { lock(""); return; }
+    refreshing = true; setBusy(true); setMsg("");
+    var reportOpen = !!(window.HBReport && window.HBReport.isOpen && window.HBReport.isOpen());
+    var jobs = [load()];
+    if (reportOpen) jobs.push(window.HBReport.reload());
+    Promise.all(jobs).then(function (out) {
+      var res = out[0], rep = out[1];
+      refreshing = false; setBusy(false);
+      if (res.status === 401 || (rep && rep.status === 401)) { lock("That PIN didn’t work. Enter it again."); return; }
+      if (res.status === 429 || (rep && rep.status === 429)) { setMsg("Too many tries. Wait 15 minutes, then tap Refresh."); return; }
+      if (res.status !== 200 || !res.body.ok) { setMsg("Couldn’t refresh. The numbers shown may be old."); return; }
+      data = res.body;
+      render();
+      if (rep && !rep.ok) { setMsg("Dashboard refreshed, but the Instant Report didn’t reload."); return; }
+      setMsg("Refreshed.", true);
+    }).catch(function () {
+      refreshing = false; setBusy(false);
+      setMsg("Couldn’t reach the server. Check your connection and tap Refresh.");
+    });
   }
 
   function show() {
@@ -378,6 +436,9 @@
   });
   $("csv").addEventListener("click", csv);
   $("lock").addEventListener("click", function () { lock(""); });
+  $("refresh").addEventListener("click", refresh);
+  if ($("rpt-back")) $("rpt-back").addEventListener("click", function () { if (heatStale && data) setTimeout(renderHeat, 0); });
+  if ($("rpt-refresh")) $("rpt-refresh").addEventListener("click", refresh);
   if (sessionStorage.getItem(KEY)) show();
 })();
 </script>

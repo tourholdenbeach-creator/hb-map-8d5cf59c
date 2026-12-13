@@ -445,21 +445,32 @@
   function doDownload() { var m = st.model; if (!m || m.empty) return; st.pdfPromise.then(function (b) { download(b, m.fileName); setStatus("PDF saved."); }).catch(function () { setStatus("Could not make the PDF.", true); }); }
 
   function setButtons(on) { ["rpt-share", "rpt-print", "rpt-dl"].forEach(function (id) { $(id).disabled = !on; }); }
-  function open() {
+  function fetchReport() {
     var pin = sessionStorage.getItem(KEY) || "";
+    return fetch(API + "?days=400", { headers: { "X-Admin-Pin": pin }, cache: "no-store", credentials: "omit" })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; }); });
+  }
+  function applyReport(res) {
+    if (res.status !== 200 || !res.body.ok) { $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", res.status === 401 ? "The PIN was not accepted. Go back, lock, and sign in again." : "Could not load the report. Go back and try again.")); setButtons(false); return; }
+    var now = new Date(); var m = build(res.body, now); st.model = m; st.loadedAt = now;
+    if (m.empty) { $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", "No activity has been recorded yet, so there is nothing to report.")); setButtons(false); return; }
+    renderHtml(m, $("rpt-body"));
+    setButtons(false); $("rpt-print").disabled = false;
+    st.pdfPromise = buildPdf(m); st.pdfPromise.then(function () { setButtons(true); }, function () { setStatus("The PDF could not be made. Print still works.", true); $("rpt-print").disabled = false; });
+  }
+  function open() {
     $("app").style.display = "none"; $("report").hidden = false; window.scrollTo(0, 0);
     $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", "Loading the report\u2026")); setButtons(false); setStatus("");
-    fetch(API + "?days=400", { headers: { "X-Admin-Pin": pin }, cache: "no-store", credentials: "omit" })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; }); })
-      .then(function (res) {
-        if (res.status !== 200 || !res.body.ok) { $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", res.status === 401 ? "The PIN was not accepted. Go back, lock, and sign in again." : "Could not load the report. Go back and try again.")); return; }
-        var now = new Date(); var m = build(res.body, now); st.model = m; st.loadedAt = now;
-        if (m.empty) { $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", "No activity has been recorded yet, so there is nothing to report.")); return; }
-        renderHtml(m, $("rpt-body"));
-        st.pdfPromise = buildPdf(m); st.pdfPromise.then(function () { setButtons(true); }, function () { setStatus("The PDF could not be made. Print still works.", true); $("rpt-print").disabled = false; });
-        $("rpt-print").disabled = false;
-      }).catch(function () { $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", "Could not reach the server.")); });
+    fetchReport().then(applyReport).catch(function () { $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", "Could not reach the server.")); });
   }
+  /* Used by the admin Refresh button while the Instant Report is open. Keeps the current report on screen if the reload fails. */
+  function reload() {
+    return fetchReport().then(function (res) {
+      if (res.status === 200 && res.body.ok) { setStatus(""); applyReport(res); return { status: res.status, ok: true }; }
+      return { status: res.status, ok: false };
+    }, function () { return { status: 0, ok: false }; });
+  }
+  function isOpen() { var r = $("report"); return !!(r && !r.hidden); }
   function close() { var r = $("report"); if (r) r.hidden = true; st.model = null; st.pdfPromise = null; var a = $("app"); if (a && sessionStorage.getItem(KEY)) a.style.display = "block"; }
   function init() {
     var b = $("adv-report"); if (!b) return;
@@ -469,6 +480,6 @@
     $("rpt-dl").addEventListener("click", doDownload);
     $("rpt-print").addEventListener("click", function () { window.print(); });
   }
-  window.HBReport = { close: function () { var r = $("report"); if (r) r.hidden = true; st.model = null; st.pdfPromise = null; }, _build: build, _drawPages: drawPages };
+  window.HBReport = { close: function () { var r = $("report"); if (r) r.hidden = true; st.model = null; st.pdfPromise = null; }, reload: reload, isOpen: isOpen, _build: build, _drawPages: drawPages };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
