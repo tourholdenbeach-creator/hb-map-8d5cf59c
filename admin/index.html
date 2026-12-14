@@ -90,6 +90,32 @@
   .sync-err { color: #b3261e; font-weight: 700; }
   .sync-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .sync-acts .go { background: #2a7f62; min-height: 46px; font-size: 16px; }
+
+  #events-admin { scroll-margin-top: 10px; }
+  .ev-ok { color: #2a7f62; font-weight: 700; font-size: 14px; min-height: 1.2em; margin: 6px 0; }
+  .ev-row { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #ece6d6; border-radius: 12px; padding: 10px; margin: 10px 0; background: #fff; }
+  .ev-row.slim { align-items: center; justify-content: space-between; }
+  .ev-main { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
+  .ev-thumb { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; background: #e8f2f5; flex: none; }
+  .ev-thumb.big { width: 110px; height: 110px; }
+  .ev-none { display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6b7f88; text-align: center; }
+  .sync-tag.ev-src { background: #e5eef2; color: #0b5d7a; }
+  .ev-row button, .ev-edit button { min-height: 44px; }
+  .ev-rm { color: #8a1c14; }
+  .ev-edit { border: 2px solid #0b5d7a; margin-top: 10px; }
+  .ev-edit .sync-head { display: flex; align-items: center; gap: 10px; }
+  .ev-edit .sync-head h2 { flex: 1; font-size: 24px; }
+  .ev-f { display: block; margin: 10px 0; flex: 1; min-width: 0; }
+  .ev-f > span { display: block; font-size: 13px; font-weight: 700; color: #4f6b78; margin-bottom: 3px; }
+  .ev-f input, .ev-f textarea { width: 100%; font: 400 16px "Josefin Sans", system-ui, sans-serif; padding: 10px 12px; border: 2px solid #9bb8c4; border-radius: 10px; color: #12384a; background: #fff; min-height: 46px; }
+  .ev-two { display: flex; gap: 10px; }
+  .ev-chk { display: flex; align-items: center; gap: 10px; font-weight: 700; margin: 10px 0; min-height: 40px; }
+  .ev-chk input { width: 22px; height: 22px; }
+  .ev-photo { display: flex; gap: 12px; align-items: flex-start; }
+  .ev-pf { flex: 1; min-width: 0; }
+  .ev-removed { margin-top: 14px; }
+  .ev-removed summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+  @media (max-width: 520px) { .ev-photo { flex-direction: column; } .ev-two { flex-direction: column; gap: 0; } .ev-thumb { width: 64px; height: 64px; } }
 </style>
 <link rel="stylesheet" href="../css/brief-post.css">
 </head>
@@ -121,7 +147,7 @@
   </div>
   <section id="sync-panel" class="card" hidden aria-live="polite"></section>
   <nav class="jump">
-    <a href="#overview">Overview</a><a href="#fbpost">Post Beach Brief</a><a href="#biz-access">Businesses</a><a href="#devices">Devices</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
+    <a href="#overview">Overview</a><a href="#fbpost">Post Beach Brief</a><a href="#events-admin">Events</a><a href="#biz-access">Businesses</a><a href="#devices">Devices</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
     <a href="#clicks">Click reports</a><a href="#heat">Heat map</a><a href="#ga">Google Analytics</a>
   </nav>
   <p class="muted" id="meta"></p>
@@ -136,6 +162,8 @@
     <p class="muted">Builds today&rsquo;s Beach Brief graphic and posts it to the Holden Beach Family Map Facebook Page right now. It asks for your PIN first, and you can preview the graphic without posting. The daily automatic post is separate and is not affected.</p>
     <button type="button" id="fb-post-open">Post Beach Brief to Facebook&hellip;</button>
   </section>
+
+  <section id="events-admin" class="card"><h2>Events</h2><p class="muted">Loading…</p></section>
 
   <section id="biz-access" class="card"></section>
 
@@ -214,6 +242,7 @@
 <script src="../vendor/qrcode-generator/qrcode.js"></script>
 <script src="business-access.js"></script>
 <script src="sheet-sync.js"></script>
+<script src="events-admin.js"></script>
 <script src="../js/brief.js"></script>
 <script src="../js/brief-share.js"></script>
 <script>
