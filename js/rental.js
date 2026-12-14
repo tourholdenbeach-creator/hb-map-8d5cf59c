@@ -1162,6 +1162,12 @@
     close: function () { setOpen(false); },
     station911Line: station911Line,
     refresh: function () { if (rental && api) renderResults(); else if (api) renderDeals(); },
+    /* Start point for directions links: the selected beach house, or the Near Me (GPS) point. null when nothing is selected. */
+    origin: function () {
+      if (!rental) rental = loadSaved();
+      if (!rental || !isFinite(rental.lat) || !isFinite(rental.lng)) return null;
+      return { lat: rental.lat, lng: rental.lng, source: rental.source || "geocode" };
+    },
     apply: function (hit, typed) { applyRental(hit, typed); }
   };
 

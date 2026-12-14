@@ -79,12 +79,24 @@
     toast._t = setTimeout(function () { el.hidden = true; }, ms || 3200);
   }
 
+  /* Directions start point (Dec 14 2026): when a beach house is selected in Near My Beach House, every directions
+     link starts from that house, not from the phone's GPS. Otherwise: the Near Me point if the visitor used
+     "What's Near Me Now", then the map's locate-button position; with none of those, Google Maps uses current location. */
+  function directionsOrigin() {
+    try {
+      var o = window.HBRental && typeof window.HBRental.origin === "function" ? window.HBRental.origin() : null;
+      if (o && isFinite(o.lat) && isFinite(o.lng)) return o;
+    } catch (e) { /* fall through */ }
+    return state.userLatLng || null;
+  }
+
   function mapsDirUrl(lat, lon, mode) {
     var url = "https://www.google.com/maps/dir/?api=1"
       + "&destination=" + encodeURIComponent(lat + "," + lon)
       + "&travelmode=" + mode;
-    if (state.userLatLng) {
-      url += "&origin=" + encodeURIComponent(state.userLatLng.lat + "," + state.userLatLng.lng);
+    var from = directionsOrigin();
+    if (from) {
+      url += "&origin=" + encodeURIComponent(from.lat + "," + from.lng);
     }
     return url;
   }
@@ -805,7 +817,8 @@
   function bizDirUrl(p, fallback) {
     var tp = p.true_point || [fallback.lng, fallback.lat];
     var url = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(tp[1] + "," + tp[0]);
-    if (state.userLatLng) url += "&origin=" + encodeURIComponent(state.userLatLng.lat + "," + state.userLatLng.lng);
+    var from = directionsOrigin();
+    if (from) url += "&origin=" + encodeURIComponent(from.lat + "," + from.lng);
     return url;
   }
 

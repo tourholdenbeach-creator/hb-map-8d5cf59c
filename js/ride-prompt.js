@@ -29,6 +29,7 @@
   function dirUrl(p, latlng) {
     var tp = p.true_point || [latlng.lng, latlng.lat];
     return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(tp[1] + "," + tp[0]);
+      + (ctx && isFinite(ctx.lat) && isFinite(ctx.lng) ? "&origin=" + encodeURIComponent(ctx.lat + "," + ctx.lng) : ""); /* start from the house / Near Me point */
   }
 
   function providers(service) {
