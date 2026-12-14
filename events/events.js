@@ -394,36 +394,8 @@
   }
 
   function renderCalendar() {
-    var id = trim(config.calendarId);
-    var live = $("calendar-live");
-    var placeholder = $("calendar-placeholder");
-    var tools = $("calendar-tools");
-    var title = config.calendarTitle || DEFAULTS.calendarTitle;
-
-    setText("calendar-heading", title);
-    document.title = title + " — The Holden Beach Family Map";
-
-    if (!id) {
-      if (live) live.hidden = true;
-      if (placeholder) placeholder.hidden = false;
-      if (tools) tools.hidden = true;
-      return;
-    }
-
-    if (placeholder) placeholder.hidden = true;
-    if (live) live.hidden = false;
-    if (tools) {
-      tools.hidden = false;
-      tools.classList.toggle("phone", PHONE_MQ.matches);
-    }
-
-    var sub = $("cal-subscribe");
-    if (sub) {
-      sub.href = subscribeUrl(id);
-      sub.hidden = false;
-    }
-
-    setMode(preferredMode(), id, config.timezone || TZ);
+    /* No calendar widget on this page: events come from the site's own list (the Google Calendar is only a behind-the-scenes source). */
+    document.title = (config.calendarTitle || DEFAULTS.calendarTitle) + " — The Holden Beach Family Map";
   }
 
   /* ----------------------------- Facebook URLs ----------------------------- */
@@ -841,7 +813,8 @@
   }
 
   function eventCardHtml(ev) {
-    var img = ev.imageUrl ? '<img class="card-img" src="' + escapeHtml(ev.imageUrl) + '" alt="">' : "";
+    var img = ev.imageUrl ? '<img class="card-img" src="' + escapeHtml(ev.imageUrl) + '" alt="" loading="lazy">'
+      : (ev.imageKind && /^[a-z]+$/.test(ev.imageKind) ? '<img class="card-img card-img-default" src="../assets/event-defaults/' + ev.imageKind + '.svg" alt="" loading="lazy">' : "");
     var tag = ev.source === "happenings" ? '<span class="source-tag">Holden Beach Happenings</span>' : "";
     var when = ev.whenLabel ? '<p class="when"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm13 8H4v10h16V10z"/></svg><span>' + escapeHtml(ev.whenLabel) + "</span></p>" : "";
     var loc = ev.location ? '<p class="where">' + escapeHtml(ev.location) + "</p>" : "";
@@ -1030,9 +1003,26 @@
     }
     syncWhenFields();
     updatePreview();
+    openAddForm();
     var form = $("event-form");
     if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
     setAdminStatus("Loaded for editing. Publish to save changes and approve.", true);
+  }
+
+  /* Phone layout: the add-event form stays folded away until someone taps "+ Add an event" (or the header Add Event link). */
+  function openAddForm() {
+    document.body.classList.add("form-open");
+  }
+  function bindAddEvent() {
+    var btn = $("add-event-btn");
+    if (btn) btn.addEventListener("click", function () {
+      openAddForm();
+      var f = $("submit");
+      if (f) f.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    var top = document.querySelector(".events-add-button");
+    if (top) top.addEventListener("click", function () { openAddForm(); });
+    if (location.hash === "#submit") openAddForm();
   }
 
   function adminAction(id, act, ev) {
@@ -1167,7 +1157,7 @@
       .then(function (res) {
         if (res.ok && res.json && res.json.ok) {
           if (adminAuth) {
-            showStatus("Published. It’s on the map and in the upcoming list.", true);
+            showStatus(res.json.merged && res.json.message ? res.json.message : "Published. It’s on the map and in the upcoming list.", true);
             editingId = "";
             setField("ev-edit-id", "");
             loadPending();
@@ -1175,6 +1165,10 @@
           } else {
             showStatus("Thanks! Your event will appear once approved.", true);
           }
+          return;
+        }
+        if (res.json && res.json.duplicate && !res.json.ok) {
+          showStatus(res.json.error || "This event is already listed.", false);
           return;
         }
         if (res.status === 429) {
@@ -1323,6 +1317,7 @@
     updatePreview();
   }
 
+  bindAddEvent();
   fetch(CONFIG_URL, { cache: "no-store" })
     .then(function (res) { return res.ok ? res.json() : {}; })
     .then(init)

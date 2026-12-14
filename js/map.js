@@ -2445,7 +2445,9 @@
     var when = ev.whenLabel ? "<p>" + escapeHtml(ev.whenLabel) + "</p>" : "";
     var loc = ev.location ? "<p>" + escapeHtml(ev.location) + "</p>" : "";
     var fb = ev.facebookUrl ? '<a class="popup-fb-link" href="' + escapeHtml(ev.facebookUrl) + '" target="_blank" rel="noopener">View on Facebook</a>' : "";
-    return '<div class="popup"><div class="popup-kicker">Event</div>' + tag + "<h2>" +
+    var pimg = ev.imageUrl ? ev.imageUrl : (ev.imageKind && /^[a-z]+$/.test(ev.imageKind) ? "assets/event-defaults/" + ev.imageKind + ".svg" : "");
+    var picture = pimg ? '<img src="' + escapeHtml(pimg) + '" alt="" loading="lazy" style="display:block;width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin:0 0 8px">' : "";
+    return '<div class="popup"><div class="popup-kicker">Event</div>' + picture + tag + "<h2>" +
       escapeHtml(ev.title || "Event") + "</h2>" + when + loc + fb + "</div>";
   }
 
