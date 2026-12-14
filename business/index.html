@@ -43,8 +43,8 @@
       <ol class="lv-steps" id="lv-steps">
         <li data-lv="0"><b>Free</b><span>Name, pin, Call, Directions</span></li>
         <li data-lv="1"><b>Basic</b><span>+ Website, Facebook</span></li>
-        <li data-lv="2"><b>Featured</b><span>+ Description, logo, photo, deal</span></li>
-        <li data-lv="3"><b>Premium</b><span>+ Full profile: gallery, services, hours, menu</span></li>
+        <li data-lv="2"><b>Featured</b><span>+ Description, hours, logo, photo, deal</span></li>
+        <li data-lv="3"><b>Premium</b><span>+ Full profile: gallery, services, menu</span></li>
       </ol>
       <p class="hint" id="lv-help">Keith sets your level. Faded sections below unlock with a higher level; ask Keith at <a href="mailto:tourholdenbeach@gmail.com">tourholdenbeach@gmail.com</a>. Online sign-up is coming soon.</p>
     </section>
@@ -75,6 +75,8 @@
         <p class="count"><span id="c-description">0</span>/400</p>
         <label for="f-instagram">Instagram</label>
         <input id="f-instagram" placeholder="@yourhandle">
+        <label for="f-hours">Hours</label>
+        <textarea id="f-hours" rows="3" maxlength="300" placeholder="Mon–Sat 11–9&#10;Sun 12–8&#10;Seasonal: closed Jan–Feb"></textarea>
         <p class="lvlock">Unlocks with Featured.</p>
         </div>
 
@@ -155,8 +157,6 @@
         <p class="hint" id="gallery-count"></p>
         <label for="f-services">Services (one per line)</label>
         <textarea id="f-services" rows="4" maxlength="600" placeholder="Dine-in&#10;Takeout&#10;Catering"></textarea>
-        <label for="f-hours">Hours</label>
-        <textarea id="f-hours" rows="4" maxlength="300" placeholder="Mon–Sat 11–9&#10;Sun 12–8&#10;Seasonal: closed Jan–Feb"></textarea>
         <label for="f-menu_url">Menu link (web page or PDF)</label>
         <input id="f-menu_url" type="url" inputmode="url" placeholder="yourbusiness.com/menu.pdf">
         <p class="lvlock">Unlocks with Premium.</p>

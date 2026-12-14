@@ -6,7 +6,7 @@
   var FIELDS = ["description", "hours", "phone", "website", "instagram", "facebook", "services", "menu_url"];
   /* Listing levels (cumulative). Keith sets the level on /admin/; the owner sees it read-only and edits what it includes. */
   var LEVELS = ["free", "basic", "featured", "premium"], LEVEL_NAMES = ["Free", "Basic", "Featured", "Premium"];
-  var NEED = { phone: 0, website: 1, facebook: 1, description: 2, instagram: 2, hours: 3, services: 3, menu_url: 3 };
+  var NEED = { phone: 0, website: 1, facebook: 1, description: 2, instagram: 2, hours: 2, services: 3, menu_url: 3 };
   var MAX_GALLERY = 6;
   var gal = [], galNew = [], galRemoved = [];
   function lvl() { var n = LEVELS.indexOf(biz && biz.level); return n >= 0 ? n : (biz && biz.featured ? 2 : 0); }

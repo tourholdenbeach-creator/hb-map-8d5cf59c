@@ -520,7 +520,7 @@
       if (!l) return f;
       var q = Object.assign({}, p);
       /* Listing levels (cumulative): free = name, pin, Call, Directions; basic + Website/Facebook;
-         featured + description, Instagram, logo, photo, deal; premium + full profile (gallery, services, hours, menu). */
+         featured + description, hours, Instagram, logo, photo, deal; premium + full profile (gallery, services, menu). */
       var n = BIZ_LEVELS.indexOf(l.level);
       if (n < 0) n = l.featured ? 2 : 0;
       q.level = BIZ_LEVELS[n];
@@ -529,12 +529,12 @@
       if (l.phone) q.phone = String(l.phone);
       if (n >= 1) { if (ok(l.website)) q.website = l.website; q.facebook = ok(l.facebook); }
       if (n >= 3) {
-        if (l.hours) q.hours = String(l.hours);
         if (l.services) q.services = String(l.services);
         q.menu_url = ok(l.menu_url);
         q.gallery = Array.isArray(l.gallery) ? l.gallery.filter(ok).slice(0, 6) : [];
       }
       if (n >= 2) {
+        if (l.hours) q.hours = String(l.hours);
         if (l.description) q.description = String(l.description);
         q.deal = null;
         if (l.deal_card && typeof l.deal_card === "object") {
@@ -817,6 +817,7 @@
     /* Free: name, pin, Call and Directions only. */
     if (n >= 1) h += "<span>" + catLabelHtml(p.category) + (p.address ? " • " + escapeHtml(p.address) : "") + "</span>";
     if (n >= 2 && p.description) h += '<p class="biz-desc">' + escapeHtml(p.description) + "</p>";
+    if (n >= 2 && p.hours) h += '<p class="biz-hours"><span class="biz-hours-k">Hours</span> ' + escapeHtml(p.hours) + "</p>";
     h += '<div class="biz-actions">';
     if (bizHasDeal(p)) h += '<button type="button" class="biz-dealbtn" data-deal-open="' + escapeHtml(p.id) + '" aria-label="Open the deal from ' + escapeHtml(p.name) + '">' + DEAL_TAG_SVG + "Deal</button>";
     if (p.phone) h += '<a class="biz-btn call" href="' + telHref(p.phone) + '" aria-label="Call ' + escapeHtml(p.name) + '">Call ' + escapeHtml(p.phone) + "</a>";

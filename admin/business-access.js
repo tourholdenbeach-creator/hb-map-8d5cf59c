@@ -24,7 +24,7 @@
     '<div class="ba-head"><h2>Business self-service</h2><span class="ba-badge" id="ba-badge" hidden></span>' +
     '<button type="button" class="ghost" id="ba-reload">Reload</button></div>' +
     '<p class="muted">Give a business its own access code. The owner goes to <b>holdenbeachfamilymap.com/business</b>, enters it, and updates their listing. ' +
-    'Changes go live right away unless you switch on "Review first". Levels: <b>Free</b> name, pin, Call, Directions · <b>Basic</b> + Website, Facebook · <b>Featured</b> + description, logo, photo, deal · <b>Premium</b> + full profile (gallery, services, hours, menu), listed first. Billed manually for now.</p>' +
+    'Changes go live right away unless you switch on "Review first". Levels: <b>Free</b> name, pin, Call, Directions · <b>Basic</b> + Website, Facebook · <b>Featured</b> + description, hours, logo, photo, deal · <b>Premium</b> + full profile (gallery, services, menu), listed first. Billed manually for now.</p>' +
     '<div class="ba-issue"><label for="ba-search"><b>Give a business its code</b></label>' +
     '<input id="ba-search" type="search" autocomplete="off" placeholder="Type a business name or pin #">' +
     '<ul id="ba-results" class="ba-results"></ul><div id="ba-code" class="ba-code" hidden></div></div>' +
@@ -32,7 +32,7 @@
 
   var LEVELS = [["free", "Free"], ["basic", "Basic"], ["featured", "Featured"], ["premium", "Premium"]];
   var LEVEL_MSG = { free: "Free: name, pin, Call and Directions only.", basic: "Basic: adds Website and Facebook.",
-    featured: "Featured: adds description, logo, photo and deal.", premium: "Premium: adds the full profile and lists first." };
+    featured: "Featured: adds description, hours, logo, photo and deal.", premium: "Premium: adds the full profile and lists first." };
   function lvlOf(b) { var l = b && b.level; return LEVEL_MSG[l] ? l : (b && b.featured ? "featured" : "free"); }
   function lvlName(l) { for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i][0] === l) return LEVELS[i][1]; return l; }
   var css = document.createElement("style");
