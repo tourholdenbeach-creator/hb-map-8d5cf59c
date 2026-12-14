@@ -3,10 +3,11 @@
   "use strict";
 
   var CACHE_KEY = "hb-rental-v1";
-  /* Island, causeway and Supply — tight enough to drop Ocean Isle / Sunset Beach. */
-  var BBOX = { west: -78.365, south: 33.852, east: -78.215, north: 34.040 };
+  /* Island, causeway and mainland within ~4.5 miles of the bridge (east edge past Oak Island / Sunset Harbor);
+     tight enough to drop Ocean Isle / Sunset Beach. */
+  var BBOX = { west: -78.365, south: 33.852, east: -78.180, north: 34.040 };
   var BIAS = { lon: -78.272, lat: 33.914 };
-  var FOREIGN = /\b(ocean isle|sunset beach|oak island|shallotte|myrtle|calabash)\b/i;
+  var FOREIGN = /\b(ocean isle|sunset beach|myrtle|calabash)\b/i;
 
   var api = null;
   var rental = null; /* { address, label, lat, lng, source } */

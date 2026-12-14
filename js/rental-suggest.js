@@ -1,10 +1,12 @@
 /* Google-Maps-style type-ahead for address boxes (My Rental and event location).
-   Local index: data/addresses.json (Brunswick County GIS address points,
-   Holden Beach + Supply). Fallback: Photon (OSM), debounced, keyless. */
+   Local index: data/addresses.json (Brunswick County GIS address points within
+   ~4.5 miles of the Holden Beach bridge: Holden Beach, Supply, Bolivia, Oak Island,
+   Shallotte). Fallback: Photon (OSM), debounced, keyless. */
 (function () {
   "use strict";
-  var TOWNS = ["Holden Beach", "Supply"];
-  var BBOX = { west: -78.365, south: 33.852, east: -78.215, north: 34.040 };
+  var TOWNS = ["Holden Beach", "Supply", "Bolivia", "Oak Island", "Shallotte"];
+  /* Island, causeway and mainland within ~4.5 miles of the bridge (east edge past Oak Island / Sunset Harbor). */
+  var BBOX = { west: -78.365, south: 33.852, east: -78.180, north: 34.040 };
   var MAX = 8;
   var index = null, loading = null;
   var dataUrl = "data/addresses.json";
@@ -16,7 +18,7 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function norm(s) { return String(s || "").toLowerCase().replace(/[.,#]/g, " ").replace(/\s+/g, " ").trim(); }
   function tokens(s) {
-    return norm(s).replace(/\b(holden beach|supply|nc|north carolina|28462)\b/g, " ").split(" ").filter(Boolean);
+    return norm(s).replace(/\b(holden beach|supply|bolivia|oak island|shallotte|varnamtown|nc|north carolina|28462|28422|28465|28470)\b/g, " ").split(" ").filter(Boolean);
   }
 
   function distMeters(lat1, lng1, lat2, lng2) {
@@ -55,6 +57,24 @@
     if (!toks.length || !index) return [];
     var num = /^\d/.test(toks[0]) ? toks.shift() : null;
     if (!num && toks.join("").length < 2) return [];
+    var out = collect(toks, num);
+    /* House number that does not exist on that street (e.g. "1500 stone chimney road"):
+       offer the real addresses on the matching street(s) with the closest house numbers. */
+    var near = false;
+    if (!out.length && num && toks.length) { out = collect(toks, null); near = true; }
+    out.sort(function (x, y) {
+      if (near) {
+        var dx = Math.abs(parseInt(x.a.num, 10) - parseInt(num, 10)), dy = Math.abs(parseInt(y.a.num, 10) - parseInt(num, 10));
+        if (dx !== dy) return dx - dy;
+      }
+      return x.rank - y.rank || (parseInt(x.a.num, 10) - parseInt(y.a.num, 10)) || (x.a.label < y.a.label ? -1 : 1);
+    });
+    return out.slice(0, MAX).map(function (o) {
+      return { label: o.a.label, sub: o.a.town + ", NC", lat: o.a.lat, lng: o.a.lng, source: "county-gis" };
+    });
+  }
+
+  function collect(toks, num) {
     var out = [];
     for (var i = 0; i < index.length; i++) {
       var a = index[i];
@@ -65,12 +85,7 @@
       var rank = (num && a.num === num ? 0 : 2) + (a.town === "Holden Beach" ? 0 : 1);
       out.push({ a: a, rank: rank });
     }
-    out.sort(function (x, y) {
-      return x.rank - y.rank || (parseInt(x.a.num, 10) - parseInt(y.a.num, 10)) || (x.a.label < y.a.label ? -1 : 1);
-    });
-    return out.slice(0, MAX).map(function (o) {
-      return { label: o.a.label, sub: o.a.town + ", NC", lat: o.a.lat, lng: o.a.lng, source: "county-gis" };
-    });
+    return out;
   }
 
   function searchPhoton(q) {
