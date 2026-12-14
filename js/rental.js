@@ -69,6 +69,8 @@
   function saveRental(obj) {
     rental = obj;
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); } catch (e) { /* private mode */ }
+    /* Anonymous planner data: count the rental address checked (not a GPS location). */
+    try { if (obj && obj.source !== "gps" && window.HBPlanData) window.HBPlanData.rental(obj.address || obj.label || ""); } catch (e) { /* ignore */ }
   }
 
   function clearSaved() {

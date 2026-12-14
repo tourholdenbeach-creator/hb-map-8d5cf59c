@@ -963,6 +963,7 @@
       var trip = tripDates();
       $("plan-from").value = trip ? trip.from : "";
       $("plan-to").value = trip ? trip.to : "";
+      if (window.__planCal) window.__planCal.set(trip ? trip.from : "", trip ? trip.to : "");
       $("plan-err").textContent = "";
       form.hidden = false; btn.setAttribute("aria-expanded", "true");
       try { $("plan-from").focus({ preventScroll: true }); } catch (e) { /* ignore */ }
@@ -979,6 +980,13 @@
       if (to < from) { $("plan-err").textContent = "The last day can’t be before the first day."; return; }
       closeForm(); setTrip(from, to, true);
     });
+    if (window.HBRangeCal && !window.__planCal) {
+      window.__planCal = window.HBRangeCal.attach({
+        mount: "plan-range-cal", from: "plan-from", to: "plan-to",
+        onDone: function () { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true })); },
+        onClear: function () { $("plan-from").value = ""; $("plan-to").value = ""; }
+      });
+    }
     $("plan-from").addEventListener("change", function () {
       var to = $("plan-to");
       if (!to.value || to.value < this.value) to.value = this.value;

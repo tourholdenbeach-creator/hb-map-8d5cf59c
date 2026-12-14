@@ -1182,6 +1182,8 @@
   .plan-notes { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px; border: 2px solid #9bb8c4; border-radius: 10px; resize: vertical; }
   /* /plan/ headings in Lilita One (site.css sets Bree Serif on h1-h3) */
   .plan-main h1, .plan-main h2 { font-family: "Lilita One", "Arial Rounded MT Bold", sans-serif; font-weight: 400; }
+  .plan-origin { width: 100%; box-sizing: border-box; min-height: 46px; font: inherit; font-size: 16px; padding: 8px 10px; border: 2px solid #9bb8c4; border-radius: 10px; }
+  .plan-privacy { margin: 10px 0 0; font-size: .85rem; color: #5d7079; }
 </style>
 </head>
 <body class="page">
@@ -1215,6 +1217,7 @@
       <div class="plan-dates">
         <label>From <input type="date" id="plan-from" required></label>
         <label>To <input type="date" id="plan-to"></label>
+        <div id="plan-range-cal"></div>
       </div>
       <div class="plan-actions">
         <button type="submit" class="plan-show">Show my trip</button>
@@ -1305,6 +1308,13 @@
     <textarea id="plan-notes" class="plan-notes" rows="3" maxlength="240" placeholder="Anything the family should know, like arrival time or who brings the cooler"></textarea>
   </section>
 
+  <section class="cal-card plan-card plan-noprint" id="plan-origin-sec" aria-labelledby="plan-origin-heading">
+    <h2 id="plan-origin-heading">Where are you traveling from? <span class="plan-opt">(optional)</span></h2>
+    <label class="sr-only" for="plan-origin">City or ZIP you are traveling from</label>
+    <input id="plan-origin" class="plan-origin" type="text" maxlength="60" autocomplete="off" placeholder="City or ZIP, e.g. Raleigh, NC or 27601">
+    <p class="plan-privacy">We count trip plans anonymously (dates, rental area, where you&rsquo;re traveling from) to improve the map. No names or contact info.</p>
+  </section>
+
   <section class="cal-card plan-card plan-noprint" aria-labelledby="plan-more-heading">
     <h2 id="plan-more-heading">More for your trip</h2>
     <ul class="plan-more">
@@ -1328,6 +1338,8 @@
 <script src="../js/road-dist.js"></script>
 <script src="../js/rental-suggest.js"></script>
 <script src="../js/visit-beacon.js"></script>
+<script src="../js/range-cal.js"></script>
+<script src="../js/plan-data.js"></script>
 <script src="plan.js"></script>
 </body>
 </html>

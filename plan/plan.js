@@ -225,12 +225,12 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { msg.textContent = "Link copied."; }, function () { msg.textContent = "Copy the link below."; });
     else msg.textContent = "Copy the link below.";
   }
-  $("plan-share-main").addEventListener("click", function () {
+  $("plan-share-main").addEventListener("click", function () { beaconChoices(true);
     var url = shareUrl();
     if (navigator.share) { navigator.share({ title: "Our Holden Beach trip", text: "Our Holden Beach trip plan", url: url }).catch(function () {}); return; }
     copyLink();
   });
-  $("plan-copy").addEventListener("click", copyLink);
+  $("plan-copy").addEventListener("click", function () { beaconChoices(true); copyLink(); });
   $("plan-print").addEventListener("click", function () { window.print(); });
   $("plan-include").addEventListener("change", function () { $("plan-share-msg").textContent = ""; if ($("plan-share-url").textContent) showShareUrl(); });
 
@@ -245,6 +245,8 @@
       $("plan-active-text").textContent = "Your trip: " + (trip.from === trip.to ? dayLabel(trip.from) : dayLabel(trip.from) + " \u2013 " + dayLabel(trip.to));
       $("plan-from").value = trip.from; $("plan-to").value = trip.to;
     }
+    if (window.__planCal && trip) window.__planCal.set(trip.from, trip.to);
+    else if (window.__planCal && !trip && !$("plan-from").value) window.__planCal.set("", "");
     var r = savedRental(), saved = $("plan-saved");
     syncRentalInput(r);
     var clr = $("plan-rental-clear");
@@ -279,6 +281,7 @@
     history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
     render();
     if (from && sendBeacon && window.HBVisitBeacon) window.HBVisitBeacon(from, to || from);
+    if (from && sendBeacon) beaconChoices(false);
   }
 
   $("plan-form").addEventListener("submit", function (e) {
@@ -296,6 +299,15 @@
     to.min = this.value;
   });
   $("plan-clear").addEventListener("click", function () { $("plan-from").value = ""; $("plan-to").value = ""; setTrip("", ""); });
+  if (window.HBRangeCal) {
+    window.__planCal = window.HBRangeCal.attach({
+      mount: "plan-range-cal", from: "plan-from", to: "plan-to",
+      onDone: function () { var f = $("plan-form"); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); },
+      onClear: function () { $("plan-from").value = ""; $("plan-to").value = ""; setTrip("", ""); }
+    });
+    var t0c = tripDates();
+    if (t0c && window.__planCal) window.__planCal.set(t0c.from, t0c.to);
+  }
 
   function rentalText(r) {
     if (!r) return "";
@@ -317,6 +329,7 @@
       try { localStorage.setItem("hb-rental-v1", JSON.stringify(obj)); } catch (e) { /* private mode */ }
     }
     var inp = $("plan-rental"); if (inp) inp.value = rentalText(obj);
+    if (!urlRental() && window.HBPlanData) window.HBPlanData.rental(obj.address);
     $("plan-rental-msg").textContent = "";
     render();
   }
@@ -390,6 +403,13 @@
       }
     } catch (e) { /* ignore */ }
     return c;
+  }
+  function beaconChoices(now) {
+    if (window.HBPlanData) {
+      var t = tripDates(), r = savedRental(), og = $("plan-origin");
+      var rental = r && !r.shared && r.source !== "gps" ? (r.address || r.label || "") : "";
+      window.HBPlanData.choices({ a: encodeChoices(planChoices), lg: planChoices.lg, gr: planChoices.gr, from: t ? t.from : "", to: t ? t.to : "", rental: rental, origin: og && og.value.trim() ? og.value.trim() : undefined }, !!now);
+    }
   }
   function saveChoices() {
     /* A shared link's choices are saved on this device only once the viewer changes something. */
@@ -465,17 +485,17 @@
         host.appendChild(d);
         choiceButtons($("plan-addon-" + it.id), CHOICES, planChoices.a[it.id] || "", function (v) {
           if (planChoices.a[it.id] === v) delete planChoices.a[it.id]; else planChoices.a[it.id] = v;
-          saveChoices(); renderAddons();
+          saveChoices(); renderAddons(); beaconChoices(false);
         });
       });
       choiceButtons($("plan-luggage"), [["y", "Yes"], ["n", "No"]], planChoices.lg, function (v) {
-        planChoices.lg = planChoices.lg === v ? "" : v; saveChoices(); renderAddons();
+        planChoices.lg = planChoices.lg === v ? "" : v; saveChoices(); renderAddons(); beaconChoices(false);
       });
       choiceButtons($("plan-grocery"), [["f", "Food Lion", "check"], ["w", "Walmart", "check"]], groceryList(), function (v) {
         var g = groceryList(), i = g.indexOf(v);
         if (i >= 0) g.splice(i, 1); else g.push(v);
         planChoices.gr = g.length === 2 ? "b" : (g[0] || "");
-        saveChoices(); renderAddons();
+        saveChoices(); renderAddons(); beaconChoices(false);
       });
       var notes = $("plan-notes");
       notes.value = planChoices.nt;
@@ -512,6 +532,19 @@
   function groceryList() { return planChoices.gr === "b" ? ["f", "w"] : (planChoices.gr ? [planChoices.gr] : []); }
   planChoices = loadChoices();
   renderAddons();
+  (function () {
+    var og = $("plan-origin");
+    if (!og) return;
+    try { og.value = sessionStorage.getItem("hb-plan-origin") || ""; } catch (e) { /* ignore */ }
+    og.addEventListener("change", function () {
+      var v = og.value.trim();
+      try { sessionStorage.setItem("hb-plan-origin", v); } catch (e) { /* ignore */ }
+      if (v && window.HBPlanData) window.HBPlanData.origin(v);
+    });
+    /* A saved rental shown on /plan/ counts as a rental checked (once per trip per session; updates the same row). */
+    var r = savedRental();
+    if (r && !r.shared && r.source !== "gps" && window.HBPlanData) window.HBPlanData.rental(r.address || r.label || "");
+  })();
 
   roadStart(function () { render(); });
   window.addEventListener("storage", function (e) {
