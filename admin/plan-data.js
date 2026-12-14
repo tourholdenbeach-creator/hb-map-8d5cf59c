@@ -56,7 +56,7 @@
       '<div class="stat"><div class="k">Trip plans counted</div><div class="v">' + j.total + '</div></div>' +
       '<div class="stat"><div class="k">With trip dates</div><div class="v">' + (j.withDates || 0) + '</div><div class="s">average ' + (j.avgNights || 0) + ' nights</div></div>' +
       '<div class="stat"><div class="k">With a rental address</div><div class="v">' + (j.withRental || 0) + '</div></div>' +
-      '<div class="stat"><div class="k">Avg. drive to Holden Beach</div><div class="v">' + (mi.avg || 0) + '</div><div class="s">approx. miles, ' + (mi.counted || 0) + ' plans</div></div>' +
+      '<div class="stat"><div class="k">Avg. drive to Holden Beach</div><div class="v">' + (mi.avg || 0) + '</div><div class="s">approx. miles, ' + (mi.counted || 0) + ' groups</div></div>' +
       '</div>';
     h += '<p style="margin-top:10px"><button type="button" class="primary" id="pd-csv">Download CSV</button> <button type="button" class="ghost" id="pd-refresh">Refresh</button></p>';
 
@@ -89,14 +89,18 @@
     h += '<p class="muted">Most-checked streets</p>' + table(j.topStreets, "Street", "No rental addresses checked yet.");
     h += '<p class="muted" style="margin-top:8px">Most-checked addresses</p>' + table(j.topAddresses, "Address", "No rental addresses checked yet.");
 
+    var gp = j.groups || { tripsWithGroups: 0, multiGroupTrips: 0, groupsCounted: 0, avgGroups: 0 };
     h += '<h3 style="margin-top:16px">Where they&rsquo;re coming from</h3>';
-    h += '<p class="muted">Approximate location from the connection, or the city/ZIP the visitor typed (typed wins). ' + (j.typedOrigin || 0) + ' typed their origin.</p>';
+    h += '<p class="muted">Counts each traveling group from &ldquo;Who&rsquo;s coming?&rdquo; (city/state only, never group names). If a trip has no groups, its approximate location from the connection is counted instead. ' + (j.typedOrigin || 0) + ' trips typed where they are coming from.</p>';
+    h += '<div class="grid"><div class="stat"><div class="k">Traveling groups counted</div><div class="v">' + (gp.groupsCounted || 0) + '</div><div class="s">from ' + (gp.tripsWithGroups || 0) + ' trips</div></div>' +
+      '<div class="stat"><div class="k">Multi-group trips</div><div class="v">' + (gp.multiGroupTrips || 0) + '</div><div class="s">trips with 2 or more groups</div></div>' +
+      '<div class="stat"><div class="k">Average groups per trip</div><div class="v">' + (gp.avgGroups || 0) + '</div><div class="s">trips with an origin</div></div></div>';
     h += '<p class="muted">Top states</p>' + countBars(j.topStates, "No origins yet.");
     h += '<p class="muted" style="margin-top:8px">Top cities</p>' + table(j.topCities, "City", "No origins yet.");
 
     h += '<h3 style="margin-top:16px">Approx. driving miles from origin</h3><p class="muted">Straight-line distance &times; 1.2, approximate.</p>';
     h += countBars((mi.buckets || []).map(function (b) { return { name: b.label, count: b.count }; }), "No distances yet.");
-    if (mi.counted) h += '<p class="muted">Average: about ' + mi.avg + ' mi (' + mi.counted + ' plans).</p>';
+    if (mi.counted) h += '<p class="muted">Average: about ' + mi.avg + ' mi (' + mi.counted + ' groups).</p>';
     box.innerHTML = h;
     document.getElementById("pd-refresh").addEventListener("click", load);
     document.getElementById("pd-csv").addEventListener("click", downloadCsv);

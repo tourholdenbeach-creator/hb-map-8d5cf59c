@@ -72,6 +72,17 @@
     origin: function (text) {
       try { queue({ origin: String(text || "").slice(0, 60) }, false); } catch (e) { /* ignore */ }
     },
+    /* groups: [{c: city, s: state, m: approx miles to Holden Beach}] - never group names */
+    groups: function (list, now) {
+      try {
+        var gs = (list || []).slice(0, 10).map(function (g) {
+          var o = { c: String(g.c || "").slice(0, 60), s: String(g.s || "").slice(0, 20) };
+          if (g.m != null && isFinite(Number(g.m))) o.m = Math.round(Number(g.m));
+          return o;
+        }).filter(function (g) { return g.c; });
+        if (gs.length) queue({ gs: gs }, now);
+      } catch (e) { /* never break the page */ }
+    },
     flush: flush
   };
   window.addEventListener("pagehide", flush);

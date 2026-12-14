@@ -212,6 +212,8 @@
       var name = r.address || r.label || "";
       if (name) url.searchParams.set("rn", name);
     }
+    var gp = window.HBPlanGroups ? window.HBPlanGroups.param() : "";
+    if (gp) url.searchParams.set("g", gp); else url.searchParams.delete("g");
     var a = encodeChoices(planChoices);
     [["a", a], ["lg", planChoices.lg], ["gr", planChoices.gr], ["nt", planChoices.nt]].forEach(function (kv) {
       if (kv[1]) url.searchParams.set(kv[0], kv[1]); else url.searchParams.delete(kv[0]);
@@ -237,6 +239,7 @@
   function render() {
     renderPlaces();
     renderAddons();
+    if (window.HBPlanGroups) window.HBPlanGroups.refresh();
     var trip = tripDates();
     var active = $("plan-active");
     active.hidden = !trip;
@@ -406,9 +409,9 @@
   }
   function beaconChoices(now) {
     if (window.HBPlanData) {
-      var t = tripDates(), r = savedRental(), og = $("plan-origin");
+      var t = tripDates(), r = savedRental();
       var rental = r && !r.shared && r.source !== "gps" ? (r.address || r.label || "") : "";
-      window.HBPlanData.choices({ a: encodeChoices(planChoices), lg: planChoices.lg, gr: planChoices.gr, from: t ? t.from : "", to: t ? t.to : "", rental: rental, origin: og && og.value.trim() ? og.value.trim() : undefined }, !!now);
+      window.HBPlanData.choices({ a: encodeChoices(planChoices), lg: planChoices.lg, gr: planChoices.gr, from: t ? t.from : "", to: t ? t.to : "", rental: rental }, !!now);
     }
   }
   function saveChoices() {
@@ -532,15 +535,11 @@
   function groceryList() { return planChoices.gr === "b" ? ["f", "w"] : (planChoices.gr ? [planChoices.gr] : []); }
   planChoices = loadChoices();
   renderAddons();
+  window.HBPlan = {
+    rental: function () { return savedRental(); },
+    refreshShare: function () { if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl(); }
+  };
   (function () {
-    var og = $("plan-origin");
-    if (!og) return;
-    try { og.value = sessionStorage.getItem("hb-plan-origin") || ""; } catch (e) { /* ignore */ }
-    og.addEventListener("change", function () {
-      var v = og.value.trim();
-      try { sessionStorage.setItem("hb-plan-origin", v); } catch (e) { /* ignore */ }
-      if (v && window.HBPlanData) window.HBPlanData.origin(v);
-    });
     /* A saved rental shown on /plan/ counts as a rental checked (once per trip per session; updates the same row). */
     var r = savedRental();
     if (r && !r.shared && r.source !== "gps" && window.HBPlanData) window.HBPlanData.rental(r.address || r.label || "");

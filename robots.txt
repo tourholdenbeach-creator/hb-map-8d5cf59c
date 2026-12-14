@@ -7,3 +7,5 @@ Disallow: /turtle-nests/
 Disallow: /safety-stations/
 Disallow: /hb-map-8d5cf59c/turtle-nests/
 Disallow: /hb-map-8d5cf59c/safety-stations/
+
+Sitemap: https://holdenbeachfamilymap.com/sitemap.xml
