@@ -2430,12 +2430,26 @@
   }
 
   function eventIcon() {
-    var svg = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+    /* Events pin option A (calendar icon), picked by Keith on Dec 14, 2026. Inline SVG stays crisp on high-DPI phones.
+       The marker box is 44x44 so the tap target is at least 44 px; the drawn pin stays 36 px, centered. */
+    var svg = '<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false">'
+      + '<circle cx="18" cy="18" r="16.5" fill="#d65440" stroke="#f2e09c" stroke-width="3"/>'
+      + '<rect x="9" y="10" width="18" height="17" rx="2" fill="#fffbf4"/>'
+      + '<path d="M11 10h14a2 2 0 0 1 2 2v2.5H9V12a2 2 0 0 1 2-2z" fill="#12304b"/>'
+      + '<rect x="12" y="7.5" width="2" height="4.5" rx="1" fill="#f2e09c"/>'
+      + '<rect x="22" y="7.5" width="2" height="4.5" rx="1" fill="#f2e09c"/>'
+      + '<rect x="12" y="17.5" width="2.6" height="2.4" rx="0.6" fill="#d65440"/>'
+      + '<rect x="17.2" y="17.5" width="2.6" height="2.4" rx="0.6" fill="#d65440"/>'
+      + '<rect x="22.4" y="17.5" width="2.6" height="2.4" rx="0.6" fill="#d65440"/>'
+      + '<rect x="12" y="22.1" width="2.6" height="2.4" rx="0.6" fill="#d65440"/>'
+      + '<rect x="17.2" y="22.1" width="2.6" height="2.4" rx="0.6" fill="#0b5d7a"/>'
+      + '<rect x="22.4" y="22.1" width="2.6" height="2.4" rx="0.6" fill="#d65440"/>'
+      + '</svg>';
     return L.divIcon({
-      className: "hb-divicon",
-      html: '<div class="hb-event-pin hb-rental-pin" title="Event">' + svg + "</div>",
-      iconSize: [36, 36],
-      iconAnchor: [18, 18],
+      className: "hb-divicon hb-event-icon",
+      html: '<div class="hb-event-pin hb-event-pin-cal" title="Event">' + svg + "</div>",
+      iconSize: [44, 44],
+      iconAnchor: [22, 22],
       popupAnchor: [0, -18]
     });
   }

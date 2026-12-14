@@ -1470,6 +1470,13 @@ body.hb-sheet-open .toast { visibility: hidden; }
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 2px 8px rgba(8,21,40,0.5);
 }
+.hb-event-icon { display: flex; align-items: center; justify-content: center; }
+.hb-event-pin.hb-event-pin-cal {
+  width: 36px; height: 36px; background: none; border: 0; border-radius: 0; box-shadow: none;
+  filter: drop-shadow(0 2px 4px rgba(8,21,40,0.5));
+}
+.hb-event-pin.hb-event-pin-cal svg { display: block; }
+
 .popup .event-source-tag {
   display: inline-block;
   font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em;
