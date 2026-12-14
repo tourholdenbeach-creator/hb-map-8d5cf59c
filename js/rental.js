@@ -680,6 +680,43 @@
   /* Deals chip + list: same pattern as the Seashell / Shark's Tooth chips. The chip turns the map's Deals layer on or off;
      when it's on, businesses with a live deal are listed (nearest first once we know where the visitor is). Nothing is fetched. */
   var dealRows = [];
+  /* Persistent "Rentals" chip: opens the "Make Your Beach Trip Easier" panel any time (after a close, or if it was skipped). */
+  function rentalsChipHtml() {
+    return '<button type="button" class="rental-spotchip rental-chip-rentals" id="rental-chip-rentals" aria-haspopup="dialog">' +
+      '<span class="rental-spotchip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 6h11v2H3zm0 4h13a4 4 0 0 1 4 4v3h-2.2a2.5 2.5 0 0 1-4.6 0H9.8a2.5 2.5 0 0 1-4.6 0H3zm4.5 6.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></span>Rentals</button>';
+  }
+  function loadRideScript() {
+    if (window.HBRide) return Promise.resolve();
+    if (!rideScript) rideScript = new Promise(function (res, rej) {
+      var sc = document.createElement("script");
+      sc.src = "js/ride-prompt.js"; sc.async = true;
+      sc.onload = function () { res(); }; sc.onerror = function () { rideScript = null; rej(new Error("ride prompt did not load")); };
+      document.head.appendChild(sc);
+    });
+    return rideScript;
+  }
+  function openRentalsPanel() {
+    var o = window.HBRental.origin();
+    var ready = Promise.resolve();
+    if (o && window.HBRoad && !window.HBRoad.ready() && !window.HBRoad.failed()) {
+      ready = new Promise(function (done) {
+        var fin = false, f = function () { if (!fin) { fin = true; done(); } };
+        window.HBRoad.onReady(f);
+        window.HBRoad.load().then(function () { setTimeout(f, 0); });
+        setTimeout(f, 4000);
+      });
+    }
+    Promise.all([loadRideScript().catch(function () {}), ready]).then(function () {
+      if (!window.HBRide || !window.HBRide.open) return;
+      var opts = { wheel: wheelchairOn() };
+      if (o) {
+        var near = nearestAccess({ lat: o.lat, lng: o.lng });
+        opts.lat = o.lat; opts.lng = o.lng;
+        opts.meters = near ? near.m : null; opts.road = !!(near && near.road);
+      }
+      window.HBRide.open(opts);
+    });
+  }
   function dealOrigin() {
     if (rental && isFinite(rental.lat) && isFinite(rental.lng)) return L.latLng(rental.lat, rental.lng);
     var u = api && api.state && api.state.userLatLng;
@@ -689,7 +726,11 @@
     var box = $("rental-deals");
     if (!box) return;
     var list = (api && api.deals && typeof api.deals.list === "function") ? api.deals.list() : [];
-    if (!list.length) { box.innerHTML = ""; dealRows = []; return; }
+    if (!list.length) {
+      /* Rentals chip is always shown beside Deals (Dec 14 2026), even when there are no live deals. */
+      box.innerHTML = '<div class="rental-spotchips" role="group" aria-label="Deals and rentals">' + rentalsChipHtml() + "</div>";
+      dealRows = []; return;
+    }
     var cb = $("ly-deals");
     var on = !!(cb && cb.checked);
     var origin = dealOrigin();
@@ -702,7 +743,7 @@
     if (origin) rows.sort(function (a, b) { return a.dist.meters - b.dist.meters; });
     dealRows = rows;
     var html = '<div class="rental-spotchips" role="group" aria-label="Deals"><button type="button" class="rental-spotchip" id="rental-chip-deals" aria-pressed="' + (on ? "true" : "false") + '">' +
-      '<span class="rental-spotchip-ico"><i></i></span>Deals (' + list.length + ")</button></div>";
+      '<span class="rental-spotchip-ico"><i></i></span>Deals (' + list.length + ")</button>" + rentalsChipHtml() + "</div>";
     if (on) {
       html += '<section class="rental-sec"><h3>' + (origin ? "Closest deals" : "Deals on the map") + '</h3><ul class="rental-list">';
       rows.forEach(function (r, i) {
@@ -838,12 +879,7 @@
       var opts = { lat: lat, lng: lng, meters: near ? near.m : null, road: !!(near && near.road), far: far, wheel: wheel };
       var go = function () { if (window.HBRide) window.HBRide.show(opts); };
       if (window.HBRide) { setTimeout(go, 500); return; }
-      if (!rideScript) rideScript = new Promise(function (res, rej) {
-        var sc = document.createElement("script");
-        sc.src = "js/ride-prompt.js"; sc.async = true;
-        sc.onload = function () { res(); }; sc.onerror = function () { rideScript = null; rej(new Error("ride prompt did not load")); };
-        document.head.appendChild(sc);
-      });
+      loadRideScript();
       rideScript.then(function () { setTimeout(go, 500); }, function () { /* the prompt is optional */ });
     } catch (e) { /* never break Near Me */ }
   }
@@ -1092,6 +1128,7 @@
     var dealsBox = $("rental-deals");
     if (dealsBox) {
       dealsBox.addEventListener("click", function (e) {
+        if (e.target.closest("#rental-chip-rentals")) { openRentalsPanel(); return; }
         var chipBtn = e.target.closest("#rental-chip-deals");
         if (chipBtn) {
           var cbEl = $("ly-deals");
