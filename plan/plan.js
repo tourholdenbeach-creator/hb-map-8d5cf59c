@@ -59,7 +59,13 @@
     } catch (e) { /* ignore */ }
     return null;
   }
+  /* Rental auto-fill (Dec 14 2026): the input shows the saved rental from the map (hb-rental-v1).
+     On a shared link the link's address is shown for this view only. If the visitor then changes or
+     clears it on a shared link, that choice stays in this page view (pageRental) and never touches
+     their own saved rental. */
+  var pageRental; /* undefined = follow the link / saved rental; null = cleared for this view */
   function savedRental() {
+    if (pageRental !== undefined) return pageRental;
     var u = urlRental();
     if (u) return u;
     try {
@@ -71,11 +77,8 @@
   function distLine(ev) {
     var r = savedRental();
     if (!r || !hasLL(ev)) return "";
-    var R = 3958.8, rad = Math.PI / 180;
-    var dLat = (Number(ev.lat) - r.lat) * rad, dLng = (Number(ev.lng) - r.lng) * rad;
-    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(r.lat * rad) * Math.cos(Number(ev.lat) * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-    var mi = 2 * R * Math.asin(Math.sqrt(h));
-    return '<p class="event-dist">' + (mi < 0.1 ? "under 0.1 mi" : mi.toFixed(1) + " mi") + (r.source === "gps" ? " from your location" : " from your rental") + "</p>";
+    var d = distOf(r, { lat: Number(ev.lat), lng: Number(ev.lng) });
+    return '<p class="event-dist">' + distText(d) + (r.source === "gps" ? " from your location" : " from your rental") + "</p>";
   }
   function cardHtml(ev) {
     var img = ev.imageUrl ? '<img class="card-img" src="' + esc(ev.imageUrl) + '" alt="" loading="lazy">'
@@ -105,6 +108,34 @@
     var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
+
+  /* Road (street) distances, reusing the map's offline street graph (js/road-dist.js, data/road-graph.json).
+     No routing service and no Worker calls. Falls back to straight line, labelled "about X mi". */
+  var roadSolver = null, roadKey = "", roadAsked = false;
+  function roadFor(r) {
+    if (!r || !window.HBRoad) return null;
+    var k = Number(r.lat).toFixed(5) + "," + Number(r.lng).toFixed(5);
+    if (k !== roadKey) { roadKey = k; roadSolver = null; }
+    if (!roadSolver && window.HBRoad.ready()) { try { roadSolver = window.HBRoad.from({ lat: Number(r.lat), lng: Number(r.lng) }); } catch (e) { roadSolver = null; } }
+    return roadSolver;
+  }
+  function roadStart(rerender) {
+    if (roadAsked || !window.HBRoad) return;
+    roadAsked = true;
+    window.HBRoad.onReady(function () { rerender(); });
+    window.HBRoad.load();
+  }
+  function distOf(r, ll) {
+    var straight = meters(r, ll);
+    var sv = roadFor(r);
+    if (sv) { var m = sv.to(ll); if (m != null && isFinite(m)) return { m: Math.max(m, straight), road: true }; }
+    return { m: straight, road: false };
+  }
+  function distText(d) {
+    var mi = d.m / 1609.344;
+    var t = mi < 0.1 ? "under 0.1 mi" : (mi < 10 ? mi.toFixed(1) : String(Math.round(mi))) + " mi";
+    return d.road ? t + " by road" : "about " + t;
+  }
   function miLabel(m) { var mi = m / 1609.344; return mi < 0.1 ? "under 0.1 mi" : (mi < 10 ? mi.toFixed(1) : String(Math.round(mi))) + " mi"; }
   function telHref(phone) { var d = String(phone || "").replace(/[^0-9]/g, ""); if (d.length === 10) d = "1" + d; return d ? "tel:+" + d : ""; }
   function dirHref(ll, from) {
@@ -133,7 +164,8 @@
     loadPlaces().then(function (pl) {
       var from = { lat: r.lat, lng: r.lng };
       var acc = pl.access.map(function (f) { return { f: f, ll: pt(f) }; }).filter(function (x) { return x.ll; })
-        .map(function (x) { x.m = meters(from, x.ll); return x; }).sort(function (a, b) { return a.m - b.m; }).slice(0, 2);
+        .map(function (x) { x.m = meters(from, x.ll); return x; }).sort(function (a, b) { return a.m - b.m; }).slice(0, 10)
+        .map(function (x) { x.d = distOf(from, x.ll); return x; }).sort(function (a, b) { return a.d.m - b.d.m; }).slice(0, 2);
       $("plan-access").innerHTML = acc.map(function (x) {
         var p = x.f.properties || {}, label = String(p.map_label || p.id || "").toUpperCase().match(/PW\s*(\d+)/);
         var bits = [];
@@ -141,7 +173,7 @@
         if (pc) bits.push(pc + " parking spaces");
         if (p.restroom) bits.push("restroom");
         if (p.ada) bits.push("ADA");
-        return row("Beach Access " + (label ? "PW" + label[1] : (p.name || "")), [p.address || ""].concat(bits).filter(Boolean).join(" \u00b7 "), miLabel(x.m) + " straight line",
+        return row("Beach Access " + (label ? "PW" + label[1] : (p.name || "")), [p.address || ""].concat(bits).filter(Boolean).join(" \u00b7 "), distText(x.d),
           '<a href="' + esc("../#17/" + Number(x.ll.lat).toFixed(6) + "/" + Number(x.ll.lng).toFixed(6)) + '">Show on the map</a><a href="' + esc(dirHref(x.ll, from)) + '" target="_blank" rel="noopener">Directions</a>');
       }).join("");
       $("plan-access-sec").hidden = !acc.length;
@@ -150,18 +182,20 @@
         var seen = {};
         return pl.biz.filter(function (f) { var p = f.properties || {}; if (!pt(f) || !filter(p)) return false; var k = p.id || p.name; if (seen[k]) return false; seen[k] = true; return true; })
           .map(function (f) { return { f: f, p: f.properties || {}, ll: pt(f), m: meters(from, pt(f)) }; })
-          .sort(function (a, b) { var d = lvl(b.p) - lvl(a.p); if (d) return d; return a.m - b.m; }).slice(0, n);
+          .sort(function (a, b) { return a.m - b.m; }).slice(0, Math.max(10, n * 2))
+          .map(function (x) { x.d = distOf(from, x.ll); return x; })
+          .sort(function (a, b) { var d = lvl(b.p) - lvl(a.p); if (d) return d; return a.d.m - b.d.m; }).slice(0, n);
       }
       var food = ranked(function (p) { return p.category === "Restaurants"; }, 5);
       $("plan-food").innerHTML = food.map(function (x) {
-        return row(x.p.name || "Restaurant", x.p.address || "", miLabel(x.m) + " straight line", bizActs(x.p, x.ll, from));
+        return row(x.p.name || "Restaurant", x.p.address || "", distText(x.d), bizActs(x.p, x.ll, from));
       }).join("");
       $("plan-food-sec").hidden = !food.length;
 
       /* Rainy-day ideas: the same businesses the "Rainy day on Holden Beach?" pop-up lists (rainy: true), same level-then-nearest order. */
       var rainy = ranked(function (p) { return p.rainy === true; }, 6);
       $("plan-rain").innerHTML = rainy.map(function (x) {
-        return row(x.p.name || "", [x.p.rainy_kind || "", x.p.address || ""].filter(Boolean).join(" \u00b7 "), miLabel(x.m) + " straight line", bizActs(x.p, x.ll, from));
+        return row(x.p.name || "", [x.p.rainy_kind || "", x.p.address || ""].filter(Boolean).join(" \u00b7 "), distText(x.d), bizActs(x.p, x.ll, from));
       }).join("");
       $("plan-rain-sec").hidden = !rainy.length;
     });
@@ -207,6 +241,9 @@
       $("plan-from").value = trip.from; $("plan-to").value = trip.to;
     }
     var r = savedRental(), saved = $("plan-saved");
+    syncRentalInput(r);
+    var clr = $("plan-rental-clear");
+    if (clr) clr.hidden = !r;
     if (r) { saved.hidden = false; saved.textContent = (r.source === "gps" ? "Using your saved location" : "Distances from: " + (r.address || r.label || "your saved rental")); }
     else saved.hidden = true;
 
@@ -255,10 +292,26 @@
   });
   $("plan-clear").addEventListener("click", function () { $("plan-from").value = ""; $("plan-to").value = ""; setTrip("", ""); });
 
+  function rentalText(r) {
+    if (!r) return "";
+    if (r.source === "gps") return r.address || r.label || "My current location";
+    return r.address || r.label || "";
+  }
+  function syncRentalInput(r) {
+    var inp = $("plan-rental");
+    if (!inp || document.activeElement === inp) return;
+    var t = rentalText(r);
+    if (inp.value !== t) inp.value = t;
+  }
   function saveRental(h, label) {
-    try { var u = new URL(location.href); u.searchParams.delete("r"); u.searchParams.delete("rn"); history.replaceState(null, "", u.pathname + (u.search || "") + u.hash); } catch (e) { /* ignore */ }
     var obj = { lat: Number(h.lat), lng: Number(h.lng), address: label || h.label || "", label: label || h.label || "", source: "address" };
-    try { localStorage.setItem("hb-rental-v1", JSON.stringify(obj)); } catch (e) { /* private mode */ }
+    if (urlRental()) {
+      pageRental = obj; /* someone else's shared link: this view only */
+    } else {
+      pageRental = undefined;
+      try { localStorage.setItem("hb-rental-v1", JSON.stringify(obj)); } catch (e) { /* private mode */ }
+    }
+    var inp = $("plan-rental"); if (inp) inp.value = rentalText(obj);
     $("plan-rental-msg").textContent = "";
     render();
   }
@@ -277,6 +330,19 @@
       if (hits && hits.length) saveRental(hits[0], hits[0].label + (hits[0].sub ? ", " + hits[0].sub : ""));
       else $("plan-rental-msg").textContent = "We couldn\u2019t find that address. Try the house number and street, then pick it from the list.";
     }).catch(function () { $("plan-rental-msg").textContent = "Address lookup isn\u2019t available right now."; });
+  });
+
+  var clearBtn = $("plan-rental-clear");
+  if (clearBtn) clearBtn.addEventListener("click", function () {
+    if (urlRental()) pageRental = null;
+    else { pageRental = undefined; try { localStorage.removeItem("hb-rental-v1"); } catch (e) { /* ignore */ } }
+    $("plan-rental").value = "";
+    $("plan-rental-msg").textContent = "";
+    render();
+  });
+  roadStart(function () { render(); });
+  window.addEventListener("storage", function (e) {
+    if (e.key === "hb-rental-v1" && pageRental === undefined) render();
   });
 
   fetch(API + "/events", { cache: "no-store" })

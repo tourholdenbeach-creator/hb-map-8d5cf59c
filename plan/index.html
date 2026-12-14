@@ -1137,6 +1137,36 @@
   .plan-title-art { width: 72px; height: 72px; flex: none; display: block; object-fit: contain; }
   @media (max-width: 380px) { .plan-title-art { width: 60px; height: 60px; } }
   @media print { .plan-title-art { width: 56px; height: 56px; } }
+  /* Address suggestions on /plan/: same look as the map's Near My Beach House list (full width, in the flow,
+     white rows with dark text). Before, the list floated over the buttons and .plan-rental-form button
+     painted each suggestion coral, which made it hard to read on phones. */
+  .plan-rental-form .rental-suggest {
+    position: static;
+    flex: 1 1 100%;
+    width: 100%;
+    box-sizing: border-box;
+    margin: -4px 0 0;
+    z-index: auto;
+  }
+  .plan-rental-form .rental-suggest[hidden] { display: none; }
+  .plan-rental-form .rental-suggest button {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 14px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    color: #1b2a33 !important;
+    text-align: left;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400 !important;
+  }
+  .plan-rental-form .rental-suggest button:hover,
+  .plan-rental-form .rental-suggest button.is-active { background: #eef6f8 !important; }
 </style>
 </head>
 <body class="page">
@@ -1189,9 +1219,10 @@
       <div class="plan-suggest-wrap">
         <label class="sr-only" for="plan-rental">Rental address</label>
         <input id="plan-rental" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="plan-rental-suggest" placeholder="Type your rental address">
-        <ul id="plan-rental-suggest" class="rental-suggest" role="listbox" hidden></ul>
       </div>
+      <ul id="plan-rental-suggest" class="rental-suggest" role="listbox" hidden></ul>
       <button type="submit" class="plan-show">Use this address</button>
+      <button type="button" class="plan-cancel" id="plan-rental-clear" hidden>Clear</button>
     </form>
     <p class="plan-err" id="plan-rental-msg" role="status"></p>
     <label class="plan-include"><input type="checkbox" id="plan-include" checked> Include my rental address in the shared link</label>
@@ -1252,6 +1283,8 @@
 </footer>
 
 <script src="../js/config.js"></script>
+<script>window.HBRoadGraphUrl = "../data/road-graph.json";</script>
+<script src="../js/road-dist.js"></script>
 <script src="../js/rental-suggest.js"></script>
 <script src="../js/visit-beacon.js"></script>
 <script src="plan.js"></script>

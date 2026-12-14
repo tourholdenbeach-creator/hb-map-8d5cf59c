@@ -870,15 +870,44 @@
     } catch (e) { /* ignore */ }
     return null;
   }
+
+  /* Road (street) distances, reusing the map's offline street graph (js/road-dist.js, data/road-graph.json).
+     No routing service and no Worker calls. Falls back to straight line, labelled "about X mi". */
+  var roadSolver = null, roadKey = "", roadAsked = false;
+  function roadFor(r) {
+    if (!r || !window.HBRoad) return null;
+    var k = Number(r.lat).toFixed(5) + "," + Number(r.lng).toFixed(5);
+    if (k !== roadKey) { roadKey = k; roadSolver = null; }
+    if (!roadSolver && window.HBRoad.ready()) { try { roadSolver = window.HBRoad.from({ lat: Number(r.lat), lng: Number(r.lng) }); } catch (e) { roadSolver = null; } }
+    return roadSolver;
+  }
+  function roadStart(rerender) {
+    if (roadAsked || !window.HBRoad) return;
+    roadAsked = true;
+    window.HBRoad.onReady(function () { rerender(); });
+    window.HBRoad.load();
+  }
+  function meters(a, b) {
+    var R = 6371000, t = Math.PI / 180, dLat = (b.lat - a.lat) * t, dLng = (b.lng - a.lng) * t;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function distOf(r, ll) {
+    var straight = meters(r, ll);
+    var sv = roadFor(r);
+    if (sv) { var m = sv.to(ll); if (m != null && isFinite(m)) return { m: Math.max(m, straight), road: true }; }
+    return { m: straight, road: false };
+  }
+  function distText(d) {
+    var mi = d.m / 1609.344;
+    var t = mi < 0.1 ? "under 0.1 mi" : (mi < 10 ? mi.toFixed(1) : String(Math.round(mi))) + " mi";
+    return d.road ? t + " by road" : "about " + t;
+  }
   function distLine(ev) {
     var r = savedRental();
     if (!r || ev.lat === null || ev.lat === undefined || ev.lat === "" || ev.lng === null || ev.lng === undefined || ev.lng === "" || !isFinite(Number(ev.lat)) || !isFinite(Number(ev.lng))) return "";
-    var R2 = 3958.8, rad = Math.PI / 180;
-    var dLat = (Number(ev.lat) - r.lat) * rad, dLng = (Number(ev.lng) - r.lng) * rad;
-    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(r.lat * rad) * Math.cos(Number(ev.lat) * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-    var mi = 2 * R2 * Math.asin(Math.sqrt(h));
-    var txt = mi < 0.1 ? "under 0.1 mi" : mi.toFixed(1) + " mi";
-    return '<p class="event-dist">' + txt + (r.source === "gps" ? " from your location" : " from your rental") + "</p>";
+    var d = distOf(r, { lat: Number(ev.lat), lng: Number(ev.lng) });
+    return '<p class="event-dist">' + distText(d) + (r.source === "gps" ? " from your location" : " from your rental") + "</p>";
   }
 
   function renderPublished() {
@@ -1441,6 +1470,7 @@
     updatePreview();
   }
 
+  roadStart(function () { renderPublished(); });
   bindAddEvent();
   fetch(CONFIG_URL, { cache: "no-store" })
     .then(function (res) { return res.ok ? res.json() : {}; })

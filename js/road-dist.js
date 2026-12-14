@@ -182,7 +182,7 @@
   function load() {
     if (G) return Promise.resolve(true);
     if (loading) return loading;
-    loading = fetch("data/road-graph.json").then(function (r) {
+    loading = fetch(window.HBRoadGraphUrl || "data/road-graph.json").then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function (j) {
