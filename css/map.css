@@ -1816,3 +1816,7 @@ body.hb-sheet-open .map-brand { display: none !important; }
 .bbs-btn[hidden] { display: none; }
 .bbs-btn:disabled { opacity: 0.55; }
 .bbs-status { min-height: 1.2em; margin: 10px 0 0; font-size: 0.88rem; font-weight: 700; color: #46505f; }
+
+/* ---- Drop buttons sit directly under their own layer row (Dec 13 2026); tap target at least 44px ---- */
+.layer-seashell-actions.layer-drop-one { margin: -2px 12px 8px 46px; }
+.seashell-drop-btn { min-height: 44px; }
