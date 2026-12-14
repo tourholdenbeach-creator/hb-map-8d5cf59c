@@ -2,12 +2,27 @@
 <html lang="en">
 <head>
 <!-- Google Analytics 4 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-2HSLP6G157"></script>
 <script>
+  /* gtag.js is loaded after the page has finished loading (idle), so it never competes with the map for bandwidth.
+     Calls made before it arrives are queued in dataLayer and sent when it loads. */
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-2HSLP6G157');
+  (function () {
+    function load() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-2HSLP6G157';
+      document.head.appendChild(s);
+    }
+    function later() {
+      if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 2000 });
+      else setTimeout(load, 1200);
+    }
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later);
+  })();
 </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -60,7 +75,7 @@
     <header class="topbar">
       <div class="topbar-row">
         <div class="brand">
-          <img class="brand-mark" src="assets/family-mark.png" width="40" height="40" alt="">
+          <img class="brand-mark" src="assets/family-mark-80.png" width="40" height="40" alt="">
           <div class="brand-text">
             <h1><span class="brand-the">The </span>Holden Beach Family Map</h1>
             <p class="tagline">A Map for Every Generation</p>
@@ -143,7 +158,7 @@
     <div id="map" role="application" aria-label="Holden Beach interactive map"></div>
 
     <div class="map-brand" role="img" aria-label="The Holden Beach Family Map — A Map for Every Generation">
-      <img src="assets/family-mark.png" width="28" height="28" alt="">
+      <img src="assets/family-mark-80.png" width="28" height="28" alt="">
       <span class="map-brand-copy">
         <span class="map-brand-name">The Holden Beach Family Map</span>
         <span class="map-brand-tag">A Map for Every Generation</span>
@@ -230,7 +245,13 @@
     <aside id="brief-panel" class="brief-panel" hidden aria-label="Today's Beach Brief">
       <div class="layer-panel-head">
         <h2>Today’s Beach Brief</h2>
-        <button type="button" class="icon-btn" id="btn-brief-close" aria-label="Close beach brief">×</button>
+        <div class="brief-head-actions">
+          <button type="button" class="brief-share-in" id="btn-brief-share" aria-label="Share today’s Beach Brief">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18 8a3 3 0 1 0-2.83-4H15a3 3 0 0 0 .09.72L8.7 11.1a3 3 0 1 0 0 1.8l6.39 6.38A3 3 0 0 0 15 19.28 3 3 0 1 0 16.83 16H15a3 3 0 0 0-.09-.72l6.39-6.38A3 3 0 0 0 18 8z"/></svg>
+            Share
+          </button>
+          <button type="button" class="icon-btn" id="btn-brief-close" aria-label="Close beach brief">×</button>
+        </div>
       </div>
       <div id="brief-content" class="brief-content">
         <p class="brief-meta">Loading tides, weather and rip current info…</p>

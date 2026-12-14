@@ -135,11 +135,15 @@
     return overlay;
   }
 
-  function open(a) {
+  function open(a, forceChooser) {
     build();
     var href = a.href;
     current = { href: href, info: parseDest(href), kind: kindOf(a), name: placeName(a) };
     lastFocus = a;
+    /* Remembered choice: go straight to that app (one tap). First-time visitors, and anyone who taps
+       "Change map app", see the chooser. */
+    var saved = lastUsed();
+    if (saved && !forceChooser) { choose(saved); return; }
     var place = overlay.querySelector(".hb-dirs-place");
     place.textContent = current.name ? "To " + current.name.replace(/^Pin \d+:\s*/, "") : "";
     place.hidden = !place.textContent;
@@ -174,6 +178,7 @@
     remember(app);
     track(c, app);
     close();
+    scheduleDecorate();
     var w = null;
     try { w = window.open(url, "_blank"); } catch (e) { w = null; }
     if (w) { try { w.opener = null; } catch (e) { /* ignore */ } }
@@ -185,6 +190,47 @@
       document.body.appendChild(a); a.click(); a.remove();
     }
   }
+
+  /* "Change map app": a small link next to Directions, shown once an app has been chosen. */
+  var decoTimer = 0;
+  function containerFor(a) {
+    var k = kindOf(a);
+    if (k === "rental") return a.closest(".rental-sec") || (a.closest(".rental-ess-item") || a).parentNode;
+    if (k === "driving") return a.closest(".popup-dirs") || a.parentNode;
+    return a.closest(".biz-actions") || a.parentNode;
+  }
+  function decorate() {
+    decoTimer = 0;
+    if (!lastUsed()) return;
+    var list = document.querySelectorAll("a.biz-btn.dirs, a.rental-dirs, a.dir-btn");
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (!isDirectionsLink(a)) continue;
+      var c = containerFor(a);
+      if (!c || !c.parentNode) continue;
+      if (c.getAttribute("data-hb-dirs-deco")) continue;
+      c.setAttribute("data-hb-dirs-deco", "1");
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "hb-dirs-change"; b.textContent = "Change map app";
+      b._hbLink = a;
+      c.parentNode.insertBefore(b, c.nextSibling);
+    }
+  }
+  function scheduleDecorate() {
+    if (decoTimer || !lastUsed()) return;
+    decoTimer = setTimeout(decorate, 120);
+  }
+  try {
+    new MutationObserver(scheduleDecorate).observe(document.body, { childList: true, subtree: true });
+  } catch (e) { /* older browsers: the chooser still works from the first-time tap */ }
+  scheduleDecorate();
+
+  document.addEventListener("click", function (e) {
+    try {
+      var chg = e.target && e.target.closest ? e.target.closest(".hb-dirs-change") : null;
+      if (chg && chg._hbLink) { e.preventDefault(); e.stopImmediatePropagation(); open(chg._hbLink, true); }
+    } catch (x) { /* ignore */ }
+  }, true);
 
   document.addEventListener("click", function (e) {
     try {

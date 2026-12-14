@@ -1096,20 +1096,60 @@
     positionPanel();
   }
 
-  function setup() {
-    var shareBtn = document.getElementById("btn-share-beach-brief");
-    if (shareBtn) {
-      shareBtn.addEventListener("click", function () {
-        /* Keith, Dec 11 2026: the button asks for the PIN, then posts today's brief to the Facebook Page
-           (js/brief-share.js). The old Facebook share dialog stays as the fallback if that file did not load. */
-        if (window.HBBriefPost && window.HBBriefPost.open) { window.HBBriefPost.open(); return; }
-        var url = "https://holdenbeachfamilymap.com";
-        var text = "Today's Beach Brief · Holden Beach\n\nCheck today’s weather, tides, fishing windows & beach safety on the Family Map.";
-        var shareUrl = "https://www.facebook.com/sharer/sharer.php?u=" +
-          encodeURIComponent(url) + "&quote=" + encodeURIComponent(text);
-        window.open(shareUrl, "_blank", "noopener,noreferrer,width=600,height=480");
-      });
+  /* ---- Share today's Beach Brief (visitors) ---- */
+  var SHARE_URL = "https://holdenbeachfamilymap.com/?brief=1";
+  var SHARE_TITLE = "Today\u2019s Beach Brief \u00b7 Holden Beach";
+  var SHARE_TEXT = "Check today\u2019s weather, tides, fishing windows & beach safety on the Family Map.";
+  function briefToast(msg) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(briefToast._t);
+    briefToast._t = setTimeout(function () { t.hidden = true; }, 2800);
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand && document.execCommand("copy");
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
     }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function copyThenToast() {
+    copyText(SHARE_URL).then(function (ok) {
+      briefToast(ok ? "Link copied" : "Copy this link: " + SHARE_URL);
+    });
+  }
+  function shareBrief() {
+    var data = { title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL };
+    if (navigator.share) {
+      navigator.share(data).then(function () { /* shared */ }, function (err) {
+        if (err && err.name === "AbortError") return; /* visitor closed the share sheet */
+        copyThenToast();
+      });
+      return;
+    }
+    copyThenToast();
+  }
+
+  function setup() {
+    /* Visitor share (Keith, Dec 13 2026): the phone's share sheet where there is one, otherwise copy the link.
+       The PIN-protected "post to the Facebook Page" tool now lives in /admin/ (js/brief-share.js, HBBriefPost). */
+    var shareBtn = document.getElementById("btn-share-beach-brief");
+    if (shareBtn) shareBtn.addEventListener("click", shareBrief);
+    var shareIn = document.getElementById("btn-brief-share");
+    if (shareIn) shareIn.addEventListener("click", shareBrief);
     var btn = $("btn-brief");
     var panel = $("brief-panel");
     if (!btn || !panel) return;

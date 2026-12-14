@@ -2,12 +2,27 @@
 <html lang="en">
 <head>
 <!-- Google Analytics 4 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-2HSLP6G157"></script>
 <script>
+  /* gtag.js is loaded after the page has finished loading (idle), so it never competes with the map for bandwidth.
+     Calls made before it arrives are queued in dataLayer and sent when it loads. */
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-2HSLP6G157');
+  (function () {
+    function load() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-2HSLP6G157';
+      document.head.appendChild(s);
+    }
+    function later() {
+      if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 2000 });
+      else setTimeout(load, 1200);
+    }
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later);
+  })();
 </script>
 
 <meta charset="utf-8">
@@ -16,6 +31,19 @@
 <meta name="description" content="Discover Holden Beach events, local business specials, community activities, festivals and things to do. Find what's happening around Holden Beach, the Causeway and Supply.">
 
 <link rel="canonical" href="https://holdenbeachfamilymap.com/events/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Holden Beach Family Map">
+<meta property="og:title" content="Holden Beach Events &amp; Specials — The Holden Beach Family Map">
+<meta property="og:description" content="Discover Holden Beach events, local business specials, community activities, festivals and things to do. Find what's happening around Holden Beach, the Causeway and Supply.">
+<meta property="og:url" content="https://holdenbeachfamilymap.com/events/">
+<meta property="og:image" content="https://holdenbeachfamilymap.com/assets/og-family-map-v2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Holden Beach Family Map — A Map for Every Generation">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Holden Beach Events &amp; Specials — The Holden Beach Family Map">
+<meta name="twitter:description" content="Discover Holden Beach events, local business specials, community activities, festivals and things to do. Find what's happening around Holden Beach, the Causeway and Supply.">
+<meta name="twitter:image" content="https://holdenbeachfamilymap.com/assets/og-family-map-v2.jpg">
 
 <meta name="theme-color" content="#064e5c">
 
@@ -1079,7 +1107,7 @@
   <div class="wrap events-header">
 
     <a class="events-brand" href="../" aria-label="The Holden Beach Family Map homepage">
-      <img src="../assets/family-mark.png" width="48" height="48" alt="">
+      <img src="../assets/family-mark-80.png" width="48" height="48" alt="">
       <span class="events-brand-text">
         <strong>The Holden Beach Family Map</strong>
         <span>A Map for Every Generation</span>

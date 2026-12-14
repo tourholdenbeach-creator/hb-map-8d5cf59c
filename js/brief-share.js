@@ -161,7 +161,14 @@
     return free ? "Parking: free Nov 1–Jan 2 (check posted signs)" : "Parking: $5/hr · $20/day · $80/week (9 AM–5 PM)";
   }
 
+  /* Site root as an absolute URL, taken from where this script was loaded, so the picture files resolve the same
+     on the map page and on /admin/. */
+  var ROOT = (function () {
+    try { var src = document.currentScript && document.currentScript.src; if (src) return src.replace(/js\/brief-share\.js(?:\?.*)?$/, ""); } catch (e) { /* ignore */ }
+    return "";
+  })();
   function loadImg(src) {
+    if (ROOT && !/^(?:[a-z]+:)?\/\//i.test(src) && src.charAt(0) !== "/") src = ROOT + src;
     return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { rej(new Error("image " + src)); }; i.src = src; });
   }
   function fontsReady() {

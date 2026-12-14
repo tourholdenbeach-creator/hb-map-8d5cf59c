@@ -76,6 +76,7 @@
   .bars .val small { color: #4f6b78; font-weight: 700; margin-left: 4px; }
   .tg { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font-weight: 700; font-size: 14px; }
 </style>
+<link rel="stylesheet" href="../css/brief-post.css">
 </head>
 <body>
 <div id="gate">
@@ -102,7 +103,7 @@
     <span id="refresh-msg" role="status"></span>
   </div>
   <nav class="jump">
-    <a href="#overview">Overview</a><a href="#biz-access">Businesses</a><a href="#devices">Devices</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
+    <a href="#overview">Overview</a><a href="#fbpost">Post Beach Brief</a><a href="#biz-access">Businesses</a><a href="#devices">Devices</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
     <a href="#clicks">Click reports</a><a href="#heat">Heat map</a><a href="#ga">Google Analytics</a>
   </nav>
   <p class="muted" id="meta"></p>
@@ -110,6 +111,12 @@
   <section id="overview">
     <h2>Overview</h2>
     <div class="grid" id="stats"></div>
+  </section>
+
+  <section id="fbpost" class="card">
+    <h2>Post today&rsquo;s Beach Brief to Facebook</h2>
+    <p class="muted">Builds today&rsquo;s Beach Brief graphic and posts it to the Holden Beach Family Map Facebook Page right now. It asks for your PIN first, and you can preview the graphic without posting. The daily automatic post is separate and is not affected.</p>
+    <button type="button" id="fb-post-open">Post Beach Brief to Facebook&hellip;</button>
   </section>
 
   <section id="biz-access" class="card"></section>
@@ -181,11 +188,21 @@
   <div id="rpt-body"></div>
 </div>
 
+<!-- The Beach Brief code expects these panel elements; they stay hidden here (the post tool only needs its data and graphic code). -->
+<div hidden aria-hidden="true"><button type="button" id="btn-brief"></button><aside id="brief-panel" hidden><div id="brief-content"></div></aside><button type="button" id="btn-brief-close"></button></div>
 <script src="../vendor/leaflet/leaflet.js"></script>
 <script src="../vendor/leaflet.heat/leaflet-heat.js"></script>
 <script src="advertiser-report.js"></script>
 <script src="../vendor/qrcode-generator/qrcode.js"></script>
 <script src="business-access.js"></script>
+<script src="../js/brief.js"></script>
+<script src="../js/brief-share.js"></script>
+<script>
+  document.getElementById("fb-post-open").addEventListener("click", function () {
+    if (window.HBBriefPost && window.HBBriefPost.open) window.HBBriefPost.open();
+    else alert("The Beach Brief post tool did not load. Refresh the page and try again.");
+  });
+</script>
 <script>
 (function () {
   "use strict";

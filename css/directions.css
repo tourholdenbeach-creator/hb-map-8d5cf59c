@@ -44,3 +44,11 @@
   font: 700 1.05rem "Josefin Sans", "Segoe UI", system-ui, sans-serif;
 }
 @media (min-width: 700px) { .hb-dirs-overlay { align-items: center; } }
+
+/* "Change map app" link shown next to Directions once an app has been chosen */
+.hb-dirs-change {
+  display: block; margin: 0 auto; min-height: 44px; padding: 4px 12px;
+  border: 0; background: none; cursor: pointer;
+  color: var(--teal-dk, #064e5c); font: 700 0.8rem "Josefin Sans", system-ui, sans-serif;
+  text-decoration: underline; text-underline-offset: 3px;
+}

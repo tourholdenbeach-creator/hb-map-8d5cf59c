@@ -807,10 +807,10 @@
     if (p.paid && safeUrl(p.facebook)) h += '<a class="biz-btn web" href="' + escapeHtml(p.facebook) + '"' + ext + ">Facebook</a>";
     h += "</div>";
     if (!p.paid) {
-      h += '<div class="biz-claim-row">';
+      h += '<details class="biz-own"><summary>Own this business?</summary><div class="biz-claim-row">';
       h += '<a class="biz-claim" href="' + escapeHtml(claimHref(p)) + '">Claim your listing</a>';
       h += '<a class="biz-sample" href="' + escapeHtml(previewHref(p)) + '">See your sample ad</a>';
-      h += "</div>";
+      h += "</div></details>";
     }
     return h + "</li>";
   }
