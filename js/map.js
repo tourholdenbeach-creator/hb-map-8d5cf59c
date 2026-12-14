@@ -2189,10 +2189,33 @@
     var list = $("search-results");
     var clear = $("search-clear");
 
-    function hide() { list.hidden = true; list.innerHTML = ""; }
+    function hide() { list.hidden = true; list.innerHTML = ""; if (window.HBSearchShare) window.HBSearchShare.cancel(); }
+
+    /* ---- Share the result list (Dec 14 2026): picture + link, code loaded the first time results show ---- */
+    var shareLib = null;
+    function loadShareLib() {
+      if (window.HBSearchShare) return Promise.resolve();
+      if (!shareLib) shareLib = new Promise(function (res, rej) {
+        var s = document.createElement("script");
+        s.src = "js/search-share.js"; s.async = true;
+        s.onload = function () { res(); };
+        s.onerror = function () { shareLib = null; rej(new Error("share code did not load")); };
+        document.head.appendChild(s);
+      });
+      return shareLib;
+    }
+    function shareRows(hits) {
+      return hits.map(function (h) {
+        var biz = h.kind === "business";
+        return { pin: biz && h.props.pin != null ? h.props.pin : null, name: String(h.props.name || h.props.map_label || "Place"),
+          phone: biz && h.props.phone ? String(h.props.phone) : "", sub: biz ? "" : String(h.layerName || "") };
+      });
+    }
+    var SHARE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.500 9.300 6.800 9 6 9c-1.700 0-3 1.300-3 3s1.300 3 3 3c.8 0 1.500-.3 2-.8l7.100 4.200c-.1.200-.1.400-.1.600 0 1.600 1.300 2.900 2.900 2.900s2.900-1.300 2.900-2.900-1.200-2.900-2.800-2.900z"/></svg>';
 
     function showResults(q) {
-      q = q.trim().toLowerCase();
+      var raw = q.trim();
+      q = raw.toLowerCase();
       list._hits = [];
       if (q.length < 2 && !/^\d$/.test(q)) { hide(); return; }
       var words = q.split(/\s+/).filter(Boolean);
@@ -2263,7 +2286,13 @@
           + "</div></button></li>";
       }).join("");
       list._hits = hits;
+      list._q = raw;
+      list._rows = shareRows(hits);
+      list.insertAdjacentHTML("afterbegin", '<li class="search-share-row" role="presentation"><span class="search-count">' + hits.length + (hits.length === 1 ? " result" : " results") + '</span>'
+        + '<button type="button" class="search-share-btn" data-share="1">' + SHARE_ICON + ' Share</button>'
+        + '<button type="button" class="search-copy-btn" data-copy="1">Copy link</button></li>');
       list.hidden = false;
+      loadShareLib().then(function () { if (list._q === raw) window.HBSearchShare.update(raw, list._rows); }, function () { /* the Share button copies the link instead */ });
     }
 
     function openItem(item) {
@@ -2289,6 +2318,18 @@
       if (input.value.trim().length >= 2) showResults(input.value);
     });
     clear.addEventListener("click", function () { input.value = ""; clear.hidden = true; hide(); input.focus(); });
+    list.addEventListener("mousedown", function (e) { if (e.target.closest(".search-share-row")) e.preventDefault(); }); /* keep the keyboard from jumping mid-tap */
+    list.addEventListener("click", function (e) {
+      var sb = e.target.closest("button[data-share], button[data-copy]");
+      if (!sb) return;
+      var q = list._q, rows = list._rows;
+      if (!q || !rows || !rows.length) return;
+      var copyOnly = sb.hasAttribute("data-copy");
+      try { input.blur(); } catch (er) { /* ignore */ }
+      if (window.HBSearchShare) { if (copyOnly) window.HBSearchShare.copyLink(q); else window.HBSearchShare.share(q, rows); return; }
+      loadShareLib().then(function () { if (copyOnly) window.HBSearchShare.copyLink(q); else window.HBSearchShare.share(q, rows); },
+        function () { toast("Sharing is not available right now."); });
+    });
     list.addEventListener("click", function (e) {
       var btn = e.target.closest("button[data-i]");
       if (!btn) return;
@@ -2307,6 +2348,10 @@
     document.addEventListener("click", function (e) {
       if (!e.target.closest(".search-wrap")) hide();
     });
+
+    /* Shared link: /?q=rentals fills the search box and shows the same list (the map data is already loaded here). */
+    var dq = queryParam("q");
+    if (dq && dq.length <= 80) { input.value = dq; clear.hidden = false; showResults(dq); }
 
     // Expose for tests
     window.HBSearch = { run: function (q) { showResults(q); return (list._hits || []).map(function (i) { return i.props.id || i.props.name; }); }, openItem: openItem };

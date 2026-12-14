@@ -51,6 +51,8 @@
   function setup() {
     $("install-dismiss") && $("install-dismiss").addEventListener("click", dismiss);
     if (isStandalone() || dismissed()) return;
+    /* A shared list link (?q=...) goes straight to the list; do not put the install nudge over it. */
+    if (/[?&]q=/.test(location.search)) return;
 
     var deferredPrompt = null;
     window.addEventListener("beforeinstallprompt", function (e) {
