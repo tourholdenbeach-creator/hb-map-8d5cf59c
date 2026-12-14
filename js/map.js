@@ -773,7 +773,7 @@
     supply: ["Supply (US 17 & NC 211)", "Around the Hardee's corner"]
   };
   var CAT_ORDER = ["Restaurants", "Seafood Markets", "Candy & Ice Cream", "Coffee, Sweets & Treats", "Shopping & Groceries", "Rentals & Water Sports",
-                   "Fun & Attractions", "Realty & Vacation Rentals", "Services & Lodging"];
+                   "Fun & Attractions", "Realty & Vacation Rentals", "Real Estate", "Services & Lodging"];
   var CANDY_CAT = "Candy & Ice Cream";
   /* Saltwater-taffy berry + waffle cone: distinct from restaurant rust and shopping gold. */
   var CANDY_CONE = '<svg class="dir-cone" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 1.15A3.85 3.85 0 0 1 11.85 5c0 .9-.3 1.72-.8 2.35H4.95A3.85 3.85 0 0 1 4.15 5 3.85 3.85 0 0 1 8 1.15z"/><path fill="currentColor" d="M5.1 7.95h5.8L8 15.1 5.1 7.95z"/></svg>';
@@ -3133,7 +3133,7 @@
 
   /* ?layers=directory|beach|todo (alias: ?show=) turns matching overlays on
      and the rest off. ?view=full and ?biz= still work alongside it. */
-  var DIR_CATS = ["Restaurants", "Seafood Markets", "Candy & Ice Cream", "Coffee, Sweets & Treats", "Shopping & Groceries", "Realty & Vacation Rentals", "Services & Lodging"];
+  var DIR_CATS = ["Restaurants", "Seafood Markets", "Candy & Ice Cream", "Coffee, Sweets & Treats", "Shopping & Groceries", "Realty & Vacation Rentals", "Real Estate", "Services & Lodging"];
   var LAYER_PRESETS = {
     directory: {
       label: "Local Business Directory",

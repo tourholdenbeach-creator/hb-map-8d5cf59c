@@ -66,15 +66,9 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      /* Reload only when an already-controlling worker is replaced, so
-         first-time visitors aren't bounced and a mid-tap GPS request isn't cancelled. */
-      var hadController = !!navigator.serviceWorker.controller;
-      var refreshing = false;
-      navigator.serviceWorker.addEventListener("controllerchange", function () {
-        if (!hadController || refreshing) return;
-        refreshing = true;
-        window.location.reload();
-      });
+      /* Never reload the page when a new service worker takes over. A reload here threw people out of
+         whatever they were typing (search box, Near My Beach House) each time we shipped an update.
+         HTML, JS and CSS are fetched network-first, so the next normal visit already gets the new files. */
       navigator.serviceWorker.register("sw.js").catch(function (err) {
         console.warn("Service worker not registered", err);
       });

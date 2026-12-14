@@ -20,9 +20,9 @@
    },
    "properties": {
     "id": "block_q_stage",
-    "name": "Block Q Pavilion (Stage & Picnic Shelter)",
+    "name": "Block Q Pavilion (Stage)",
     "map_label": "Block Q",
-    "website_list_name": "Picnic Shelter/Block Q Stage",
+    "website_list_name": "Block Q Stage",
     "address": "82 South Shore Drive (pavilion/stage); restrooms also listed as Block Q — 101 Brunswick Avenue East",
     "location_description": "Town-owned Block Q lot near the Holden Beach Bridge, bordered by Jordan Boulevard, South Shore Drive, Quinton Street, and Brunswick Avenue. Across from the Intracoastal boat ramp. Replaces the old Jordan Boulevard Pavilion, which was demolished in 2024. New venue opened July 2026; ribbon cutting 4 September 2026.",
     "precision": "block_centroid_on_south_shore_frontage",
@@ -36,7 +36,7 @@
     "layer": "park",
     "crs_note": "WGS84 lon,lat. Rendered in EPSG:32617.",
     "aka": [
-     "Picnic Shelter / Block Q Stage",
+     "Block Q Stage",
      "Holden Beach Pavilion",
      "Block Q"
     ],

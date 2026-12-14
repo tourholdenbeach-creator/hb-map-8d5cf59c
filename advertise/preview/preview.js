@@ -121,6 +121,7 @@
     "Rentals & Water Sports": "play",
     "Fun & Attractions": "play",
     "Realty & Vacation Rentals": "stay",
+    "Real Estate": "stay",
     "Services & Lodging": "services"
   };
   var ZONE_NAME = {
@@ -176,6 +177,7 @@
     "Rentals & Water Sports": "life",
     "Fun & Attractions": "star",
     "Realty & Vacation Rentals": "house",
+    "Real Estate": "house",
     "Services & Lodging": "wrench"
   };
 

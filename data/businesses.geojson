@@ -211,7 +211,7 @@
         "id": "biz-5-alan-holden-realty",
         "pin": 5,
         "name": "Alan Holden Realty",
-        "category": "Realty & Vacation Rentals",
+        "category": "Real Estate",
         "area": "island",
         "address": "128 Ocean Blvd W (beside the bridge landing)",
         "shared_with": [],
@@ -1652,7 +1652,11 @@
         "id": "biz-41-sugar-britches",
         "pin": 41,
         "name": "Sugar Britches",
-        "category": "Candy & Ice Cream",
+        "category": "Shopping & Groceries",
+        "aka": [
+          "gift shop",
+          "boutique"
+        ],
         "area": "causeway",
         "address": "3252 Holden Beach Road",
         "shared_with": [],
