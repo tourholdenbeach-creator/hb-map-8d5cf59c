@@ -1,0 +1,76 @@
+/* Guided tour (js/tour.js). Loaded on demand. Brand teal + gold, Lilita One headings. */
+.hbt-root { position: fixed; inset: 0; z-index: 3300; pointer-events: none; }
+.hbt-catcher { position: fixed; inset: 0; pointer-events: auto; background: transparent; }
+.hbt-spot {
+  position: fixed; pointer-events: none; border-radius: 16px;
+  box-shadow: 0 0 0 3px #d6b03e, 0 0 0 9px rgba(214,176,62,0.35), 0 0 0 200vmax rgba(8,21,40,0.66);
+  transition: left .32s ease, top .32s ease, width .32s ease, height .32s ease;
+}
+.hbt-ripple {
+  position: fixed; width: 44px; height: 44px; border-radius: 50%; pointer-events: none;
+  border: 3px solid #f2e09c; opacity: 0;
+}
+.hbt-hand { position: fixed; width: 48px; height: 56px; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45)); transform-origin: 15px 4px; }
+.hbt-hand svg { display: block; }
+.hbt-hand.hbt-anim { animation: hbt-tap 1.6s ease-in-out infinite; }
+.hbt-ripple.hbt-anim { animation: hbt-ring 1.6s ease-out infinite; }
+@keyframes hbt-tap {
+  0%, 100% { transform: translate(10px, 14px) scale(1); }
+  35% { transform: translate(0, 0) scale(1); }
+  45% { transform: translate(0, 0) scale(0.9); }
+  60% { transform: translate(0, 0) scale(1); }
+}
+@keyframes hbt-ring {
+  0%, 38% { transform: scale(0.4); opacity: 0; }
+  45% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.hbt-card, .hbt-offer {
+  position: fixed; pointer-events: auto; background: #fffbf4; color: #081528;
+  border-radius: 16px; border: 2px solid #d6b03e; box-shadow: 0 12px 34px rgba(0,0,0,0.38);
+  padding: 12px 14px 12px; transition: top .32s ease, left .32s ease;
+  font-family: "Josefin Sans", "Segoe UI", system-ui, sans-serif;
+}
+.hbt-count { margin: 0 0 2px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #0a7080; }
+.hbt-title, .hbt-offer-title {
+  margin: 0 0 4px; font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 400;
+  font-size: 1.3rem; line-height: 1.15; color: #064e5c;
+}
+.hbt-tip { margin: 0 0 10px; font-size: 0.98rem; line-height: 1.35; font-weight: 700; }
+.hbt-btns, .hbt-offer-btns { display: flex; align-items: center; gap: 8px; }
+.hbt-gap { flex: 1; }
+.hbt-card button, .hbt-offer button, .hbt-pill button {
+  min-height: 44px; min-width: 44px; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 800; font-size: 0.95rem;
+}
+.hbt-next { border: 0; background: #064e5c; color: #fffbf4; padding: 0 18px; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18); }
+.hbt-back { border: 2px solid rgba(6,78,92,0.35); background: #fff; color: #064e5c; padding: 0 14px; }
+.hbt-skip { border: 0; background: transparent; color: #4c5a6a; padding: 0 10px; text-decoration: underline; text-underline-offset: 3px; }
+.hbt-next:focus-visible, .hbt-back:focus-visible, .hbt-skip:focus-visible { outline: 3px solid #d6b03e; outline-offset: 2px; }
+
+.hbt-offer {
+  z-index: 3300; left: 50%; transform: translateX(-50%);
+  bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  width: min(360px, calc(100vw - 24px)); display: flex; gap: 12px; align-items: flex-start;
+  animation: hbt-rise .35s ease-out;
+}
+.hbt-offer-mark { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #fffbf4; box-shadow: 0 1px 4px rgba(8,21,40,0.35); }
+.hbt-offer-body { flex: 1; min-width: 0; }
+.hbt-offer-title { font-size: 1.2rem; margin-bottom: 10px; }
+.hbt-offer-go { flex: 1; }
+@keyframes hbt-rise { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+.hbt-pill {
+  position: fixed; z-index: 3300; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 6px; padding: 6px; border-radius: 16px; background: #081528; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.hbt-pill button { white-space: nowrap; }
+.hbt-pill-go { border: 0; background: #d6b03e; color: #081528; padding: 0 18px; font-family: "Lilita One", system-ui, sans-serif !important; font-weight: 400 !important; font-size: 1.08rem !important; }
+.hbt-pill-x { border: 0; background: transparent; color: #fffbf4; padding: 0 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hbt-spot, .hbt-card { transition: none; }
+  .hbt-hand.hbt-anim, .hbt-ripple.hbt-anim, .hbt-offer { animation: none; }
+  .hbt-hand { transform: translate(6px, 8px); }
+  .hbt-ripple { opacity: 0.9; transform: scale(1.1); }
+}
