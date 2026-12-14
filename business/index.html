@@ -9,6 +9,7 @@
   <title>Business owners · The Holden Beach Family Map</title>
   <link rel="icon" href="../favicon.ico">
   <link rel="stylesheet" href="business.css">
+  <link rel="stylesheet" href="../css/deals.css">
 </head>
 <body>
   <header class="top">
@@ -19,7 +20,7 @@
   <main id="screen-signin" class="wrap narrow">
     <section class="card hero">
       <h1>Update your listing</h1>
-      <p>Change your description, hours, phone, links, special and photos on the illustrated family map yourself, any time.</p>
+      <p>Change your description, hours, phone, links, deal and photos on the illustrated family map yourself, any time.</p>
       <form id="signin-form" autocomplete="off" novalidate>
         <label for="code">Your access code</label>
         <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="XXXX-XXXX-XXXX" maxlength="16" aria-describedby="code-help">
@@ -50,11 +51,51 @@
         <label for="f-phone">Phone</label>
         <input id="f-phone" type="tel" inputmode="tel" maxlength="30" placeholder="(910) 555-0123">
 
-        <h2>Special <span class="feat-tag">Featured</span></h2>
-        <label for="f-deal">Today's special or deal</label>
-        <input id="f-deal" maxlength="160" placeholder="Example: Free sprinkles with any cone">
-        <label for="f-deal_url">Link for the special (optional)</label>
-        <input id="f-deal_url" type="url" inputmode="url" placeholder="https://">
+        <h2>Deal <span class="feat-tag">Featured</span></h2>
+        <div id="deal-empty">
+          <p class="hint">Offer visitors a deal. They'll see a bright <b>Deal</b> button on your pin and a coupon they can show at the register.</p>
+          <button type="button" class="btn" id="deal-add">Add a deal</button>
+        </div>
+        <div id="deal-form" hidden>
+          <label for="f-deal_type">Type of deal</label>
+          <select id="f-deal_type">
+            <option value="pct">% off</option>
+            <option value="amt">$ off</option>
+            <option value="bogo">Buy one, get one</option>
+            <option value="happy">Happy hour</option>
+            <option value="free">Free item with purchase</option>
+            <option value="code">Coupon code</option>
+            <option value="custom">Custom deal</option>
+          </select>
+          <div class="dfield" data-for="pct amt"><label for="f-deal_value" id="l-deal_value">Percent off</label>
+            <input id="f-deal_value" inputmode="decimal" maxlength="7" placeholder="20"></div>
+          <div class="dfield" data-for="pct amt bogo happy free"><label for="f-deal_what" id="l-deal_what">On what? (optional)</label>
+            <input id="f-deal_what" maxlength="90" placeholder="any entr&eacute;e"></div>
+          <div class="dfield" data-for="free"><label for="f-deal_with">With purchase of (optional)</label>
+            <input id="f-deal_with" maxlength="90" placeholder="any large coffee"></div>
+          <div class="dfield" data-for="happy"><span class="lbl">Days</span>
+            <div class="days" id="deal-days" role="group" aria-label="Days">
+              <button type="button" data-day="Mon" aria-pressed="false">Mon</button><button type="button" data-day="Tue" aria-pressed="false">Tue</button><button type="button" data-day="Wed" aria-pressed="false">Wed</button><button type="button" data-day="Thu" aria-pressed="false">Thu</button><button type="button" data-day="Fri" aria-pressed="false">Fri</button><button type="button" data-day="Sat" aria-pressed="false">Sat</button><button type="button" data-day="Sun" aria-pressed="false">Sun</button>
+            </div>
+            <div class="times"><div><label for="f-deal_start">From</label><input id="f-deal_start" type="time"></div><div><label for="f-deal_stop">To</label><input id="f-deal_stop" type="time"></div></div>
+          </div>
+          <div class="dfield" data-for="code"><label for="f-deal_code">Coupon code (shown to the customer)</label>
+            <input id="f-deal_code" maxlength="24" autocapitalize="characters" spellcheck="false" placeholder="BEACH10"></div>
+          <div class="dfield" data-for="code custom"><label for="f-deal_title" id="l-deal_title">Deal headline</label>
+            <input id="f-deal_title" maxlength="100" placeholder="Free sprinkles with any cone"></div>
+          <label for="f-deal_fine">Fine print (optional)</label>
+          <textarea id="f-deal_fine" rows="2" maxlength="220" placeholder="One per customer. Dine-in only."></textarea>
+          <label for="f-deal_end">Last day of the deal (optional)</label>
+          <input id="f-deal_end" type="date">
+          <p class="hint">After this date the deal disappears from the map by itself.</p>
+          <div class="imgbox dealimg">
+            <div class="thumb photo" id="dealphoto-thumb"><span>No deal photo</span></div>
+            <label class="btn ghost">Take or choose a deal photo<input type="file" accept="image/*" id="dealphoto-file" hidden></label>
+            <button type="button" class="link" id="dealphoto-remove" hidden>Remove deal photo</button>
+          </div>
+          <p class="hint" id="deal-views" hidden></p>
+          <button type="button" class="link" id="deal-remove">Remove this deal</button>
+        </div>
 
         <h2>Links <span class="feat-tag">Featured</span></h2>
         <label for="f-website">Website</label>
@@ -78,12 +119,16 @@
           </div>
         </div>
         <p class="hint">Pictures are resized on your phone before upload.</p>
-        <p class="note" id="feat-note" hidden>Your special, links, logo and photo are saved now and show on the map once your listing is <b>Featured</b>. Online sign-up is coming soon. For now, ask Keith and he'll invoice you.</p>
+        <p class="note" id="feat-note" hidden>Your deal, links, logo and photo are saved now and show on the map once your listing is <b>Featured</b>. Online sign-up is coming soon. For now, ask Keith and he'll invoice you.</p>
       </form>
       <aside class="card preview">
         <h2>Live preview</h2>
         <p class="hint">What visitors see when they tap your pin.</p>
         <div class="pcard" id="pcard"></div>
+        <div id="coupon-preview" class="coupon-preview" hidden>
+          <p class="hint">Tap <b>Deal</b> on the map and visitors see this:</p>
+          <div id="coupon-box"></div>
+        </div>
         <a class="btn ghost full" id="view-map" target="_blank" rel="noopener">See it on the map</a>
       </aside>
     </div>
@@ -105,6 +150,7 @@
 
   <div class="toast" id="toast" hidden></div>
   <script src="../js/config.js"></script>
+  <script src="../js/deals.js"></script>
   <script src="business.js"></script>
 </body>
 </html>

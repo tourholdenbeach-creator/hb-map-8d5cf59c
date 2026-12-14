@@ -84,6 +84,20 @@ body.is-featured .feat-tag { display: none; }
 .pcard .acts .call { background: #0a7080; }
 .pcard .acts .web { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
 .pcard .ghosted { opacity: .38; }
+.pcard .acts .dealb { background: linear-gradient(180deg, #ff7a3d, #e8590c); color: #fff; box-shadow: 0 2px 0 #a93d05, 0 0 0 2px #ffe08a inset; }
+.coupon-preview { margin-top: 14px; }
+.coupon-preview .hint { margin: 0 0 8px; }
+.coupon-preview .ended { background: #fde8e6; color: #8a1c14; border-radius: 10px; padding: 8px 10px; font-weight: 700; font-size: 14px; margin: 0 0 8px; }
+select { width: 100%; font: inherit; font-size: 17px; padding: 12px; border: 2px solid #9bb8c4; border-radius: 12px; background: #fff; color: var(--navy); }
+.dfield[hidden] { display: none; }
+.dfield .lbl { display: block; font-weight: 700; margin: 14px 0 4px; }
+.days { display: flex; flex-wrap: wrap; gap: 6px; }
+.days button { flex: 1 1 40px; min-width: 0; padding: 0; min-height: 44px; border: 2px solid #9bb8c4; border-radius: 10px; background: #fff; color: var(--navy); font: 700 15px "Josefin Sans", sans-serif; cursor: pointer; }
+.days button[aria-pressed="true"] { background: var(--navy); color: var(--gold-hi); border-color: var(--navy); }
+.times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dealimg { margin-top: 14px; }
+.dealimg .thumb { height: 140px; }
+#deal-remove { margin-top: 10px; }
 .pcard .lock { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .done { text-align: center; }
 .done .btn { margin-top: 10px; }

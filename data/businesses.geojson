@@ -32,8 +32,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -67,8 +65,6 @@
         "website": "https://www.facebook.com/763926493639328",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "Google place data (exa.ai/library/place/b18p304cbw6)",
         "logo": ""
       }
@@ -100,8 +96,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -133,8 +127,6 @@
         "website": "https://www.coastaldevelopmentandrealty.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -168,8 +160,6 @@
         "website": "https://www.beachfunrentals.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-4-beach-fun-rentals.webp"
       }
@@ -203,8 +193,6 @@
         "website": "https://www.oceanblvdcoffee.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-4-ocean-blvd-coffee.png"
       }
@@ -236,8 +224,6 @@
         "website": "https://www.alanholdenrealty.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-5-alan-holden-realty.png"
       }
@@ -269,8 +255,6 @@
         "website": "https://www.holdenbeachvacations.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-6-brunswickland-realty.png"
       }
@@ -302,8 +286,6 @@
         "website": "https://www.katsprofessionalgrooming.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -335,8 +317,6 @@
         "website": "https://www.hobbsrealty.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-8-hobbs-realty.png"
       }
@@ -368,8 +348,6 @@
         "website": "https://www.castawayshb.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-9-castaways.png"
       }
@@ -401,8 +379,6 @@
         "website": "https://www.facebook.com/sunsetslushhb",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official Facebook page",
         "logo": "advertise/assets/logos/biz-10-sunset-slush.png"
       }
@@ -434,8 +410,6 @@
         "website": "https://dockhousehb.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-12-dock-house.png"
       }
@@ -467,8 +441,6 @@
         "website": "https://mermaidsislandgrill.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-13-mermaid-s-island-grill.png"
       }
@@ -500,8 +472,6 @@
         "website": "https://procohb.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site (search result 'Home - Provision Company')",
         "logo": ""
       }
@@ -533,8 +503,6 @@
         "website": "https://fantaseahb.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-15-fantasea-watercraft-rentals.png"
       }
@@ -568,8 +536,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -603,8 +569,6 @@
         "website": "https://www.holdenbeachjetski.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -636,8 +600,6 @@
         "website": "https://marinaatholdenbeach.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-17-holden-beach-marina.png"
       }
@@ -669,8 +631,6 @@
         "website": "http://www.bnhoutdoors.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -702,8 +662,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -737,8 +695,6 @@
         "website": "https://boomersrentals.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -772,8 +728,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -805,8 +759,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -838,8 +790,6 @@
         "website": "https://www.treasureislandhb.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -871,8 +821,6 @@
         "website": "https://www.thehotbuffalo.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-23-the-hot-buffalo.png"
       }
@@ -904,8 +852,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -937,8 +883,6 @@
         "website": "https://www.hbscoop.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-25-the-scoop.webp"
       }
@@ -972,8 +916,6 @@
         "website": "https://www.fiberalley.store/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -1007,8 +949,6 @@
         "website": "https://shopwhitedove.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site (shopwhitedove.com)",
         "logo": "advertise/assets/logos/biz-26-white-dove-boutique.png"
       }
@@ -1040,8 +980,6 @@
         "website": "https://www.facebook.com/100052468723902",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "Facebook page (search result 'Sew Beachy Boutique')",
         "logo": ""
       }
@@ -1073,8 +1011,6 @@
         "website": "https://www.facebook.com/MobileSeafoodNC",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official Facebook page",
         "logo": ""
       }
@@ -1106,8 +1042,6 @@
         "website": "https://www.minijalapenonc.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-29-mini-jalape-o.webp"
       }
@@ -1139,8 +1073,6 @@
         "website": "https://www.facebook.com/rodandreelshop",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "Our State magazine listing (facebook.com/rodandreelshop); Facebook username matches the shop (checked 2026-11-22)",
         "logo": ""
       }
@@ -1172,8 +1104,6 @@
         "website": "https://facebook.com/403849776150237",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "Facebook page via Google place data",
         "logo": "advertise/assets/logos/biz-31-mankins-causeway-cafe.png"
       }
@@ -1208,8 +1138,6 @@
         "website": "https://www.cafeahora.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-32-cafe-ahora.png"
       }
@@ -1244,8 +1172,6 @@
         "website": "https://proactiverealestate.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -1280,8 +1206,6 @@
         "website": "https://www.proactivevacations.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -1317,8 +1241,6 @@
         "website": "https://thebeachmart.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -1354,8 +1276,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -1391,8 +1311,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -1428,8 +1346,6 @@
         "website": "https://restaurants.subway.com/united-states/nc/supply/3386-holden-beach-rd",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store page",
         "logo": "advertise/assets/logos/biz-33-subway.png"
       }
@@ -1461,8 +1377,6 @@
         "website": "https://www.facebook.com/hbfantasyisle",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official Facebook page (verified 2026-11-22; page title matches the business)",
         "logo": ""
       }
@@ -1494,8 +1408,6 @@
         "website": "https://seasidedaisyboutiquehb.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "shop's own domain (search result; did not load in test)",
         "logo": ""
       }
@@ -1527,8 +1439,6 @@
         "website": "https://aisnts.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-36-aunt-irene-s-sweets-n-treats.png"
       }
@@ -1560,8 +1470,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -1593,8 +1501,6 @@
         "website": "https://www.hbbeachesncream.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-38-beaches-n-cream.webp"
       }
@@ -1626,8 +1532,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -1661,8 +1565,6 @@
         "website": "https://www.graygullmotel.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -1696,8 +1598,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -1729,8 +1629,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -1762,8 +1660,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -1795,8 +1691,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -1830,8 +1724,6 @@
         "website": "https://flamingofamilyfun.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -1865,8 +1757,6 @@
         "website": "https://www.facebook.com/SimplyBarbecue/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official Facebook page",
         "logo": ""
       }
@@ -1898,8 +1788,6 @@
         "website": "https://www.sorellapizzapasta.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-45-sorella.png"
       }
@@ -1931,8 +1819,6 @@
         "website": "https://www.truist.com/branch/nc/supply/28462/3226-holden-beach-rd-sw",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official branch page",
         "logo": ""
       }
@@ -1964,8 +1850,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -1997,8 +1881,6 @@
         "website": "https://breezabeachwear.com/stores/breeza-768/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official chain store page",
         "logo": "advertise/assets/logos/biz-48-breeza-beachwear.png"
       }
@@ -2030,8 +1912,6 @@
         "website": "https://booksy.com/en-us/1247666_anderson-dominican-barbershop_barber-shop_121411_holden-beach",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "shop's Booksy booking page",
         "logo": ""
       }
@@ -2063,8 +1943,6 @@
         "website": "https://locations.dollartree.com/nc/holden-beach/1123-sabbath-home-rd-sw",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store page",
         "logo": "advertise/assets/logos/biz-50-dollar-tree.png"
       }
@@ -2096,8 +1974,6 @@
         "website": "https://locations.bankwithunited.com/nc/supply/3178-holden-beach-road-7100.html",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official branch page",
         "logo": "advertise/assets/logos/biz-51-united-bank.png"
       }
@@ -2129,8 +2005,6 @@
         "website": "https://www.marksaundershomes.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-52-mark-saunders-luxury-homes.png"
       }
@@ -2162,8 +2036,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -2195,8 +2067,6 @@
         "website": "https://locations.hardees.com/nc/supply/2791-ocean-view-ave-sw/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store page",
         "logo": "advertise/assets/logos/biz-54-hardee-s.png"
       }
@@ -2228,8 +2098,6 @@
         "website": "https://www.walgreens.com/locator/walgreens-1138+sabbath+home+rd+sw-holden+beach-nc-28462/id=11837",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store page",
         "logo": "advertise/assets/logos/biz-55-walgreens.png"
       }
@@ -2264,8 +2132,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -2300,8 +2166,6 @@
         "website": "https://surferscafeholdenbeach.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site (search result)",
         "logo": ""
       }
@@ -2336,8 +2200,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -2371,8 +2233,6 @@
         "website": "https://pizza.dominos.com/north-carolina/supply/1096-5-sabbath-home-rd",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store page",
         "logo": ""
       }
@@ -2406,8 +2266,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -2439,8 +2297,6 @@
         "website": "https://saltwatershanty.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -2472,8 +2328,6 @@
         "website": "https://www.riggedandreadyfishingcenter.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-59-rigged-ready-bait-tackle.png"
       }
@@ -2505,8 +2359,6 @@
         "website": "https://stores.foodlion.com/nc/holden-beach/1100-sabbath-home-rd-sw",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store page",
         "logo": "advertise/assets/logos/biz-60-food-lion.png"
       }
@@ -2538,8 +2390,6 @@
         "website": "https://www.facebook.com/863189366873963",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official Facebook page (via Google place data)",
         "logo": "advertise/assets/logos/biz-61-rustic-crumb-company.webp"
       }
@@ -2571,8 +2421,6 @@
         "website": "https://www.dollargeneral.com/store-directory/nc/holden-beach",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store directory",
         "logo": ""
       }
@@ -2604,8 +2452,6 @@
         "website": "https://www.saltydogscafe.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -2637,8 +2483,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -2670,8 +2514,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -2703,8 +2545,6 @@
         "website": "https://hbrv.net/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-66-holden-beach-rv-campground.png"
       }
@@ -2738,8 +2578,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -2773,8 +2611,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -2806,8 +2642,6 @@
         "website": "https://www.holdenbeachscubadive.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site (search result)",
         "logo": ""
       }
@@ -2839,8 +2673,6 @@
         "website": "https://patroniespizza.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -2872,8 +2704,6 @@
         "website": "https://brunswickco.ncabcboard.com/store-locator/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official ABC Board site",
         "logo": ""
       }
@@ -2905,8 +2735,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -2938,8 +2766,6 @@
         "website": "https://www.seabreezenc.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-72-seabreeze-rv-park.png"
       }
@@ -2971,8 +2797,6 @@
         "website": "https://seabreezemarketboutiquegifts.com/home",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "shop's own site (via Google place data)",
         "logo": ""
       }
@@ -3004,8 +2828,6 @@
         "website": "https://holdenbeachseafood.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -3037,8 +2859,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -3070,8 +2890,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -3103,8 +2921,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -3136,8 +2952,6 @@
         "website": "https://www.fishpeddlerseafood.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": "advertise/assets/logos/biz-78-fish-peddler.webp"
       }
@@ -3169,8 +2983,6 @@
         "website": "https://thewharfhb.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site (OSM + search)",
         "logo": ""
       }
@@ -3204,8 +3016,6 @@
         "website": "https://www.pepespizzasupply.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "restaurant ordering site",
         "logo": ""
       }
@@ -3239,8 +3049,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -3272,8 +3080,6 @@
         "website": "https://lockwoodfolly.com/restaurant/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site (club restaurant page)",
         "logo": "advertise/assets/logos/biz-81-oak-anchor.png"
       }
@@ -3305,8 +3111,6 @@
         "website": "https://locations.bojangles.com/nc/supply/11-ocean-highway-east.html",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store page",
         "logo": "advertise/assets/logos/biz-82-bojangles.png"
       }
@@ -3338,8 +3142,6 @@
         "website": "https://www.facebook.com/HardeesSupplyNC",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official Facebook page",
         "logo": "advertise/assets/logos/biz-83-hardee-s.png"
       }
@@ -3371,8 +3173,6 @@
         "website": "https://www.lfmdeli.com/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official site",
         "logo": ""
       }
@@ -3404,8 +3204,6 @@
         "website": "https://www.circlek.com/store-locator/US/supply/16-ocean-hwy-w/2723487",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store page",
         "logo": "advertise/assets/logos/biz-85-circle-k.png"
       }
@@ -3437,8 +3235,6 @@
         "website": "https://www.mcdonalds.com/us/en-us/location/nc/supply/40-ocean-hwy-w/35966.html",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store page",
         "logo": ""
       }
@@ -3470,8 +3266,6 @@
         "website": "https://littlecaesars.com/en-us/store/11193/",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store page",
         "logo": "advertise/assets/logos/biz-87-little-caesars.webp"
       }
@@ -3503,8 +3297,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }
@@ -3536,8 +3328,6 @@
         "website": "https://www.dollargeneral.com/store-directory/nc/supply",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "official store directory",
         "logo": ""
       }
@@ -3569,8 +3359,6 @@
         "website": "",
         "paid": false,
         "photo": "",
-        "deal": "",
-        "deal_url": "",
         "website_source": "",
         "logo": ""
       }

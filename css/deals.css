@@ -1,0 +1,45 @@
+/* Deals: Deal button on the pin card, coupon view, Deals layer marker, locator-style chip. Shared by the map and /business/. */
+.hbd-coupon { background: #fffbf0; color: #081528; border-radius: 18px; padding: 18px 18px 16px; text-align: center; position: relative;
+  box-shadow: 0 0 0 3px #d6b03e inset, 0 6px 22px rgba(8,21,40,.28); }
+.hbd-coupon.ghosted { opacity: .4; }
+.hbd-kicker { display: inline-block; background: #c4512f; color: #fff; font: 700 12px "Josefin Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; border-radius: 999px; padding: 4px 12px; }
+.hbd-biz { font: 400 16px "Josefin Sans", sans-serif; font-weight: 700; color: #0b5d7a; margin: 10px 0 2px; }
+.hbd-head { font: 400 30px/1.12 "Lilita One", "Josefin Sans", sans-serif; margin: 4px 0 4px; overflow-wrap: anywhere; }
+.hbd-sub { font: 700 16px "Josefin Sans", sans-serif; color: #3a4f5c; margin: 0 0 6px; }
+.hbd-photo { display: block; width: 100%; max-height: 210px; object-fit: cover; border-radius: 12px; margin: 10px 0 4px; }
+.hbd-code { margin: 12px auto 4px; border: 2.5px dashed #c4512f; border-radius: 12px; padding: 8px 12px; background: #fff; }
+.hbd-code span { display: block; font: 700 11px "Josefin Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #6b7f88; }
+.hbd-code b { display: block; font: 400 30px "Lilita One", sans-serif; letter-spacing: 3px; color: #c4512f; overflow-wrap: anywhere; }
+.hbd-fine { font: 400 13px/1.35 "Josefin Sans", sans-serif; color: #5a6b75; margin: 10px 0 0; white-space: pre-line; }
+.hbd-valid { font: 700 14px "Josefin Sans", sans-serif; color: #0b5d7a; margin: 8px 0 0; }
+.hbd-register { font: 700 15px/1.3 "Josefin Sans", sans-serif; background: #081528; color: #f6e7b0; border-radius: 10px; padding: 10px 12px; margin: 12px 0 0; }
+
+/* Map: coupon overlay */
+.hbd-overlay { position: fixed; inset: 0; z-index: 3200; background: rgba(8,21,40,.62); display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
+.hbd-overlay[hidden] { display: none; }
+.hbd-modal { width: min(400px, 100%); max-height: 100%; margin: auto; position: relative; }
+.hbd-close { position: absolute; top: -12px; right: -6px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #081528; color: #fff; font-size: 24px; line-height: 40px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.hbd-done { display: block; width: 100%; margin: 10px 0 0; min-height: 46px; border: 0; border-radius: 12px; background: #fff; color: #081528; font: 700 16px "Josefin Sans", sans-serif; cursor: pointer; }
+
+/* Map: bright Deal button on the pin card */
+.biz-dealbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 16px; border: 0; border-radius: 10px;
+  background: linear-gradient(180deg, #ff7a3d, #e8590c); color: #fff; font: 700 15px "Josefin Sans", sans-serif; letter-spacing: .02em; cursor: pointer;
+  box-shadow: 0 2px 0 #a93d05, 0 0 0 2px #ffe08a inset; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.biz-dealbtn:active { transform: translateY(1px); }
+.biz-dealbtn svg { width: 16px; height: 16px; flex: none; }
+
+/* Map: Deals layer marker and the little tag on a numbered pin that has a deal */
+.hb-deal-pin { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 46px; height: 40px; border-radius: 12px;
+  background: linear-gradient(180deg, #ff7a3d, #e8590c); border: 2.5px solid #fff4c9; color: #fff; box-shadow: 0 2px 6px rgba(8,21,40,.5); font-family: "Josefin Sans", sans-serif; line-height: 1; }
+.hb-deal-pin::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: #e8590c; border-bottom: 0; }
+.hb-deal-pin b { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+.hb-deal-pin i { font-style: normal; font-size: 16px; font-weight: 700; margin-top: 1px; }
+.hb-pin.has-deal::after { content: "%"; position: absolute; top: -7px; right: -9px; width: 16px; height: 16px; border-radius: 50%; background: #e8590c; border: 1.5px solid #fff; color: #fff; font: 700 10px/13px "Josefin Sans", sans-serif; text-align: center; }
+.ly-sw.deal { background: #e8590c; border-color: #fff4c9; border-radius: 5px; }
+
+/* Near My Beach House: Deals chip + list (same look as the locator chips) */
+.rental-deals { margin: 0 0 6px; }
+.rental-deals .rental-spotchip-ico { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; }
+.rental-deals .rental-spotchip-ico i { display: block; width: 16px; height: 16px; border-radius: 4px; background: #e8590c; border: 2px solid #fff4c9; box-sizing: border-box; }
+.rental-deals .rental-hit-title { color: #081528; }
+.rental-deals .rental-deal-head { color: #c4512f; font-weight: 700; }

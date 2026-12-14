@@ -3,9 +3,21 @@
   "use strict";
   var API = ((window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev").replace(/\/+$/, "");
   var KEY = "hb-biz-code";
-  var FIELDS = ["description", "hours", "phone", "website", "instagram", "facebook", "deal", "deal_url"];
+  var FIELDS = ["description", "hours", "phone", "website", "instagram", "facebook"];
+  var DEAL_FIELDS = ["deal_type", "deal_value", "deal_what", "deal_with", "deal_days", "deal_times", "deal_title", "deal_code", "deal_fine", "deal_end"];
+  /* Which deal fields each template uses, and how its labels read. */
+  var DEAL_UI = {
+    pct:    { use: ["deal_value", "deal_what"], vLabel: "Percent off", vPh: "20", wLabel: "On what? (optional)", wPh: "any entr\u00e9e" },
+    amt:    { use: ["deal_value", "deal_what"], vLabel: "Dollars off", vPh: "5", wLabel: "On what? (optional)", wPh: "a purchase of $25 or more" },
+    bogo:   { use: ["deal_what"], wLabel: "On what? (optional)", wPh: "any smoothie" },
+    happy:  { use: ["deal_what", "deal_days", "deal_times"], wLabel: "What's included? (optional)", wPh: "drafts and appetizers" },
+    free:   { use: ["deal_what", "deal_with"], wLabel: "Free item", wPh: "cookie" },
+    code:   { use: ["deal_code", "deal_title"], tLabel: "What the code gets them (optional)", tPh: "10% off your order" },
+    custom: { use: ["deal_title"], tLabel: "Deal headline", tPh: "Free sprinkles with any cone" }
+  };
+  var dealOn = false, dealDays = {};
   var $ = function (id) { return document.getElementById(id); };
-  var biz = null, code = "", logoData = "", photoData = "", removeLogo = false, removePhoto = false, busy = false;
+  var biz = null, code = "", logoData = "", photoData = "", dealPhotoData = "", removeLogo = false, removePhoto = false, removeDealPhoto = false, busy = false;
 
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function fmtCode(v) {
@@ -42,8 +54,9 @@
     $("pending-banner").hidden = !(biz.pending && biz.pending.length);
     $("btn-save").textContent = biz.review ? "Send to Keith for approval" : "Save & publish";
     FIELDS.forEach(function (f) { $("f-" + f).value = biz.listing[f] || ""; });
-    logoData = photoData = ""; removeLogo = removePhoto = false;
-    setThumb("logo", biz.listing.logo); setThumb("photo", biz.listing.photo);
+    fillDeal();
+    logoData = photoData = dealPhotoData = ""; removeLogo = removePhoto = removeDealPhoto = false;
+    setThumb("logo", biz.listing.logo); setThumb("photo", biz.listing.photo); setThumb("dealphoto", biz.listing.deal_photo);
     var m = mapUrl();
     ["view-map", "done-map"].forEach(function (id) { var a = $(id); a.hidden = !m; if (m) a.href = m; });
     counts(); preview();
@@ -54,6 +67,50 @@
     t.classList.toggle("has", !!url);
     $(kind + "-remove").hidden = !url;
   }
+  /* ---- deal editor ---- */
+  function setDealOpen(on) { dealOn = on; $("deal-empty").hidden = on; $("deal-form").hidden = !on; }
+  function fillDeal() {
+    var L = biz.listing || {};
+    DEAL_FIELDS.forEach(function (f) { var el = $("f-" + f); if (el) el.value = L[f] || ""; });
+    $("f-deal_type").value = L.deal_type || "pct";
+    var tm = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(L.deal_times || "");
+    $("f-deal_start").value = tm ? tm[1] : ""; $("f-deal_stop").value = tm ? tm[2] : "";
+    dealDays = {}; String(L.deal_days || "").split(",").forEach(function (d) { if (d) dealDays[d] = 1; });
+    paintDays();
+    setDealOpen(!!L.deal_type);
+    dealType();
+    var v = biz.deal_views;
+    var dv = $("deal-views");
+    dv.hidden = !(L.deal_type && v);
+    if (v) dv.textContent = "Deal views: " + (v.d7 || 0) + " in the last 7 days, " + (v.d30 || 0) + " in the last 30 days.";
+  }
+  function paintDays() {
+    Array.prototype.forEach.call($("deal-days").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", dealDays[b.getAttribute("data-day")] ? "true" : "false"); });
+  }
+  function dealType() {
+    var t = $("f-deal_type").value, ui = DEAL_UI[t] || DEAL_UI.custom;
+    Array.prototype.forEach.call(document.querySelectorAll("#deal-form .dfield"), function (el) { el.hidden = (el.getAttribute("data-for") || "").split(" ").indexOf(t) < 0; });
+    if (ui.vLabel) { $("l-deal_value").textContent = ui.vLabel; $("f-deal_value").placeholder = ui.vPh; }
+    if (ui.wLabel) { $("l-deal_what").textContent = ui.wLabel; $("f-deal_what").placeholder = ui.wPh; }
+    if (ui.tLabel) { $("l-deal_title").textContent = ui.tLabel; $("f-deal_title").placeholder = ui.tPh; }
+  }
+  /* The deal as the map will receive it ({type, value, ...}), or null when there isn't one. Only fields the template uses are kept. */
+  function dealValues() {
+    if (!dealOn) return null;
+    var t = $("f-deal_type").value, ui = DEAL_UI[t] || DEAL_UI.custom, d = { type: t };
+    ui.use.forEach(function (f) {
+      var k = f.replace(/^deal_/, "");
+      if (f === "deal_days") d.days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].filter(function (x) { return dealDays[x]; }).join(",");
+      else if (f === "deal_times") { var a = $("f-deal_start").value, b = $("f-deal_stop").value; d.times = a && b ? a + "-" + b : ""; }
+      else d[k] = val(f);
+    });
+    d.fine = val("deal_fine"); d.end = $("f-deal_end").value || "";
+    if (d.value) d.value = d.value.replace(/[$%\s]/g, "");
+    if (d.code) d.code = d.code.toUpperCase().replace(/[^A-Z0-9_\-]/g, "");
+    return d;
+  }
+  function dealPhotoNow() { return dealPhotoData || (removeDealPhoto ? "" : (biz && biz.listing.deal_photo) || ""); }
+
   function counts() { $("c-description").textContent = $("f-description").value.length; }
 
   function val(f) { return $("f-" + f).value.trim(); }
@@ -70,18 +127,29 @@
     h += '<span class="meta">' + esc([biz.category, biz.address].filter(Boolean).join(" • ")) + "</span>";
     if (val("description")) h += '<p class="desc">' + esc(val("description")) + "</p>";
     if (val("hours")) h += '<p class="hours"><b>Hours</b>' + esc(val("hours")) + "</p>";
-    if (val("deal")) h += '<div class="deal' + g + '">Deal: ' + esc(val("deal")) + "</div>";
+    var dv = dealValues();
+    var dealShown = !!(dv && window.HBDeal && HBDeal.headline(dv));
     h += '<div class="acts">';
+    if (dealShown) h += '<span class="dealb' + g + '">Deal</span>';
     if (val("phone")) h += '<span class="call">Call ' + esc(val("phone")) + "</span>";
     h += "<span>Directions</span>";
     if (val("website")) h += '<span class="web' + g + '">Website</span>';
     if (val("instagram")) h += '<span class="web' + g + '">Instagram</span>';
     if (val("facebook")) h += '<span class="web' + g + '">Facebook</span>';
     h += "</div>";
-    if (!feat && (photo || logo || val("deal") || val("website") || val("instagram") || val("facebook"))) {
+    if (!feat && (photo || logo || dealShown || val("website") || val("instagram") || val("facebook"))) {
       h += '<p class="lock">Faded items show once your listing is Featured.</p>';
     }
     $("pcard").innerHTML = h;
+    var cp = $("coupon-preview");
+    cp.hidden = !dealShown;
+    if (dealShown) {
+      var dd = Object.assign({}, dv, { photo: dealPhotoNow() });
+      var note = HBDeal.ended(dd) ? '<p class="ended">This deal has ended, so it is hidden from the map. Change the last day to bring it back.</p>' : "";
+      $("coupon-box").innerHTML = note + HBDeal.couponHtml(dd, biz.name, { ghost: !feat });
+    } else if (dv && !HBDeal.headline(dv)) {
+      /* started but not filled in enough to show */
+    }
   }
 
   /* Resize on the device: logo ≤600 px, photo ≤1200 px, JPEG on white, shrink until under the size cap. */
@@ -116,12 +184,12 @@
       input.value = "";
       if (!f) return;
       shrink(f, kind === "logo" ? 600 : 1200, kind === "logo" ? 200 * 1024 : 350 * 1024).then(function (d) {
-        if (kind === "logo") { logoData = d; removeLogo = false; } else { photoData = d; removePhoto = false; }
+        if (kind === "logo") { logoData = d; removeLogo = false; } else if (kind === "dealphoto") { dealPhotoData = d; removeDealPhoto = false; } else { photoData = d; removePhoto = false; }
         setThumb(kind, d); preview();
       }).catch(function (e) { toast(e.message); });
     });
     $(kind + "-remove").addEventListener("click", function () {
-      if (kind === "logo") { logoData = ""; removeLogo = true; } else { photoData = ""; removePhoto = true; }
+      if (kind === "logo") { logoData = ""; removeLogo = true; } else if (kind === "dealphoto") { dealPhotoData = ""; removeDealPhoto = true; } else { photoData = ""; removePhoto = true; }
       setThumb(kind, ""); preview();
     });
   }
@@ -149,15 +217,20 @@
     busy = true; $("btn-save").disabled = true; $("save-err").textContent = "";
     var label = $("btn-save").textContent; $("btn-save").textContent = "Saving…";
     var listing = {}; FIELDS.forEach(function (f) { listing[f] = val(f); });
+    var dv = dealValues();
+    DEAL_FIELDS.forEach(function (f) { listing[f] = dv ? (dv[f.replace(/^deal_/, "")] || "") : ""; });
     var body = { listing: listing };
     if (logoData) body.logo_data = logoData;
     if (photoData) body.photo_data = photoData;
+    if (dealPhotoData && dv) body.deal_photo_data = dealPhotoData;
     if (removeLogo) body.remove_logo = true;
     if (removePhoto) body.remove_photo = true;
+    if (removeDealPhoto || (!dv && biz.listing.deal_photo)) body.remove_deal_photo = true;
     api("POST", "/biz/me", body).then(function (j) {
       busy = false; $("btn-save").disabled = false; $("btn-save").textContent = label;
       if (!j.ok) { $("save-err").textContent = j.error || "Couldn't save. Try again."; if (j._status === 401) { forget(); show("screen-signin"); $("signin-err").textContent = j.error; } return; }
-      biz = j.business; fill();
+      var oldViews = biz.deal_views;
+      biz = j.business; biz.deal_views = j.business.deal_views || oldViews; fill();
       if (j.unchanged) { toast("Nothing changed."); return; }
       if (j.live) {
         $("done-title").textContent = biz.demo ? "Saved (demo)" : "You're live!";
@@ -177,8 +250,26 @@
   $("btn-edit-again").addEventListener("click", function () { show("screen-edit"); });
   $("btn-signout").addEventListener("click", function () { forget(); biz = null; code = ""; $("code").value = ""; show("screen-signin"); });
   FIELDS.forEach(function (f) { $("f-" + f).addEventListener("input", function () { if (f === "description") counts(); preview(); }); });
-  onPick("logo"); onPick("photo");
-  window.addEventListener("beforeunload", function (e) { if (logoData || photoData) { e.preventDefault(); e.returnValue = ""; } });
+  DEAL_FIELDS.concat(["deal_start", "deal_stop"]).forEach(function (f) {
+    var el = $("f-" + f); if (!el) return;
+    el.addEventListener("input", function () { preview(); });
+    el.addEventListener("change", function () { if (f === "deal_type") dealType(); preview(); });
+  });
+  $("deal-days").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-day]"); if (!b) return;
+    var d = b.getAttribute("data-day"); if (dealDays[d]) delete dealDays[d]; else dealDays[d] = 1;
+    paintDays(); preview();
+  });
+  $("deal-add").addEventListener("click", function () { setDealOpen(true); dealType(); preview(); var el = $("f-deal_type"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center", behavior: "smooth" }); });
+  $("deal-remove").addEventListener("click", function () {
+    DEAL_FIELDS.forEach(function (f) { var el = $("f-" + f); if (el) el.value = ""; });
+    $("f-deal_start").value = ""; $("f-deal_stop").value = ""; dealDays = {}; paintDays();
+    dealPhotoData = ""; removeDealPhoto = !!(biz && biz.listing.deal_photo); setThumb("dealphoto", "");
+    $("f-deal_type").value = "pct"; setDealOpen(false); preview();
+    toast("Deal removed. Tap Save & publish to take it off the map.");
+  });
+  onPick("logo"); onPick("photo"); onPick("dealphoto");
+  window.addEventListener("beforeunload", function (e) { if (logoData || photoData || dealPhotoData) { e.preventDefault(); e.returnValue = ""; } });
 
   /* #code=XXXX-XXXX-XXXX in a link or QR fills the box (the part after # never reaches any server). */
   var m = /(?:^|[#&])code=([A-Za-z0-9-]{12,16})/.exec(location.hash || "");

@@ -646,9 +646,46 @@
     return html;
   }
 
+  /* Deals chip + list: same pattern as the Seashell / Shark's Tooth chips. The chip turns the map's Deals layer on or off;
+     when it's on, businesses with a live deal are listed (nearest first once we know where the visitor is). Nothing is fetched. */
+  var dealRows = [];
+  function dealOrigin() {
+    if (rental && isFinite(rental.lat) && isFinite(rental.lng)) return L.latLng(rental.lat, rental.lng);
+    var u = api && api.state && api.state.userLatLng;
+    return u && isFinite(u.lat) ? L.latLng(u.lat, u.lng) : null;
+  }
+  function renderDeals() {
+    var box = $("rental-deals");
+    if (!box) return;
+    var list = (api && api.deals && typeof api.deals.list === "function") ? api.deals.list() : [];
+    if (!list.length) { box.innerHTML = ""; dealRows = []; return; }
+    var cb = $("ly-deals");
+    var on = !!(cb && cb.checked);
+    var origin = dealOrigin();
+    var rows = list.map(function (d) {
+      var dist = origin && d.latlng ? formatDist(distMeters(origin, d.latlng)) : null;
+      return { d: d, dist: dist };
+    });
+    if (origin) rows.sort(function (a, b) { return a.dist.meters - b.dist.meters; });
+    dealRows = rows;
+    var html = '<div class="rental-spotchips" role="group" aria-label="Deals"><button type="button" class="rental-spotchip" id="rental-chip-deals" aria-pressed="' + (on ? "true" : "false") + '">' +
+      '<span class="rental-spotchip-ico"><i></i></span>Deals (' + list.length + ")</button></div>";
+    if (on) {
+      html += '<section class="rental-sec"><h3>' + (origin ? "Closest deals" : "Deals on the map") + '</h3><ul class="rental-list">';
+      rows.forEach(function (r, i) {
+        html += '<li><button type="button" class="rental-hit" data-deal-i="' + i + '"><span class="rental-hit-text"><span class="rental-hit-title">' +
+          escapeHtml((r.d.pin != null ? r.d.pin + " \u00b7 " : "") + (r.d.props.name || "Business")) + '</span><span class="rental-hit-sub rental-deal-head">' + escapeHtml(r.d.headline) +
+          '</span></span>' + (r.dist ? '<span class="rental-hit-dist">' + escapeHtml(r.dist.label) + "</span>" : "") + "</button></li>";
+      });
+      html += "</ul></section>";
+    }
+    box.innerHTML = html;
+  }
+
   var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [], essentials: [], seashell: [], sharktooth: [] };
 
   function renderResults() {
+    renderDeals();
     var box = $("rental-results");
     if (!box) return;
     if (!rental) {
@@ -959,6 +996,27 @@
     var chipOpen = $("rental-chip-open");
     if (chipOpen) chipOpen.addEventListener("click", function (e) { e.preventDefault(); setOpen(true); });
 
+    var dealsBox = $("rental-deals");
+    if (dealsBox) {
+      dealsBox.addEventListener("click", function (e) {
+        var chipBtn = e.target.closest("#rental-chip-deals");
+        if (chipBtn) {
+          var cbEl = $("ly-deals");
+          if (cbEl) {
+            cbEl.checked = !cbEl.checked;
+            if (api && api.applyOverlayVisibility) api.applyOverlayVisibility();
+            renderDeals();
+          }
+          return;
+        }
+        var hit = e.target.closest("button[data-deal-i]");
+        if (hit) {
+          var row = dealRows[Number(hit.getAttribute("data-deal-i"))];
+          if (row && api && api.deals) { setOpen(false); api.deals.open(row.d.id); }
+        }
+      });
+    }
+
     var results = $("rental-results");
     if (results) {
       results.addEventListener("click", function (e) {
@@ -1016,6 +1074,7 @@
   function setup(mapApi) {
     api = mapApi;
     setupEvents();
+    renderDeals();
     if (!rental) rental = loadSaved();
     if (pendingGps) {
       var queued = pendingGps;
@@ -1048,7 +1107,7 @@
     open: function () { setOpen(true); if (rental) renderResults(); },
     close: function () { setOpen(false); },
     station911Line: station911Line,
-    refresh: function () { if (rental && api) renderResults(); },
+    refresh: function () { if (rental && api) renderResults(); else if (api) renderDeals(); },
     apply: function (hit, typed) { applyRental(hit, typed); }
   };
 

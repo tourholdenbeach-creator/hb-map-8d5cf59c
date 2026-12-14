@@ -24,7 +24,7 @@
     '<div class="ba-head"><h2>Business self-service</h2><span class="ba-badge" id="ba-badge" hidden></span>' +
     '<button type="button" class="ghost" id="ba-reload">Reload</button></div>' +
     '<p class="muted">Give a business its own access code. The owner goes to <b>holdenbeachfamilymap.com/business</b>, enters it, and updates their listing. ' +
-    'Changes go live right away unless you switch on "Review first". Featured (logo, photo, special, links on the map) is billed manually for now; online payments are coming soon.</p>' +
+    'Changes go live right away unless you switch on "Review first". Featured (logo, photo, deal, links on the map) is billed manually for now; online payments are coming soon.</p>' +
     '<div class="ba-issue"><label for="ba-search"><b>Give a business its code</b></label>' +
     '<input id="ba-search" type="search" autocomplete="off" placeholder="Type a business name or pin #">' +
     '<ul id="ba-results" class="ba-results"></ul><div id="ba-code" class="ba-code" hidden></div></div>' +
@@ -47,6 +47,7 @@
     ".ba-tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#e5eef2;color:#0b5d7a;margin-right:4px}",
     ".ba-tag.on{background:#d6b03e;color:#081528}.ba-tag.demo{background:#fff3cd;color:#7a5a00}.ba-tag.off{background:#f6d5d3;color:#8a1c14}",
     ".ba-tog{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin-right:10px}.ba-tog input{width:20px;height:20px}",
+    ".ba-views{font-size:14px;margin:6px 0 0;color:#12384a}",
     ".ba-hist{font-size:13px;color:#4f6b78;margin:8px 0 0;padding-left:18px}",
     ".ba-pend{border:2px solid #e8590c;border-radius:12px;padding:12px;margin:10px 0;background:#fff8f2}",
     ".ba-pend table{margin:6px 0}.ba-pend img{max-width:140px;max-height:100px;border-radius:8px;margin:4px 6px 0 0}",
@@ -121,7 +122,10 @@
     }).catch(function () { busy = false; msg("Couldn't reach the server.", true); });
   }
 
-  function fieldLabel(f) { return ({ deal_url: "special link", deal: "special" })[f] || f; }
+  function fieldLabel(f) {
+    return ({ deal_type: "deal type", deal_value: "deal amount", deal_what: "deal item", deal_with: "deal with purchase", deal_days: "deal days", deal_times: "deal times",
+      deal_title: "deal headline", deal_code: "deal code", deal_fine: "deal fine print", deal_end: "deal last day", deal_photo: "deal photo", deal_url: "old special link", deal: "old special" })[f] || f;
+  }
   function changeRows(ch) {
     return Object.keys(ch || {}).map(function (f) {
       return "<tr><td>" + esc(fieldLabel(f)) + "</td><td>" + esc(ch[f][0] || "—") + "</td><td><b>" + esc(ch[f][1] || "(removed)") + "</b></td></tr>";
@@ -135,9 +139,10 @@
       var imgs = "";
       if (p.logo_id) imgs += '<img data-src="' + esc(p.logo_url) + '" alt="New logo">';
       if (p.photo_id) imgs += '<img data-src="' + esc(p.photo_url) + '" alt="New photo">';
+      if (p.deal_photo_id) imgs += '<img data-src="' + esc(p.deal_photo_url) + '" alt="New deal photo">';
       return '<div class="ba-pend"><b>' + esc(p.name) + "</b> sent an update · " + esc(et(p.at)) +
         '<table><tr><th>Field</th><th>Was</th><th>New</th></tr>' + changeRows(p.changes) + "</table>" +
-        (p.remove_logo ? "<div>Remove logo</div>" : "") + (p.remove_photo ? "<div>Remove photo</div>" : "") + imgs +
+        (p.remove_logo ? "<div>Remove logo</div>" : "") + (p.remove_photo ? "<div>Remove photo</div>" : "") + (p.remove_deal_photo ? "<div>Remove deal photo</div>" : "") + imgs +
         '<div class="row"><button type="button" class="go" data-approve="' + esc(p.pid) + '" data-biz="' + esc(p.business_id) + '">Approve · goes live</button>' +
         '<button type="button" class="ghost" data-decline="' + esc(p.pid) + '" data-biz="' + esc(p.business_id) + '">Decline</button></div></div>';
     }).join("");
@@ -150,11 +155,14 @@
     $("ba-list").innerHTML = list.length ? list.map(function (b) {
       var tags = (b.demo ? '<span class="ba-tag demo">DEMO · hidden from map</span>' : "") + (b.featured ? '<span class="ba-tag on">★ Featured</span>' : '<span class="ba-tag">Free listing</span>') +
         (b.code_on ? '<span class="ba-tag">Code ends ' + esc(b.code_hint) + "</span>" : '<span class="ba-tag off">Code off</span>') + (b.review ? '<span class="ba-tag">Review first</span>' : "");
+      var hasDeal = !!(b.view && b.view.listing && b.view.listing.deal_type), dvw = b.deal_views || { d7: 0, d30: 0 };
+      if (hasDeal) tags += '<span class="ba-tag on">Has a deal</span>';
+      var viewsLine = (hasDeal || dvw.d30) ? '<div class="ba-views">Deal views: <b>' + (dvw.d7 || 0) + "</b> in the last 7 days · <b>" + (dvw.d30 || 0) + "</b> in the last 30 days</div>" : "";
       var hist = (b.history || []).slice(0, 5).map(function (h) {
         return "<li>" + esc(et(h.at)) + " · " + esc(h.by) + " · " + esc(h.action) + (h.changes && Object.keys(h.changes).length ? " (" + esc(Object.keys(h.changes).map(fieldLabel).join(", ")) + ")" : "") + "</li>";
       }).join("");
       var id = esc(b.business_id);
-      return '<div class="ba-card"><h3>' + esc(b.name) + "</h3><div>" + tags + "</div>" +
+      return '<div class="ba-card"><h3>' + esc(b.name) + "</h3><div>" + tags + "</div>" + viewsLine +
         '<div class="row"><label class="ba-tog"><input type="checkbox" data-feat="' + id + '"' + (b.featured ? " checked" : "") + "> Featured</label>" +
         '<label class="ba-tog"><input type="checkbox" data-review="' + id + '"' + (b.review ? " checked" : "") + "> Review first</label></div>" +
         '<div class="row"><button type="button" data-code="' + id + '">' + (b.code_on ? "New code" : "Make a code") + "</button>" +
@@ -181,7 +189,7 @@
   });
   sec.addEventListener("change", function (e) {
     var t = e.target;
-    if (t.getAttribute("data-feat")) act("/biz/admin/update", { business_id: t.getAttribute("data-feat"), featured: t.checked }, t.checked ? "Featured on. Logo, photo, special and links show on the map." : "Featured off. Free listing.");
+    if (t.getAttribute("data-feat")) act("/biz/admin/update", { business_id: t.getAttribute("data-feat"), featured: t.checked }, t.checked ? "Featured on. Logo, photo, deal and links show on the map." : "Featured off. Free listing.");
     if (t.getAttribute("data-review")) act("/biz/admin/update", { business_id: t.getAttribute("data-review"), review: t.checked }, t.checked ? "Their changes now wait for your OK." : "Their changes go live right away.");
   });
   $("ba-reload").addEventListener("click", load);

@@ -255,6 +255,7 @@
       && !isLayerChecked("ly-seashells")
       && !isLayerChecked("ly-sharkteeth")
       && !isLayerChecked("ly-safety")
+      && !isLayerChecked("ly-deals")
       && !isLayerChecked("ly-events");
   }
 
@@ -516,8 +517,13 @@
       if (l.phone) q.phone = String(l.phone);
       if (l.featured) {
         q.paid = true;
-        q.deal = l.deal ? String(l.deal) : "";
-        q.deal_url = ok(l.deal_url);
+        q.deal = null;
+        if (l.deal_card && typeof l.deal_card === "object") {
+          var dd = {};
+          ["type", "value", "what", "with", "days", "times", "title", "code", "fine", "end"].forEach(function (k) { if (l.deal_card[k] != null && l.deal_card[k] !== "") dd[k] = String(l.deal_card[k]); });
+          if (ok(l.deal_card.photo)) dd.photo = l.deal_card.photo;
+          q.deal = dd;
+        }
         if (ok(l.website)) q.website = l.website;
         q.instagram = ok(l.instagram);
         q.facebook = ok(l.facebook);
@@ -750,11 +756,11 @@
     return escapeHtml(c);
   }
 
-  function pinIcon(num) {
+  function pinIcon(num, hasDeal) {
     var n = String(num);
     return L.divIcon({
       className: "hb-divicon",
-      html: '<div class="hb-pin' + (n.length > 2 ? " n3" : "") + '">' + n + "</div>",
+      html: '<div class="hb-pin' + (n.length > 2 ? " n3" : "") + (hasDeal ? " has-deal" : "") + '">' + n + "</div>",
       iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14]
     });
   }
@@ -792,11 +798,8 @@
     h += "<b>" + escapeHtml(p.name) + "</b><span>" + catLabelHtml(p.category) + (p.address ? " • " + escapeHtml(p.address) : "") + "</span>";
     if (p.description) h += '<p class="biz-desc">' + escapeHtml(p.description) + "</p>";
     if (p.hours) h += '<p class="biz-hours"><span class="biz-hours-k">Hours</span> ' + escapeHtml(p.hours) + "</p>";
-    if (p.paid && p.deal) {
-      h += safeUrl(p.deal_url) ? '<a class="biz-deal" href="' + escapeHtml(p.deal_url) + '"' + ext + ">Deal: " + escapeHtml(p.deal) + "</a>"
-                               : '<div class="biz-deal">Deal: ' + escapeHtml(p.deal) + "</div>";
-    }
     h += '<div class="biz-actions">';
+    if (bizHasDeal(p)) h += '<button type="button" class="biz-dealbtn" data-deal-open="' + escapeHtml(p.id) + '" aria-label="Open the deal from ' + escapeHtml(p.name) + '">' + DEAL_TAG_SVG + "Deal</button>";
     if (p.phone) h += '<a class="biz-btn call" href="' + telHref(p.phone) + '" aria-label="Call ' + escapeHtml(p.name) + '">Call ' + escapeHtml(p.phone) + "</a>";
     h += '<a class="biz-btn dirs" href="' + bizDirUrl(p, pin.latlng) + '"' + ext + ' aria-label="Directions to ' + escapeHtml(p.name) + '">Directions</a>';
     if (p.paid && safeUrl(p.website)) h += '<a class="biz-btn web" href="' + escapeHtml(p.website) + '"' + ext + ">Website</a>";
@@ -866,8 +869,125 @@
     /* Added in applyOverlayVisibility when the Businesses checkbox is on,
        so presets like Beach Information never flash numbered pins or clusters. */
     state.layers.business = group;
+    state.layers.deals = L.layerGroup();
+    refreshDeals();
     return fc.features.length;
   }
+
+  /* ----------------------------- deals ----------------------------- */
+  var DEAL_TAG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8zM6.5 8A1.5 1.5 0 1 1 6.5 5a1.5 1.5 0 0 1 0 3z"/></svg>';
+  function bizHasDeal(p) { return !!(p && p.paid && p.deal && window.HBDeal && window.HBDeal.active(p.deal)); }
+
+  /* Businesses with a live deal (Featured, filled in, not past its end date). One row per business, in pin order. */
+  function dealBusinesses() {
+    var out = [];
+    (state.features || []).forEach(function (it) {
+      if (it.kind !== "business" || !it.props || !bizHasDeal(it.props)) return;
+      out.push({ id: it.props.id, props: it.props, pin: it.props.pin, latlng: it.latlng, headline: window.HBDeal.headline(it.props.deal).head });
+    });
+    out.sort(function (a, b) { return Number(a.pin) - Number(b.pin); });
+    return out;
+  }
+
+  /* Rebuild the Deals layer and the little deal tag on numbered pins. Runs at load and again when a day rolls over,
+     so an expired deal disappears without any network call. */
+  function refreshDeals() {
+    if (!state.pins || !state.layers.deals) return;
+    var layer = state.layers.deals;
+    layer.clearLayers();
+    var list = dealBusinesses();
+    var byPin = {};
+    list.forEach(function (d) { (byPin[d.pin] = byPin[d.pin] || []).push(d); });
+    Object.keys(state.pins).forEach(function (k) {
+      var pin = state.pins[k];
+      var has = !!byPin[k];
+      if (pin.marker && !!pin.hasDeal !== has) { pin.hasDeal = has; pin.marker.setIcon(pinIcon(pin.num, has)); }
+      pin.dealMarker = null;
+      if (!has) return;
+      var n = String(pin.num);
+      var m = L.marker(pin.latlng, {
+        icon: L.divIcon({ className: "hb-divicon", html: '<div class="hb-deal-pin"><b>Deal</b><i>' + escapeHtml(n) + "</i></div>", iconSize: [46, 48], iconAnchor: [23, 46], popupAnchor: [0, -44] }),
+        title: "Deal at " + n + " " + byPin[k].map(function (d) { return d.props.name; }).join(" • "), keyboard: true, riseOnHover: true, zIndexOffset: 700
+      });
+      m.bindPopup(function () { return bizPopupHtml(pin); }, { maxWidth: 340, autoPanPaddingTopLeft: L.point(12, 136), autoPanPaddingBottomRight: L.point(12, 24) });
+      m.bindTooltip(n + " • " + byPin[k].map(function (d) { return d.props.name; }).join(" • ") + " — deal", { className: "hb-tip", direction: "top", offset: [0, -44], opacity: 0.95 });
+      m.addTo(layer);
+      pin.dealMarker = m;
+    });
+    var cnt = $("ly-deals-count");
+    if (cnt) cnt.textContent = list.length ? "(" + list.length + ")" : "";
+    state.dealCount = list.length;
+    if (window.HBDeal) state.dealDay = window.HBDeal.todayET();
+    if (state.ready) applyOverlayVisibility();
+    try { if (window.HBRental && typeof window.HBRental.refresh === "function") window.HBRental.refresh(); } catch (e) { /* ignore */ }
+  }
+
+  function findBizById(id) {
+    for (var i = 0; i < (state.features || []).length; i++) {
+      var it = state.features[i];
+      if (it.kind === "business" && it.props && it.props.id === id) return it;
+    }
+    return null;
+  }
+
+  /* The coupon: a clean full-screen card. Counting a VIEW uses the existing click beacon; nothing else is sent. */
+  function openCoupon(id) {
+    var it = findBizById(id);
+    if (!it || !bizHasDeal(it.props) || !window.HBDeal) return false;
+    var ov = $("deal-coupon");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "deal-coupon"; ov.className = "hbd-overlay"; ov.hidden = true;
+      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Deal");
+      ov.addEventListener("click", function (e) { if (e.target === ov || e.target.closest("[data-deal-close]")) closeCoupon(); });
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = '<div class="hbd-modal"><button type="button" class="hbd-close" data-deal-close aria-label="Close deal">\u00d7</button>'
+      + window.HBDeal.couponHtml(it.props.deal, it.props.name) + '<button type="button" class="hbd-done" data-deal-close>Done</button></div>';
+    ov.hidden = false;
+    try { if (window.HBClicks) window.HBClicks.add("deal_view", id); } catch (e) { /* ignore */ }
+    var c = ov.querySelector(".hbd-done"); if (c && c.focus) c.focus({ preventScroll: true });
+    return true;
+  }
+  function closeCoupon() { var ov = $("deal-coupon"); if (ov) { ov.hidden = true; ov.innerHTML = ""; } }
+  function couponOpen() { var ov = $("deal-coupon"); return !!(ov && !ov.hidden); }
+
+  /* From the "Deals" list: fly to the pin, open its card, then show the coupon on top. */
+  function openDealPin(id) {
+    var it = findBizById(id);
+    if (!it || !bizHasDeal(it.props) || !state.map) return;
+    var pin = state.pins && state.pins[it.props.pin];
+    if (!pin) return;
+    prepareForTarget(pin.latlng);
+    if ($("ly-deals")) $("ly-deals").checked = true;
+    applyOverlayVisibility();
+    var done = false;
+    function show() {
+      if (done) return; done = true;
+      var m = pin.dealMarker || pin.marker;
+      if (m && m.openPopup) m.openPopup();
+      setTimeout(function () { openCoupon(id); }, 160);
+    }
+    state.map.once("moveend", function () { setTimeout(show, 60); });
+    state.map.setView(pin.latlng, Math.max(state.map.getZoom(), 17), { animate: true });
+    setTimeout(show, 900);
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("[data-deal-open]");
+    if (b) { e.preventDefault(); openCoupon(b.getAttribute("data-deal-open")); }
+  });
+  setInterval(function () {
+    var d = window.HBDeal ? window.HBDeal.todayET() : "";
+    if (d && state.dealDay && d !== state.dealDay) refreshDeals();
+    state.dealDay = d;
+  }, 120000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden || !window.HBDeal) return;
+    var d = window.HBDeal.todayET();
+    if (state.dealDay && d !== state.dealDay) refreshDeals();
+    state.dealDay = d;
+  });
 
   function parkingPopupOpts() {
     var bar = document.querySelector(".topbar");
@@ -2289,6 +2409,7 @@
     vis(state.layers.seashells, "ly-seashells", null);
     vis(state.layers.sharkteeth, "ly-sharkteeth", null);
     vis(state.layers.events, "ly-events", null);
+    vis(state.layers.deals, "ly-deals", null);
     /* Same threshold as parking: hide at Whole Island, show from z15 (beach strand). */
     vis(state.layers.safety, "ly-safety", MINOR_LAYER_MIN_ZOOM);
     applyMarkerModes();
@@ -2317,8 +2438,8 @@
     $("ly-streets").addEventListener("change", applyBase);
     $("bm-illustrated").addEventListener("change", applyBase);
     $("bm-plain").addEventListener("change", applyBase);
-    ["ly-business", "ly-parking", "ly-ada-parking", "ly-parks", "ly-landmarks", "ly-accesses", "ly-restrooms", "ly-turtles", "ly-seashells", "ly-sharkteeth", "ly-safety", "ly-events"].forEach(function (id) {
-      if ($(id)) $(id).addEventListener("change", function () { applyOverlayVisibility(); if (id === "ly-seashells" || id === "ly-sharkteeth") notifySpotsChanged(); });
+    ["ly-business", "ly-parking", "ly-ada-parking", "ly-parks", "ly-landmarks", "ly-accesses", "ly-restrooms", "ly-turtles", "ly-seashells", "ly-sharkteeth", "ly-safety", "ly-events", "ly-deals"].forEach(function (id) {
+      if ($(id)) $(id).addEventListener("change", function () { applyOverlayVisibility(); if (id === "ly-seashells" || id === "ly-sharkteeth" || id === "ly-deals") notifySpotsChanged(); });
     });
     if ($("ly-turtles")) {
       $("ly-turtles").addEventListener("change", maybeEmptyTurtleToast);
@@ -2931,6 +3052,13 @@
       cats: null,
       view: "bridge",
       brief: false
+    },
+    deals: {
+      label: "Deals",
+      layers: { business: false, parks: false, landmarks: false, accesses: false, restrooms: false, parking: false, ada: false, turtles: false, seashells: false, sharkteeth: false, safety: false, events: false, deals: true },
+      cats: null,
+      view: "bridge",
+      brief: false
     }
   };
 
@@ -2946,6 +3074,7 @@
     if (raw === "sharkteeth" || raw === "sharktooth" || raw === "shark-teeth" || raw === "shark-tooth" || raw === "sharks-teeth" || raw === "shark") return "sharkteeth";
     if (raw === "seashells" || raw === "seashell" || raw === "shells" || raw === "shell") return "seashells";
     if (raw === "events" || raw === "event" || raw === "specials") return "events";
+    if (raw === "deals" || raw === "deal" || raw === "coupons" || raw === "coupon") return "deals";
     return "";
   }
 
@@ -3026,7 +3155,7 @@
     var layers = preset.layers;
     [["ly-business", layers.business], ["ly-parks", layers.parks], ["ly-landmarks", layers.landmarks],
      ["ly-accesses", layers.accesses], ["ly-restrooms", layers.restrooms], ["ly-parking", layers.parking],
-     ["ly-ada-parking", layers.ada], ["ly-turtles", layers.turtles], ["ly-seashells", layers.seashells], ["ly-sharkteeth", layers.sharkteeth], ["ly-safety", layers.safety], ["ly-events", layers.events]].forEach(function (pair) {
+     ["ly-ada-parking", layers.ada], ["ly-turtles", layers.turtles], ["ly-seashells", layers.seashells], ["ly-sharkteeth", layers.sharkteeth], ["ly-safety", layers.safety], ["ly-events", layers.events], ["ly-deals", layers.deals]].forEach(function (pair) {
       if ($(pair[0])) $(pair[0]).checked = !!pair[1];
     });
     applyBusinessFilter(preset.cats);
@@ -3052,6 +3181,18 @@
     }
     if (!state.layerPreset) state.layerPreset = queryLayers();
     var preset = state.layerPreset ? LAYER_PRESETS[state.layerPreset] : null;
+    /* ?layers=deals: frame the businesses that have a deal (the causeway test listing sits north of the Bridge Area view). */
+    if (state.layerPreset === "deals" && state.pins) {
+      var dl = dealBusinesses();
+      if (dl.length) {
+        dl.forEach(function (d) { prepareForTarget(d.latlng); });
+        state.map.stop();
+        state.map.fitBounds(L.latLngBounds(dl.map(function (d) { return d.latlng; })), { paddingTopLeft: topbarPad(), paddingBottomRight: L.point(16, 24), maxZoom: 16, animate: false });
+        state.viewMode = "bridge";
+        updateViewButton();
+        return;
+      }
+    }
     var view = queryView();
     var wantFull = view === "full" || (preset && preset.view === "full" && view !== "bridge");
     if (wantFull) showWholeIsland({ animate: false });
@@ -3221,6 +3362,7 @@
         shellSpots: liveSpotList,
         spotSvg: function (k) { return (SPOT_KINDS[k] || SPOT_KINDS.seashell).svg; },
         openSpot: openSpot,
+        deals: { list: dealBusinesses, open: openDealPin, openCoupon: openCoupon, closeCoupon: closeCoupon, isOpen: couponOpen, refresh: refreshDeals },
         applyOverlayVisibility: applyOverlayVisibility,
         officialPwLabel: officialPwLabel,
         toast: toast

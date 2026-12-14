@@ -264,7 +264,7 @@
     if (!paid && !demo) return null;
     var logo = (p.logo || "").trim();
     if (logo && !/^(https?:\/\/|advertise\/|assets\/|data\/)/i.test(logo)) logo = "";
-    var deal = (p.deal || "").trim();
+    var deal = (p.deal && typeof p.deal === "object" && window.HBDeal && window.HBDeal.active(p.deal)) ? window.HBDeal.headline(p.deal).head : "";
     var website = /^https?:\/\//i.test(p.website || "") ? p.website : "";
     if (demo && !deal) deal = "Sample tagline for advertisers — not a live offer.";
     return {

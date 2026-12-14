@@ -55,6 +55,8 @@
 
   function insideWindow(d, target) {
     if (!target) return false;
+    /* The deal coupon sits on top of everything: taps on it never close the pin card or a panel underneath. */
+    if (target.closest && target.closest(".hbd-overlay")) return true;
     if (containsAny(els(d.inside), target)) return true;
     if (containsAny(els(d.triggers), target)) return true;
     /* An address-suggestion list belongs with the field it serves. */
@@ -277,6 +279,17 @@
     });
   }
 
+  /* Deal coupon (Escape closes it). */
+  function registerDealCoupon() {
+    register({
+      id: "deal-coupon",
+      isOpen: function () { var o = document.getElementById("deal-coupon"); return !!(o && isShown(o)); },
+      close: function () { if (window.HBMap && window.HBMap.deals) window.HBMap.deals.closeCoupon(); },
+      inside: ["deal-coupon"],
+      triggers: []
+    });
+  }
+
   /* ---------------- Share my spot sheet ---------------- */
   function registerShareSpot() {
     register({
@@ -300,6 +313,7 @@
   function boot() {
     registerMainPage();
     registerGenericPopups();
+    registerDealCoupon();
     registerShareSpot();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

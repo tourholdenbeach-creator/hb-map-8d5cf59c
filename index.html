@@ -43,6 +43,7 @@
   <link rel="stylesheet" href="css/map.css">
   <link rel="stylesheet" href="css/directions.css">
   <link rel="stylesheet" href="css/share-spot.css">
+  <link rel="stylesheet" href="css/deals.css">
   <style>
     @media (max-width: 520px) {
       .events-btn span { display: none; }
@@ -175,6 +176,7 @@
       <div class="layer-sub">Show</div>
       <label class="layer-row"><input type="checkbox" id="ly-streets" checked> Street names</label>
       <label class="layer-row"><input type="checkbox" id="ly-business" checked> <i class="ly-sw pin" aria-hidden="true"></i>Businesses (numbered pins)</label>
+      <label class="layer-row"><input type="checkbox" id="ly-deals"> <i class="ly-sw deal" aria-hidden="true"></i>Deals <span id="ly-deals-count" class="layer-count"></span></label>
       <label class="layer-row"><input type="checkbox" id="ly-parks" checked> <i class="ly-sw green" aria-hidden="true"></i>Parks &amp; Fit Trail</label>
       <label class="layer-row"><input type="checkbox" id="ly-landmarks" checked> <i class="ly-sw navy" aria-hidden="true"></i>Landmarks</label>
       <label class="layer-row"><input type="checkbox" id="ly-accesses" checked> <i class="ly-sw teal" aria-hidden="true"></i>Beach accesses</label>
@@ -254,6 +256,7 @@
           <span>What’s Near Me Now</span>
         </button>
         <p id="rental-status" class="rental-status" hidden></p>
+        <div id="rental-deals" class="rental-deals"></div>
         <div id="rental-results" class="rental-results"></div>
       </div>
     </aside>
@@ -287,6 +290,7 @@
   <script src="js/loc-track.js"></script>
   <script src="js/directions.js"></script>
   <script src="js/click-track.js"></script>
+  <script src="js/deals.js"></script>
   <script src="js/parking.js"></script>
   <script src="js/name-tile-index.js"></script>
   <script src="js/wide-tile-index.js"></script>
