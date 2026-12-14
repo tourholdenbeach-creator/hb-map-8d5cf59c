@@ -1000,7 +1000,9 @@
         "category": "Seafood Markets",
         "area": "causeway",
         "address": "3405 Holden Beach Road",
-        "shared_with": [],
+        "shared_with": [
+          "Island Girl Vibes"
+        ],
         "layer": "businesses",
         "true_point": [
           -78.2704691,
@@ -1012,6 +1014,39 @@
         "paid": false,
         "photo": "",
         "website_source": "official Facebook page",
+        "logo": ""
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -78.2704691,
+          33.9221426
+        ]
+      },
+      "properties": {
+        "id": "biz-28-island-girl-vibes",
+        "pin": 28,
+        "name": "Island Girl Vibes",
+        "category": "Shopping & Groceries",
+        "area": "causeway",
+        "address": "3405 Holden Beach Road",
+        "shared_with": [
+          "Seafood Shack"
+        ],
+        "layer": "businesses",
+        "true_point": [
+          -78.2704691,
+          33.9221426
+        ],
+        "source": "Keith request Dec 14, 2026; address 3405 Holden Beach Rd SW per Yelp, islandgirlvibes.com and Island Girl Vibes Facebook; point = Brunswick County GIS address point for 3405 (same as Seafood Shack, pin 28); phone from Island Girl Vibes Facebook posts and MapQuest",
+        "phone": "(910) 553-6698",
+        "website": "",
+        "paid": false,
+        "photo": "",
+        "website_source": "",
         "logo": ""
       }
     },
