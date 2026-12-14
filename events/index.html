@@ -1102,6 +1102,23 @@
     gap: 12px 18px;
     margin: 10px 0 0;
   }
+  .plan-visit { margin: 0 0 12px; }
+  .plan-btn { min-height: 46px; padding: 10px 18px; border: 0; border-radius: 12px; background: var(--teal, #13808a); color: #fff; font: inherit; font-weight: 800; font-size: 1.02rem; cursor: pointer; }
+  .plan-form { margin-top: 10px; padding: 12px; border: 2px solid var(--teal, #13808a); border-radius: 12px; background: #fff; }
+  .plan-lead { margin: 0 0 8px; font-weight: 700; }
+  .plan-dates { display: flex; gap: 10px; flex-wrap: wrap; }
+  .plan-dates label { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; font-weight: 800; font-size: .9rem; }
+  .plan-dates input { min-height: 46px; font: inherit; font-size: 16px; padding: 8px 10px; border: 2px solid #9bb8c4; border-radius: 10px; }
+  .plan-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .plan-actions button { min-height: 46px; padding: 10px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 800; cursor: pointer; }
+  .plan-show { background: var(--coral, #e8624a); color: #fff; }
+  .plan-cancel { background: #e5eef2; color: #0b5d7a; }
+  .plan-err { color: #b3261e; font-weight: 700; margin: 6px 0 0; }
+  .plan-err:empty { display: none; }
+  .plan-active { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-weight: 800; }
+  .plan-active[hidden], .plan-form[hidden] { display: none; }
+  .plan-active button, .plan-active a { min-height: 40px; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--teal, #13808a); background: #fff; color: #0b5d7a; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .event-dist { margin: 4px 0 0; font-weight: 800; color: var(--teal, #13808a); font-size: .9rem; }
   .add-event-btn { display: none; }
   .card-img-default { aspect-ratio: 16 / 9; max-height: 150px; }
   @media(max-width:820px) {
@@ -1114,6 +1131,8 @@
     .add-event-btn { display: block; width: 100%; margin: 14px 0 0; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--coral, #e8624a); color: #fff; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
     body.form-open .add-event-btn { display: none; }
   }
+  .plan-trip-link { margin: 0 0 10px; font-weight: 800; }
+  .plan-trip-link a { color: #0b5d7a; }
 </style>
 </head>
 
@@ -1165,6 +1184,27 @@
   </a>
 
   <section class="cal-card" aria-labelledby="upcoming-heading">
+    <div class="plan-visit" id="plan-visit">
+      <button type="button" class="plan-btn" id="plan-btn" aria-expanded="false" aria-controls="plan-form">&#128197; Plan my visit</button>
+      <form class="plan-form" id="plan-form" hidden>
+        <p class="plan-lead">Pick the days you&rsquo;ll be here to see what&rsquo;s on.</p>
+        <div class="plan-dates">
+          <label>From <input type="date" id="plan-from" required></label>
+          <label>To <input type="date" id="plan-to"></label>
+        </div>
+        <div class="plan-actions">
+          <button type="submit" class="plan-show">Show events</button>
+          <button type="button" class="plan-cancel" id="plan-cancel">Cancel</button>
+        </div>
+        <p class="plan-err" id="plan-err" role="alert"></p>
+      </form>
+      <div class="plan-active" id="plan-active" hidden>
+        <span id="plan-active-text"></span>
+        <button type="button" class="plan-change" id="plan-change">Change dates</button>
+        <button type="button" class="plan-all" id="plan-all-btn">All upcoming</button>
+      </div>
+    </div>
+    <p class="plan-trip-link"><a id="plan-trip-link" href="../plan/">Planning a whole trip? Plan My Beach Vacation &rarr;</a></p>
     <h2 id="upcoming-heading">Upcoming events</h2>
     <p class="lead">Community events and local specials on and around the island.</p>
     <div id="event-list" class="event-list" hidden></div>
@@ -1373,6 +1413,7 @@
 <script src="../js/config.js"></script>
 <script src="../vendor/leaflet/leaflet.js"></script>
 <script src="../js/rental-suggest.js"></script>
+<script src="../js/visit-beacon.js"></script>
 <script src="events.js"></script>
 
 <script src="../js/click-track.js" defer></script>

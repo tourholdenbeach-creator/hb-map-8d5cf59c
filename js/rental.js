@@ -771,7 +771,13 @@
 
   function eventRows(origin) {
     var list = (api && typeof api.upcomingEvents === "function") ? api.upcomingEvents() : [];
-    var rows = list.map(function (ev) {
+    var horizon = Date.now() + 30 * 86400000;
+    var rows = list.filter(function (ev) {
+      /* Keith, Dec 14 2026: the near-me lists show only events in the next 30 days. */
+      var st = String(ev.start || "");
+      var t = Date.parse(st.length === 10 ? st + "T00:00:00-05:00" : st);
+      return isNaN(t) || t <= horizon;
+    }).map(function (ev) {
       var mm = measure(origin, ev.latlng);
       var d = formatDist(mm.m, mm.kind);
       var when = eventWhenText(ev);
@@ -792,7 +798,8 @@
         (row.sub ? '<span class="rental-hit-sub">' + escapeHtml(row.sub) + "</span>" : "") +
         '</span><span class="rental-hit-dist">' + escapeHtml(row.distLabel) + "</span></button></li>";
     });
-    return html + "</ul></section>";
+    html += "</ul></section>";
+    return html + '<p class="rental-events-more"><a href="events/?plan=1">See more events / Plan my visit →</a></p>';
   }
 
   function renderResults() {
@@ -854,7 +861,7 @@
       hereNote +
       renderSpotChips() +
       renderSpotSections() +
-      renderEvents(lastRows.event) +
+      (lastRows.event && lastRows.event.length ? renderEvents(lastRows.event) : '<p class="rental-events-more"><a href="events/?plan=1">See more events / Plan my visit →</a></p>') +
       renderGroup("Closest beach accesses", lastRows.access) +
       renderGroup("Closest parking & ADA parking", lastRows.parking) +
       renderEssentials(lastRows.essentials) +

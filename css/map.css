@@ -1941,3 +1941,5 @@ html.hb-lb-lock, html.hb-lb-lock body { overflow: hidden; }
 .rental-event-hit { align-items: center; }
 .rental-event-ico { flex: none; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
 .rental-event-ico svg { width: 32px; height: 32px; display: block; }
+.rental-events-more { margin: 2px 6px 12px; font-size: 0.86rem; font-weight: 800; }
+.rental-events-more a { color: var(--teal-dk, #0b5d7a); }

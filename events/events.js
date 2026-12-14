@@ -830,26 +830,146 @@
     return '<article class="event-card">' + img + tag + biz + "<h3>" + escapeHtml(ev.title || "Event") + "</h3>" + when + loc + blurb + map + fb + "</article>";
   }
 
+  /* ---- Plan my visit (Keith, Dec 14 2026): ?from=YYYY-MM-DD&to=YYYY-MM-DD filters the list to those dates. Client-side only. ---- */
+  var publishedList = [];
+  function isDay(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !isNaN(Date.parse(s + "T12:00:00Z")); }
+  function nyDay(iso, endOfDay) {
+    var s = String(iso || "");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var t = Date.parse(s);
+    if (isNaN(t)) return "";
+    try {
+      var p = {};
+      new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(t)).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + "-" + p.month + "-" + p.day;
+    } catch (e) { return s.slice(0, 10); }
+  }
+  function tripDates() {
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+    var from = q.get("from") || "", to = q.get("to") || "";
+    if (!isDay(from) && !isDay(to)) return null;
+    if (!isDay(from)) from = to;
+    if (!isDay(to)) to = from;
+    if (to < from) { var x = from; from = to; to = x; }
+    return { from: from, to: to };
+  }
+  function eventOverlaps(ev, trip) {
+    var s = nyDay(ev.start), e = nyDay(ev.end || ev.start) || s;
+    if (!s) return false;
+    if (e < s) e = s;
+    return s <= trip.to && e >= trip.from;
+  }
+  function dayLabel(d) {
+    try { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); } catch (e) { return d; }
+  }
+  function savedRental() {
+    try {
+      var o = JSON.parse(localStorage.getItem("hb-rental-v1") || "null");
+      if (o && typeof o.lat === "number" && typeof o.lng === "number") return o;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+  function distLine(ev) {
+    var r = savedRental();
+    if (!r || ev.lat === null || ev.lat === undefined || ev.lat === "" || ev.lng === null || ev.lng === undefined || ev.lng === "" || !isFinite(Number(ev.lat)) || !isFinite(Number(ev.lng))) return "";
+    var R2 = 3958.8, rad = Math.PI / 180;
+    var dLat = (Number(ev.lat) - r.lat) * rad, dLng = (Number(ev.lng) - r.lng) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(r.lat * rad) * Math.cos(Number(ev.lat) * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    var mi = 2 * R2 * Math.asin(Math.sqrt(h));
+    var txt = mi < 0.1 ? "under 0.1 mi" : mi.toFixed(1) + " mi";
+    return '<p class="event-dist">' + txt + (r.source === "gps" ? " from your location" : " from your rental") + "</p>";
+  }
+
+  function renderPublished() {
+    var host = $("event-list");
+    var empty = $("event-list-empty");
+    if (!host) return;
+    var trip = tripDates();
+    var list = trip ? publishedList.filter(function (ev) { return eventOverlaps(ev, trip); }) : publishedList;
+    var active = $("plan-active"), txt = $("plan-active-text");
+    if (active) {
+      active.hidden = !trip;
+      if (trip && txt) txt.textContent = "Events " + (trip.from === trip.to ? "on " + dayLabel(trip.from) : dayLabel(trip.from) + " – " + dayLabel(trip.to));
+    }
+    var head = $("upcoming-heading");
+    if (head) head.textContent = trip ? "Events during your visit" : "Upcoming events";
+    if (!list.length) {
+      host.hidden = true;
+      host.innerHTML = "";
+      if (empty) { empty.hidden = false; empty.textContent = trip ? "No events listed for these dates yet — check back closer to your trip." : "No upcoming events are posted yet."; }
+      return;
+    }
+    host.hidden = false;
+    host.innerHTML = list.map(function (ev) { return eventCardHtml(ev) ; }).join("");
+    if (trip) {
+      var cards = host.querySelectorAll("article.event-card");
+      list.forEach(function (ev, i) { var d = distLine(ev); if (d && cards[i]) cards[i].insertAdjacentHTML("beforeend", d); });
+    }
+    if (empty) empty.hidden = true;
+  }
+
+  function updatePlanLink() {
+    var a = $("plan-trip-link");
+    if (!a) return;
+    var trip = tripDates();
+    a.href = trip ? "../plan/?from=" + trip.from + "&to=" + trip.to : "../plan/";
+  }
+
+  function setTrip(from, to, beacon) {
+    var url = new URL(location.href);
+    if (from) { url.searchParams.set("from", from); url.searchParams.set("to", to || from); }
+    else { url.searchParams.delete("from"); url.searchParams.delete("to"); }
+    url.searchParams.delete("plan");
+    history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+    renderPublished();
+    if (from && beacon && window.HBVisitBeacon) window.HBVisitBeacon(from, to || from);
+    updatePlanLink();
+  }
+
+  function bindPlanVisit() {
+    var btn = $("plan-btn"), form = $("plan-form");
+    if (!btn || !form) return;
+    function openForm() {
+      var trip = tripDates();
+      $("plan-from").value = trip ? trip.from : "";
+      $("plan-to").value = trip ? trip.to : "";
+      $("plan-err").textContent = "";
+      form.hidden = false; btn.setAttribute("aria-expanded", "true");
+      try { $("plan-from").focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+    function closeForm() { form.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+    btn.addEventListener("click", function () { if (form.hidden) openForm(); else closeForm(); });
+    $("plan-cancel").addEventListener("click", closeForm);
+    $("plan-change").addEventListener("click", openForm);
+    $("plan-all-btn").addEventListener("click", function () { closeForm(); setTrip("", ""); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var from = $("plan-from").value, to = $("plan-to").value || from;
+      if (!isDay(from)) { $("plan-err").textContent = "Please pick the first day of your visit."; return; }
+      if (to < from) { $("plan-err").textContent = "The last day can’t be before the first day."; return; }
+      closeForm(); setTrip(from, to, true);
+    });
+    $("plan-from").addEventListener("change", function () {
+      var to = $("plan-to");
+      if (!to.value || to.value < this.value) to.value = this.value;
+      to.min = this.value;
+    });
+    try { if (new URLSearchParams(location.search).get("plan") === "1") openForm(); } catch (e) { /* ignore */ }
+  }
+
   function loadPublished() {
     return fetch(API + "/events", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : { events: [] }; })
       .then(function (data) {
-        var list = (data.events || []).filter(function (ev) { return ev.status === "published" && !eventIsPast(ev); });
-        list.sort(function (a, b) {
+        publishedList = (data.events || []).filter(function (ev) { return ev.status === "published" && !eventIsPast(ev); });
+        publishedList.sort(function (a, b) {
           return String(a.start || "").localeCompare(String(b.start || ""));
         });
-        var host = $("event-list");
-        var empty = $("event-list-empty");
-        if (!host) return;
-        if (!list.length) {
-          host.hidden = true;
-          host.innerHTML = "";
-          if (empty) empty.hidden = false;
-          return;
-        }
-        host.hidden = false;
-        host.innerHTML = list.map(eventCardHtml).join("");
-        if (empty) empty.hidden = true;
+        renderPublished();
+        updatePlanLink();
+        var t0 = tripDates();
+        if (t0 && window.HBVisitBeacon) window.HBVisitBeacon(t0.from, t0.to);
       })
       .catch(function () { /* list stays empty */ });
   }
@@ -1316,6 +1436,7 @@
     syncWhenFields();
     bind();
     restoreAdmin();
+    bindPlanVisit();
     loadPublished();
     updatePreview();
   }

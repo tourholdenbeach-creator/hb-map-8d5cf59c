@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Plan your Holden Beach vacation: pick your trip dates to see events during your stay, and add your rental address to see distances.">
+<link rel="canonical" href="https://holdenbeachfamilymap.com/plan/">
+<meta name="theme-color" content="#064e5c">
+<title>Plan My Beach Vacation — The Holden Beach Family Map</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../advertise/assets/site.css">
+<style>
+  /* Family Map branded header */
+  @font-face {
+    font-family: "Lilita One";
+    src: url("../fonts/lilita-one.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Josefin Sans";
+    src: url("../fonts/josefin-sans-400.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Josefin Sans";
+    src: url("../fonts/josefin-sans-700.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  .top {
+    background: #064e5c !important;
+    color: #fffbf4;
+  }
+
+  .top .events-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px;
+    height: auto !important;
+    min-height: 82px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .events-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fffbf4;
+    text-decoration: none;
+    min-width: 0;
+  }
+
+  .events-brand img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex: 0 0 48px;
+  }
+
+  .events-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.1;
+  }
+
+  .events-brand-text strong {
+    font-family: "Lilita One", sans-serif !important;
+    font-size: clamp(1.35rem, 3vw, 1.9rem);
+    font-weight: 400;
+    color: #fffbf4 !important;
+    line-height: 1.15;
+  }
+
+  .events-brand-text span {
+    font-family: "Josefin Sans", sans-serif !important;
+    font-size: clamp(.9rem, 2vw, 1.08rem);
+    font-weight: 700;
+    color: #f2e4c6 !important;
+    margin-top: 4px;
+    line-height: 1.2;
+  }
+
+  .events-brand:hover {
+    opacity: .92;
+  }
+
+  /* Dedicated Add Event button */
+  .top .events-add-button,
+  .top .events-add-button:link,
+  .top .events-add-button:visited {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #e2694f !important;
+    background-color: #e2694f !important;
+    color: #ffffff !important;
+    border: 2px solid #e2694f !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-decoration: none !important;
+    font-family: "Nunito", sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    padding: 11px 20px !important;
+    border-radius: 30px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,.2) !important;
+  }
+
+  .top .events-add-button:hover {
+    background: #c4513a !important;
+    background-color: #c4513a !important;
+    border-color: #c4513a !important;
+    color: #ffffff !important;
+  }
+
+  @media(max-width:560px) {
+    .top .events-header {
+      min-height: 72px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .events-brand {
+      gap: 9px;
+    }
+
+    .events-brand img {
+      width: 42px;
+      height: 42px;
+      flex-basis: 42px;
+    }
+
+    .events-brand-text strong {
+      font-size: 1.3rem;
+    }
+
+    .events-brand-text span {
+      font-size: .9rem;
+    }
+
+    .top .events-add-button {
+      padding: 9px 13px !important;
+      font-size: 13px !important;
+    }
+  }
+
+  body.page main {
+    max-width: 960px;
+    padding-top: 28px;
+  }
+
+  .sponsor-banner[hidden],.calendar-tools[hidden],#calendar-live[hidden],
+  #calendar-placeholder[hidden],#copy-box[hidden],#form-status[hidden],#cal-subscribe[hidden],
+  #ev-map-wrap[hidden],#ev-loc-status[hidden],#when-error[hidden],#fb-status[hidden],
+  #admin-panel[hidden],#admin-gate[hidden],#approvals[hidden],#event-list[hidden] {
+    display: none !important;
+  }
+
+  .intro {
+    text-align: center;
+    margin: 0 0 22px;
+  }
+
+  .intro .mini-family {
+    width: 200px;
+    margin: -6px auto 2px;
+  }
+
+.intro .tagline {
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+  margin: 0 auto !important;
+}
+
+  .intro p {
+    max-width: 36em;
+    margin: 10px auto 0;
+  }
+
+  .backlinks {
+    margin: 14px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .backlinks a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: 800;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+
+  .backlinks a:hover {
+    border-color: var(--teal);
+    color: var(--teal-d);
+  }
+
+  .sponsor-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px 20px;
+    flex-wrap: wrap;
+    text-decoration: none;
+    color: #fff;
+    background: linear-gradient(105deg,#0b1f33 0%,#12304b 58%,#0d5f68 100%);
+    border: 1px solid rgba(232,181,62,.35);
+    border-radius: var(--r);
+    padding: 16px 18px;
+    margin: 0 0 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .sponsor-banner:hover {
+    filter: brightness(1.04);
+  }
+
+  .sponsor-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(159,214,234,.16);
+  }
+
+  .sponsor-art {
+    flex: none;
+    width: 96px;
+    height: 64px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .sponsor-copy {
+    flex: 1 1 220px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .sponsor-kicker {
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .sponsor-copy strong {
+    font-family: "Bree Serif",Georgia,serif;
+    font-weight: 400;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  .sponsor-sub {
+    color: #dbe9f2;
+    font-size: .95rem;
+    line-height: 1.4;
+  }
+
+  .sponsor-cta {
+    flex: none;
+    margin-left: auto;
+    background: var(--coral);
+    color: #fff;
+    font-weight: 800;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: .92rem;
+  }
+
+  .sponsor-banner:hover .sponsor-cta {
+    background: var(--coral-d);
+  }
+
+  @media(max-width:560px) {
+    .sponsor-banner {
+      padding: 14px 14px 16px;
+    }
+
+    .sponsor-cta {
+      width: 100%;
+      text-align: center;
+      margin-left: 0;
+    }
+
+    .sponsor-art {
+      width: 72px;
+      height: 52px;
+    }
+  }
+
+  .cal-card,.form-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 22px 22px 24px;
+    margin: 0 0 22px;
+  }
+
+  .cal-card h2,.form-card h2 {
+    margin-bottom: 8px;
+  }
+
+  .cal-card .lead,.form-card .lead {
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+
+  .calendar-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0 0 12px;
+  }
+
+  .calendar-tools.phone .mode-toggle {
+    display: none;
+  }
+
+  .mode-toggle {
+    display: inline-flex;
+    background: var(--sand-l);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+  }
+
+  .mode-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 800;
+    font-size: .9rem;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .mode-btn.on {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .cal-subscribe {
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .cal-frame-wrap {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    min-height: 520px;
+  }
+
+  .cal-frame-wrap iframe {
+    display: block;
+    width: 100%;
+    height: 640px;
+    border: 0;
+    background: #fff;
+  }
+
+  @media(max-width:820px) {
+    .cal-frame-wrap iframe {
+      height: 560px;
+    }
+  }
+
+  .placeholder {
+    text-align: center;
+    padding: 28px 12px 10px;
+  }
+
+  .placeholder-ico {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: var(--sky);
+    color: var(--navy);
+    display: grid;
+    place-items: center;
+  }
+
+  .placeholder h3 {
+    margin: 0 0 8px;
+    font-size: 1.45rem;
+  }
+
+  .placeholder p {
+    margin: 0 auto 8px;
+    max-width: 32em;
+    color: var(--ink);
+  }
+
+  .setup {
+    margin-top: 18px;
+    text-align: left;
+    background: var(--sand-l);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 0 16px;
+  }
+
+  .setup summary {
+    cursor: pointer;
+    font-weight: 800;
+    color: var(--muted);
+    font-size: .9rem;
+    padding: 12px 0;
+    list-style: none;
+  }
+
+  .setup summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .setup summary:before {
+    content: "+ ";
+    color: var(--teal);
+    font-weight: 800;
+  }
+
+  .setup[open] summary:before {
+    content: "– ";
+  }
+
+  .setup .setup-body {
+    padding: 0 0 14px;
+    color: var(--muted);
+    font-size: .92rem;
+  }
+
+  .setup code {
+    font-size: .88em;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 6px;
+  }
+
+  .form-card .eyebrow {
+    color: var(--teal);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: .8rem;
+    margin-bottom: 6px;
+  }
+
+  .action-picks {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 14px;
+  }
+
+  .action-picks label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    font-weight: 700;
+    background: var(--sand-l);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+  }
+
+  .action-picks label:has(input:checked),.action-picks label.on {
+    border-color: var(--teal);
+    background: #eef8f8;
+  }
+
+  .action-picks input {
+    width: auto;
+    margin: 4px 0 0;
+  }
+
+  .action-picks label>span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .action-picks small {
+    display: block;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .form-status {
+    background: #fff3d6;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: .95rem;
+    margin: 0 0 14px;
+  }
+
+  .form-status.ok {
+    background: #eef8f8;
+    border-color: var(--teal);
+  }
+
+  .copy-box {
+    background: var(--sand-l);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 16px 0 0;
+  }
+
+  .copy-box textarea {
+    min-height: 168px;
+    font-size: .95rem;
+    margin-bottom: 10px;
+  }
+
+  .note {
+    font-size: .92rem;
+    color: var(--muted);
+    margin: 14px 0 0;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .when-block {
+    margin: 0 0 16px;
+  }
+
+  .allday-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--sand-l);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 0 0 14px;
+    cursor: pointer;
+    font-weight: 800;
+    color: var(--navy);
+    min-height: 48px;
+  }
+
+  .allday-toggle:has(input:checked) {
+    border-color: var(--teal);
+    background: #eef8f8;
+  }
+
+  .allday-toggle input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    flex: none;
+    accent-color: var(--teal);
+  }
+
+  .allday-toggle small {
+    display: block;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .when-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0 0 12px;
+  }
+
+  .when-field {
+    min-width: 0;
+  }
+
+  .when-field input {
+    margin-bottom: 0;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .when-field .opt {
+    font-weight: 700;
+    color: var(--muted);
+    font-size: .78rem;
+    letter-spacing: .02em;
+  }
+
+  .when-block.is-allday .when-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .when-block.is-allday .when-row {
+    display: contents;
+    margin: 0;
+  }
+
+  .when-block.is-allday [data-time-field] {
+    display: none;
+  }
+
+  @media(max-width:560px) {
+    .when-row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .when-block.is-allday .when-rows {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .when-error {
+    color: var(--coral-d);
+    font-weight: 700;
+    font-size: .92rem;
+    margin: 0 0 12px;
+  }
+
+  .event-preview {
+    margin: 4px 0 16px;
+  }
+
+  .event-preview-label {
+    font-weight: 800;
+    font-size: .8rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin: 0 0 8px;
+  }
+
+  .event-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .event-card .biz {
+    font-weight: 800;
+    font-size: .78rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--teal-d);
+    margin: 0 0 4px;
+  }
+
+  .event-card h3 {
+    margin: 0 0 6px;
+    font-size: 1.25rem;
+  }
+
+  .event-card .when {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 0 0 4px;
+    line-height: 1.35;
+  }
+
+  .event-card .when svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--coral);
+  }
+
+  .event-card .where,.event-card .blurb {
+    margin: 0;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+
+  .event-card .where {
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 4px;
+  }
+
+  .event-card.is-placeholder .when,.event-card.is-placeholder h3 {
+    color: var(--muted);
+  }
+
+  .event-card .card-img {
+    display: block;
+    width: 100%;
+    max-height: 160px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin: 0 0 10px;
+    background: #efe4cf;
+  }
+
+  .event-card .source-tag {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    background: #f6ead3;
+    color: var(--navy);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin: 0 0 8px;
+  }
+
+  .event-card .fb-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #1877f2;
+    color: #fff;
+    font-weight: 800;
+    text-decoration: none;
+    font-size: .92rem;
+  }
+
+  .event-card .fb-link:hover {
+    filter: brightness(1.06);
+  }
+
+  .event-card .map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 10px 0 0;
+    font-weight: 800;
+    color: var(--teal-d);
+  }
+
+  .event-list {
+    display: grid;
+    gap: 14px;
+    margin: 0 0 8px;
+  }
+
+  .loc-block {
+    margin: 0 0 16px;
+  }
+
+  .loc-suggest-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .loc-suggest-wrap input {
+    margin-bottom: 0;
+    min-height: 48px;
+  }
+
+  .rental-suggest {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 4px 0;
+    background: #fff;
+    border: 1px solid #cfd8dc;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.18);
+    max-height: 46vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 20;
+  }
+
+  .rental-suggest li {
+    margin: 0;
+  }
+
+  .rental-suggest button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 14px;
+    border: 0;
+    background: none;
+    text-align: left;
+    font: inherit;
+    font-size: 16px;
+    color: #1b2a33;
+    cursor: pointer;
+  }
+
+  .rental-suggest button:hover,.rental-suggest button.is-active {
+    background: #eef6f8;
+  }
+
+  .rental-suggest .sg-pin {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    color: #c0392b;
+  }
+
+  .rental-suggest .sg-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .rental-suggest .sg-main {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rental-suggest .sg-main b {
+    font-weight: 800;
+  }
+
+  .rental-suggest .sg-sub {
+    font-size: 13px;
+    color: #607d8b;
+  }
+
+  .rental-suggest .sg-note {
+    padding: 6px 14px;
+    font-size: 12px;
+    color: #78909c;
+  }
+
+  .loc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 12px;
+  }
+
+  .loc-actions button,.admin-actions button,.approval-actions button {
+    appearance: none;
+    flex: 1 1 160px;
+    min-height: 48px;
+    font: inherit;
+    font-weight: 800;
+    font-size: .95rem;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    background: #fff;
+    color: var(--navy);
+    cursor: pointer;
+    padding: 10px 14px;
+  }
+
+  .loc-actions button:hover,.admin-actions button:hover {
+    border-color: var(--teal);
+    background: #eef8f8;
+  }
+
+  .loc-actions button:disabled {
+    opacity: .7;
+    cursor: wait;
+  }
+
+  .ev-map-wrap {
+    margin: 0 0 14px;
+  }
+
+  .ev-map {
+    height: 240px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #66a6a5;
+  }
+
+  .ev-map-hint {
+    font-size: .88rem;
+    color: var(--muted);
+    margin: 8px 0 0;
+  }
+
+  .hb-divicon {
+    background: none;
+    border: 0;
+    overflow: visible;
+  }
+
+  .hb-rental-pin {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #d65440;
+    color: #fffbf4;
+    border: 3px solid #f2e09c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(8,21,40,.5);
+  }
+
+  .fb-block,.admin-box {
+    margin: 0 0 16px;
+  }
+
+  .fb-block input {
+    min-height: 48px;
+  }
+
+  #fb-status,.loc-status {
+    font-size: .92rem;
+    margin: 0 0 12px;
+    font-weight: 700;
+  }
+
+  #fb-status.ok,.loc-status.ok,.form-status.ok {
+    color: var(--teal-d);
+  }
+
+  #fb-status.err {
+    color: var(--coral-d);
+  }
+
+  #fb-status.soft {
+    color: var(--navy);
+  }
+
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .admin-box {
+    background: var(--sand-l);
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 18px;
+  }
+
+  .admin-box h3 {
+    font-size: 1.15rem;
+    margin: 0 0 8px;
+  }
+
+  .admin-gate {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: end;
+  }
+
+  .admin-gate .when-field {
+    flex: 1 1 140px;
+  }
+
+  .admin-gate input {
+    margin-bottom: 0;
+    min-height: 48px;
+  }
+
+  .admin-gate button {
+    flex: 0 0 auto;
+    min-width: 120px;
+  }
+
+  .approval-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin: 0 0 12px;
+  }
+
+  .approval-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .approval-actions .btn-approve {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+  }
+
+  .approval-actions .btn-reject {
+    background: #fff;
+    color: var(--coral-d);
+    border-color: var(--coral);
+  }
+
+  #event-list-empty {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  footer .foot-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    margin: 10px 0 0;
+  }
+  .plan-visit { margin: 0 0 12px; }
+  .plan-btn { min-height: 46px; padding: 10px 18px; border: 0; border-radius: 12px; background: var(--teal, #13808a); color: #fff; font: inherit; font-weight: 800; font-size: 1.02rem; cursor: pointer; }
+  .plan-form { margin-top: 10px; padding: 12px; border: 2px solid var(--teal, #13808a); border-radius: 12px; background: #fff; }
+  .plan-lead { margin: 0 0 8px; font-weight: 700; }
+  .plan-dates { display: flex; gap: 10px; flex-wrap: wrap; }
+  .plan-dates label { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; font-weight: 800; font-size: .9rem; }
+  .plan-dates input { min-height: 46px; font: inherit; font-size: 16px; padding: 8px 10px; border: 2px solid #9bb8c4; border-radius: 10px; }
+  .plan-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .plan-actions button { min-height: 46px; padding: 10px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 800; cursor: pointer; }
+  .plan-show { background: var(--coral, #e8624a); color: #fff; }
+  .plan-cancel { background: #e5eef2; color: #0b5d7a; }
+  .plan-err { color: #b3261e; font-weight: 700; margin: 6px 0 0; }
+  .plan-err:empty { display: none; }
+  .plan-active { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-weight: 800; }
+  .plan-active[hidden], .plan-form[hidden] { display: none; }
+  .plan-active button, .plan-active a { min-height: 40px; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--teal, #13808a); background: #fff; color: #0b5d7a; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .event-dist { margin: 4px 0 0; font-weight: 800; color: var(--teal, #13808a); font-size: .9rem; }
+  .add-event-btn { display: none; }
+  .card-img-default { aspect-ratio: 16 / 9; max-height: 150px; }
+  @media(max-width:820px) {
+    main { display: flex; flex-direction: column; }
+    main > .cal-card { order: 1; }
+    main > .form-card { order: 2; display: none; }
+    body.form-open main > .form-card { display: block; }
+    main > .sponsor-banner { order: 3; }
+    main > .intro { order: 4; }
+    .add-event-btn { display: block; width: 100%; margin: 14px 0 0; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--coral, #e8624a); color: #fff; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+    body.form-open .add-event-btn { display: none; }
+  }
+  .plan-main { display: block; max-width: 760px; }
+  .plan-intro { margin: 6px 0 14px; }
+  .plan-intro h1 { margin: 0 0 6px; }
+  .plan-card { margin: 0 0 14px; }
+  .plan-opt { font-size: .8em; color: #6b7f88; }
+  .plan-form, .plan-rental-form { margin-top: 6px; }
+  .plan-dates { display: flex; gap: 10px; flex-wrap: wrap; }
+  .plan-dates label { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; font-weight: 800; font-size: .9rem; }
+  .plan-dates input, .plan-rental-form input { min-height: 46px; font: inherit; font-size: 16px; padding: 8px 10px; border: 2px solid #9bb8c4; border-radius: 10px; width: 100%; box-sizing: border-box; }
+  .plan-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .plan-show, .plan-cancel, .plan-rental-form button { min-height: 46px; padding: 10px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 800; cursor: pointer; }
+  .plan-show, .plan-rental-form button { background: var(--coral, #e8624a); color: #fff; }
+  .plan-cancel { background: #e5eef2; color: #0b5d7a; }
+  .plan-rental-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+  .plan-suggest-wrap { position: relative; flex: 1 1 200px; }
+  .plan-err { color: #b3261e; font-weight: 700; margin: 6px 0 0; }
+  .plan-err:empty, .plan-share-msg:empty { display: none; }
+  .plan-active { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-weight: 800; }
+  .plan-active[hidden] { display: none; }
+  .plan-active button { min-height: 40px; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--teal, #13808a); background: #fff; color: #0b5d7a; font: inherit; font-weight: 800; cursor: pointer; }
+  .plan-share-msg { font-weight: 700; color: #2a7f62; margin: 6px 0 0; }
+  .plan-saved { font-weight: 800; margin: 4px 0 8px; }
+  .plan-links { margin: 10px 0 0; font-weight: 800; }
+  .plan-links a { color: #0b5d7a; }
+  .event-dist { margin: 4px 0 0; font-weight: 800; color: var(--teal, #13808a); font-size: .9rem; }
+  .plan-more { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .plan-more a { display: block; padding: 12px 14px; border: 1px solid var(--line, #e3dcc8); border-radius: 12px; background: #fff; text-decoration: none; color: inherit; min-height: 44px; }
+  .plan-more strong { display: block; color: #0b5d7a; font-size: 1.05rem; }
+  .plan-more span { display: block; font-size: .9rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .plan-include { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-weight: 800; min-height: 44px; }
+  .plan-include input { width: 22px; height: 22px; flex: none; }
+  .plan-rows { list-style: none; margin: 0; padding: 0; }
+  .plan-rows li { padding: 10px 0; border-bottom: 1px solid var(--line, #e3dcc8); }
+  .plan-rows li:last-child { border-bottom: 0; }
+  .plan-row-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .plan-row-title { font-weight: 800; color: #12304b; }
+  .plan-row-dist { flex: none; font-weight: 800; color: #0b5d7a; font-size: .88rem; text-align: right; }
+  .plan-row-sub { display: block; font-size: .88rem; color: #4f6b78; }
+  .plan-row-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .plan-row-acts a { min-height: 40px; display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: #e5eef2; color: #0b5d7a; font-weight: 800; text-decoration: none; font-size: .9rem; }
+  .plan-share-url { font-size: .8rem; word-break: break-all; color: #4f6b78; margin: 6px 0 0; }
+  .plan-share-url:empty { display: none; }
+  @media print {
+    .top, footer, .plan-noprint, .plan-form, .plan-rental-form, .plan-actions, .plan-include, #plan-share-box, .plan-links, .map-link, .fb-link { display: none !important; }
+    body { background: #fff !important; }
+    .cal-card, .event-card { box-shadow: none !important; break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="page">
+<header class="top">
+  <div class="wrap events-header">
+    <a class="events-brand" href="../" aria-label="The Holden Beach Family Map homepage">
+      <img src="../assets/family-mark-80.png" width="48" height="48" alt="">
+      <span class="events-brand-text">
+        <strong>The Holden Beach Family Map</strong>
+        <span>A Map for Every Generation</span>
+      </span>
+    </a>
+    <a href="../events/" class="events-add-button">Events</a>
+  </div>
+</header>
+
+<main class="plan-main">
+  <div class="plan-intro">
+    <h1>Plan My Beach Vacation</h1>
+    <p>Pick the days you&rsquo;ll be on Holden Beach to see what&rsquo;s on, and add your rental address to see how far away things are.</p>
+  </div>
+
+  <section class="cal-card plan-card" aria-labelledby="plan-dates-heading">
+    <h2 id="plan-dates-heading">Your trip dates</h2>
+    <form class="plan-form" id="plan-form">
+      <div class="plan-dates">
+        <label>From <input type="date" id="plan-from" required></label>
+        <label>To <input type="date" id="plan-to"></label>
+      </div>
+      <div class="plan-actions">
+        <button type="submit" class="plan-show">Show my trip</button>
+        <button type="button" class="plan-cancel" id="plan-clear" hidden>Clear dates</button>
+      </div>
+      <p class="plan-err" id="plan-err" role="alert"></p>
+    </form>
+    <div class="plan-active" id="plan-active" hidden>
+      <span id="plan-active-text"></span>
+    </div>
+  </section>
+
+  <section class="cal-card plan-card" aria-labelledby="plan-rental-heading">
+    <h2 id="plan-rental-heading">Your rental address <span class="plan-opt">(optional)</span></h2>
+    <p class="plan-saved" id="plan-saved" hidden></p>
+    <form id="plan-rental-form" class="plan-rental-form" autocomplete="off">
+      <div class="plan-suggest-wrap">
+        <label class="sr-only" for="plan-rental">Rental address</label>
+        <input id="plan-rental" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="plan-rental-suggest" placeholder="Type your rental address">
+        <ul id="plan-rental-suggest" class="rental-suggest" role="listbox" hidden></ul>
+      </div>
+      <button type="submit" class="plan-show">Use this address</button>
+    </form>
+    <p class="plan-err" id="plan-rental-msg" role="status"></p>
+    <label class="plan-include"><input type="checkbox" id="plan-include" checked> Include my rental address in the shared link</label>
+    <p class="plan-links"><a href="../?rental=open">See beach accesses, parking and more near your rental on the map &rarr;</a></p>
+  </section>
+
+  <section class="cal-card plan-card plan-summary" id="plan-share-box" aria-labelledby="plan-share-heading">
+    <h2 id="plan-share-heading">Share this trip</h2>
+    <p class="lead">Send your family one link with the trip dates, events, and (if you choose) your rental and what&rsquo;s close to it.</p>
+    <div class="plan-actions">
+      <button type="button" class="plan-show" id="plan-share-main">Share trip link</button>
+      <button type="button" class="plan-cancel" id="plan-copy">Copy link</button>
+      <button type="button" class="plan-cancel" id="plan-print">Print</button>
+    </div>
+    <p class="plan-share-msg" id="plan-share-msg" role="status"></p>
+    <p class="plan-share-url" id="plan-share-url"></p>
+  </section>
+
+  <section class="cal-card plan-card" aria-labelledby="plan-events-heading">
+    <h2 id="plan-events-heading">Events during your trip</h2>
+    <p class="lead" id="plan-events-lead">Pick your dates above to see events during your trip.</p>
+    <div id="event-list" class="event-list" hidden></div>
+    <p id="event-list-empty" hidden></p>
+    <p class="plan-links"><a id="plan-events-link" href="../events/">See all upcoming events &rarr;</a></p>
+  </section>
+
+  <section class="cal-card plan-card" id="plan-access-sec" aria-labelledby="plan-access-heading" hidden>
+    <h2 id="plan-access-heading">Closest beach access</h2>
+    <ul class="plan-rows" id="plan-access"></ul>
+  </section>
+
+  <section class="cal-card plan-card" id="plan-food-sec" aria-labelledby="plan-food-heading" hidden>
+    <h2 id="plan-food-heading">Closest restaurants</h2>
+    <ul class="plan-rows" id="plan-food"></ul>
+  </section>
+
+  <section class="cal-card plan-card" id="plan-rain-sec" aria-labelledby="plan-rain-heading" hidden>
+    <h2 id="plan-rain-heading">&#9748; Rainy day ideas</h2>
+    <ul class="plan-rows" id="plan-rain"></ul>
+  </section>
+
+  <section class="cal-card plan-card plan-noprint" aria-labelledby="plan-more-heading">
+    <h2 id="plan-more-heading">More for your trip</h2>
+    <ul class="plan-more">
+      <li><a href="../?layers=todo"><strong>Things to Do</strong><span>Parks, the Fit Trail, fishing piers and boat launches on the map.</span></a></li>
+      <li><a href="../?layers=beach"><strong>Beach Information</strong><span>Beach accesses, parking areas, restrooms and Today&rsquo;s Beach Brief.</span></a></li>
+      <li><a href="../?rental=open"><strong>Near My Beach House</strong><span>Closest beach accesses, parking, restrooms and services to your rental.</span></a></li>
+      <li><a href="../?layers=directory"><strong>Local Business Directory</strong><span>Restaurants, shops and services.</span></a></li>
+      <li><a href="../visit/"><strong>Home</strong><span>Your local guide to Holden Beach, the Causeway and Supply.</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><a href="../">Map</a> &middot; <a href="../events/">Events</a> &middot; <a href="../visit/">Home</a></p>
+  </div>
+</footer>
+
+<script src="../js/config.js"></script>
+<script src="../js/rental-suggest.js"></script>
+<script src="../js/visit-beacon.js"></script>
+<script src="plan.js"></script>
+</body>
+</html>
