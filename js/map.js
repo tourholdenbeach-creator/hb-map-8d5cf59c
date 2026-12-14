@@ -566,13 +566,51 @@
     return out;
   }
 
+  /* Sheet sync (Map Admin "Sync New Businesses"): base map data from Keith's business sheet rides in /api/map-data as "base"
+     (only once something has been synced). It updates name, category, address, phone, website and location of existing
+     pins and adds approved new businesses. Listing records (levels) are applied after it, as before. */
+  function applySheetBase(fc, base) {
+    if (!fc || !Array.isArray(fc.features) || !Array.isArray(base) || !base.length) return fc;
+    var by = {}, seen = {};
+    base.forEach(function (b) { if (b && b.business_id) by[b.business_id] = b; });
+    var web = function (u) { return /^https?:\/\//i.test(u || "") ? String(u) : ""; };
+    function put(p, b) {
+      ["name", "category", "address", "area", "phone"].forEach(function (k) { if (b[k] != null && b[k] !== "") p[k] = String(b[k]); });
+      if (web(b.website)) p.website = web(b.website);
+      if (b.aka) p.aka = String(b.aka).split(/\s*,\s*/).filter(Boolean);
+    }
+    function pt(b) { var la = Number(b.lat), lo = Number(b.lon); return (isFinite(la) && isFinite(lo) && b.lat != null && b.lon != null) ? [lo, la] : null; }
+    var out = {};
+    for (var k in fc) if (Object.prototype.hasOwnProperty.call(fc, k)) out[k] = fc[k];
+    out.features = fc.features.map(function (f) {
+      var p = f.properties || {}, b = by[p.id];
+      if (!b) return f;
+      seen[p.id] = 1;
+      var q = Object.assign({}, p); put(q, b);
+      var c = pt(b), g = f.geometry;
+      if (c) { g = { type: "Point", coordinates: c }; q.true_point = c; }
+      return { type: "Feature", geometry: g, properties: q };
+    });
+    base.forEach(function (b) {
+      if (!b || !b.added || seen[b.business_id] || !b.name || !(Number(b.pin) > 0)) return;
+      var c = pt(b); if (!c) return;
+      var q = { id: b.business_id, pin: Number(b.pin), name: "", category: "", area: "", address: "", layer: "businesses", true_point: c,
+        source: "Business sheet (synced)", phone: "", website: "", paid: false, photo: "", website_source: "", logo: "", shared_with: [] };
+      put(q, b);
+      out.features.push({ type: "Feature", geometry: { type: "Point", coordinates: c }, properties: q });
+    });
+    return out;
+  }
+
   function loadBusinesses() {
     var base = loadJSON("data/businesses.geojson");
     if (!mapDataUrl()) return base;
-    var listings = getMapData().then(function (d) { return (d && d.listings) || []; }).catch(function () { return []; });
-    var capped = Promise.race([listings, new Promise(function (r) { setTimeout(function () { r([]); }, 4000); })]);
+    var live = getMapData().then(function (d) { return { listings: (d && d.listings) || [], base: (d && d.base) || [] }; }).catch(function () { return { listings: [], base: [] }; });
+    var capped = Promise.race([live, new Promise(function (r) { setTimeout(function () { r({ listings: [], base: [] }); }, 4000); })]);
     return Promise.all([base, capped]).then(function (r) {
-      try { return mergeListings(r[0], r[1]); } catch (e) { return r[0]; }
+      var fc = r[0];
+      try { fc = applySheetBase(fc, r[1].base); } catch (e) { fc = r[0]; }
+      try { return mergeListings(fc, r[1].listings); } catch (e) { return fc; }
     });
   }
 
