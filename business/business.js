@@ -3,7 +3,13 @@
   "use strict";
   var API = ((window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev").replace(/\/+$/, "");
   var KEY = "hb-biz-code";
-  var FIELDS = ["description", "hours", "phone", "website", "instagram", "facebook"];
+  var FIELDS = ["description", "hours", "phone", "website", "instagram", "facebook", "services", "menu_url"];
+  /* Listing levels (cumulative). Keith sets the level on /admin/; the owner sees it read-only and edits what it includes. */
+  var LEVELS = ["free", "basic", "featured", "premium"], LEVEL_NAMES = ["Free", "Basic", "Featured", "Premium"];
+  var NEED = { phone: 0, website: 1, facebook: 1, description: 2, instagram: 2, hours: 3, services: 3, menu_url: 3 };
+  var MAX_GALLERY = 6;
+  var gal = [], galNew = [], galRemoved = [];
+  function lvl() { var n = LEVELS.indexOf(biz && biz.level); return n >= 0 ? n : (biz && biz.featured ? 2 : 0); }
   var DEAL_FIELDS = ["deal_type", "deal_value", "deal_what", "deal_with", "deal_days", "deal_times", "deal_title", "deal_code", "deal_fine", "deal_end"];
   /* Which deal fields each template uses, and how its labels read. */
   var DEAL_UI = {
@@ -45,11 +51,20 @@
   function fill() {
     $("biz-name").textContent = biz.name;
     $("biz-sub").textContent = [biz.category, biz.address].filter(Boolean).join(" · ");
+    var n = lvl();
     var chip = $("biz-chip");
-    chip.textContent = biz.featured ? "★ Featured listing" : "Free listing";
-    chip.classList.toggle("featured", !!biz.featured);
-    document.body.classList.toggle("is-featured", !!biz.featured);
-    $("feat-note").hidden = !!biz.featured;
+    chip.textContent = (n >= 2 ? "★ " : "") + LEVEL_NAMES[n] + " listing";
+    chip.classList.toggle("featured", n >= 2);
+    chip.classList.toggle("premium", n >= 3);
+    $("lv-name").textContent = LEVEL_NAMES[n];
+    Array.prototype.forEach.call($("lv-steps").children, function (li) { var k = Number(li.getAttribute("data-lv")); li.className = k === n ? "now" : k < n ? "inc" : ""; });
+    $("lv-help").hidden = n >= 3;
+    Array.prototype.forEach.call(document.querySelectorAll(".lvsec"), function (sec) {
+      var locked = Number(sec.getAttribute("data-need")) > n;
+      sec.classList.toggle("locked", locked);
+      Array.prototype.forEach.call(sec.querySelectorAll("input,textarea,select,button"), function (el) { el.disabled = locked; });
+      Array.prototype.forEach.call(sec.querySelectorAll("label.btn"), function (el) { el.classList.toggle("disabled", locked); });
+    });
     $("demo-banner").hidden = !biz.demo;
     $("pending-banner").hidden = !(biz.pending && biz.pending.length);
     $("btn-save").textContent = biz.review ? "Send to Keith for approval" : "Save & publish";
@@ -57,6 +72,7 @@
     fillDeal();
     logoData = photoData = dealPhotoData = ""; removeLogo = removePhoto = removeDealPhoto = false;
     setThumb("logo", biz.listing.logo); setThumb("photo", biz.listing.photo); setThumb("dealphoto", biz.listing.deal_photo);
+    gal = (biz.listing.gallery || []).slice(); galNew = []; galRemoved = []; paintGallery();
     var m = mapUrl();
     ["view-map", "done-map"].forEach(function (id) { var a = $(id); a.hidden = !m; if (m) a.href = m; });
     counts(); preview();
@@ -116,30 +132,27 @@
   function val(f) { return $("f-" + f).value.trim(); }
   function preview() {
     if (!biz) return;
-    var feat = !!biz.featured;
-    var photo = photoData || (removePhoto ? "" : biz.listing.photo);
-    var logo = logoData || (removeLogo ? "" : biz.listing.logo);
-    var g = feat ? "" : " ghosted";
-    var h = '<div class="kicker">On the map' + (biz.demo ? " · demo" : "") + "</div>";
-    if (photo) h += '<img class="photo' + g + '" src="' + esc(photo) + '" alt="">';
-    if (logo) h += '<img class="logo' + g + '" src="' + esc(logo) + '" alt="">';
-    h += '<b class="nm">' + esc(biz.name) + "</b>";
-    h += '<span class="meta">' + esc([biz.category, biz.address].filter(Boolean).join(" • ")) + "</span>";
-    if (val("description")) h += '<p class="desc">' + esc(val("description")) + "</p>";
-    if (val("hours")) h += '<p class="hours"><b>Hours</b>' + esc(val("hours")) + "</p>";
-    var dv = dealValues();
+    var n = lvl(), feat = n >= 2;
+    var photo = feat ? photoData || (removePhoto ? "" : biz.listing.photo) : "";
+    var logo = feat ? logoData || (removeLogo ? "" : biz.listing.logo) : "";
+    var g = "";
+    var h = '<div class="kicker">On the map · ' + LEVEL_NAMES[n] + (biz.demo ? " · demo" : "") + "</div>";
+    if (photo) h += '<img class="photo" src="' + esc(photo) + '" alt="">';
+    if (logo) h += '<img class="logo" src="' + esc(logo) + '" alt="">';
+    h += '<b class="nm">' + esc(biz.name) + "</b>" + (n >= 3 ? ' <span class="prem">Premium</span>' : "");
+    if (n >= 1) h += '<span class="meta">' + esc([biz.category, biz.address].filter(Boolean).join(" • ")) + "</span>";
+    if (feat && val("description")) h += '<p class="desc">' + esc(val("description")) + "</p>";
+    var dv = feat ? dealValues() : null;
     var dealShown = !!(dv && window.HBDeal && HBDeal.headline(dv));
     h += '<div class="acts">';
-    if (dealShown) h += '<span class="dealb' + g + '">Deal</span>';
+    if (dealShown) h += '<span class="dealb">Deal</span>';
     if (val("phone")) h += '<span class="call">Call ' + esc(val("phone")) + "</span>";
     h += "<span>Directions</span>";
-    if (val("website")) h += '<span class="web' + g + '">Website</span>';
-    if (val("instagram")) h += '<span class="web' + g + '">Instagram</span>';
-    if (val("facebook")) h += '<span class="web' + g + '">Facebook</span>';
+    if (n >= 1 && val("website")) h += '<span class="web">Website</span>';
+    if (feat && val("instagram")) h += '<span class="web">Instagram</span>';
+    if (n >= 1 && val("facebook")) h += '<span class="web">Facebook</span>';
     h += "</div>";
-    if (!feat && (photo || logo || dealShown || val("website") || val("instagram") || val("facebook"))) {
-      h += '<p class="lock">Faded items show once your listing is Featured.</p>';
-    }
+    if (n >= 3) h += '<span class="profb">See full profile</span>';
     $("pcard").innerHTML = h;
     var cp = $("coupon-preview");
     cp.hidden = !dealShown;
@@ -194,6 +207,36 @@
     });
   }
 
+  /* ---- Premium gallery ---- */
+  function paintGallery() {
+    var box = $("gallery"); if (!box) return;
+    var h = "";
+    gal.forEach(function (g, i) { h += '<div class="gthumb" style="background-image:url(&quot;' + esc(g.url) + '&quot;)"><button type="button" class="grm" data-gk="0" data-gi="' + i + '" aria-label="Remove photo ' + (i + 1) + '">×</button></div>'; });
+    galNew.forEach(function (d, i) { h += '<div class="gthumb new" style="background-image:url(&quot;' + d + '&quot;)"><button type="button" class="grm" data-gk="1" data-gi="' + i + '" aria-label="Remove new photo">×</button><span>New</span></div>'; });
+    box.innerHTML = h || '<p class="hint">No gallery photos yet.</p>';
+    var total = gal.length + galNew.length;
+    $("gallery-count").textContent = total + " of " + MAX_GALLERY + " photos" + (galNew.length || galRemoved.length ? " · tap Save to publish changes" : "");
+    var full = total >= MAX_GALLERY, locked = lvl() < 3;
+    $("gallery-file").disabled = full || locked;
+    $("gallery-add-btn").classList.toggle("disabled", full || locked);
+  }
+  $("gallery").addEventListener("click", function (e) {
+    var b = e.target.closest("button.grm"); if (!b || lvl() < 3) return;
+    var i = Number(b.getAttribute("data-gi"));
+    if (b.getAttribute("data-gk") === "1") galNew.splice(i, 1);
+    else { var g = gal.splice(i, 1)[0]; if (g) galRemoved.push(g.id); }
+    paintGallery();
+  });
+  $("gallery-file").addEventListener("change", function () {
+    var files = Array.prototype.slice.call(this.files || []);
+    this.value = "";
+    var room = MAX_GALLERY - gal.length - galNew.length;
+    if (files.length > room) toast("Up to " + MAX_GALLERY + " gallery photos. Added the first " + Math.max(0, room) + ".");
+    files.slice(0, Math.max(0, room)).reduce(function (p, f) {
+      return p.then(function () { return shrink(f, 1200, 300 * 1024).then(function (d) { galNew.push(d); paintGallery(); }); });
+    }, Promise.resolve()).catch(function (e) { toast(e.message); });
+  });
+
   function signin(c, remember, quiet) {
     code = fmtCode(c);
     if (code.replace(/-/g, "").length !== 12) { if (!quiet) $("signin-err").textContent = "Codes have 12 letters and numbers."; return Promise.resolve(); }
@@ -216,16 +259,19 @@
     if (busy || !biz) return;
     busy = true; $("btn-save").disabled = true; $("save-err").textContent = "";
     var label = $("btn-save").textContent; $("btn-save").textContent = "Saving…";
-    var listing = {}; FIELDS.forEach(function (f) { listing[f] = val(f); });
-    var dv = dealValues();
-    DEAL_FIELDS.forEach(function (f) { listing[f] = dv ? (dv[f.replace(/^deal_/, "")] || "") : ""; });
+    var n = lvl();
+    var listing = {}; FIELDS.forEach(function (f) { if (NEED[f] <= n) listing[f] = val(f); });
+    var dv = n >= 2 ? dealValues() : null;
+    if (n >= 2) DEAL_FIELDS.forEach(function (f) { listing[f] = dv ? (dv[f.replace(/^deal_/, "")] || "") : ""; });
     var body = { listing: listing };
+    if (n >= 3 && (galNew.length || galRemoved.length)) { body.gallery_add = galNew.slice(0, MAX_GALLERY - gal.length); body.gallery_remove = galRemoved.slice(); }
+    if (n < 2) { logoData = photoData = dealPhotoData = ""; removeLogo = removePhoto = removeDealPhoto = false; }
     if (logoData) body.logo_data = logoData;
     if (photoData) body.photo_data = photoData;
     if (dealPhotoData && dv) body.deal_photo_data = dealPhotoData;
     if (removeLogo) body.remove_logo = true;
     if (removePhoto) body.remove_photo = true;
-    if (removeDealPhoto || (!dv && biz.listing.deal_photo)) body.remove_deal_photo = true;
+    if (n >= 2 && (removeDealPhoto || (!dv && biz.listing.deal_photo))) body.remove_deal_photo = true;
     api("POST", "/biz/me", body).then(function (j) {
       busy = false; $("btn-save").disabled = false; $("btn-save").textContent = label;
       if (!j.ok) { $("save-err").textContent = j.error || "Couldn't save. Try again."; if (j._status === 401) { forget(); show("screen-signin"); $("signin-err").textContent = j.error; } return; }
@@ -269,7 +315,7 @@
     toast("Deal removed. Tap Save & publish to take it off the map.");
   });
   onPick("logo"); onPick("photo"); onPick("dealphoto");
-  window.addEventListener("beforeunload", function (e) { if (logoData || photoData || dealPhotoData) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", function (e) { if (logoData || photoData || dealPhotoData || galNew.length) { e.preventDefault(); e.returnValue = ""; } });
 
   /* #code=XXXX-XXXX-XXXX in a link or QR fills the box (the part after # never reaches any server). */
   var m = /(?:^|[#&])code=([A-Za-z0-9-]{12,16})/.exec(location.hash || "");

@@ -38,19 +38,47 @@
       <div><h1 id="biz-name">Your business</h1><p class="sub" id="biz-sub"></p></div>
       <span class="chip" id="biz-chip">Free listing</span>
     </div>
+    <section class="card levelcard" id="level-card" aria-label="Your listing level">
+      <p class="lv-now">Your listing level: <b id="lv-name">Free</b></p>
+      <ol class="lv-steps" id="lv-steps">
+        <li data-lv="0"><b>Free</b><span>Name, pin, Call, Directions</span></li>
+        <li data-lv="1"><b>Basic</b><span>+ Website, Facebook</span></li>
+        <li data-lv="2"><b>Featured</b><span>+ Description, logo, photo, deal</span></li>
+        <li data-lv="3"><b>Premium</b><span>+ Full profile: gallery, services, hours, menu</span></li>
+      </ol>
+      <p class="hint" id="lv-help">Keith sets your level. Faded sections below unlock with a higher level; ask Keith at <a href="mailto:tourholdenbeach@gmail.com">tourholdenbeach@gmail.com</a>. Online sign-up is coming soon.</p>
+    </section>
     <div class="banner" id="demo-banner" hidden>Demo business: practice freely. It never shows on the public map.</div>
     <div class="banner" id="pending-banner" hidden>Your last update is waiting for Keith's OK. You can keep editing; your newest version replaces it.</div>
     <div class="layout">
       <form id="edit-form" class="card form" autocomplete="off" novalidate>
-        <h2>About your business</h2>
+        <div class="lvsec" data-need="0">
+        <h2>Phone</h2>
+        <label for="f-phone">Phone</label>
+        <input id="f-phone" type="tel" inputmode="tel" maxlength="30" placeholder="(910) 555-0123">
+        <p class="hint">Visitors tap Call on your pin. Every level shows your name, pin, Call and Directions.</p>
+        </div>
+
+        <div class="lvsec" data-need="1">
+        <h2>Website &amp; Facebook <span class="feat-tag">Basic</span></h2>
+        <label for="f-website">Website</label>
+        <input id="f-website" type="url" inputmode="url" placeholder="yourbusiness.com">
+        <label for="f-facebook">Facebook</label>
+        <input id="f-facebook" placeholder="facebook.com/yourpage">
+        <p class="lvlock">Unlocks with Basic.</p>
+        </div>
+
+        <div class="lvsec" data-need="2">
+        <h2>About your business <span class="feat-tag">Featured</span></h2>
         <label for="f-description">Description</label>
         <textarea id="f-description" rows="3" maxlength="400" placeholder="What makes your place special? (1–2 sentences)"></textarea>
         <p class="count"><span id="c-description">0</span>/400</p>
-        <label for="f-hours">Hours</label>
-        <textarea id="f-hours" rows="3" maxlength="300" placeholder="Mon–Sat 11–9&#10;Sun 12–8&#10;Seasonal: closed Jan–Feb"></textarea>
-        <label for="f-phone">Phone</label>
-        <input id="f-phone" type="tel" inputmode="tel" maxlength="30" placeholder="(910) 555-0123">
+        <label for="f-instagram">Instagram</label>
+        <input id="f-instagram" placeholder="@yourhandle">
+        <p class="lvlock">Unlocks with Featured.</p>
+        </div>
 
+        <div class="lvsec" data-need="2">
         <h2>Deal <span class="feat-tag">Featured</span></h2>
         <div id="deal-empty">
           <p class="hint">Offer visitors a deal. They'll see a bright <b>Deal</b> button on your pin and a coupon they can show at the register.</p>
@@ -97,14 +125,10 @@
           <button type="button" class="link" id="deal-remove">Remove this deal</button>
         </div>
 
-        <h2>Links <span class="feat-tag">Featured</span></h2>
-        <label for="f-website">Website</label>
-        <input id="f-website" type="url" inputmode="url" placeholder="yourbusiness.com">
-        <label for="f-instagram">Instagram</label>
-        <input id="f-instagram" placeholder="@yourhandle">
-        <label for="f-facebook">Facebook</label>
-        <input id="f-facebook" placeholder="facebook.com/yourpage">
+        <p class="lvlock">Unlocks with Featured.</p>
+        </div>
 
+        <div class="lvsec" data-need="2">
         <h2>Logo &amp; photo <span class="feat-tag">Featured</span></h2>
         <div class="imgs">
           <div class="imgbox">
@@ -119,7 +143,24 @@
           </div>
         </div>
         <p class="hint">Pictures are resized on your phone before upload.</p>
-        <p class="note" id="feat-note" hidden>Your deal, links, logo and photo are saved now and show on the map once your listing is <b>Featured</b>. Online sign-up is coming soon. For now, ask Keith and he'll invoice you.</p>
+        <p class="lvlock">Unlocks with Featured.</p>
+        </div>
+
+        <div class="lvsec" data-need="3">
+        <h2>Full profile <span class="feat-tag">Premium</span></h2>
+        <p class="hint">Visitors tap <b>See full profile</b> on your pin to see all of this.</p>
+        <span class="lbl">Photo gallery (up to 6)</span>
+        <div class="gallery" id="gallery"></div>
+        <label class="btn ghost" id="gallery-add-btn">Add photos<input type="file" accept="image/*" id="gallery-file" multiple hidden></label>
+        <p class="hint" id="gallery-count"></p>
+        <label for="f-services">Services (one per line)</label>
+        <textarea id="f-services" rows="4" maxlength="600" placeholder="Dine-in&#10;Takeout&#10;Catering"></textarea>
+        <label for="f-hours">Hours</label>
+        <textarea id="f-hours" rows="4" maxlength="300" placeholder="Mon–Sat 11–9&#10;Sun 12–8&#10;Seasonal: closed Jan–Feb"></textarea>
+        <label for="f-menu_url">Menu link (web page or PDF)</label>
+        <input id="f-menu_url" type="url" inputmode="url" placeholder="yourbusiness.com/menu.pdf">
+        <p class="lvlock">Unlocks with Premium.</p>
+        </div>
       </form>
       <aside class="card preview">
         <h2>Live preview</h2>

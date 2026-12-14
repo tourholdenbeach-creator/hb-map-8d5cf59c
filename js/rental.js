@@ -482,7 +482,15 @@
       groups[sp.kind].push({ item: { kind: sp.kind, props: {}, latlng: sp.latlng, spot: sp }, dist: formatDist(distMeters(origin, sp.latlng)) });
     });
     Object.keys(groups).forEach(function (k) {
-      groups[k].sort(function (a, b) { return a.dist.meters - b.dist.meters; });
+      groups[k].sort(function (a, b) {
+        if (k === "business") {
+          /* Premium listings first, then nearest. */
+          var ap = a.item.props && a.item.props.level === "premium" ? 0 : 1;
+          var bp = b.item.props && b.item.props.level === "premium" ? 0 : 1;
+          if (ap !== bp) return ap - bp;
+        }
+        return a.dist.meters - b.dist.meters;
+      });
     });
     return groups;
   }

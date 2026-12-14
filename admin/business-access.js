@@ -1,5 +1,5 @@
 /* Admin: Business self-service. Issue a business its access code, approve owner changes,
-   switch Featured / Review on or off, undo the last change, turn a code off.
+   pick the listing level (Free / Basic / Featured / Premium), switch Review on or off, undo the last change, turn a code off.
    Uses the PIN already entered on this admin page (sessionStorage "hb-admin-pin"). */
 (function () {
   "use strict";
@@ -24,14 +24,25 @@
     '<div class="ba-head"><h2>Business self-service</h2><span class="ba-badge" id="ba-badge" hidden></span>' +
     '<button type="button" class="ghost" id="ba-reload">Reload</button></div>' +
     '<p class="muted">Give a business its own access code. The owner goes to <b>holdenbeachfamilymap.com/business</b>, enters it, and updates their listing. ' +
-    'Changes go live right away unless you switch on "Review first". Featured (logo, photo, deal, links on the map) is billed manually for now; online payments are coming soon.</p>' +
+    'Changes go live right away unless you switch on "Review first". Levels: <b>Free</b> name, pin, Call, Directions · <b>Basic</b> + Website, Facebook · <b>Featured</b> + description, logo, photo, deal · <b>Premium</b> + full profile (gallery, services, hours, menu), listed first. Billed manually for now.</p>' +
     '<div class="ba-issue"><label for="ba-search"><b>Give a business its code</b></label>' +
     '<input id="ba-search" type="search" autocomplete="off" placeholder="Type a business name or pin #">' +
     '<ul id="ba-results" class="ba-results"></ul><div id="ba-code" class="ba-code" hidden></div></div>' +
     '<div id="ba-pending"></div><div id="ba-msg" class="ba-msg" role="status"></div><div id="ba-list"></div>';
 
+  var LEVELS = [["free", "Free"], ["basic", "Basic"], ["featured", "Featured"], ["premium", "Premium"]];
+  var LEVEL_MSG = { free: "Free: name, pin, Call and Directions only.", basic: "Basic: adds Website and Facebook.",
+    featured: "Featured: adds description, logo, photo and deal.", premium: "Premium: adds the full profile and lists first." };
+  function lvlOf(b) { var l = b && b.level; return LEVEL_MSG[l] ? l : (b && b.featured ? "featured" : "free"); }
+  function lvlName(l) { for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i][0] === l) return LEVELS[i][1]; return l; }
   var css = document.createElement("style");
   css.textContent = [
+    ".ba-lvl{display:flex;gap:0;margin:8px 0 2px;border:2px solid #0b5d7a;border-radius:12px;overflow:hidden;width:100%;max-width:460px}",
+    ".ba-lvl button{flex:1;min-height:44px;margin:0;border:0;border-radius:0;background:#fff;color:#0b5d7a;font-weight:700;padding:6px 4px;box-shadow:none}",
+    ".ba-lvl button+button{border-left:1px solid #9bb8c4}.ba-lvl button[aria-pressed=true]{background:#0b5d7a;color:#fff}",
+    ".ba-lvl button[data-lv=premium][aria-pressed=true]{background:#d6a92c;color:#3b2a00}",
+    ".ba-lvl-k{display:block;font-size:13px;font-weight:700;color:#4f6b78;margin-top:8px}",
+    ".ba-tag.prem{background:#f3d36b;color:#3b2a00}",
     "#biz-access .ba-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#biz-access .ba-head h2{flex:1}",
     ".ba-badge{background:#e8590c;color:#fff;border-radius:999px;padding:3px 10px;font-weight:700}",
     ".ba-issue{background:#f4efe2;border-radius:12px;padding:12px;margin:10px 0}",
@@ -124,10 +135,15 @@
 
   function fieldLabel(f) {
     return ({ deal_type: "deal type", deal_value: "deal amount", deal_what: "deal item", deal_with: "deal with purchase", deal_days: "deal days", deal_times: "deal times",
-      deal_title: "deal headline", deal_code: "deal code", deal_fine: "deal fine print", deal_end: "deal last day", deal_photo: "deal photo", deal_url: "old special link", deal: "old special" })[f] || f;
+      deal_title: "deal headline", deal_code: "deal code", deal_fine: "deal fine print", deal_end: "deal last day", deal_photo: "deal photo", deal_url: "old special link", deal: "old special",
+      services: "services", menu_url: "menu link", gallery_ids: "gallery" })[f] || f;
   }
   function changeRows(ch) {
     return Object.keys(ch || {}).map(function (f) {
+      if (f === "gallery_ids") {
+        var n = function (v) { var k = String(v || "").split(",").filter(Boolean).length; return k + (k === 1 ? " photo" : " photos"); };
+        return "<tr><td>gallery</td><td>" + esc(n(ch[f][0])) + "</td><td><b>" + esc(n(ch[f][1])) + "</b></td></tr>";
+      }
       return "<tr><td>" + esc(fieldLabel(f)) + "</td><td>" + esc(ch[f][0] || "—") + "</td><td><b>" + esc(ch[f][1] || "(removed)") + "</b></td></tr>";
     }).join("");
   }
@@ -140,6 +156,8 @@
       if (p.logo_id) imgs += '<img data-src="' + esc(p.logo_url) + '" alt="New logo">';
       if (p.photo_id) imgs += '<img data-src="' + esc(p.photo_url) + '" alt="New photo">';
       if (p.deal_photo_id) imgs += '<img data-src="' + esc(p.deal_photo_url) + '" alt="New deal photo">';
+      var gch = p.changes && p.changes.gallery_ids;
+      if (gch) { var gOld = String(gch[0] || "").split(","); String(gch[1] || "").split(",").filter(function (x) { return x && gOld.indexOf(x) < 0; }).forEach(function (x) { imgs += '<img data-src="' + esc(API + "/biz/img/" + encodeURIComponent(x)) + '" alt="New gallery photo">'; }); }
       return '<div class="ba-pend"><b>' + esc(p.name) + "</b> sent an update · " + esc(et(p.at)) +
         '<table><tr><th>Field</th><th>Was</th><th>New</th></tr>' + changeRows(p.changes) + "</table>" +
         (p.remove_logo ? "<div>Remove logo</div>" : "") + (p.remove_photo ? "<div>Remove photo</div>" : "") + (p.remove_deal_photo ? "<div>Remove deal photo</div>" : "") + imgs +
@@ -153,7 +171,7 @@
     });
     var list = ((data && data.businesses) || []).slice().sort(function (a, b) { return String(b.updated_at || b.code_created).localeCompare(String(a.updated_at || a.code_created)); });
     $("ba-list").innerHTML = list.length ? list.map(function (b) {
-      var tags = (b.demo ? '<span class="ba-tag demo">DEMO · hidden from map</span>' : "") + (b.featured ? '<span class="ba-tag on">★ Featured</span>' : '<span class="ba-tag">Free listing</span>') +
+      var tags = (b.demo ? '<span class="ba-tag demo">DEMO · hidden from map</span>' : "") + (function (l) { return '<span class="ba-tag' + (l === "premium" ? " prem" : l === "featured" ? " on" : "") + '">' + (l === "premium" ? "★ Premium" : l === "featured" ? "★ Featured" : l === "basic" ? "Basic listing" : "Free listing") + "</span>"; })(lvlOf(b)) +
         (b.code_on ? '<span class="ba-tag">Code ends ' + esc(b.code_hint) + "</span>" : '<span class="ba-tag off">Code off</span>') + (b.review ? '<span class="ba-tag">Review first</span>' : "");
       var hasDeal = !!(b.view && b.view.listing && b.view.listing.deal_type), dvw = b.deal_views || { d7: 0, d30: 0 };
       if (hasDeal) tags += '<span class="ba-tag on">Has a deal</span>';
@@ -163,8 +181,9 @@
       }).join("");
       var id = esc(b.business_id);
       return '<div class="ba-card"><h3>' + esc(b.name) + "</h3><div>" + tags + "</div>" + viewsLine +
-        '<div class="row"><label class="ba-tog"><input type="checkbox" data-feat="' + id + '"' + (b.featured ? " checked" : "") + "> Featured</label>" +
-        '<label class="ba-tog"><input type="checkbox" data-review="' + id + '"' + (b.review ? " checked" : "") + "> Review first</label></div>" +
+        '<span class="ba-lvl-k">Listing level</span><div class="ba-lvl" role="group" aria-label="Listing level for ' + esc(b.name) + '">' +
+        LEVELS.map(function (L) { return '<button type="button" data-lv="' + L[0] + '" data-lvbiz="' + id + '" aria-pressed="' + (lvlOf(b) === L[0] ? "true" : "false") + '">' + L[1] + "</button>"; }).join("") + "</div>" +
+        '<div class="row"><label class="ba-tog"><input type="checkbox" data-review="' + id + '"' + (b.review ? " checked" : "") + "> Review first</label></div>" +
         '<div class="row"><button type="button" data-code="' + id + '">' + (b.code_on ? "New code" : "Make a code") + "</button>" +
         '<button type="button" class="ghost" data-undo="' + id + '">Undo last change</button>' +
         (b.code_on ? '<button type="button" class="ghost" data-revoke="' + id + '">Turn code off</button>' : "") +
@@ -176,7 +195,12 @@
   sec.addEventListener("click", function (e) {
     var t = e.target.closest("button"); if (!t) return;
     var g = function (a) { return t.getAttribute(a); };
-    if (g("data-approve")) act("/biz/admin/pending", { business_id: g("data-biz"), pid: g("data-approve"), decision: "approve" }, "Approved. It's live on the map.");
+    if (g("data-lv")) {
+      if (t.getAttribute("aria-pressed") === "true") return;
+      var lv = g("data-lv"), lb = existing(g("data-lvbiz"));
+      if (confirm("Set " + ((lb && lb.name) || "this business") + " to " + lvlName(lv) + "?\n" + LEVEL_MSG[lv])) act("/biz/admin/update", { business_id: g("data-lvbiz"), level: lv }, lvlName(lv) + " set. " + LEVEL_MSG[lv]);
+    }
+    else if (g("data-approve")) act("/biz/admin/pending", { business_id: g("data-biz"), pid: g("data-approve"), decision: "approve" }, "Approved. It's live on the map.");
     else if (g("data-decline")) act("/biz/admin/pending", { business_id: g("data-biz"), pid: g("data-decline"), decision: "decline" }, "Declined.");
     else if (g("data-undo")) { if (confirm("Undo this business's most recent change?")) act("/biz/admin/undo", { business_id: g("data-undo") }, "Undone."); }
     else if (g("data-revoke")) { if (confirm("Turn this code off? The owner won't be able to sign in until you make a new one.")) act("/biz/admin/revoke", { business_id: g("data-revoke") }, "Code turned off."); }
@@ -189,7 +213,6 @@
   });
   sec.addEventListener("change", function (e) {
     var t = e.target;
-    if (t.getAttribute("data-feat")) act("/biz/admin/update", { business_id: t.getAttribute("data-feat"), featured: t.checked }, t.checked ? "Featured on. Logo, photo, deal and links show on the map." : "Featured off. Free listing.");
     if (t.getAttribute("data-review")) act("/biz/admin/update", { business_id: t.getAttribute("data-review"), review: t.checked }, t.checked ? "Their changes now wait for your OK." : "Their changes go live right away.");
   });
   $("ba-reload").addEventListener("click", load);

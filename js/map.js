@@ -500,6 +500,13 @@
   /* Business self-service listings (owners edit their own info with an access code from Keith/Bo).
      They ride along in /api/map-data ("listings"), so this adds no extra request. If the Worker is slow
      or down, the static businesses file is used as is (waits at most 4 s). */
+  var BIZ_LEVELS = ["free", "basic", "featured", "premium"];
+  /* 0 free, 1 basic, 2 featured, 3 premium. Businesses with no listing record are Free. */
+  function bizLvl(p) {
+    var n = BIZ_LEVELS.indexOf(p && p.level);
+    if (n >= 0) return n;
+    return p && p.paid === true ? 2 : 0;
+  }
   function mergeListings(fc, listings) {
     if (!fc || !Array.isArray(fc.features) || !Array.isArray(listings) || !listings.length) return fc;
     var by = {};
@@ -512,11 +519,23 @@
       var l = by[p.id];
       if (!l) return f;
       var q = Object.assign({}, p);
-      if (l.description) q.description = String(l.description);
-      if (l.hours) q.hours = String(l.hours);
+      /* Listing levels (cumulative): free = name, pin, Call, Directions; basic + Website/Facebook;
+         featured + description, Instagram, logo, photo, deal; premium + full profile (gallery, services, hours, menu). */
+      var n = BIZ_LEVELS.indexOf(l.level);
+      if (n < 0) n = l.featured ? 2 : 0;
+      q.level = BIZ_LEVELS[n];
+      q.paid = n >= 2;
+      delete q.description; delete q.hours; delete q.website; delete q.photo; delete q.logo;
       if (l.phone) q.phone = String(l.phone);
-      if (l.featured) {
-        q.paid = true;
+      if (n >= 1) { if (ok(l.website)) q.website = l.website; q.facebook = ok(l.facebook); }
+      if (n >= 3) {
+        if (l.hours) q.hours = String(l.hours);
+        if (l.services) q.services = String(l.services);
+        q.menu_url = ok(l.menu_url);
+        q.gallery = Array.isArray(l.gallery) ? l.gallery.filter(ok).slice(0, 6) : [];
+      }
+      if (n >= 2) {
+        if (l.description) q.description = String(l.description);
         q.deal = null;
         if (l.deal_card && typeof l.deal_card === "object") {
           var dd = {};
@@ -524,9 +543,7 @@
           if (ok(l.deal_card.photo)) dd.photo = l.deal_card.photo;
           q.deal = dd;
         }
-        if (ok(l.website)) q.website = l.website;
         q.instagram = ok(l.instagram);
-        q.facebook = ok(l.facebook);
         q.photo = ok(l.photo);
         q.logo = ok(l.logo);
       }
@@ -792,21 +809,24 @@
 
   function bizCardHtml(p, pin) {
     var ext = ' target="_blank" rel="noopener noreferrer"';
-    var h = '<li class="biz-card' + (p.paid ? " paid" : "") + '">';
-    if (p.paid && photoUrl(p.photo)) h += '<img class="biz-photo" src="' + escapeHtml(photoUrl(p.photo)) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">';
-    if (p.paid && safeUrl(p.logo)) h += '<img class="biz-logo" src="' + escapeHtml(p.logo) + '" alt="' + escapeHtml(p.name) + ' logo" loading="lazy">';
-    h += "<b>" + escapeHtml(p.name) + "</b><span>" + catLabelHtml(p.category) + (p.address ? " • " + escapeHtml(p.address) : "") + "</span>";
-    if (p.description) h += '<p class="biz-desc">' + escapeHtml(p.description) + "</p>";
-    if (p.hours) h += '<p class="biz-hours"><span class="biz-hours-k">Hours</span> ' + escapeHtml(p.hours) + "</p>";
+    var n = bizLvl(p);
+    var h = '<li class="biz-card lvl-' + BIZ_LEVELS[n] + (n >= 2 ? " paid" : "") + (n >= 3 ? " premium" : "") + '">';
+    if (n >= 2 && photoUrl(p.photo)) h += '<img class="biz-photo" src="' + escapeHtml(photoUrl(p.photo)) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">';
+    if (n >= 2 && safeUrl(p.logo)) h += '<img class="biz-logo" src="' + escapeHtml(p.logo) + '" alt="' + escapeHtml(p.name) + ' logo" loading="lazy">';
+    h += "<b>" + escapeHtml(p.name) + (n >= 3 ? ' <span class="biz-premium">Premium</span>' : "") + "</b>";
+    /* Free: name, pin, Call and Directions only. */
+    if (n >= 1) h += "<span>" + catLabelHtml(p.category) + (p.address ? " • " + escapeHtml(p.address) : "") + "</span>";
+    if (n >= 2 && p.description) h += '<p class="biz-desc">' + escapeHtml(p.description) + "</p>";
     h += '<div class="biz-actions">';
     if (bizHasDeal(p)) h += '<button type="button" class="biz-dealbtn" data-deal-open="' + escapeHtml(p.id) + '" aria-label="Open the deal from ' + escapeHtml(p.name) + '">' + DEAL_TAG_SVG + "Deal</button>";
     if (p.phone) h += '<a class="biz-btn call" href="' + telHref(p.phone) + '" aria-label="Call ' + escapeHtml(p.name) + '">Call ' + escapeHtml(p.phone) + "</a>";
     h += '<a class="biz-btn dirs" href="' + bizDirUrl(p, pin.latlng) + '"' + ext + ' aria-label="Directions to ' + escapeHtml(p.name) + '">Directions</a>';
-    if (p.paid && safeUrl(p.website)) h += '<a class="biz-btn web" href="' + escapeHtml(p.website) + '"' + ext + ">Website</a>";
-    if (p.paid && safeUrl(p.instagram)) h += '<a class="biz-btn web" href="' + escapeHtml(p.instagram) + '"' + ext + ">Instagram</a>";
-    if (p.paid && safeUrl(p.facebook)) h += '<a class="biz-btn web" href="' + escapeHtml(p.facebook) + '"' + ext + ">Facebook</a>";
+    if (n >= 1 && safeUrl(p.website)) h += '<a class="biz-btn web" href="' + escapeHtml(p.website) + '"' + ext + ">Website</a>";
+    if (n >= 2 && safeUrl(p.instagram)) h += '<a class="biz-btn web" href="' + escapeHtml(p.instagram) + '"' + ext + ">Instagram</a>";
+    if (n >= 1 && safeUrl(p.facebook)) h += '<a class="biz-btn web" href="' + escapeHtml(p.facebook) + '"' + ext + ">Facebook</a>";
     h += "</div>";
-    if (!p.paid) {
+    if (n >= 3) h += '<button type="button" class="biz-profile-btn" data-profile-open="' + escapeHtml(p.id) + '">See full profile</button>';
+    if (n === 0) {
       h += '<details class="biz-own"><summary>Own this business?</summary><div class="biz-claim-row">';
       h += '<a class="biz-claim" href="' + escapeHtml(claimHref(p)) + '">Claim your listing</a>';
       h += '<a class="biz-sample" href="' + escapeHtml(previewHref(p)) + '">See your sample ad</a>';
@@ -876,7 +896,7 @@
 
   /* ----------------------------- deals ----------------------------- */
   var DEAL_TAG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8zM6.5 8A1.5 1.5 0 1 1 6.5 5a1.5 1.5 0 0 1 0 3z"/></svg>';
-  function bizHasDeal(p) { return !!(p && p.paid && p.deal && window.HBDeal && window.HBDeal.active(p.deal)); }
+  function bizHasDeal(p) { return !!(p && bizLvl(p) >= 2 && p.deal && window.HBDeal && window.HBDeal.active(p.deal)); }
 
   /* Businesses with a live deal (Featured, filled in, not past its end date). One row per business, in pin order. */
   function dealBusinesses() {
@@ -975,8 +995,67 @@
 
   document.addEventListener("click", function (e) {
     var b = e.target && e.target.closest && e.target.closest("[data-deal-open]");
-    if (b) { e.preventDefault(); openCoupon(b.getAttribute("data-deal-open")); }
+    if (b) { e.preventDefault(); openCoupon(b.getAttribute("data-deal-open")); return; }
+    var pb = e.target && e.target.closest && e.target.closest("[data-profile-open]");
+    if (pb) { e.preventDefault(); openProfile(pb.getAttribute("data-profile-open")); }
   });
+
+  /* Premium: full profile, a scrolling sheet built from the cached listing data (no extra request). */
+  function openProfile(id) {
+    var it = findBizById(id);
+    if (!it || bizLvl(it.props) < 3) return false;
+    var p = it.props, pin = state.pins && state.pins[p.pin];
+    var ext = ' target="_blank" rel="noopener noreferrer"';
+    var ov = $("biz-profile");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "biz-profile"; ov.className = "hbp-overlay"; ov.hidden = true;
+      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+      ov.addEventListener("click", function (e) { if (e.target === ov || e.target.closest("[data-profile-close]")) closeProfile(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !couponOpen()) closeProfile(); });
+      document.body.appendChild(ov);
+    }
+    ov.setAttribute("aria-label", (p.name || "Business") + " profile");
+    var pics = (p.gallery || []).slice(0, 6);
+    if (!pics.length && photoUrl(p.photo)) pics = [p.photo];
+    var h = '<div class="hbp-sheet"><button type="button" class="hbp-close" data-profile-close aria-label="Close profile">×</button>';
+    if (pics.length) {
+      h += '<div class="hbp-gallery' + (pics.length === 1 ? " one" : "") + '">' + pics.map(function (u, i) {
+        return '<img src="' + escapeHtml(u) + '" alt="' + escapeHtml(p.name) + " photo " + (i + 1) + '"' + (i ? ' loading="lazy"' : "") + ">";
+      }).join("") + "</div>";
+      if (pics.length > 1) h += '<p class="hbp-swipe">Swipe for more photos (' + pics.length + ")</p>";
+    }
+    h += '<div class="hbp-body"><div class="hbp-head">';
+    if (safeUrl(p.logo)) h += '<img class="hbp-logo" src="' + escapeHtml(p.logo) + '" alt="">';
+    h += '<div><span class="biz-premium">Premium</span><h2 class="hbp-name">' + escapeHtml(p.name) + "</h2>"
+      + '<p class="hbp-meta">' + (p.pin != null ? "Pin " + escapeHtml(String(p.pin)) + " • " : "") + catLabelHtml(p.category) + (p.address ? " • " + escapeHtml(p.address) : "") + "</p></div></div>";
+    h += '<div class="hbp-actions">';
+    if (bizHasDeal(p)) h += '<button type="button" class="biz-dealbtn" data-deal-open="' + escapeHtml(p.id) + '">' + DEAL_TAG_SVG + "Deal</button>";
+    if (p.phone) h += '<a class="hbp-btn call" href="' + telHref(p.phone) + '">Call ' + escapeHtml(p.phone) + "</a>";
+    if (pin) h += '<a class="biz-btn dirs hbp-btn" href="' + bizDirUrl(p, pin.latlng) + '"' + ext + ' aria-label="Directions to ' + escapeHtml(p.name) + '">Directions</a>';
+    if (safeUrl(p.menu_url)) h += '<a class="hbp-btn web" href="' + escapeHtml(p.menu_url) + '"' + ext + ">Menu</a>";
+    if (safeUrl(p.website)) h += '<a class="hbp-btn web" href="' + escapeHtml(p.website) + '"' + ext + ">Website</a>";
+    if (safeUrl(p.facebook)) h += '<a class="hbp-btn web" href="' + escapeHtml(p.facebook) + '"' + ext + ">Facebook</a>";
+    if (safeUrl(p.instagram)) h += '<a class="hbp-btn web" href="' + escapeHtml(p.instagram) + '"' + ext + ">Instagram</a>";
+    h += "</div>";
+    if (p.description) h += '<h3 class="hbp-h">About</h3><p class="hbp-text">' + escapeHtml(p.description) + "</p>";
+    var svc = String(p.services || "").split(/\n+/).map(function (x) { return x.replace(/^[\s\u2022*-]+/, "").trim(); }).filter(Boolean);
+    if (svc.length) h += '<h3 class="hbp-h">Services</h3><ul class="hbp-services">' + svc.map(function (x) { return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul>";
+    if (p.hours) h += '<h3 class="hbp-h">Hours</h3><p class="hbp-text hbp-hours">' + escapeHtml(p.hours) + "</p>";
+    h += '<button type="button" class="hbp-done" data-profile-close>Back to the map</button></div></div>';
+    ov.innerHTML = h;
+    ov.hidden = false;
+    ov.scrollTop = 0;
+    document.documentElement.classList.add("hbp-lock");
+    var c = ov.querySelector(".hbp-close"); if (c && c.focus) c.focus({ preventScroll: true });
+    return true;
+  }
+  function closeProfile() {
+    var ov = $("biz-profile");
+    if (!ov || ov.hidden) return;
+    ov.hidden = true; ov.innerHTML = "";
+    document.documentElement.classList.remove("hbp-lock");
+  }
   setInterval(function () {
     var d = window.HBDeal ? window.HBDeal.todayET() : "";
     if (d && state.dealDay && d !== state.dealDay) refreshDeals();
@@ -2153,6 +2232,9 @@
         if (ok) hits.push(item);
       }
       hits.sort(function (a, b) {
+        var ar = a.kind === "business" && bizLvl(a.props) >= 3 ? 0 : 1;
+        var br = b.kind === "business" && bizLvl(b.props) >= 3 ? 0 : 1;
+        if (ar !== br) return ar - br;
         var an = (a.props.name || "").toLowerCase();
         var bn = (b.props.name || "").toLowerCase();
         var ap = an.indexOf(q) === 0 ? 0 : 1;
