@@ -1167,6 +1167,21 @@
   }
   .plan-rental-form .rental-suggest button:hover,
   .plan-rental-form .rental-suggest button.is-active { background: #eef6f8 !important; }
+  .plan-addons { display: grid; gap: 12px; }
+  .plan-addon { border-top: 1px solid #e3ecef; padding-top: 10px; margin-top: 10px; }
+  .plan-addons .plan-addon:first-child { border-top: 0; padding-top: 0; margin-top: 4px; }
+  .plan-addon-name { margin: 0 0 6px; font-weight: 800; color: #12304b; }
+  .plan-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plan-choice { min-height: 44px; padding: 8px 12px; border-radius: 999px; border: 2px solid #9bb8c4; background: #fff; color: #0b5d7a; font: inherit; font-weight: 800; font-size: .92rem; cursor: pointer; }
+  .plan-choice[aria-checked="true"], .plan-choice[aria-pressed="true"] { background: #0b5d7a; border-color: #0b5d7a; color: #fff; }
+  .plan-providers { margin-top: 8px; }
+  .plan-providers .plan-rows { margin: 0; }
+  .plan-none { margin: 4px 0 0; color: #5d7079; font-style: italic; }
+  .plan-groc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .plan-groc a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 10px; background: #e5eef2; color: #0b5d7a; font-weight: 800; text-decoration: none; }
+  .plan-notes { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px; border: 2px solid #9bb8c4; border-radius: 10px; resize: vertical; }
+  /* /plan/ headings in Lilita One (site.css sets Bree Serif on h1-h3) */
+  .plan-main h1, .plan-main h2 { font-family: "Lilita One", "Arial Rounded MT Bold", sans-serif; font-weight: 400; }
 </style>
 </head>
 <body class="page">
@@ -1262,6 +1277,32 @@
   <section class="cal-card plan-card" id="plan-rain-sec" aria-labelledby="plan-rain-heading" hidden>
     <h2 id="plan-rain-heading">&#9748; Rainy day ideas</h2>
     <ul class="plan-rows" id="plan-rain"></ul>
+  </section>
+
+  <section class="cal-card plan-card" id="plan-addons-sec" aria-labelledby="plan-addons-heading">
+    <h2 id="plan-addons-heading">Rental add-ons</h2>
+    <p class="lead">For each item, tap what your group is doing. Anything marked &ldquo;Need to rent&rdquo; shows local providers from the map.</p>
+    <div id="plan-addons" class="plan-addons"></div>
+  </section>
+
+  <section class="cal-card plan-card" id="plan-arrival-sec" aria-labelledby="plan-arrival-heading">
+    <h2 id="plan-arrival-heading">Arrival help</h2>
+    <div class="plan-addon">
+      <p class="plan-addon-name" id="plan-luggage-label">Need help unloading and carrying luggage?</p>
+      <div class="plan-choices" role="radiogroup" aria-labelledby="plan-luggage-label" id="plan-luggage"></div>
+      <div class="plan-providers" id="plan-luggage-providers" hidden></div>
+    </div>
+    <div class="plan-addon">
+      <p class="plan-addon-name" id="plan-grocery-label">Want groceries delivered for arrival?</p>
+      <div class="plan-choices" role="group" aria-labelledby="plan-grocery-label" id="plan-grocery"></div>
+      <div class="plan-providers" id="plan-grocery-links" hidden></div>
+    </div>
+  </section>
+
+  <section class="cal-card plan-card" id="plan-notes-sec" aria-labelledby="plan-notes-heading">
+    <h2 id="plan-notes-heading">Notes for the family</h2>
+    <label class="sr-only" for="plan-notes">Notes for the family</label>
+    <textarea id="plan-notes" class="plan-notes" rows="3" maxlength="240" placeholder="Anything the family should know, like arrival time or who brings the cooler"></textarea>
   </section>
 
   <section class="cal-card plan-card plan-noprint" aria-labelledby="plan-more-heading">

@@ -212,6 +212,10 @@
       var name = r.address || r.label || "";
       if (name) url.searchParams.set("rn", name);
     }
+    var a = encodeChoices(planChoices);
+    [["a", a], ["lg", planChoices.lg], ["gr", planChoices.gr], ["nt", planChoices.nt]].forEach(function (kv) {
+      if (kv[1]) url.searchParams.set(kv[0], kv[1]); else url.searchParams.delete(kv[0]);
+    });
     return url.toString();
   }
   function showShareUrl() { $("plan-share-url").textContent = shareUrl(); }
@@ -232,6 +236,7 @@
 
   function render() {
     renderPlaces();
+    renderAddons();
     var trip = tripDates();
     var active = $("plan-active");
     active.hidden = !trip;
@@ -340,6 +345,174 @@
     $("plan-rental-msg").textContent = "";
     render();
   });
+  /* ---------- Rental add-ons, arrival help, notes (Keith, Dec 14 2026). Saved locally and in the share link. ---------- */
+  var ADDONS = [
+    { id: "linens", code: "l", name: "Linens & towels", match: function (p, t) { return /linen/.test(t); } },
+    { id: "bikes", code: "b", name: "Bikes", match: function (p) { return (p.rents || []).indexOf("bike") >= 0; } },
+    { id: "grill", code: "g", name: "Grill", match: function (p, t) { return /grill rental|rentals?.*grill/.test(t) && p.category === "Rentals & Water Sports"; } },
+    { id: "kayaks", code: "k", name: "Kayaks/paddleboards", match: function (p, t) { return p.category === "Rentals & Water Sports" && /watercraft|water sports|kayak|paddle/.test(t); } },
+    { id: "chairs", code: "c", name: "Beach chairs and umbrellas", match: function (p, t) { return /beach chair|umbrella/.test(t); } },
+    { id: "cart", code: "t", name: "Beach cart", match: function (p) { return (p.rents || []).indexOf("beachcart") >= 0; } },
+    { id: "crib", code: "r", name: "Crib/high chair", match: function (p, t) { return /\bcrib|high chair|baby equipment/.test(t); } },
+    { id: "golf", code: "o", name: "Golf cart", match: function (p, t) { return /golf cart/.test(t); } }
+  ];
+  var CHOICES = [["i", "Included with rental"], ["n", "Need to rent"], ["o", "Bringing my own"]];
+  var GROCERY = { f: { name: "Food Lion", url: "https://www.foodlion.com/" }, w: { name: "Walmart", url: "https://www.walmart.com/cp/grocery/1735450" } };
+  var ADDON_KEY = "hb-plan-addons-v1";
+  var planChoices = { a: {}, lg: "", gr: "", nt: "" };
+
+  function encodeChoices(c) {
+    var s = "";
+    ADDONS.forEach(function (it) { if (c.a[it.id]) s += it.code + c.a[it.id]; });
+    return s;
+  }
+  function decodeChoices(s, c) {
+    s = String(s || "");
+    for (var i = 0; i + 1 < s.length + 1 && i < s.length; i += 2) {
+      var code = s.charAt(i), v = s.charAt(i + 1);
+      ADDONS.forEach(function (it) { if (it.code === code && /^[ino]$/.test(v)) c.a[it.id] = v; });
+    }
+  }
+  function loadChoices() {
+    var c = { a: {}, lg: "", gr: "", nt: "" };
+    try {
+      var o = JSON.parse(localStorage.getItem(ADDON_KEY) || "null");
+      if (o && typeof o === "object") { c.a = o.a || {}; c.lg = o.lg || ""; c.gr = o.gr || ""; c.nt = o.nt || ""; }
+    } catch (e) { /* ignore */ }
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.has("a") || q.has("lg") || q.has("gr") || q.has("nt")) {
+        c = { a: {}, lg: "", gr: "", nt: "" };
+        decodeChoices(q.get("a"), c);
+        var lg = q.get("lg") || ""; if (/^[yn]$/.test(lg)) c.lg = lg;
+        var gr = q.get("gr") || ""; if (/^[fwb]$/.test(gr)) c.gr = gr;
+        c.nt = String(q.get("nt") || "").slice(0, 240);
+      }
+    } catch (e) { /* ignore */ }
+    return c;
+  }
+  function saveChoices() {
+    /* A shared link's choices are saved on this device only once the viewer changes something. */
+    try { localStorage.setItem(ADDON_KEY, JSON.stringify(planChoices)); } catch (e) { /* private mode */ }
+    try {
+      var url = new URL(location.href);
+      var a = encodeChoices(planChoices);
+      [["a", a], ["lg", planChoices.lg], ["gr", planChoices.gr], ["nt", planChoices.nt]].forEach(function (kv) {
+        if (kv[1]) url.searchParams.set(kv[0], kv[1]); else url.searchParams.delete(kv[0]);
+      });
+      history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+    } catch (e) { /* ignore */ }
+    if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl();
+  }
+  function choiceButtons(host, opts, current, onPick) {
+    host.innerHTML = "";
+    opts.forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "plan-choice"; b.textContent = o[1];
+      b.setAttribute("data-v", o[0]);
+      b.setAttribute(o[2] === "check" ? "aria-pressed" : "aria-checked", "false");
+      b.setAttribute("role", o[2] === "check" ? "checkbox" : "radio");
+      b.addEventListener("click", function () { onPick(o[0]); });
+      host.appendChild(b);
+    });
+    markChoices(host, current);
+  }
+  function markChoices(host, current) {
+    Array.prototype.forEach.call(host.querySelectorAll(".plan-choice"), function (b) {
+      var v = b.getAttribute("data-v");
+      var on = Array.isArray(current) ? current.indexOf(v) >= 0 : current === v;
+      b.setAttribute(b.getAttribute("role") === "checkbox" ? "aria-pressed" : "aria-checked", on ? "true" : "false");
+    });
+  }
+  function providerRows(list, from) {
+    if (!list.length) return '<p class="plan-none">No local providers listed yet</p>';
+    return '<ul class="plan-rows">' + list.map(function (x) {
+      var p = x.p, acts = "";
+      var tel = telHref(p.phone);
+      if (tel) acts += '<a href="' + tel + '">Call</a>';
+      if (lvl(p) >= 1 && /^https?:\/\//i.test(p.website || "")) acts += '<a href="' + esc(p.website) + '" target="_blank" rel="noopener">Website</a>';
+      if (x.ll) acts += '<a href="' + esc(dirHref(x.ll, from)) + '" target="_blank" rel="noopener">Directions</a>';
+      if (p.id) acts += '<a href="../?biz=' + encodeURIComponent(p.id) + '">Show on the map</a>';
+      var dist = x.d ? distText(x.d) : "";
+      return row(p.name || "", p.address || "", dist, acts);
+    }).join("") + "</ul>";
+  }
+  function findProviders(match, biz, from) {
+    var seen = {};
+    var list = biz.filter(function (f) {
+      var p = f.properties || {}, t = String(p.name || "").toLowerCase();
+      var k = p.id || p.name;
+      if (seen[k]) return false;
+      if (!match(p, t)) return false;
+      seen[k] = true; return true;
+    }).map(function (f) { var ll = pt(f); return { p: f.properties || {}, ll: ll, m: from && ll ? meters(from, ll) : 0 }; });
+    if (from) {
+      list.sort(function (a, b) { return a.m - b.m; });
+      list = list.slice(0, 10);
+      list.forEach(function (x) { x.d = x.ll ? distOf(from, x.ll) : null; });
+    }
+    list.sort(function (a, b) { var d = lvl(b.p) - lvl(a.p); if (d) return d; return (a.d ? a.d.m : a.m) - (b.d ? b.d.m : b.m); });
+    return list.slice(0, 5);
+  }
+  function renderAddons() {
+    var host = $("plan-addons");
+    if (!host) return;
+    if (!host.children.length) {
+      ADDONS.forEach(function (it) {
+        var d = document.createElement("div");
+        d.className = "plan-addon";
+        d.innerHTML = '<p class="plan-addon-name" id="plan-addon-' + it.id + '-label">' + esc(it.name) + '</p><div class="plan-choices" role="radiogroup" aria-labelledby="plan-addon-' + it.id + '-label" id="plan-addon-' + it.id + '"></div><div class="plan-providers" id="plan-addon-' + it.id + '-providers" hidden></div>';
+        host.appendChild(d);
+        choiceButtons($("plan-addon-" + it.id), CHOICES, planChoices.a[it.id] || "", function (v) {
+          if (planChoices.a[it.id] === v) delete planChoices.a[it.id]; else planChoices.a[it.id] = v;
+          saveChoices(); renderAddons();
+        });
+      });
+      choiceButtons($("plan-luggage"), [["y", "Yes"], ["n", "No"]], planChoices.lg, function (v) {
+        planChoices.lg = planChoices.lg === v ? "" : v; saveChoices(); renderAddons();
+      });
+      choiceButtons($("plan-grocery"), [["f", "Food Lion", "check"], ["w", "Walmart", "check"]], groceryList(), function (v) {
+        var g = groceryList(), i = g.indexOf(v);
+        if (i >= 0) g.splice(i, 1); else g.push(v);
+        planChoices.gr = g.length === 2 ? "b" : (g[0] || "");
+        saveChoices(); renderAddons();
+      });
+      var notes = $("plan-notes");
+      notes.value = planChoices.nt;
+      notes.addEventListener("input", function () { planChoices.nt = notes.value.slice(0, 240); saveChoices(); });
+    }
+    ADDONS.forEach(function (it) { markChoices($("plan-addon-" + it.id), planChoices.a[it.id] || ""); });
+    markChoices($("plan-luggage"), planChoices.lg);
+    markChoices($("plan-grocery"), groceryList());
+    var r = savedRental();
+    var from = r ? { lat: Number(r.lat), lng: Number(r.lng) } : null;
+    loadPlaces().then(function (pl) {
+      ADDONS.forEach(function (it) {
+        var box = $("plan-addon-" + it.id + "-providers");
+        if (planChoices.a[it.id] === "n") { box.hidden = false; box.innerHTML = providerRows(findProviders(it.match, pl.biz, from), from); }
+        else { box.hidden = true; box.innerHTML = ""; }
+      });
+      var lb = $("plan-luggage-providers");
+      if (planChoices.lg === "y") {
+        lb.hidden = false;
+        lb.innerHTML = providerRows(findProviders(function (p, t) { return /concierge|luggage|porter|bell ?hop/.test(t); }, pl.biz, from), from);
+      } else { lb.hidden = true; lb.innerHTML = ""; }
+      var gb = $("plan-grocery-links"), gl = groceryList();
+      if (gl.length) {
+        gb.hidden = false;
+        var h = '<div class="plan-groc">' + gl.map(function (g) { return '<a href="' + GROCERY[g].url + '" target="_blank" rel="noopener">' + GROCERY[g].name + ' grocery pickup &amp; delivery</a>'; }).join("") + "</div>";
+        var stores = pl.biz.filter(function (f) { var n = String((f.properties || {}).name || ""); return gl.some(function (g) { return n.toLowerCase() === GROCERY[g].name.toLowerCase(); }); })
+          .map(function (f) { var ll = pt(f); return { p: f.properties || {}, ll: ll, m: from && ll ? meters(from, ll) : 0, d: from && ll ? distOf(from, ll) : null }; });
+        if (from) stores.sort(function (a, b) { return (a.d ? a.d.m : a.m) - (b.d ? b.d.m : b.m); });
+        if (stores.length) h += '<p class="plan-row-sub" style="margin-top:8px">Nearest store' + (stores.length > 1 ? "s" : "") + ' on the map:</p>' + providerRows(stores, from);
+        gb.innerHTML = h;
+      } else { gb.hidden = true; gb.innerHTML = ""; }
+    });
+  }
+  function groceryList() { return planChoices.gr === "b" ? ["f", "w"] : (planChoices.gr ? [planChoices.gr] : []); }
+  planChoices = loadChoices();
+  renderAddons();
+
   roadStart(function () { render(); });
   window.addEventListener("storage", function (e) {
     if (e.key === "hb-rental-v1" && pageRental === undefined) render();
