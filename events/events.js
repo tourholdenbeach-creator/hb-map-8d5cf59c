@@ -427,27 +427,56 @@
   }
 
   /* ----------------------------- Facebook URLs ----------------------------- */
-  function parseFbUrl(raw) {
+  /* Accepts what Facebook's Share and Copy link buttons produce: facebook.com/share/e/TOKEN (and /share/p|r|v/TOKEN,
+     /share/TOKEN), fb.me/e/TOKEN, m./web./touch. hosts, facebook.com/events/ID and /events/s/name/ID, l.facebook.com
+     wrappers, and pasted text that has words around the link. The Worker resolves share links to the real event. */
+  var FB_HOST_RE = /^(?:www\.|m\.|mobile\.|touch\.|web\.|mbasic\.|l\.|lm\.)?(?:facebook\.com|fb\.com|fb\.me)$/i;
+  function fbLinkFromText(raw) {
     var s = trim(raw);
+    if (!s) return "";
+    var found = s.match(/https?:\/\/[^\s<>"']+/gi) || [];
+    for (var i = 0; i < found.length; i++) {
+      var c = found[i].replace(/[)\].,;!]+$/, "");
+      try { if (FB_HOST_RE.test(new URL(c).hostname)) return c; } catch (e) { /* try the next one */ }
+    }
+    var bare = s.match(/(?:^|[\s(])((?:[a-z0-9-]+\.)*(?:facebook\.com|fb\.me|fb\.com)\/[^\s<>"']+)/i);
+    if (bare) return bare[1].replace(/[)\].,;!]+$/, "");
+    if (found.length) return found[0];
+    return /\s/.test(s) ? "" : s;
+  }
+
+  function parseFbUrl(raw, depth) {
+    var s = fbLinkFromText(raw);
     if (!s) return null;
     if (!/^https?:\/\//i.test(s)) s = "https://" + s;
     var u;
     try { u = new URL(s); } catch (e) { return null; }
-    var host = u.hostname.replace(/^www\./, "").toLowerCase();
+    var host = u.hostname.toLowerCase();
+    if (!FB_HOST_RE.test(host)) return null;
+    host = host.replace(/^www\./, "");
     var path = u.pathname || "";
-    var isFb = host === "facebook.com" || host === "m.facebook.com" || host === "mbasic.facebook.com" ||
-      host === "web.facebook.com" || host === "l.facebook.com" || host === "lm.facebook.com" ||
-      host === "fb.me" || host === "fb.com";
-    if (!isFb) return null;
-    var isEvent = /\/events\/(?:[^/]+\/)*\d+/i.test(path) ||
-      /^\/e\//i.test(path) || /\/share\/e\//i.test(path);
-    var isGroup = /\/groups\//i.test(path);
-    if (!isEvent && !isGroup && host !== "fb.me" && host !== "fb.com") return null;
-    if ((host === "fb.me" || host === "fb.com") && !isEvent && !isGroup && !/^\/e\//i.test(path)) {
-      /* short links may be /e/abc or other; treat /e/ as event, anything else as possible share */
-      if (!/^\/e\//i.test(path) && path.length < 2) return null;
+    if (/^l(?:m)?\.facebook\.com$/.test(host) && /^\/l\.php/i.test(path) && !depth) {
+      var inner = u.searchParams.get("u");
+      return inner ? parseFbUrl(inner, 1) : null;
     }
-    return { href: u.toString(), isEvent: isEvent || (host === "fb.me" && /^\/e\//i.test(path)), isGroup: isGroup };
+    var idm = path.match(/\/events\/(?:[^/]+\/)*?(\d{6,})(?=\/|$)/i);
+    var eventId = idm ? idm[1] : "";
+    var isEvent = !!eventId || /^\/e\/[^/]+/i.test(path) || /^\/event_invite\/[^/]+/i.test(path);
+    var isGroup = /\/groups\//i.test(path);
+    var isShare = false;
+    var sm = path.match(/^\/share\/(?:([a-z])\/)?([A-Za-z0-9_-]{4,})/);
+    if (sm) {
+      if (sm[1] === "e") isEvent = true;
+      else if (sm[1] === "g") isGroup = true;
+      else isShare = true;
+    }
+    var short = host === "fb.me" || host === "fb.com";
+    if (short && !isEvent && !isGroup && /^\/[^/]+/.test(path)) isShare = true;
+    if (!isEvent && !isGroup && !isShare) return null;
+    var href = eventId ? "https://www.facebook.com/events/" + eventId + "/"
+      : "https://" + (short ? host : "www.facebook.com") + path;
+    /* a share link can't be told apart from a post until Facebook answers, so it counts as an event link for now */
+    return { href: href, isEvent: isEvent || isShare, isGroup: isGroup, isShare: isShare, eventId: eventId };
   }
 
   function isPublicEventLink(raw) {
@@ -699,18 +728,26 @@
     el.textContent = msg;
   }
 
+  /* Returns {filled, notes}: what was filled in, and what the person still needs to check. */
   function applyFacebookPrefill(data) {
-    if (!data) return 0;
-    var filled = 0;
-    if (data.title && !field("ev-title")) { setField("ev-title", data.title); filled++; }
-    else if (data.title) { setField("ev-title", data.title); filled++; }
-    if (data.description && !field("ev-description")) { setField("ev-description", data.description); filled++; }
-    else if (data.description) { setField("ev-description", data.description); filled++; }
-    if (data.imageUrl) { setField("ev-image", data.imageUrl); filled++; }
+    var out = { filled: 0, notes: [], haveTitle: false, haveDate: false };
+    if (!data) return out;
+    if (data.facebookUrl) {
+      var cu = parseFbUrl(data.facebookUrl);
+      if (cu && cu.href && field("ev-facebook") !== cu.href) setField("ev-facebook", cu.href);
+    }
+    if (data.title) { setField("ev-title", data.title); out.filled++; out.haveTitle = true; }
+    if (data.hostName && !field("ev-business")) { setField("ev-business", data.hostName); out.filled++; }
+    if (data.description && !field("ev-description")) { setField("ev-description", data.description); out.filled++; }
+    if (data.imageUrl) { setField("ev-image", data.imageUrl); out.filled++; }
     if (data.start) {
       var s = splitISO(data.start);
-      if (s.date) { setField("ev-start-date", s.date); filled++; }
-      if (s.time) { setField("ev-start-time", s.time); filled++; }
+      if (s.date) { setField("ev-start-date", s.date); out.filled++; out.haveDate = true; }
+      /* the form starts with "an hour from now" in the time boxes; Facebook's date replaces it, so clear what it did not give */
+      setField("ev-start-time", s.time || "");
+      if (!data.end) { setField("ev-end-date", ""); setField("ev-end-time", ""); }
+      if (s.time) { /* time set above */ }
+      else if (s.date && !($("ev-allday-toggle") && $("ev-allday-toggle").checked)) out.notes.push("Facebook doesn’t share the start time, so please add it (or mark the event all day).");
       if (data.allDay) {
         var tog = $("ev-allday-toggle");
         if (tog) tog.checked = true;
@@ -721,37 +758,51 @@
       if (e.date) setField("ev-end-date", e.date);
       if (e.time) setField("ev-end-time", e.time);
     }
-    if (data.location) { setField("ev-location", data.location); filled++; }
-    if (isFinite(Number(data.lat)) && isFinite(Number(data.lng))) {
+    if (data.location) { setField("ev-location", data.location); out.filled++; }
+    else if (data.locationHint && !field("ev-location")) {
+      setField("ev-location", data.locationHint);
+      out.filled++;
+      out.notes.push("The place came from the Facebook link (" + data.locationHint + "). Please check it.");
+    } else if (data.place) {
+      out.notes.push("Facebook only says " + data.place + ", so please add the exact place.");
+    }
+    if (isFinite(Number(data.lat)) && isFinite(Number(data.lng)) && data.lat != null && data.lng != null) {
       locSource = "facebook";
       placeEventMarker(Number(data.lat), Number(data.lng), { reverse: !data.location, pan: true });
-      filled++;
-    } else if (data.location && window.HBAddressSuggest) {
-      /* don't invent coords; type-ahead can help the user pick */
+      out.filled++;
+    }
+    if (out.haveDate && data.start && /^\d{4}-\d{2}-\d{2}/.test(data.start) && Date.parse(data.start.slice(0, 10) + "T23:59:59-05:00") < Date.now()) {
+      out.notes.push("That date has already passed. Is this the right event?");
     }
     syncWhenFields();
     updatePreview();
-    return filled;
+    return out;
   }
+
+  var FB_SOFT = "Got your Facebook link and saved it. Facebook didn’t share this event’s details, so please type the title, date, and place below.";
 
   function fetchFacebook(url) {
     setFbStatus("Reading the Facebook link…", "ok");
     return fetch(API + "/api/facebook-event?url=" + encodeURIComponent(url), { cache: "no-store" })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, json: j }; }); })
       .then(function (res) {
-        var data = res.json && res.json.event ? res.json.event : (res.json || {});
+        var data = res.json && res.json.event ? res.json.event : {};
         var got = applyFacebookPrefill(data);
-        var parsedOk = res.json && res.json.ok && got > 0;
-        if (parsedOk) {
-          setFbStatus("We filled in what Facebook made available. Check the date, time, and place.", "ok");
+        if (res.json && res.json.ok && got.filled > 0) {
+          var msg = "We filled in what Facebook shared" + (data.imageUrl ? ", including the photo" : "") + ".";
+          if (got.notes.length) msg += " " + got.notes.join(" ");
+          else msg += " Please check the date, time, and place.";
+          setFbStatus(msg, "ok");
+        } else if (res.json && res.json.linkOk !== false) {
+          setFbStatus(FB_SOFT, "soft");
         } else {
-          setFbStatus(FB_FAIL, "err");
+          setFbStatus(FB_SOFT, "soft");
         }
         updatePreview();
         return res.json;
       })
       .catch(function () {
-        setFbStatus(FB_FAIL, "err");
+        setFbStatus(FB_SOFT, "soft");
       });
   }
 
@@ -761,15 +812,18 @@
     if (!raw) { setFbStatus(""); updatePreview(); return; }
     var parsed = parseFbUrl(raw);
     if (!parsed) {
-      setFbStatus("That doesn’t look like a Facebook event or group link.", "err");
+      setFbStatus("That doesn’t look like a Facebook event link. On the event in Facebook, tap Share, then Copy link, and paste it here.", "err");
       updatePreview();
       return;
     }
     if (!adminAuth && !parsed.isEvent) {
-      setFbStatus("Public submissions need a Facebook event link (facebook.com/events/… or fb.me/e/…).", "err");
+      setFbStatus("Public submissions need a Facebook event link. On the event in Facebook, tap Share, then Copy link, and paste it here.", "err");
       updatePreview();
       return;
     }
+    /* keep just the link when the paste had words around it */
+    if (raw !== parsed.href && parsed.eventId) setField("ev-facebook", parsed.href);
+    else if (raw !== fbLinkFromText(raw)) setField("ev-facebook", fbLinkFromText(raw));
     setFbStatus("");
     updatePreview();
     fbTimer = setTimeout(function () { fetchFacebook(parsed.href); }, 400);
@@ -858,14 +912,14 @@
     var label = $("ev-facebook-label");
     if (gate) gate.hidden = !!on;
     if (panel) panel.hidden = !on;
-    if (label) label.textContent = on ? "Facebook or Holden Beach Happenings link" : "Paste Facebook event link";
+    if (label) label.textContent = on ? "Facebook or Holden Beach Happenings link" : "Paste the Facebook event link (Share, then Copy link)";
     if (hint) {
       hint.textContent = on
         ? "Staff can paste a Happenings group post or event link and publish it right away. It will be tagged From Holden Beach Happenings."
-        : "Public submissions need a Facebook event link. We’ll try to fill in the title, date, and place from the link.";
+        : "Public submissions need a Facebook event link. We’ll fill in the title, date, photo, and place from the link when Facebook shares them; if not, just type them in.";
     }
     var input = $("ev-facebook");
-    if (input) input.placeholder = on ? "https://www.facebook.com/groups/… or /events/…" : "https://www.facebook.com/events/…";
+    if (input) input.placeholder = on ? "https://www.facebook.com/groups/… or /events/…" : "Paste the link from Facebook’s Share button";
     var btn = $("submit-btn");
     if (btn) btn.textContent = on ? "Publish event" : "Submit";
   }
@@ -1079,13 +1133,13 @@
     var ev = eventPayload();
     if (!adminAuth) {
       if (!isPublicEventLink(ev.facebookUrl)) {
-        showStatus("Public submissions need a Facebook event link (facebook.com/events/… or fb.me/e/…).", false);
+        showStatus("Public submissions need a Facebook event link. On the event in Facebook, tap Share, then Copy link, and paste it here.", false);
         var fb = $("ev-facebook");
         if (fb) fb.focus();
         return;
       }
     } else if (ev.facebookUrl && !isHappeningsLink(ev.facebookUrl) && !isPublicEventLink(ev.facebookUrl)) {
-      showStatus("That doesn’t look like a Facebook event or Happenings link.", false);
+      showStatus("That doesn’t look like a Facebook event or Happenings link. On the event in Facebook, tap Share, then Copy link, and paste it here.", false);
       return;
     }
     if (!ev.start) {

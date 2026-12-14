@@ -1018,6 +1018,10 @@
     color: var(--coral-d);
   }
 
+  #fb-status.soft {
+    color: var(--navy);
+  }
+
   .hp-field {
     position: absolute;
     left: -9999px;
@@ -1223,7 +1227,7 @@
 
       <div class="fb-block">
         <label for="ev-facebook" id="ev-facebook-label">Paste Facebook event link</label>
-        <input id="ev-facebook" name="facebook_url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.facebook.com/events/…">
+        <input id="ev-facebook" name="facebook_url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste the link from Facebook’s Share button">
         <p id="fb-status" hidden></p>
         <p class="note" id="fb-hint" style="margin-top:0">Public submissions need a Facebook event link. We’ll try to fill in the title, date, and place from the link.</p>
       </div>
