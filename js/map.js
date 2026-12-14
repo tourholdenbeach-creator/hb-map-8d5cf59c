@@ -422,6 +422,8 @@
     var pw = officialPwLabel(p);
     if (pw) bits.push(pw, pw.replace("PW", "PW "), pw.replace("PW", "public walkway "));
     if (Array.isArray(p.aka)) bits = bits.concat(p.aka);
+    /* Service tags ("rents": ["bike", "beachcart", "golfcart"]) make "bikes", "beach cart", "golf cart" searches work. */
+    if (Array.isArray(p.rents)) p.rents.forEach(function (r) { bits.push(r === "bike" ? "bike bikes" : r === "beachcart" ? "beach cart wagon" : r === "golfcart" ? "golf cart" : r); });
     if (Array.isArray(p.sources)) bits = bits.concat(p.sources);
     if (p.amenities && typeof p.amenities === "object") bits.push(JSON.stringify(p.amenities));
     return bits.filter(Boolean).join(" ").toLowerCase();
@@ -2228,7 +2230,8 @@
         { re: /^landmarks?$/, kinds: ["landmark"] },
         { re: /^(memory )?mailboxes?$|^(holden )?golden (holden )?memory mailboxes?$/, kinds: ["landmark"], prop: "mailbox" },
         { re: /^(places?|activities|places? (and|&) activities)$/, kinds: ["park", "landmark"], prop: "places" },
-        { re: /^(businesses|business|shops?|stores?|restaurants?)$/, kinds: ["business"] },
+        { re: /^restaurants?$/, kinds: ["business"], category: "Restaurants" },
+        { re: /^(businesses|business|shops?|stores?)$/, kinds: ["business"] },
         { re: /^(sea )?turtles?( nests?)?$|^nests?$/, kinds: ["turtle"] }
       ];
       var cat = null;
@@ -2237,6 +2240,7 @@
         for (var k = 0; k < state.features.length; k++) {
           var feat = state.features[k];
           if (cat.kinds.indexOf(feat.kind) === -1) continue;
+          if (cat.category && feat.props.category !== cat.category) continue;
           if (cat.prop === "mailbox" && feat.props.icon !== "mailbox" && feat.props.category !== "place") continue;
           if (cat.prop === "places") {
             var isPark = feat.kind === "park";
