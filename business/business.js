@@ -51,6 +51,9 @@
   function fill() {
     $("biz-name").textContent = biz.name;
     $("biz-sub").textContent = [biz.category, biz.address].filter(Boolean).join(" · ");
+    /* Business Listing Form (Google Form), prefilled with this business's ID */
+    var fl = $("biz-form-link");
+    if (fl) { fl.hidden = !!biz.demo; fl.href = "https://docs.google.com/forms/d/e/1FAIpQLSfih1uboQNxV7b9kXW0Ov33Uty0PjnbdEgnuTwHUCYW-qxmlQ/viewform?usp=pp_url&entry.2070691065=" + encodeURIComponent(biz.business_id || ""); }
     var n = lvl();
     var chip = $("biz-chip");
     chip.textContent = (n >= 2 ? "★ " : "") + LEVEL_NAMES[n] + " listing";

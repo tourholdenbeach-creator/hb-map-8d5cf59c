@@ -130,3 +130,5 @@ label.btn.disabled { opacity: .45; pointer-events: none; }
 .gthumb.new span { position: absolute; left: 4px; bottom: 4px; background: var(--gold); color: var(--navy); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
 .pcard .prem { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: linear-gradient(180deg, #f3d36b, #d6a92c); color: #3b2a00; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; vertical-align: 2px; }
 .pcard .profb { display: block; margin: 10px 0 0; padding: 10px; border-radius: 10px; background: #081528; color: #f6e7b0; text-align: center; font-weight: 700; box-shadow: inset 0 0 0 2px #d6a92c; }
+.formlink { margin: 8px 0 0; }
+.formlink a { text-decoration: none; }

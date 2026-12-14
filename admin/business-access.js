@@ -6,6 +6,9 @@
   var API = "https://hb-seashells-api.tourholdenbeach.workers.dev";
   var SITE = "https://holdenbeachfamilymap.com";
   var KEY = "hb-admin-pin";
+  /* Business Listing Form (Google Form): prefilled with the business's ID (same ID as the sheet's "Business ID" column). */
+  var FORM_PREFILL = "https://docs.google.com/forms/d/e/1FAIpQLSfih1uboQNxV7b9kXW0Ov33Uty0PjnbdEgnuTwHUCYW-qxmlQ/viewform?usp=pp_url&entry.2070691065=";
+  function formUrl(id) { return FORM_PREFILL + encodeURIComponent(id || ""); }
   var $ = function (id) { return document.getElementById(id); };
   var sec = $("biz-access");
   if (!sec) return;
@@ -22,6 +25,7 @@
 
   sec.innerHTML =
     '<div class="ba-head"><h2>Business self-service</h2><span class="ba-badge" id="ba-badge" hidden></span>' +
+    '<a class="btn ghost" href="https://forms.gle/MGnnh8foU57pAg4A9" target="_blank" rel="noopener noreferrer">Business Listing Form</a> ' +
     '<button type="button" class="ghost" id="ba-reload">Reload</button></div>' +
     '<p class="muted">Give a business its own access code. The owner goes to <b>holdenbeachfamilymap.com/business</b>, enters it, and updates their listing. ' +
     'Changes go live right away unless you switch on "Review first". Levels: <b>Free</b> name, pin, Call, Directions · <b>Basic</b> + Website, Facebook · <b>Featured</b> + description, hours, logo, photo, deal · <b>Premium</b> + full profile (gallery, services, menu), listed first. Billed manually for now.</p>' +
@@ -49,6 +53,7 @@
     ".ba-issue input{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:2px solid #9bb8c4;border-radius:10px;margin-top:6px}",
     ".ba-results{list-style:none;margin:6px 0 0;padding:0}.ba-results li button{width:100%;text-align:left;background:#fff;color:#12384a;border-radius:10px;margin:4px 0;padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}",
     ".ba-results small{display:block;color:#6b7f88;font-weight:400}",
+    ".ba-results .ba-form{display:inline-block;margin:0 0 6px 12px;font-weight:700;font-size:14px;color:#e8590c}",
     ".ba-code{background:#fff;border-radius:12px;padding:14px;margin-top:10px;text-align:center}",
     ".ba-code .code{font:400 34px 'Lilita One',sans-serif;letter-spacing:3px;color:#0b5d7a;margin:6px 0}",
     ".ba-code .qr{display:inline-block;background:#fff;padding:6px}.ba-code .qr img{width:180px;height:180px;image-rendering:pixelated}",
@@ -82,7 +87,8 @@
       return String(p.pin) === q.replace(/^#/, "") || (p.name || "").toLowerCase().indexOf(q) >= 0 || (p.address || "").toLowerCase().indexOf(q) >= 0;
     }).slice(0, 8);
     ul.innerHTML = hits.map(function (p) {
-      return '<li><button type="button" data-id="' + esc(p.id) + '"><b>' + esc(p.name) + "</b><small>Pin " + esc(p.pin) + " · " + esc(p.category) + (p.address ? " · " + esc(p.address) : "") + "</small></button></li>";
+      return '<li><button type="button" data-id="' + esc(p.id) + '"><b>' + esc(p.name) + "</b><small>Pin " + esc(p.pin) + " · " + esc(p.category) + (p.address ? " · " + esc(p.address) : "") + "</small></button>" +
+        '<a class="ba-form" href="' + esc(formUrl(p.id)) + '" target="_blank" rel="noopener noreferrer">Fill form for this business</a></li>';
     }).join("") || '<li class="muted">No business on the map matches.</li>';
   });
   $("ba-results").addEventListener("click", function (e) {
@@ -187,7 +193,8 @@
         '<div class="row"><button type="button" data-code="' + id + '">' + (b.code_on ? "New code" : "Make a code") + "</button>" +
         '<button type="button" class="ghost" data-undo="' + id + '">Undo last change</button>' +
         (b.code_on ? '<button type="button" class="ghost" data-revoke="' + id + '">Turn code off</button>' : "") +
-        (b.demo ? '<button type="button" class="warn" data-del="' + id + '">Delete</button>' : "") + "</div>" +
+        (b.demo ? '<button type="button" class="warn" data-del="' + id + '">Delete</button>' : "") +
+        (b.demo ? "" : '<a class="btn ghost" href="' + esc(formUrl(b.business_id)) + '" target="_blank" rel="noopener noreferrer">Fill form for this business</a>') + "</div>" +
         (hist ? '<ul class="ba-hist">' + hist + "</ul>" : "") + "</div>";
     }).join("") : '<p class="muted">No businesses have codes yet.</p>';
   }

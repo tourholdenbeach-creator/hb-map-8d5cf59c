@@ -75,6 +75,21 @@
   .bars .val { font-weight: 700; text-align: right; white-space: nowrap; }
   .bars .val small { color: #4f6b78; font-weight: 700; margin-left: 4px; }
   .tg { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font-weight: 700; font-size: 14px; }
+  .sync-btn { background: #0b5d7a; }
+  .sync-btn.unset { background: #8aa3ad; }
+  .form-btn { min-height: 46px; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 16px; background: #e8590c; }
+  #sync-panel { margin: 0 0 12px; border: 2px solid #0b5d7a; }
+  #sync-panel .sync-head { display: flex; align-items: center; gap: 10px; }
+  #sync-panel .sync-head h2 { flex: 1; font-size: 24px; }
+  .sync-item { border: 1px solid #ece6d6; border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: #fff; }
+  .sync-item.skipped { background: #fbf7ee; }
+  .sync-item table { margin-top: 6px; }
+  .sync-tag { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; margin-left: 4px; }
+  .sync-tag.new { background: #2a7f62; color: #fff; } .sync-tag.chg { background: #f2a541; color: #3b2a00; } .sync-tag.skip { background: #f6d5d3; color: #8a1c14; }
+  .sync-warn { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #7a5a00; }
+  .sync-err { color: #b3261e; font-weight: 700; }
+  .sync-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .sync-acts .go { background: #2a7f62; min-height: 46px; font-size: 16px; }
 </style>
 <link rel="stylesheet" href="../css/brief-post.css">
 </head>
@@ -99,9 +114,12 @@
   </header>
   <div class="refresh-bar">
     <button class="refresh-btn" id="refresh" type="button"><span class="ic" aria-hidden="true">&#8635;</span><span class="lbl">Refresh</span></button>
+    <button class="refresh-btn sync-btn" id="sync-biz" type="button" hidden><span class="ic" aria-hidden="true">&#8693;</span><span class="lbl">Sync New Businesses</span></button>
+    <a class="btn form-btn" id="biz-form" href="https://forms.gle/MGnnh8foU57pAg4A9" target="_blank" rel="noopener noreferrer">&#128221; Business Listing Form</a>
     <span id="updated" aria-live="polite"></span>
     <span id="refresh-msg" role="status"></span>
   </div>
+  <section id="sync-panel" class="card" hidden aria-live="polite"></section>
   <nav class="jump">
     <a href="#overview">Overview</a><a href="#fbpost">Post Beach Brief</a><a href="#biz-access">Businesses</a><a href="#devices">Devices</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
     <a href="#clicks">Click reports</a><a href="#heat">Heat map</a><a href="#ga">Google Analytics</a>
