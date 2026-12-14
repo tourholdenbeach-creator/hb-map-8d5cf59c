@@ -1870,3 +1870,19 @@ html.hbp-lock, html.hbp-lock body { overflow: hidden; }
 .hbp-done { display: block; width: 100%; min-height: 48px; margin: 18px 0 0; border: 0; border-radius: 12px; background: #081528; color: #fff;
   font: 700 16px "Josefin Sans", system-ui, sans-serif; cursor: pointer; }
 .popup-biz b .biz-premium { display: inline-block; font-size: 10.5px; color: #3b2a00; margin-left: 6px; vertical-align: 2px; }
+
+/* ---- "Need a ride to the beach?" prompt (Dec 14 2026) ---- */
+.ride-card h2 { font-family: "Lilita One", sans-serif; font-weight: 400; }
+.ride-choice, .ride-no, .ride-back { min-height: 52px; font-size: 1.05rem; }
+.ride-list { list-style: none; margin: 0; padding: 0; }
+.ride-biz { margin: 0 0 10px; padding: 10px 12px 12px; border: 1px solid #ded6c6; border-radius: 12px; background: #fff; }
+.ride-biz.premium { border: 2px solid #d6a92c; background: #fffdf5; }
+.ride-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 44px; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: var(--teal-dk, #064e5c); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ride-name b { font-size: 1.05rem; }
+.ride-meta { display: block; font-size: 0.82rem; color: #46505f; }
+.ride-desc { margin: 6px 0 0; font-size: 0.88rem; line-height: 1.3; color: #081528; }
+.ride-biz .biz-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.ride-biz a.ride-btn, .ride-biz a.ride-btn:visited { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 12px; font: 700 0.92rem "Josefin Sans", system-ui, sans-serif; text-decoration: none; background: var(--navy, #081528); color: #fffbf4; }
+.ride-biz a.ride-btn.call { background: var(--teal, #0b5c6a); }
+.ride-empty { margin: 0 0 6px; font-size: 0.92rem; line-height: 1.4; }
+.ride-empty a { color: var(--teal-dk, #064e5c); font-weight: 700; }

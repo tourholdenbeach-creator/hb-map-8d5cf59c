@@ -765,6 +765,50 @@
     });
   }
 
+  /* "Need a ride to the beach?" (Dec 14 2026): if the visitor's point is more than half a mile (straight line) from the
+     nearest public beach access on the map, offer golf cart / bike / beach cart rentals. Shown once per place per session,
+     only for a point inside the Holden Beach area, and not for a rough GPS fix (accuracy worse than 800 m). */
+  var RIDE_M = 804.672; /* 0.5 mile */
+  var rideScript = null;
+  function nearestAccessMeters(origin) {
+    var feats = (api && api.state && api.state.features) || [], best = null;
+    feats.forEach(function (it) {
+      if (!it || it.kind !== "access" || !it.latlng) return;
+      var d = distMeters(origin, it.latlng);
+      if (best == null || d < best) best = d;
+    });
+    return best;
+  }
+  function wheelchairOn() {
+    var w = window.HB_CONFIG && window.HB_CONFIG.beachWheelchair;
+    var cb = $("ly-ada-parking");
+    return !!(w && String(w.name || "").trim() && String(w.phone || "").trim() && cb && cb.checked);
+  }
+  function maybeRidePrompt(lat, lng, accuracy) {
+    try {
+      if (!api || !isFinite(lat) || !isFinite(lng) || !inBbox(lat, lng)) return;
+      var m = nearestAccessMeters({ lat: lat, lng: lng });
+      var far = m != null && m > RIDE_M && !(typeof accuracy === "number" && accuracy > 800);
+      var wheel = wheelchairOn(); /* tied to the ADA Parking layer being on, not to the distance */
+      if (!far && !wheel) return;
+      var key = lat.toFixed(3) + "," + lng.toFixed(3) + (far ? "r" : "") + (wheel ? "w" : ""), seen = [];
+      try { seen = JSON.parse(sessionStorage.getItem("hb-ride-shown") || "[]"); } catch (e) { seen = []; }
+      if (seen.indexOf(key) >= 0) return;
+      seen.push(key);
+      try { sessionStorage.setItem("hb-ride-shown", JSON.stringify(seen.slice(-20))); } catch (e) { /* ignore */ }
+      var opts = { lat: lat, lng: lng, meters: m, far: far, wheel: wheel };
+      var go = function () { if (window.HBRide) window.HBRide.show(opts); };
+      if (window.HBRide) { setTimeout(go, 500); return; }
+      if (!rideScript) rideScript = new Promise(function (res, rej) {
+        var sc = document.createElement("script");
+        sc.src = "js/ride-prompt.js"; sc.async = true;
+        sc.onload = function () { res(); }; sc.onerror = function () { rideScript = null; rej(new Error("ride prompt did not load")); };
+        document.head.appendChild(sc);
+      });
+      rideScript.then(function () { setTimeout(go, 500); }, function () { /* the prompt is optional */ });
+    } catch (e) { /* never break Near Me */ }
+  }
+
   function applyRental(hit, typedAddress) {
     var label = hit.label || typedAddress;
     var short = typedAddress || label;
@@ -785,6 +829,7 @@
     if (input) input.value = short;
     renderResults();
     updateChip();
+    maybeRidePrompt(hit.lat, hit.lng, null);
   }
 
   function focusHit(item) {
@@ -885,6 +930,7 @@
     if (input) input.value = "";
     renderResults();
     updateChip();
+    maybeRidePrompt(lat, lng, accuracy);
   }
 
   function posFromGeolocation(pos) {

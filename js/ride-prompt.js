@@ -1,0 +1,154 @@
+/* "Need a ride to the beach?" prompt (Keith, Dec 14 2026).
+   js/rental.js shows this when a visitor's Near Me / Near My Beach House point is more than half a mile (804 m, straight line)
+   from the nearest public beach access on the map. It asks: Golf cart, Bike or Beach cart (wagon), then lists the businesses
+   that offer that service. The list is built only from businesses on the map that carry a "rents" tag in data/businesses.geojson
+   (for example "rents": ["bike", "beachcart"]); nothing is guessed from names. Premium listings come first, then Featured,
+   Basic and Free, nearest first within a level. When the ADA Parking layer is on, the same pop-up also offers the free beach
+   wheelchair loaner (details from window.HB_CONFIG.beachWheelchair in js/config.js; hidden while name or phone is empty).
+   Loaded on demand, so a normal map visit never fetches this file. */
+(function () {
+  "use strict";
+  var SERVICES = [
+    { id: "golfcart", label: "Golf cart", what: "golf cart rentals" },
+    { id: "bike", label: "Bike", what: "bike rentals" },
+    { id: "beachcart", label: "Beach cart (wagon)", what: "beach cart and wagon rentals" }
+  ];
+  var LEVELS = ["free", "basic", "featured", "premium"];
+  var box = null, api = null, ctx = null;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function ga(name, params) { try { if (typeof gtag === "function") gtag("event", name, params || {}); } catch (e) { /* ignore */ } }
+  function lvl(p) { var n = LEVELS.indexOf(p && p.level); return n >= 0 ? n : (p && p.paid === true ? 2 : 0); }
+  function dist(a, b) {
+    var R = 6371000, t = Math.PI / 180, dLat = (b.lat - a.lat) * t, dLon = (b.lng - a.lng) * t;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function miles(m) { var mi = m / 1609.344; return (mi < 10 ? mi.toFixed(1) : String(Math.round(mi))) + " mi"; }
+  function telHref(phone) { var d = String(phone || "").replace(/[^0-9]/g, ""); if (d.length === 10) d = "1" + d; return "tel:+" + d; }
+  function dirUrl(p, latlng) {
+    var tp = p.true_point || [latlng.lng, latlng.lat];
+    return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(tp[1] + "," + tp[0]);
+  }
+
+  function providers(service) {
+    var feats = (api && api.state && api.state.features) || [], seen = {}, out = [];
+    feats.forEach(function (it) {
+      if (!it || it.kind !== "business" || !it.latlng || !it.props) return;
+      var r = it.props.rents;
+      if (!Array.isArray(r) || r.indexOf(service) < 0) return;
+      var id = it.props.id || it.props.name;
+      if (seen[id]) return;
+      seen[id] = true;
+      out.push({ item: it, p: it.props, level: lvl(it.props), m: dist(ctx, it.latlng) });
+    });
+    out.sort(function (a, b) { return b.level - a.level || a.m - b.m; });
+    return out;
+  }
+
+  function ensureBox() {
+    if (box) return box;
+    box = document.createElement("div");
+    box.className = "bbs-overlay ride-overlay"; box.hidden = true;
+    box.innerHTML = '<div class="bbs-card ride-card" role="dialog" aria-modal="true" aria-labelledby="ride-title">' +
+      '<button type="button" class="bbs-x" aria-label="Close" data-ride-close>\u00d7</button>' +
+      '<div class="ride-body"></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener("click", function (e) {
+      if (e.target === box) { close(true); return; }
+      var t = e.target.closest("[data-ride-close], [data-ride-svc], [data-ride-back], [data-ride-open], [data-ride-wheel]");
+      if (!t) return;
+      if (t.hasAttribute("data-ride-close")) { close(true); return; }
+      if (t.hasAttribute("data-ride-back")) { renderChoices(); return; }
+      if (t.hasAttribute("data-ride-svc")) { var id = t.getAttribute("data-ride-svc"); ga("ride_prompt_choice", { service: id }); renderList(id); return; }
+      if (t.hasAttribute("data-ride-wheel")) { ga("ride_prompt_choice", { service: "wheelchair" }); renderWheel(); return; }
+      if (t.hasAttribute("data-ride-open")) openBiz(t.getAttribute("data-ride-open"));
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && box && !box.hidden) close(true); });
+    return box;
+  }
+  function body() { return box.querySelector(".ride-body"); }
+  function close(dismissed) { if (box && !box.hidden) { box.hidden = true; if (dismissed) ga("ride_prompt_dismiss", {}); } }
+
+  function wheelCfg() {
+    var w = window.HB_CONFIG && window.HB_CONFIG.beachWheelchair;
+    if (!w || !String(w.name || "").trim() || !String(w.phone || "").trim()) return null;
+    return { name: String(w.name).trim(), phone: String(w.phone).trim(), note: String(w.note || "").trim() };
+  }
+
+  function renderChoices() {
+    var far = !!ctx.far, wheel = !!ctx.wheel && !!wheelCfg();
+    var h = '<h2 id="ride-title">' + (far ? "Need a ride to the beach?" : "Need a beach wheelchair?") + '</h2>';
+    if (far) h += '<p class="bbs-sub">The nearest beach access is ' + esc(miles(ctx.meters)) + ' away. Rent one of these to get there and carry your gear.</p>';
+    else h += '<p class="bbs-sub">Free loaner, request ahead.</p>';
+    if (far) h += SERVICES.map(function (s) { return '<button type="button" class="bbs-btn ride-choice" data-ride-svc="' + s.id + '">' + esc(s.label) + '</button>'; }).join("");
+    if (wheel) h += '<button type="button" class="bbs-btn ride-choice ride-wheel" data-ride-wheel>' + (far ? "Need a beach wheelchair? Free loaner, request ahead." : "Beach wheelchair: free loaner") + '</button>';
+    h += '<button type="button" class="bbs-btn alt ride-no" data-ride-close>No thanks</button>';
+    body().innerHTML = h;
+    box.hidden = false;
+  }
+
+  function renderWheel() {
+    var w = wheelCfg();
+    if (!w) { renderChoices(); return; }
+    var h = '<h2 id="ride-title">Beach wheelchair</h2>' +
+      '<p class="bbs-sub">Free loaner, request ahead. These wheelchairs roll on sand.</p>' +
+      '<div class="ride-biz ride-wheelbox"><b>' + esc(w.name) + '</b>' +
+      (w.note ? '<p class="ride-desc">' + esc(w.note) + '</p>' : '') +
+      '<div class="biz-actions"><a class="biz-btn call ride-btn" href="' + telHref(w.phone) + '" aria-label="Call ' + esc(w.name) + '">Call ' + esc(w.phone) + '</a></div></div>';
+    if (ctx.far) h += '<button type="button" class="bbs-btn alt ride-back" data-ride-back>Back</button>';
+    else h += '<button type="button" class="bbs-btn alt ride-no" data-ride-close>Close</button>';
+    body().innerHTML = h;
+    var c = box.querySelector(".ride-card"); if (c) c.scrollTop = 0;
+  }
+
+  function rowHtml(r) {
+    var p = r.p, n = r.level;
+    var h = '<li class="biz-card ride-biz lvl-' + LEVELS[n] + (n >= 3 ? " premium" : "") + '">';
+    h += '<button type="button" class="ride-name" data-ride-open="' + esc(p.id) + '"><b>' + esc(p.name) + '</b>' + (n >= 3 ? ' <span class="biz-premium">Premium</span>' : "") + '</button>';
+    h += '<span class="ride-meta">' + (p.pin != null ? "Pin " + esc(String(p.pin)) + " \u2022 " : "") + esc(miles(r.m)) + ' from you</span>';
+    if (n >= 2 && p.description) h += '<p class="ride-desc">' + esc(p.description) + '</p>';
+    h += '<div class="biz-actions">';
+    if (p.phone) h += '<a class="biz-btn call ride-btn" href="' + telHref(p.phone) + '" aria-label="Call ' + esc(p.name) + '">Call ' + esc(p.phone) + '</a>';
+    h += '<a class="biz-btn dirs ride-btn" href="' + esc(dirUrl(p, r.item.latlng)) + '" target="_blank" rel="noopener noreferrer" aria-label="Directions to ' + esc(p.name) + '">Directions</a>';
+    h += '</div></li>';
+    return h;
+  }
+
+  function renderList(id) {
+    var s = SERVICES.filter(function (x) { return x.id === id; })[0] || SERVICES[0];
+    var rows = providers(id);
+    var h = '<h2 id="ride-title">' + esc(s.label) + ' rentals</h2>';
+    if (rows.length) {
+      h += '<p class="bbs-sub">Businesses on the map that rent this. Tap a name to see its card.</p><ul class="ride-list">' + rows.map(rowHtml).join("") + '</ul>';
+    } else {
+      h += '<p class="bbs-sub">No ' + esc(s.what) + ' are on the Family Map yet.</p>' +
+        '<p class="ride-empty">Run a ' + esc(s.label.toLowerCase().replace(/ \(.*$/, "")) + ' business on Holden Beach? <a href="advertise/">See how to get listed</a>.</p>';
+    }
+    h += '<button type="button" class="bbs-btn alt ride-back" data-ride-back>Back</button>';
+    body().innerHTML = h;
+    var c = box.querySelector(".ride-card"); if (c) c.scrollTop = 0;
+  }
+
+  function openBiz(id) {
+    var feats = (api && api.state && api.state.features) || [], f = null;
+    for (var i = 0; i < feats.length; i++) { if (feats[i].kind === "business" && feats[i].props && feats[i].props.id === id) { f = feats[i]; break; } }
+    if (!f) return;
+    close(false);
+    try { if (window.HBRental && window.HBRental.close) window.HBRental.close(); } catch (e) { /* ignore */ }
+    var cb = document.getElementById("ly-business"); if (cb) cb.checked = true;
+    if (api.applyOverlayVisibility) api.applyOverlayVisibility();
+    if (api.goTo) api.goTo(f.latlng, 17, f.layer, true);
+  }
+
+  /* opts: { lat, lng, meters } = the visitor's point and the straight-line distance to the nearest public beach access */
+  function show(opts) {
+    api = window.HBMap; if (!api || !opts) return;
+    ctx = { lat: opts.lat, lng: opts.lng, meters: opts.meters, far: !!opts.far, wheel: !!opts.wheel };
+    if (!ctx.far && !(ctx.wheel && wheelCfg())) return;
+    ensureBox();
+    renderChoices();
+    ga("ride_prompt_shown", { dist_band: !ctx.far ? "ada_layer" : opts.meters < 1609 ? "0.5-1mi" : opts.meters < 3219 ? "1-2mi" : "2mi+", wheelchair: ctx.wheel && !!wheelCfg() });
+  }
+  window.HBRide = { show: show, providers: function (s, o) { api = window.HBMap; ctx = o; return providers(s); } };
+})();
