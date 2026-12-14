@@ -2463,6 +2463,7 @@
       if (!isFinite(ev.lat) || !isFinite(ev.lng)) return;
       var m = L.marker([ev.lat, ev.lng], { icon: eventIcon(), zIndexOffset: 900, title: ev.title || "Event", riseOnHover: true });
       m.bindPopup(eventPopup(ev), { maxWidth: 280, className: "event-popup" });
+      m._hbEvent = ev;
       group.addLayer(m);
       count += 1;
     });
@@ -2482,6 +2483,52 @@
       liveProblem("down");
       if (!state.layers.events) state.layers.events = L.layerGroup();
     });
+  }
+
+  /* "Show on the map" on the Events page: ?layers=events&event=<id>&elat=<lat>&elng=<lng>.
+     Centers and zooms on the event, makes sure its pin is on the map, and opens its popup. */
+  function openEventFromQuery() {
+    var id = queryParam("event");
+    var qlat = queryParam("elat"), qlng = queryParam("elng");
+    var hasQ = qlat !== "" && qlng !== "" && isFinite(Number(qlat)) && isFinite(Number(qlng));
+    if (!id && !hasQ) {
+      /* Older links used #zoom/lat/lng with the slashes encoded (%2F), which the hash reader did not recognise. */
+      var oh = /^#(\d{1,2})%2F(-?\d+\.\d+)%2F(-?\d+\.\d+)$/i.exec(location.hash || "");
+      if (!oh || queryLayers() !== "events") return;
+      qlat = oh[2]; qlng = oh[3]; hasQ = true;
+    }
+    var group = state.layers.events, marker = null;
+    if (group && group.eachLayer) {
+      group.eachLayer(function (m) {
+        if (marker || !m._hbEvent) return;
+        var ev = m._hbEvent;
+        if (id && String(ev.id) === id) marker = m;
+        else if (!id && hasQ && Math.abs(Number(ev.lat) - Number(qlat)) < 1e-5 && Math.abs(Number(ev.lng) - Number(qlng)) < 1e-5) marker = m;
+      });
+      if (!marker && id && hasQ) {
+        group.eachLayer(function (m) {
+          var ev = m._hbEvent;
+          if (!marker && ev && Math.abs(Number(ev.lat) - Number(qlat)) < 1e-5 && Math.abs(Number(ev.lng) - Number(qlng)) < 1e-5) marker = m;
+        });
+      }
+    }
+    var ll = marker ? marker.getLatLng() : (hasQ ? L.latLng(Number(qlat), Number(qlng)) : null);
+    if (!ll) return;
+    if ($("ly-events") && !$("ly-events").checked) { $("ly-events").checked = true; }
+    if (group && state.map && !state.map.hasLayer(group)) group.addTo(state.map);
+    if (!marker) {
+      marker = L.marker(ll, { icon: eventIcon(), zIndexOffset: 900, title: "Event" });
+      (group || L.layerGroup().addTo(state.map)).addLayer(marker);
+    }
+    prepareForTarget(ll);
+    state.map.stop();
+    state.map.setView(ll, Math.max(state.map.getZoom(), 17), { animate: false });
+    state.viewMode = "bridge";
+    updateViewButton();
+    applyOverlayVisibility();
+    setTimeout(function () {
+      try { marker.openPopup(); } catch (e) { /* popup optional */ }
+    }, 250);
   }
 
   /* ----------------------------- locate ----------------------------- */
@@ -3527,7 +3574,7 @@
       applyOverlayVisibility();
       maybeEmptyTurtleToast();
       loadSeashells().then(function () { applyOverlayVisibility(); });
-      loadEvents().then(function () { applyOverlayVisibility(); });
+      loadEvents().then(function () { applyOverlayVisibility(); openEventFromQuery(); });
       scheduleLiveRefresh();
       openBizFromQuery();
       state.ready = true;

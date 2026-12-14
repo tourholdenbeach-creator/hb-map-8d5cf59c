@@ -820,8 +820,11 @@
     var loc = ev.location ? '<p class="where">' + escapeHtml(ev.location) + "</p>" : "";
     var blurb = ev.description ? '<p class="blurb">' + escapeHtml(ev.description) + "</p>" : "";
     var fb = ev.facebookUrl ? '<a class="fb-link" href="' + escapeHtml(ev.facebookUrl) + '" target="_blank" rel="noopener">View on Facebook</a>' : "";
-    var map = (isFinite(ev.lat) && isFinite(ev.lng))
-      ? '<a class="map-link" href="../?layers=events#' + encodeURIComponent("16/" + ev.lat + "/" + ev.lng) + '">Show on the map</a>'
+    /* Only events with real coordinates get the button (null used to slip through isFinite).
+       The link names the event by id, so the map can center on it, show its pin and open its popup. */
+    var hasLL = ev.lat !== null && ev.lat !== undefined && ev.lat !== "" && ev.lng !== null && ev.lng !== undefined && ev.lng !== "" && isFinite(Number(ev.lat)) && isFinite(Number(ev.lng));
+    var map = hasLL
+      ? '<a class="map-link" href="../?layers=events&amp;event=' + encodeURIComponent(ev.id || "") + "&elat=" + encodeURIComponent(ev.lat) + "&elng=" + encodeURIComponent(ev.lng) + '">Show on the map</a>'
       : "";
     var biz = ev.business ? '<p class="biz">' + escapeHtml(ev.business) + "</p>" : "";
     return '<article class="event-card">' + img + tag + biz + "<h3>" + escapeHtml(ev.title || "Event") + "</h3>" + when + loc + blurb + map + fb + "</article>";
