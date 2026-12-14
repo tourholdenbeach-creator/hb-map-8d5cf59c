@@ -43,6 +43,7 @@
   <meta property="og:description" content="A Map for Every Generation. Illustrated interactive map of Holden Beach, North Carolina — businesses, parks, landmarks, beach accesses, restrooms, parking, tides, sea turtle nests and seashell spots.">
   <meta property="og:url" content="https://holdenbeachfamilymap.com/">
   <meta property="og:image" content="https://holdenbeachfamilymap.com/assets/og-family-map-v2.jpg">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The Holden Beach Family Map — A Map for Every Generation">
@@ -51,8 +52,61 @@
   <meta name="twitter:description" content="A Map for Every Generation. Illustrated interactive map of Holden Beach, North Carolina.">
   <meta name="twitter:image" content="https://holdenbeachfamilymap.com/assets/og-family-map-v2.jpg">
   <link rel="preload" href="fonts/lilita-one.woff" as="font" type="font/woff" crossorigin>
+  <!-- Start the map data while the scripts are still downloading, so shared search links show their list sooner (Dec 14 2026). -->
+  <link rel="preconnect" href="https://hb-seashells-api.tourholdenbeach.workers.dev" crossorigin>
+  <link rel="preload" href="https://hb-seashells-api.tourholdenbeach.workers.dev/api/map-data" as="fetch" crossorigin>
+  <link rel="preload" href="data/businesses.geojson" as="fetch" crossorigin>
+  <link rel="preload" href="data/parking.geojson" as="fetch" crossorigin>
+  <link rel="preload" href="data/landmarks.geojson" as="fetch" crossorigin>
+  <link rel="preload" href="data/beach-accesses.geojson" as="fetch" crossorigin>
+  <link rel="preload" href="vendor/leaflet/leaflet.js" as="script">
+  <link rel="preload" href="js/map.js" as="script">
   <link rel="preload" href="fonts/josefin-sans-400.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="fonts/josefin-sans-700.woff" as="font" type="font/woff" crossorigin>
+  <script>
+  /* Shared search links (/?q=..., including the /s/<term>/ share pages) and typing before the map data has loaded
+     (Dec 14 2026): fill the search box and show "Loading ..." as soon as the search box exists, so the list never looks
+     empty or like "No matches" while the data is still on its way. This sits before the stylesheets on purpose: a script
+     placed after them waits for the CSS to download first. js/map.js runs the real search once the data is ready and
+     reads any text typed before then from window.HBSearchEarly. */
+  (function () {
+    var early = window.HBSearchEarly = { typed: null, cleared: false, ready: false };
+    function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function searchable(q) { q = q.trim(); return q.length >= 2 || /^\d$/.test(q); }
+    function setup() {
+      var input = document.getElementById("search"), list = document.getElementById("search-results"), clear = document.getElementById("search-clear");
+      if (!input || !list || early.hooked) return !!early.hooked;
+      early.hooked = true;
+      function loading(q) {
+        if (early.ready) return;
+        if (!searchable(q)) { list.hidden = true; list.innerHTML = ""; return; }
+        list.innerHTML = '<li class="search-empty search-loading" role="status" aria-live="polite"><span class="search-spinner" aria-hidden="true"></span>Loading \u201c' + esc(q.trim()) + '\u201d\u2026</li>';
+        list.hidden = false;
+      }
+      var dq = "";
+      try { dq = (new URLSearchParams(location.search).get("q") || "").trim(); } catch (e) { dq = ""; }
+      if (dq && dq.length <= 80) { input.value = dq; if (clear) clear.hidden = false; loading(dq); }
+      input.addEventListener("input", function () {
+        if (early.ready) return;
+        early.typed = input.value; early.cleared = !input.value;
+        if (clear) clear.hidden = !input.value;
+        loading(input.value);
+      });
+      if (clear) clear.addEventListener("click", function () {
+        if (early.ready) return;
+        input.value = ""; clear.hidden = true; early.typed = ""; early.cleared = true; loading("");
+      });
+      return true;
+    }
+    if (setup()) return;
+    var mo = null;
+    if (window.MutationObserver) {
+      mo = new MutationObserver(function () { if (setup() && mo) mo.disconnect(); });
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    }
+    document.addEventListener("DOMContentLoaded", function () { setup(); if (mo) mo.disconnect(); });
+  })();
+  </script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/leaflet.markercluster/MarkerCluster.css">
   <link rel="stylesheet" href="css/map.css">

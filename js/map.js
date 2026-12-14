@@ -2364,9 +2364,19 @@
       if (!e.target.closest(".search-wrap")) hide();
     });
 
-    /* Shared link: /?q=rentals fills the search box and shows the same list (the map data is already loaded here). */
+    /* Shared link: /?q=rentals (any term, from a /s/<term>/ share page or a plain /?q= link) fills the search box and
+       shows the same list. The map data is loaded here, so "No matches" can only appear for a real miss. Text the visitor
+       typed (or cleared) before the data arrived wins over the link. */
+    var early = window.HBSearchEarly;
+    if (early) early.ready = true;
     var dq = queryParam("q");
-    if (dq && dq.length <= 80) { input.value = dq; clear.hidden = false; showResults(dq); }
+    var startQ = dq && dq.length <= 80 ? dq : "";
+    if (early && early.typed != null) startQ = early.cleared ? "" : early.typed;
+    if (startQ) {
+      input.value = startQ; clear.hidden = false; showResults(startQ);
+    } else if (early && (dq || early.cleared)) {
+      input.value = ""; clear.hidden = true; hide();
+    }
 
     // Expose for tests
     window.HBSearch = { run: function (q) { showResults(q); return (list._hits || []).map(function (i) { return i.props.id || i.props.name; }); }, openItem: openItem };
@@ -3518,6 +3528,10 @@
     }).catch(function (err) {
       console.error(err);
       toast("The map data could not be loaded. " + (err && err.message ? err.message : ""));
+      var earlyList = document.getElementById("search-results");
+      if (earlyList && earlyList.querySelector(".search-loading")) {
+        earlyList.innerHTML = '<li class="search-empty">The map data could not be loaded. Please reload the page.</li>';
+      }
       document.documentElement.setAttribute("data-ready", "error");
     });
   }
