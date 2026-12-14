@@ -24,14 +24,19 @@
     var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
+  function walkTime(m) { /* 3 mph */
+    var mins = Math.round((m / 1609.344 / 3) * 60);
+    return " \u00b7 " + (mins < 1 ? "under 1 min walk" : mins === 1 ? "1 min walk" : mins + " min walk");
+  }
   function miles(m) { var mi = m / 1609.344; return (mi < 10 ? mi.toFixed(1) : String(Math.round(mi))) + " mi"; }
   function telHref(phone) { var d = String(phone || "").replace(/[^0-9]/g, ""); if (d.length === 10) d = "1" + d; return "tel:+" + d; }
   function dirUrl(p, latlng) {
     var tp = p.true_point || [latlng.lng, latlng.lat];
-    return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(tp[1] + "," + tp[0]);
+    return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(tp[1] + "," + tp[0])
       + (ctx && isFinite(ctx.lat) && isFinite(ctx.lng) ? "&origin=" + encodeURIComponent(ctx.lat + "," + ctx.lng) : ""); /* start from the house / Near Me point */
   }
 
+  var solver = null;
   function providers(service) {
     var feats = (api && api.state && api.state.features) || [], seen = {}, out = [];
     feats.forEach(function (it) {
@@ -41,7 +46,9 @@
       var id = it.props.id || it.props.name;
       if (seen[id]) return;
       seen[id] = true;
-      out.push({ item: it, p: it.props, level: lvl(it.props), m: dist(ctx, it.latlng) });
+      var rm = null;
+      if (solver) { try { rm = solver.to(it.latlng); } catch (e) { rm = null; } }
+      out.push({ item: it, p: it.props, level: lvl(it.props), m: rm != null ? rm : dist(ctx, it.latlng), road: rm != null });
     });
     out.sort(function (a, b) { return b.level - a.level || a.m - b.m; });
     return out;
@@ -79,8 +86,8 @@
 
   function renderChoices() {
     var far = !!ctx.far, wheel = !!ctx.wheel && !!wheelCfg();
-    var h = '<h2 id="ride-title">' + (far ? "Need a ride to the beach?" : "Need a beach wheelchair?") + '</h2>';
-    if (far) h += '<p class="bbs-sub">The nearest beach access is ' + esc(miles(ctx.meters)) + ' away. Rent one of these to get there and carry your gear.</p>';
+    var h = '<h2 id="ride-title">' + (far ? (ctx.meters != null ? "Need a ride to the beach?" : "Need a ride to the beach?") : "Need a beach wheelchair?") + '</h2>';
+    if (far && ctx.meters != null) h += '<p class="bbs-sub ride-nearest">Nearest beach access: ' + esc(miles(ctx.meters)) + (ctx.road ? " by road" : " straight line") + walkTime(ctx.meters) + '. Need a ride?</p>';
     else h += '<p class="bbs-sub">Free loaner, request ahead.</p>';
     if (far) h += SERVICES.map(function (s) { return '<button type="button" class="bbs-btn ride-choice" data-ride-svc="' + s.id + '">' + esc(s.label) + '</button>'; }).join("");
     if (wheel) h += '<button type="button" class="bbs-btn ride-choice ride-wheel" data-ride-wheel>' + (far ? "Need a beach wheelchair? Free loaner, request ahead." : "Beach wheelchair: free loaner") + '</button>';
@@ -107,7 +114,7 @@
     var p = r.p, n = r.level;
     var h = '<li class="biz-card ride-biz lvl-' + LEVELS[n] + (n >= 3 ? " premium" : "") + '">';
     h += '<button type="button" class="ride-name" data-ride-open="' + esc(p.id) + '"><b>' + esc(p.name) + '</b>' + (n >= 3 ? ' <span class="biz-premium">Premium</span>' : "") + '</button>';
-    h += '<span class="ride-meta">' + (p.pin != null ? "Pin " + esc(String(p.pin)) + " \u2022 " : "") + esc(miles(r.m)) + ' from you</span>';
+    h += '<span class="ride-meta">' + (p.pin != null ? "Pin " + esc(String(p.pin)) + " \u2022 " : "") + esc(miles(r.m)) + (r.road ? " by road" : " straight line") + ' from you</span>';
     if (n >= 2 && p.description) h += '<p class="ride-desc">' + esc(p.description) + '</p>';
     h += '<div class="biz-actions">';
     if (p.phone) h += '<a class="biz-btn call ride-btn" href="' + telHref(p.phone) + '" aria-label="Call ' + esc(p.name) + '">Call ' + esc(p.phone) + '</a>';
@@ -145,7 +152,9 @@
   /* opts: { lat, lng, meters } = the visitor's point and the straight-line distance to the nearest public beach access */
   function show(opts) {
     api = window.HBMap; if (!api || !opts) return;
-    ctx = { lat: opts.lat, lng: opts.lng, meters: opts.meters, far: !!opts.far, wheel: !!opts.wheel };
+    ctx = { lat: opts.lat, lng: opts.lng, meters: opts.meters, road: !!opts.road, far: !!opts.far, wheel: !!opts.wheel };
+    solver = null;
+    try { if (window.HBRoad && window.HBRoad.ready()) solver = window.HBRoad.from(ctx); } catch (e) { solver = null; }
     if (!ctx.far && !(ctx.wheel && wheelCfg())) return;
     ensureBox();
     renderChoices();

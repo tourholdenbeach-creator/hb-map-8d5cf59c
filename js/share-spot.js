@@ -180,7 +180,10 @@
     return featureCache;
   }
 
+  var roadSolver = null;
   function scored(features, origin) {
+    roadSolver = null;
+    try { if (window.HBRoad && window.HBRoad.ready()) roadSolver = window.HBRoad.from(origin); } catch (e) { roadSolver = null; }
     var out = [];
     for (var i = 0; i < features.length; i++) {
       var it = features[i];
@@ -189,7 +192,9 @@
       if (!name) continue;
       var c = coordsOf(it);
       if (!c) continue;
-      out.push({ item: it, name: name, kind: it.kind, lat: c.lat, lng: c.lng, meters: distMeters(origin, c) });
+      /* Street distance when the road graph is loaded (Dec 14 2026); straight line only as a fallback. */
+      var rm = roadSolver ? roadSolver.to(c) : null;
+      out.push({ item: it, name: name, kind: it.kind, lat: c.lat, lng: c.lng, meters: rm != null ? rm : distMeters(origin, c) });
     }
     out.sort(function (a, b) { return a.meters - b.meters; });
     return out;
@@ -727,11 +732,12 @@
     var general = !!opts.general;
     var origin = { lat: lat, lng: lng };
     return fontsReady().then(function () {
-      return Promise.all([
+      var road = (!islandOnly && window.HBRoad) ? Promise.race([window.HBRoad.load(), new Promise(function (r) { setTimeout(r, 4000); })]).catch(function () {}) : Promise.resolve();
+      return road.then(function () { return Promise.all([
         islandOnly ? Promise.resolve([]) : loadFeatures(),
         loadImage(MARK_SRC),
         loadImage(QR_SRC)
-      ]);
+      ]); });
     }).then(function (pack) {
       var features = pack[0] || [];
       var mark = pack[1];

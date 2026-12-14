@@ -148,28 +148,50 @@
     return "Tell 911: I'm " + format911Feet(off.distFt) + " ft " + dir + " of " + label;
   }
 
-  function formatDist(m) {
+  /* kind: "road" (street distance, js/road-dist.js) or "straight" (fallback while the street graph loads or when
+     the point is off the street network). Straight-line values are always labelled "straight line". */
+  function formatDist(m, kind) {
     var miles = m / 1609.344;
     var feet = m * 3.28084;
     var walkMin = Math.round((miles / 3) * 60);
     var walk = walkMin < 1 ? "under 1 min walk" : walkMin === 1 ? "1 min walk" : walkMin + " min walk";
+    var tag = kind === "road" ? " by road" : " straight line";
     if (miles < 0.2) {
       var ft = Math.max(10, Math.round(feet / 10) * 10);
-      return { text: ft + " ft", walk: walk, meters: m, label: ft + " ft · " + walk };
+      return { text: ft + " ft" + tag, walk: walk, meters: m, road: kind === "road", label: ft + " ft" + tag + " · " + walk };
     }
     var mi = miles < 10 ? miles.toFixed(1) : String(Math.round(miles));
-    return { text: mi + " mi", walk: walk, meters: m, label: mi + " mi · " + walk };
+    return { text: mi + " mi" + tag, walk: walk, meters: m, road: kind === "road", label: mi + " mi" + tag + " · " + walk };
+  }
+
+  /* Street distance from the origin solver (js/road-dist.js) when available, else straight line. */
+  var roadSolver = null;
+  function measure(origin, latlng) {
+    if (roadSolver) {
+      var r = roadSolver.to(latlng);
+      if (r != null) return { m: r, kind: "road" };
+    }
+    return { m: distMeters(origin, latlng), kind: "straight" };
+  }
+  function setSolver(origin) {
+    roadSolver = null;
+    try {
+      if (!window.HBRoad) return;
+      if (!window.HBRoad.ready()) { window.HBRoad.load(); return; }
+      roadSolver = window.HBRoad.from(origin);
+    } catch (e) { roadSolver = null; }
   }
 
   /* Midpoint of the 25–30 mph island / causeway average used for drive-time estimates. */
   var DRIVE_MPH = 28;
 
-  function formatDrive(m) {
+  function formatDrive(m, kind) {
     var miles = m / 1609.344;
     var mins = Math.round((miles / DRIVE_MPH) * 60);
     var mi = miles < 0.1 ? miles.toFixed(2) : (miles < 10 ? miles.toFixed(1) : String(Math.round(miles)));
     var drive = mins < 1 ? "under 1 min drive" : (mins === 1 ? "est. 1 min drive" : "est. " + mins + " min drive");
-    return { text: mi + " mi", drive: drive, meters: m, miles: miles, label: mi + " mi · " + drive };
+    var tag = kind === "road" ? " by road" : " straight line";
+    return { text: mi + " mi" + tag, drive: drive, meters: m, miles: miles, label: mi + " mi" + tag + " · " + drive };
   }
 
   function mapsDriveUrl(dest) {
@@ -207,7 +229,7 @@
   function essentialRow(role, src) {
     if (!src || !src.item) return null;
     var p = src.item.props || {};
-    var drive = formatDrive(src.dist.meters);
+    var drive = formatDrive(src.dist.meters, src.dist.road ? "road" : "straight");
     return {
       group: "essentials",
       item: src.item,
@@ -472,14 +494,15 @@
         if (seenBiz[bid]) return;
         seenBiz[bid] = true;
       }
-      var d = formatDist(distMeters(origin, item.latlng));
+      var mm = measure(origin, item.latlng);
+      var d = formatDist(mm.m, mm.kind);
       groups[kind].push({ item: item, dist: d });
     });
     /* Seashell Locator / Shark's Tooth Locator spots: live ones only (expired spots are already dropped), kinds whose layer is on. */
     var spots = (api && typeof api.shellSpots === "function") ? api.shellSpots() : [];
     spots.forEach(function (sp) {
       if (!sp.selected || !groups[sp.kind]) return;
-      groups[sp.kind].push({ item: { kind: sp.kind, props: {}, latlng: sp.latlng, spot: sp }, dist: formatDist(distMeters(origin, sp.latlng)) });
+      groups[sp.kind].push({ item: { kind: sp.kind, props: {}, latlng: sp.latlng, spot: sp }, dist: (function () { var mm = measure(origin, sp.latlng); return formatDist(mm.m, mm.kind); })() });
     });
     Object.keys(groups).forEach(function (k) {
       groups[k].sort(function (a, b) {
@@ -671,7 +694,9 @@
     var on = !!(cb && cb.checked);
     var origin = dealOrigin();
     var rows = list.map(function (d) {
-      var dist = origin && d.latlng ? formatDist(distMeters(origin, d.latlng)) : null;
+      if (origin) setSolver(origin);
+      var dist = null;
+      if (origin && d.latlng) { var dm = measure(origin, d.latlng); dist = formatDist(dm.m, dm.kind); }
       return { d: d, dist: dist };
     });
     if (origin) rows.sort(function (a, b) { return a.dist.meters - b.dist.meters; });
@@ -693,6 +718,7 @@
   var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [], essentials: [], seashell: [], sharktooth: [] };
 
   function renderResults() {
+    if (rental) setSolver(L.latLng(rental.lat, rental.lng));
     renderDeals();
     var box = $("rental-results");
     if (!box) return;
@@ -702,6 +728,7 @@
       return;
     }
     var origin = L.latLng(rental.lat, rental.lng);
+    setSolver(origin);
     var g = nearbyLists(origin);
 
     function take(kind, n, titleFn, distWithWalk) {
@@ -765,17 +792,20 @@
     });
   }
 
-  /* "Need a ride to the beach?" (Dec 14 2026): if the visitor's point is more than half a mile (straight line) from the
-     nearest public beach access on the map, offer golf cart / bike / beach cart rentals. Shown once per place per session,
-     only for a point inside the Holden Beach area, and not for a rough GPS fix (accuracy worse than 800 m). */
-  var RIDE_M = 804.672; /* 0.5 mile */
+  /* "Need a ride to the beach?" (Dec 14 2026; updated same day per Keith): shown after EVERY Near Me / Near My Beach House
+     lookup, at any distance (the 0.5 mile rule was removed). Offers golf cart / bike / beach cart rentals. Shown once per
+     place per session, only for a point inside the Holden Beach area, and not for a rough GPS fix (accuracy worse than 800 m).
+     The nearest beach access distance is the street ("by road") distance when the street graph is available. */
   var rideScript = null;
-  function nearestAccessMeters(origin) {
-    var feats = (api && api.state && api.state.features) || [], best = null;
+  function nearestAccess(origin) {
+    var feats = (api && api.state && api.state.features) || [], best = null, solver = null;
+    try { if (window.HBRoad && window.HBRoad.ready()) solver = window.HBRoad.from(origin); } catch (e) { solver = null; }
     feats.forEach(function (it) {
       if (!it || it.kind !== "access" || !it.latlng) return;
-      var d = distMeters(origin, it.latlng);
-      if (best == null || d < best) best = d;
+      var d = null, road = false;
+      if (solver) { d = solver.to(it.latlng); road = d != null; }
+      if (d == null) d = distMeters(origin, it.latlng);
+      if (best == null || d < best.m) best = { m: d, road: road };
     });
     return best;
   }
@@ -787,16 +817,25 @@
   function maybeRidePrompt(lat, lng, accuracy) {
     try {
       if (!api || !isFinite(lat) || !isFinite(lng) || !inBbox(lat, lng)) return;
-      var m = nearestAccessMeters({ lat: lat, lng: lng });
-      var far = m != null && m > RIDE_M && !(typeof accuracy === "number" && accuracy > 800);
+      if (typeof accuracy === "number" && accuracy > 800) return;
+      /* Wait for the street graph (short timeout) so the distance shown is a street distance. */
+      if (window.HBRoad && !window.HBRoad.ready() && !window.HBRoad.failed()) {
+        var done = false;
+        var go2 = function () { if (!done) { done = true; maybeRidePrompt(lat, lng, accuracy); } };
+        window.HBRoad.onReady(go2);
+        window.HBRoad.load().then(function () { setTimeout(go2, 0); });
+        setTimeout(go2, 4000);
+        return;
+      }
+      var near = nearestAccess({ lat: lat, lng: lng });
+      var far = true; /* every lookup offers a ride now */
       var wheel = wheelchairOn(); /* tied to the ADA Parking layer being on, not to the distance */
-      if (!far && !wheel) return;
-      var key = lat.toFixed(3) + "," + lng.toFixed(3) + (far ? "r" : "") + (wheel ? "w" : ""), seen = [];
+      var key = lat.toFixed(3) + "," + lng.toFixed(3), seen = [];
       try { seen = JSON.parse(sessionStorage.getItem("hb-ride-shown") || "[]"); } catch (e) { seen = []; }
       if (seen.indexOf(key) >= 0) return;
       seen.push(key);
       try { sessionStorage.setItem("hb-ride-shown", JSON.stringify(seen.slice(-20))); } catch (e) { /* ignore */ }
-      var opts = { lat: lat, lng: lng, meters: m, far: far, wheel: wheel };
+      var opts = { lat: lat, lng: lng, meters: near ? near.m : null, road: !!(near && near.road), far: far, wheel: wheel };
       var go = function () { if (window.HBRide) window.HBRide.show(opts); };
       if (window.HBRide) { setTimeout(go, 500); return; }
       if (!rideScript) rideScript = new Promise(function (res, rej) {
@@ -1171,7 +1210,12 @@
     apply: function (hit, typed) { applyRental(hit, typed); }
   };
 
-  function bootEvents() { setupEvents(); }
+  function bootEvents() {
+    setupEvents();
+    if (window.HBRoad) {
+      window.HBRoad.onReady(function () { try { if (api) renderResults(); } catch (e) { /* ignore */ } });
+    }
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootEvents);
   else bootEvents();
 })();
