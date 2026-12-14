@@ -2465,6 +2465,52 @@
       escapeHtml(ev.title || "Event") + "</h2>" + when + loc + fb + "</div>";
   }
 
+  function hasEventCoords(ev) {
+    return !!ev && ev.lat !== null && ev.lat !== undefined && ev.lat !== "" && ev.lng !== null && ev.lng !== undefined && ev.lng !== "" && isFinite(Number(ev.lat)) && isFinite(Number(ev.lng));
+  }
+
+  /* Upcoming events with coordinates, from the events the map already loaded (no extra request).
+     Past events are dropped here too, so a page left open overnight stays current. */
+  function upcomingEvents() {
+    var out = [], group = state.layers.events;
+    if (group && group.eachLayer) group.eachLayer(function (m) {
+      var ev = m._hbEvent;
+      if (!ev || eventIsPast(ev) || !hasEventCoords(ev)) return;
+      out.push({ id: String(ev.id || ""), title: ev.title || "Event", whenLabel: ev.whenLabel || "", start: ev.start || "", allDay: !!ev.allDay, latlng: m.getLatLng(), marker: m });
+    });
+    out.sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+    return out;
+  }
+
+  function focusEventMarker(marker) {
+    var group = state.layers.events, ll = marker.getLatLng();
+    if ($("ly-events") && !$("ly-events").checked) { $("ly-events").checked = true; }
+    if (group && state.map && !state.map.hasLayer(group)) group.addTo(state.map);
+    prepareForTarget(ll);
+    state.map.stop();
+    state.map.setView(ll, Math.max(state.map.getZoom(), 17), { animate: false });
+    state.viewMode = "bridge";
+    updateViewButton();
+    applyOverlayVisibility();
+    setTimeout(function () {
+      try { marker.openPopup(); } catch (e) { /* popup optional */ }
+    }, 250);
+  }
+
+  /* Tapping an event in the Near You list: same result as "Show on the map". */
+  function openEventById(id) {
+    var hit = null;
+    upcomingEvents().forEach(function (e) { if (!hit && e.id === String(id)) hit = e; });
+    if (hit) focusEventMarker(hit.marker);
+    return !!hit;
+  }
+
+  function eventPinSvg() {
+    var html = eventIcon().options.html;
+    var i = html.indexOf("<svg");
+    return i < 0 ? "" : html.slice(i, html.lastIndexOf("</svg>") + 6);
+  }
+
   function applyLiveEvents(data) {
     var part = data && data.events;
     if (!part || !Array.isArray(part.events)) throw new Error("no events");
@@ -2474,7 +2520,7 @@
     part.events.forEach(function (ev) {
       if (ev.status && ev.status !== "published") return;
       if (eventIsPast(ev)) return;
-      if (!isFinite(ev.lat) || !isFinite(ev.lng)) return;
+      if (!hasEventCoords(ev)) return;
       var m = L.marker([ev.lat, ev.lng], { icon: eventIcon(), zIndexOffset: 900, title: ev.title || "Event", riseOnHover: true });
       m.bindPopup(eventPopup(ev), { maxWidth: 280, className: "event-popup" });
       m._hbEvent = ev;
@@ -2489,6 +2535,7 @@
     var el = $("ly-events-count");
     if (el) el.textContent = count ? "(" + count + ")" : "";
     if (isLayerChecked("ly-events") && state.map) group.addTo(state.map);
+    try { if (window.HBRental && typeof window.HBRental.refresh === "function") window.HBRental.refresh(); } catch (e) { /* list optional */ }
   }
 
   function loadEvents() {
@@ -2528,21 +2575,11 @@
     }
     var ll = marker ? marker.getLatLng() : (hasQ ? L.latLng(Number(qlat), Number(qlng)) : null);
     if (!ll) return;
-    if ($("ly-events") && !$("ly-events").checked) { $("ly-events").checked = true; }
-    if (group && state.map && !state.map.hasLayer(group)) group.addTo(state.map);
     if (!marker) {
       marker = L.marker(ll, { icon: eventIcon(), zIndexOffset: 900, title: "Event" });
       (group || L.layerGroup().addTo(state.map)).addLayer(marker);
     }
-    prepareForTarget(ll);
-    state.map.stop();
-    state.map.setView(ll, Math.max(state.map.getZoom(), 17), { animate: false });
-    state.viewMode = "bridge";
-    updateViewButton();
-    applyOverlayVisibility();
-    setTimeout(function () {
-      try { marker.openPopup(); } catch (e) { /* popup optional */ }
-    }, 250);
+    focusEventMarker(marker);
   }
 
   /* ----------------------------- locate ----------------------------- */
@@ -3614,6 +3651,9 @@
         counts: counts,
         goTo: goTo,
         shellSpots: liveSpotList,
+        upcomingEvents: upcomingEvents,
+        openEvent: openEventById,
+        eventPinSvg: eventPinSvg,
         spotSvg: function (k) { return (SPOT_KINDS[k] || SPOT_KINDS.seashell).svg; },
         openSpot: openSpot,
         deals: { list: dealBusinesses, open: openDealPin, openCoupon: openCoupon, closeCoupon: closeCoupon, isOpen: couponOpen, refresh: refreshDeals },

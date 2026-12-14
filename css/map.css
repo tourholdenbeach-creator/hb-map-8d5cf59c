@@ -1936,3 +1936,8 @@ body.hb-tour-on #install-banner, body.hb-tour-on .ride-overlay { display: none !
 .hb-lb-next { right: calc(6px + env(safe-area-inset-right)); }
 .hb-lb-count { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); color: #fff; font: 600 15px/1 system-ui, sans-serif; background: rgba(0, 0, 0, 0.45); padding: 6px 12px; border-radius: 14px; }
 html.hb-lb-lock, html.hb-lb-lock body { overflow: hidden; }
+
+/* Upcoming events in the Near Me / near my beach rental list (Dec 14 2026) */
+.rental-event-hit { align-items: center; }
+.rental-event-ico { flex: none; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.rental-event-ico svg { width: 32px; height: 32px; display: block; }

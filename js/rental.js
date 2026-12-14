@@ -759,6 +759,42 @@
 
   var lastRows = { access: [], parking: [], restroom: [], business: [], turtle: [], place: [], safety: [], essentials: [], seashell: [], sharktooth: [] };
 
+  /* Upcoming events (Dec 14 2026), for both "What's Near Me Now" and "near my beach rental":
+     taken from the events the map already loaded; only upcoming ones with coordinates. */
+  function eventWhenText(ev) {
+    var label = String(ev.whenLabel || "").trim();
+    if (label) return label;
+    var t = Date.parse(String(ev.start || "").length === 10 ? ev.start + "T12:00:00-05:00" : ev.start);
+    if (isNaN(t)) return "";
+    try { return new Date(t).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/New_York" }); } catch (e) { return ""; }
+  }
+
+  function eventRows(origin) {
+    var list = (api && typeof api.upcomingEvents === "function") ? api.upcomingEvents() : [];
+    var rows = list.map(function (ev) {
+      var mm = measure(origin, ev.latlng);
+      var d = formatDist(mm.m, mm.kind);
+      var when = eventWhenText(ev);
+      return { group: "event", id: ev.id, title: ev.title, sub: "Event" + (when ? " · " + when : ""), distLabel: d.label, meters: d.meters, start: ev.start };
+    });
+    rows.sort(function (a, b) { return a.meters - b.meters; });
+    return rows.slice(0, 6);
+  }
+
+  function renderEvents(rows) {
+    if (!rows || !rows.length) return "";
+    var svg = (api && typeof api.eventPinSvg === "function") ? api.eventPinSvg() : "";
+    var html = '<section class="rental-sec rental-events"><h3>Upcoming events</h3><ul class="rental-list">';
+    rows.forEach(function (row, i) {
+      html += '<li><button type="button" class="rental-hit rental-event-hit" data-event-i="' + i + '">' +
+        '<span class="rental-event-ico" aria-hidden="true">' + svg + '</span>' +
+        '<span class="rental-hit-text"><span class="rental-hit-title">' + escapeHtml(row.title) + "</span>" +
+        (row.sub ? '<span class="rental-hit-sub">' + escapeHtml(row.sub) + "</span>" : "") +
+        '</span><span class="rental-hit-dist">' + escapeHtml(row.distLabel) + "</span></button></li>";
+    });
+    return html + "</ul></section>";
+  }
+
   function renderResults() {
     if (rental) setSolver(L.latLng(rental.lat, rental.lng));
     renderDeals();
@@ -793,6 +829,7 @@
     lastRows.turtle = take("turtle", 3, turtleTitle, true);
     lastRows.place = take("place", 4, placeTitle, true);
     lastRows.safety = take("safety", 1, safetyTitle, true);
+    lastRows.event = eventRows(origin);
     lastRows.seashell = g.seashell.slice(0, 8).map(function (row) { return spotRow("seashell", row); });
     lastRows.sharktooth = g.sharktooth.slice(0, 8).map(function (row) { return spotRow("sharktooth", row); });
     lastRows.essentials = [
@@ -817,6 +854,7 @@
       hereNote +
       renderSpotChips() +
       renderSpotSections() +
+      renderEvents(lastRows.event) +
       renderGroup("Closest beach accesses", lastRows.access) +
       renderGroup("Closest parking & ADA parking", lastRows.parking) +
       renderEssentials(lastRows.essentials) +
@@ -1184,6 +1222,11 @@
         }
         var hitBtn = e.target.closest("button.rental-hit");
         if (!hitBtn) return;
+        if (hitBtn.hasAttribute("data-event-i")) {
+          var evRow = (lastRows.event || [])[Number(hitBtn.getAttribute("data-event-i"))];
+          if (evRow && api && api.openEvent) { setOpen(false); api.openEvent(evRow.id); }
+          return;
+        }
         var group = hitBtn.getAttribute("data-group");
         var i = Number(hitBtn.getAttribute("data-i"));
         var row = (lastRows[group] || [])[i];
@@ -1235,6 +1278,7 @@
 
   window.HBRental = {
     setup: setup,
+    refresh: function () { if (rental && isOpen()) renderResults(); },
     open: function () { setOpen(true); if (rental) renderResults(); },
     close: function () { setOpen(false); },
     station911Line: station911Line,
