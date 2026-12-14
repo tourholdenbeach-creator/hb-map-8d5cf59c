@@ -614,34 +614,6 @@ button, input { font: inherit; }
 .brief-toggle.open .brief-chevron { transform: rotate(180deg); }
 .brief-toggle:active { transform: scale(0.98); }
 
-.share-beach-brief-btn {
-  position: fixed;
-  z-index: 1100;
-  left: calc(66px + var(--safe-left));
-  bottom: var(--dock);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--teal-dk, #064e5c);
-  color: var(--cream, #fffbf4);
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 0.82rem;
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-  white-space: nowrap;
-  transition: transform 0.12s ease, opacity 0.12s ease;
-}
-.share-beach-brief-btn:hover { opacity: 0.92; }
-.share-beach-brief-btn:active { transform: scale(0.97); }
-.share-beach-brief-btn svg {
-  color: var(--gold-hi, #f2e09c);
-  flex-shrink: 0;
-}
 
 .brief-tab {
   display: none;
@@ -1046,9 +1018,6 @@ button, input { font: inherit; }
     /* ~76px above the visual bottom, plus the safe area, so controls clear
        the Android nav bar and the browser toolbar. */
     --dock: calc(76px + var(--safe-bottom));
-  }
-  .share-beach-brief-btn {
-    bottom: calc(var(--dock) + 28px);
   }
   .toast { bottom: calc(var(--dock) + 280px); }
   /* Sit above the Beach Brief tab (dock + 116px, ~36px tall) and zoom. */
@@ -1801,7 +1770,6 @@ body.hb-sheet-open .map-brand { display: none !important; }
 #search { height: 44px; }
 .brief-toggle, .topbar .brief-toggle { height: 44px; min-height: 44px; }
 @media (max-width: 520px) { .brief-toggle { height: 44px; } }
-.share-beach-brief-btn { height: 44px; padding: 8px 16px; }
 .brief-head-actions { display: flex; align-items: center; gap: 8px; }
 .brief-share-in {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
@@ -1821,3 +1789,30 @@ body.hb-sheet-open .map-brand { display: none !important; }
 .biz-own .biz-claim-row { margin: 0 0 6px; }
 .leaflet-container .biz-own a.biz-claim, .popup-sheet .biz-own a.biz-claim,
 .leaflet-container .biz-own a.biz-sample, .popup-sheet .biz-own a.biz-sample { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+
+/* ---- Visitor share of today's Beach Brief graphic (Dec 13 2026) ---- */
+.brief-share-in .brief-share-lbl { display: inline; }
+.brief-share-in[aria-busy="true"] { opacity: 0.8; }
+.bbs-overlay {
+  position: fixed; inset: 0; z-index: 3200; background: rgba(8,21,40,0.55);
+  display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+}
+.bbs-overlay[hidden] { display: none; }
+.bbs-card {
+  position: relative; background: #fffbf4; color: #081528; border-radius: 18px; padding: 20px 18px 16px;
+  width: min(420px, 100%); max-height: 100%; overflow-y: auto; box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+}
+.bbs-card h2 { margin: 0 36px 6px 0; font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 1.4rem; color: var(--teal-dk, #064e5c); }
+.bbs-sub { margin: 0 0 10px; font-size: 0.9rem; line-height: 1.35; color: #46505f; }
+.bbs-x { position: absolute; top: 6px; right: 8px; width: 44px; height: 44px; border: 0; background: transparent; font-size: 1.8rem; line-height: 1; cursor: pointer; color: #081528; }
+.bbs-img { display: block; width: auto; max-width: 100%; max-height: 42vh; margin: 0 auto 12px; border-radius: 10px; border: 1px solid #ded6c6; }
+.bbs-img[hidden] { display: none; }
+.bbs-btn {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin: 8px 0 0; padding: 8px 14px;
+  border: 0; border-radius: 12px; background: var(--teal-dk, #064e5c); color: #fffbf4; font: 700 1rem "Josefin Sans", system-ui, sans-serif;
+  text-decoration: none; cursor: pointer; box-sizing: border-box;
+}
+.bbs-btn.alt { background: #fff; color: var(--teal-dk, #064e5c); box-shadow: inset 0 0 0 2px var(--teal-dk, #064e5c); }
+.bbs-btn[hidden] { display: none; }
+.bbs-btn:disabled { opacity: 0.55; }
+.bbs-status { min-height: 1.2em; margin: 10px 0 0; font-size: 0.88rem; font-weight: 700; color: #46505f; }

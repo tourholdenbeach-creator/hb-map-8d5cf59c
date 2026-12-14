@@ -1096,17 +1096,26 @@
     positionPanel();
   }
 
-  /* ---- Share today's Beach Brief (visitors) ---- */
+  /* ---- Share today's Beach Brief (visitors), Dec 13 2026 ----
+     Shares today's Beach Brief graphic (the same 1080x1350 picture the Facebook post uses, drawn in the browser by
+     window.HBBriefPost.build in js/brief-share.js) as an image file through the phone's share sheet.
+     If the phone cannot share image files, the link is shared as before. If there is no share sheet at all, a small
+     box offers to save the image and copy the link. The share sheet only opens straight after a tap, so the picture
+     is drawn ahead of time (when the panel opens, and a few seconds after the map loads). */
   var SHARE_URL = "https://holdenbeachfamilymap.com/?brief=1";
   var SHARE_TITLE = "Today\u2019s Beach Brief \u00b7 Holden Beach";
   var SHARE_TEXT = "Check today\u2019s weather, tides, fishing windows & beach safety on the Family Map.";
-  function briefToast(msg) {
+  var FRESH_MS = 10 * 60 * 1000;
+  var graphic = null;      /* { file, url, caption, day, at } */
+  var preparing = null;
+
+  function briefToast(msg, ms) {
     var t = document.getElementById("toast");
     if (!t) return;
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(briefToast._t);
-    briefToast._t = setTimeout(function () { t.hidden = true; }, 2800);
+    briefToast._t = setTimeout(function () { t.hidden = true; }, ms || 2800);
   }
   function legacyCopy(text) {
     try {
@@ -1126,30 +1135,167 @@
     }
     return Promise.resolve(legacyCopy(text));
   }
-  function copyThenToast() {
-    copyText(SHARE_URL).then(function (ok) {
-      briefToast(ok ? "Link copied" : "Copy this link: " + SHARE_URL);
-    });
+  function nyDay() {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
   }
-  function shareBrief() {
+  function graphicFresh() {
+    return !!(graphic && graphic.day === nyDay() && Date.now() - graphic.at < FRESH_MS);
+  }
+  function prepareGraphic(force) {
+    if (!force && graphicFresh()) return Promise.resolve(graphic);
+    if (preparing) return preparing;
+    var P = window.HBBriefPost;
+    if (!P || !P.build) return Promise.reject(new Error("The Beach Brief picture code did not load."));
+    preparing = P.build().then(function (b) {
+      return new Promise(function (res) { b.canvas.toBlob(res, "image/jpeg", 0.92); }).then(function (blob) {
+        if (!blob) throw new Error("Could not make the picture.");
+        var day = nyDay();
+        var file;
+        try { file = new File([blob], "holden-beach-brief-" + day + ".jpg", { type: "image/jpeg" }); }
+        catch (e) { file = null; }
+        if (graphic && graphic.url) { try { URL.revokeObjectURL(graphic.url); } catch (e) { /* ignore */ } }
+        graphic = { file: file, url: URL.createObjectURL(blob), caption: b.caption || "", day: day, at: Date.now() };
+        return graphic;
+      });
+    });
+    preparing.then(function () { preparing = null; }, function () { preparing = null; });
+    return preparing;
+  }
+  function shareText(g) {
+    var cap = g && g.caption ? g.caption.replace(/\s+$/, "") : SHARE_TEXT;
+    /* The caption already ends with the site address; the shared link opens the Beach Brief itself. */
+    cap = cap.replace(/\n?Full Beach Brief, tides and map:\s*\S+\s*$/, "");
+    return cap + "\nFull Beach Brief, tides and map: " + SHARE_URL;
+  }
+  function canShareFiles(g) {
+    if (!g || !g.file || !navigator.share || !navigator.canShare) return false;
+    try { return !!navigator.canShare({ files: [g.file] }); } catch (e) { return false; }
+  }
+
+  /* ---- small box: save the image / copy the link (and "Share" when the first tap could not open the sheet) ---- */
+  var box = null;
+  function ensureBox() {
+    if (box) return box;
+    box = document.createElement("div");
+    box.className = "bbs-overlay"; box.hidden = true;
+    box.innerHTML =
+      '<div class="bbs-card" role="dialog" aria-modal="true" aria-labelledby="bbs-title">' +
+      '<button type="button" class="bbs-x" aria-label="Close">\u00d7</button>' +
+      '<h2 id="bbs-title">Share Today\u2019s Beach Brief</h2>' +
+      '<p class="bbs-sub"></p>' +
+      '<img class="bbs-img" alt="Today\u2019s Beach Brief" hidden>' +
+      '<button type="button" class="bbs-btn bbs-share" hidden>Share</button>' +
+      '<a class="bbs-btn bbs-save" download>Save image</a>' +
+      '<button type="button" class="bbs-btn alt bbs-copy">Copy link</button>' +
+      '<p class="bbs-status" role="status" aria-live="polite"></p>' +
+      '</div>';
+    document.body.appendChild(box);
+    box.addEventListener("click", function (e) { if (e.target === box) closeBox(); });
+    box.querySelector(".bbs-x").addEventListener("click", closeBox);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && box && !box.hidden) closeBox(); });
+    box.querySelector(".bbs-copy").addEventListener("click", function () {
+      copyText(SHARE_URL).then(function (ok) { box.querySelector(".bbs-status").textContent = ok ? "Link copied" : "Copy this link: " + SHARE_URL; });
+    });
+    box.querySelector(".bbs-share").addEventListener("click", function () {
+      closeBox();
+      doShare(graphicFresh() ? graphic : null);
+    });
+    return box;
+  }
+  function closeBox() { if (box) box.hidden = true; }
+  function showBox(opts) {
+    opts = opts || {};
+    ensureBox();
+    var g = graphic;
+    var img = box.querySelector(".bbs-img"), save = box.querySelector(".bbs-save");
+    if (g) { img.src = g.url; img.hidden = false; save.href = g.url; save.setAttribute("download", g.file ? g.file.name : "holden-beach-brief.jpg"); save.hidden = false; }
+    else { img.hidden = true; save.hidden = true; }
+    box.querySelector(".bbs-share").hidden = !opts.offerShare;
+    box.querySelector(".bbs-sub").textContent = opts.sub || (g ? "Save today\u2019s Beach Brief picture, or copy the link." : "Copy the link to today\u2019s Beach Brief.");
+    box.querySelector(".bbs-status").textContent = "";
+    box.hidden = false;
+  }
+
+  function setBusy(on) {
+    var btn = document.getElementById("btn-brief-share");
+    if (!btn) return;
+    var lbl = btn.querySelector(".brief-share-lbl");
+    if (on) { btn.setAttribute("aria-busy", "true"); btn.disabled = true; if (lbl) lbl.textContent = "Preparing\u2026"; }
+    else { btn.removeAttribute("aria-busy"); btn.disabled = false; if (lbl) lbl.textContent = "Share"; }
+  }
+
+  function linkShare() {
     var data = { title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL };
     if (navigator.share) {
       navigator.share(data).then(function () { /* shared */ }, function (err) {
-        if (err && err.name === "AbortError") return; /* visitor closed the share sheet */
+        if (err && err.name === "AbortError") return;
         copyThenToast();
       });
       return;
     }
     copyThenToast();
   }
+  function copyThenToast() {
+    copyText(SHARE_URL).then(function (ok) {
+      briefToast(ok ? "Link copied" : "Copy this link: " + SHARE_URL);
+    });
+  }
+
+  /* Called straight from a tap (or from the box's Share button, also a tap). */
+  function doShare(g) {
+    if (g && canShareFiles(g)) {
+      navigator.share({ files: [g.file], title: SHARE_TITLE, text: shareText(g) }).then(function () { /* shared */ }, function (err) {
+        if (err && err.name === "AbortError") return; /* visitor closed the share sheet */
+        if (err && err.name === "NotAllowedError") { showBox({ offerShare: true, sub: "Tap Share to open your phone\u2019s share sheet." }); return; }
+        linkShare();
+      });
+      return;
+    }
+    if (!navigator.share) { showBox(); return; }
+    linkShare();
+  }
+
+  function shareBrief() {
+    if (graphicFresh()) { doShare(graphic); return; }
+    if (!window.HBBriefPost || !window.HBBriefPost.build) { if (!navigator.share) copyThenToast(); else linkShare(); return; }
+    setBusy(true);
+    briefToast("Preparing today\u2019s Beach Brief\u2026", 15000);
+    prepareGraphic(false).then(function (g) {
+      setBusy(false);
+      var t = document.getElementById("toast"); if (t) t.hidden = true;
+      /* The tap is a moment old now; try the sheet, and if the browser refuses, offer a fresh Share tap. */
+      if (canShareFiles(g)) {
+        navigator.share({ files: [g.file], title: SHARE_TITLE, text: shareText(g) }).then(function () { /* shared */ }, function (err) {
+          if (err && err.name === "AbortError") return;
+          showBox({ offerShare: true, sub: "Your Beach Brief picture is ready. Tap Share to send it." });
+        });
+        return;
+      }
+      doShare(g);
+    }, function () {
+      setBusy(false);
+      var t = document.getElementById("toast"); if (t) t.hidden = true;
+      if (!navigator.share) { copyThenToast(); return; }
+      linkShare();
+    });
+  }
+
+  function warmGraphic() {
+    if (graphicFresh() || preparing) return;
+    prepareGraphic(false).catch(function () { /* the share button will fall back to the link */ });
+  }
 
   function setup() {
     /* Visitor share (Keith, Dec 13 2026): the phone's share sheet where there is one, otherwise copy the link.
        The PIN-protected "post to the Facebook Page" tool now lives in /admin/ (js/brief-share.js, HBBriefPost). */
-    var shareBtn = document.getElementById("btn-share-beach-brief");
-    if (shareBtn) shareBtn.addEventListener("click", shareBrief);
+    /* Only the Share button inside the Beach Brief panel (Keith, Dec 13 2026: the button on the map itself was removed). */
     var shareIn = document.getElementById("btn-brief-share");
     if (shareIn) shareIn.addEventListener("click", shareBrief);
+    /* Draw the picture ahead of time so sharing can open straight from the tap. */
+    var briefToggle = document.getElementById("btn-brief");
+    if (briefToggle) briefToggle.addEventListener("click", function () { setTimeout(warmGraphic, 300); });
+    setTimeout(warmGraphic, 4000);
     var btn = $("btn-brief");
     var panel = $("brief-panel");
     if (!btn || !panel) return;
@@ -1220,6 +1366,7 @@
       loadAll(false).then(function (data) {
         render(data);
         setOpen(true);
+        warmGraphic();
       });
     }
     window.HBBrief = {
