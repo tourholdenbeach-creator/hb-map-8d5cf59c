@@ -1129,11 +1129,34 @@
       return !!ok;
     } catch (e) { return false; }
   }
+  /* Writes the clipboard straight away, inside the tap, with the older copy command (synchronous, so it cannot use up
+     the tap that the share sheet needs). If that did not work, the newer clipboard call is tried. Never throws. */
+  function copyNow(text) {
+    if (legacyCopy(text)) return Promise.resolve(true);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+      }
+    } catch (e) { /* ignore */ }
+    return Promise.resolve(false);
+  }
   function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
-    }
-    return Promise.resolve(legacyCopy(text));
+    return copyNow(text);
+  }
+  var COPIED_MSG = "Link copied. Paste it in your post.";
+  /* Share also puts the Brief link on the clipboard (Keith, Dec 14 2026): some apps, like Facebook, keep only the
+     picture and drop the text, so the link can then be pasted into the post. */
+  var linkCopied = false;
+  function copyLinkForShare() {
+    linkCopied = false;
+    try {
+      copyNow(SHARE_URL).then(function (ok) { linkCopied = !!ok; if (ok) briefToast(COPIED_MSG, 4000); }, function () { /* silent */ });
+    } catch (e) { /* silent */ }
+  }
+  /* After "Preparing…" the toast is hidden; if the link was copied, leave the copied message up instead. */
+  function endPreparingToast() {
+    var t = document.getElementById("toast"); if (t) t.hidden = true;
+    if (linkCopied) briefToast(COPIED_MSG, 4000);
   }
   function nyDay() {
     try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
@@ -1199,6 +1222,7 @@
     });
     box.querySelector(".bbs-share").addEventListener("click", function () {
       closeBox();
+      copyLinkForShare();
       doShare(graphicFresh() ? graphic : null);
     });
     return box;
@@ -1257,13 +1281,14 @@
   }
 
   function shareBrief() {
+    copyLinkForShare();
     if (graphicFresh()) { doShare(graphic); return; }
     if (!window.HBBriefPost || !window.HBBriefPost.build) { if (!navigator.share) copyThenToast(); else linkShare(); return; }
     setBusy(true);
     briefToast("Preparing today\u2019s Beach Brief\u2026", 15000);
     prepareGraphic(false).then(function (g) {
       setBusy(false);
-      var t = document.getElementById("toast"); if (t) t.hidden = true;
+      endPreparingToast();
       /* The tap is a moment old now; try the sheet, and if the browser refuses, offer a fresh Share tap. */
       if (canShareFiles(g)) {
         navigator.share({ files: [g.file], title: SHARE_TITLE, text: shareText(g) }).then(function () { /* shared */ }, function (err) {
@@ -1275,7 +1300,7 @@
       doShare(g);
     }, function () {
       setBusy(false);
-      var t = document.getElementById("toast"); if (t) t.hidden = true;
+      endPreparingToast();
       if (!navigator.share) { copyThenToast(); return; }
       linkShare();
     });

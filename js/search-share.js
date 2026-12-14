@@ -50,11 +50,34 @@
       return !!ok;
     } catch (e) { return false; }
   }
+  /* Writes the clipboard straight away, inside the tap, with the older copy command (synchronous, so it cannot use up
+     the tap that the share sheet needs). If that did not work, the newer clipboard call is tried. Never throws. */
+  function copyNow(text) {
+    if (legacyCopy(text)) return Promise.resolve(true);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+      }
+    } catch (e) { /* ignore */ }
+    return Promise.resolve(false);
+  }
   function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
-    }
-    return Promise.resolve(legacyCopy(text));
+    return copyNow(text);
+  }
+  var COPIED_MSG = "Link copied. Paste it in your post.";
+  /* Share also puts the list link on the clipboard (Keith, Dec 14 2026): some apps, like Facebook, keep only the
+     picture and drop the text, so the link can then be pasted into the post. */
+  var linkCopied = false;
+  function copyLinkForShare(q) {
+    linkCopied = false;
+    try {
+      copyNow(linkFor(q)).then(function (ok) { linkCopied = !!ok; if (ok) toast(COPIED_MSG, 4000); }, function () { /* silent */ });
+    } catch (e) { /* silent */ }
+  }
+  /* After "Preparing…" the toast is hidden; if the link was copied, leave the copied message up instead. */
+  function endPreparingToast() {
+    var t = document.getElementById("toast"); if (t) t.hidden = true;
+    if (linkCopied) toast(COPIED_MSG, 4000);
   }
 
   /* ---------- the picture ---------- */
@@ -241,6 +264,7 @@
     });
     box.querySelector(".bbs-share").addEventListener("click", function () {
       closeBox();
+      copyLinkForShare(boxQ);
       if (cur && cur.file && cur.q === boxQ) doShare(cur, boxQ); else linkShare(boxQ);
     });
     return box;
@@ -274,12 +298,13 @@
 
   function share(q, rows) {
     if (!rows || !rows.length) return;
+    copyLinkForShare(q);
     var key = keyOf(q, rows);
     clearTimeout(timer);
     if (cur && cur.key === key && cur.file) { doShare(cur, q); return; }
     toast("Preparing your list\u2026", 15000);
     prepare(q, rows).then(function (g) {
-      var t = document.getElementById("toast"); if (t) t.hidden = true;
+      endPreparingToast();
       /* The tap is a moment old now; try the sheet, and if the browser refuses, offer a fresh Share tap. */
       if (canShareFiles(g)) {
         navigator.share({ files: [g.file], title: titleFor(q), text: captionFor(q) }).then(function () { /* shared */ }, function (err) {
@@ -290,7 +315,7 @@
       }
       doShare(g, q);
     }, function () {
-      var t = document.getElementById("toast"); if (t) t.hidden = true;
+      endPreparingToast();
       if (!navigator.share) { copyLink(q); return; }
       linkShare(q);
     });

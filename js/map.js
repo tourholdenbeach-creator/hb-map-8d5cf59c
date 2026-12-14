@@ -2289,8 +2289,7 @@
       list._q = raw;
       list._rows = shareRows(hits);
       list.insertAdjacentHTML("afterbegin", '<li class="search-share-row" role="presentation"><span class="search-count">' + hits.length + (hits.length === 1 ? " result" : " results") + '</span>'
-        + '<button type="button" class="search-share-btn" data-share="1">' + SHARE_ICON + ' Share</button>'
-        + '<button type="button" class="search-copy-btn" data-copy="1">Copy link</button></li>');
+        + '<button type="button" class="search-share-btn" data-share="1">' + SHARE_ICON + ' Share</button></li>');
       list.hidden = false;
       loadShareLib().then(function () { if (list._q === raw) window.HBSearchShare.update(raw, list._rows); }, function () { /* the Share button copies the link instead */ });
     }
@@ -2320,14 +2319,13 @@
     clear.addEventListener("click", function () { input.value = ""; clear.hidden = true; hide(); input.focus(); });
     list.addEventListener("mousedown", function (e) { if (e.target.closest(".search-share-row")) e.preventDefault(); }); /* keep the keyboard from jumping mid-tap */
     list.addEventListener("click", function (e) {
-      var sb = e.target.closest("button[data-share], button[data-copy]");
+      var sb = e.target.closest("button[data-share]");
       if (!sb) return;
       var q = list._q, rows = list._rows;
       if (!q || !rows || !rows.length) return;
-      var copyOnly = sb.hasAttribute("data-copy");
       try { input.blur(); } catch (er) { /* ignore */ }
-      if (window.HBSearchShare) { if (copyOnly) window.HBSearchShare.copyLink(q); else window.HBSearchShare.share(q, rows); return; }
-      loadShareLib().then(function () { if (copyOnly) window.HBSearchShare.copyLink(q); else window.HBSearchShare.share(q, rows); },
+      if (window.HBSearchShare) { window.HBSearchShare.share(q, rows); return; }
+      loadShareLib().then(function () { window.HBSearchShare.share(q, rows); },
         function () { toast("Sharing is not available right now."); });
     });
     list.addEventListener("click", function (e) {
