@@ -1132,6 +1132,11 @@
     body { background: #fff !important; }
     .cal-card, .event-card { box-shadow: none !important; break-inside: avoid; }
   }
+  .plan-title-row { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; }
+  .plan-title-row h1 { margin: 0; }
+  .plan-title-art { width: 72px; height: 72px; flex: none; display: block; object-fit: contain; }
+  @media (max-width: 380px) { .plan-title-art { width: 60px; height: 60px; } }
+  @media print { .plan-title-art { width: 56px; height: 56px; } }
 </style>
 </head>
 <body class="page">
@@ -1150,7 +1155,13 @@
 
 <main class="plan-main">
   <div class="plan-intro">
-    <h1>Plan My Beach Vacation</h1>
+    <div class="plan-title-row">
+      <picture>
+        <source type="image/webp" srcset="../assets/plan-trip-192.webp 1x, ../assets/plan-trip-192.webp 2x">
+        <img class="plan-title-art" src="../assets/plan-trip-192.png" width="72" height="72" alt="" aria-hidden="true" decoding="async">
+      </picture>
+      <h1>Plan My Beach Vacation</h1>
+    </div>
     <p>Pick the days you&rsquo;ll be on Holden Beach to see what&rsquo;s on, and add your rental address to see how far away things are.</p>
   </div>
 

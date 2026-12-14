@@ -1943,3 +1943,7 @@ html.hb-lb-lock, html.hb-lb-lock body { overflow: hidden; }
 .rental-event-ico svg { width: 32px; height: 32px; display: block; }
 .rental-events-more { margin: 2px 6px 12px; font-size: 0.86rem; font-weight: 800; }
 .rental-events-more a { color: var(--teal-dk, #0b5d7a); }
+
+/* Plan button: Keith's TRIP suitcase art (Dec 14 2026), fills the cream button */
+.plan-btn-nav picture { display: flex; align-items: center; justify-content: center; }
+.plan-btn-nav .plan-btn-art { width: 38px; height: 38px; display: block; object-fit: contain; }
