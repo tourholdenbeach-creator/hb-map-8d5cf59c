@@ -144,3 +144,46 @@ label.btn.disabled { opacity: .45; pointer-events: none; }
 .hb-lb-next { right: 6px; }
 .hb-lb-count { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); color: #fff; font: 600 15px/1 system-ui, sans-serif; background: rgba(0, 0, 0, 0.45); padding: 6px 12px; border-radius: 14px; }
 html.hb-lb-lock, html.hb-lb-lock body { overflow: hidden; }
+
+/* Dec 15, 2026: PIN sign-in, Create your PIN, People with access */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #e5eef2; border-radius: 14px; padding: 5px; margin: 4px 0 6px; }
+.tabs button { appearance: none; border: 0; border-radius: 10px; min-height: 48px; font: 700 16px "Josefin Sans", sans-serif; color: var(--teal); background: transparent; cursor: pointer; touch-action: manipulation; }
+.tabs button[aria-selected="true"] { background: #fff; color: var(--navy); box-shadow: 0 2px 8px rgba(8,21,40,.12); }
+.btn.orange { background: #e8590c; }
+.btn.gap { margin-top: 10px; }
+.hint.center { text-align: center; }
+.pick { list-style: none; margin: 6px 0 0; padding: 0; }
+.pick:empty { display: none; }
+.pick li button { width: 100%; text-align: left; border: 2px solid #c9d8de; background: #fff; border-radius: 12px; padding: 10px 12px; margin: 0 0 6px; min-height: 52px; font: inherit; color: var(--navy); cursor: pointer; }
+.pick li button small { display: block; color: var(--muted); font-size: 14px; }
+.pick li.none { color: var(--muted); font-size: 15px; padding: 6px 2px; }
+.picked { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 2px solid var(--teal); background: #eef6f6; border-radius: 12px; padding: 10px 12px; }
+.picked b { display: block; color: var(--navy); }
+.picked small { color: var(--muted); font-size: 14px; }
+.picked button { flex: none; }
+.whoami { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; }
+.whoami:empty { display: none; }
+.people-btn { min-height: 44px; }
+.pin-nudge { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #fff1e6; border: 2px solid #f6b98f; border-radius: 14px; padding: 12px; margin: 0 0 14px; font-weight: 700; }
+.pin-nudge span { flex: 1 1 220px; }
+#screen-people .card { margin-bottom: 14px; }
+#screen-people h1 { margin-bottom: 4px; }
+.back { margin: 0 0 12px; }
+.people { list-style: none; margin: 12px 0 0; padding: 0; }
+.people li { border: 1px solid #dfe8ec; border-radius: 14px; padding: 12px; margin: 0 0 10px; }
+.people .row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.people .nm { font-weight: 700; font-size: 18px; color: var(--navy); }
+.people .role { border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700; background: #e5eef2; color: var(--teal); white-space: nowrap; }
+.people .role.owner { background: var(--gold-hi); color: var(--navy); }
+.people .meta { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+.people .acts { display: flex; gap: 8px; margin-top: 10px; }
+.people .acts .btn { flex: 1; min-height: 46px; }
+.btn.danger { background: #fbe9e7; color: var(--red); }
+.people .setpin { display: flex; gap: 8px; margin-top: 10px; }
+.people .setpin input { flex: 1; min-width: 0; }
+.linkbtn { background: none; border: 0; color: var(--teal); font: 700 16px "Josefin Sans", sans-serif; text-decoration: underline; padding: 12px 0 4px; min-height: 44px; cursor: pointer; }
+.forgot { background: #fff1e6; border: 2px solid #f6b98f; border-radius: 14px; padding: 12px; margin: 6px 0 4px; font-size: 15px; }
+.forgot p { margin: 0 0 10px; }
+.forgot .btn { margin: 0 0 12px; }
+.forgot a { color: var(--teal); }
+.pin-nudge.calm { background: #eef6f6; border-color: #b9d6dc; font-weight: 400; }

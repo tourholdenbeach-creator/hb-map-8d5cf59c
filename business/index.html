@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0b5d7a">
   <title>Business owners · The Holden Beach Family Map</title>
   <link rel="icon" href="../favicon.ico">
-  <link rel="stylesheet" href="business.css">
+  <link rel="stylesheet" href="business.css?v=20261215zy">
   <link rel="stylesheet" href="../css/deals.css">
 </head>
 <body>
@@ -21,6 +21,10 @@
     <section class="card hero">
       <h1>Update your listing</h1>
       <p>Change your description, hours, phone, links, deal and photos on the illustrated family map yourself, any time.</p>
+      <div class="tabs" role="tablist" aria-label="How to sign in">
+        <button type="button" role="tab" id="tab-code" aria-selected="true" aria-controls="signin-form">Access code</button>
+        <button type="button" role="tab" id="tab-pin" aria-selected="false" aria-controls="pin-form">Sign in with PIN</button>
+      </div>
       <form id="signin-form" autocomplete="off" novalidate>
         <label for="code">Your access code</label>
         <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="XXXX-XXXX-XXXX" maxlength="16" aria-describedby="code-help">
@@ -29,6 +33,27 @@
         <div class="err" id="signin-err" role="alert"></div>
         <button type="submit" class="btn big" id="btn-signin">Sign in</button>
       </form>
+      <form id="pin-form" autocomplete="off" novalidate hidden>
+        <label for="pin-biz">Your business</label>
+        <div id="pin-biz-picked" class="picked" hidden></div>
+        <input id="pin-biz" type="search" autocomplete="off" spellcheck="false" placeholder="Type your business name or pin #">
+        <ul id="pin-biz-results" class="pick" aria-label="Matching businesses"></ul>
+        <label for="pin-name">Your name</label>
+        <input id="pin-name" autocomplete="username" autocapitalize="words" placeholder="Like Pat or Sarah">
+        <label for="pin-pin">Your PIN</label>
+        <input id="pin-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password" placeholder="6 to 8 numbers">
+        <label class="chk"><input type="checkbox" id="pin-remember" checked> Keep me signed in on this device (30 days)</label>
+        <div class="err" id="pin-err" role="alert"></div>
+        <button type="submit" class="btn big" id="btn-pin-signin">Sign in</button>
+        <button type="button" class="linkbtn" id="btn-forgot" aria-expanded="false" aria-controls="forgot-help">Forgot your PIN?</button>
+        <div class="forgot" id="forgot-help" hidden>
+          <p><b>Owner:</b> scan your original QR code or enter your access code to sign in as the owner and set a new PIN.</p>
+          <button type="button" class="btn orange big" id="btn-forgot-code">Use my access code</button>
+          <p><b>Lost the code too?</b> Contact Keith at the Holden Beach Family Map (<a href="mailto:tourholdenbeach@gmail.com">tourholdenbeach@gmail.com</a>). He can reset your PINs and give you a new code.</p>
+          <p><b>Helper or clerk:</b> ask your owner to set a new PIN for you.</p>
+        </div>
+        <p class="hint">No PIN yet? Sign in once with the access code from Keith or Bo and you'll be asked to make one.</p>
+      </form>
     </section>
     <p class="fine">Don't have a code? Ask Keith at <a href="mailto:tourholdenbeach@gmail.com">tourholdenbeach@gmail.com</a>.</p>
   </main>
@@ -36,9 +61,11 @@
   <main id="screen-edit" class="wrap" hidden>
     <div class="hello">
       <div><h1 id="biz-name">Your business</h1><p class="sub" id="biz-sub"></p>
+        <p class="whoami"><span id="whoami"></span> <button type="button" class="btn ghost small people-btn" id="btn-people">People &amp; PINs</button></p>
         <p class="formlink"><a id="biz-form-link" class="btn ghost small" href="https://forms.gle/MGnnh8foU57pAg4A9" target="_blank" rel="noopener noreferrer" hidden>Update your business details</a></p></div>
       <span class="chip" id="biz-chip">Free listing</span>
     </div>
+    <div class="pin-nudge" id="pin-nudge" hidden><span id="nudge-text">Make a PIN so you can sign in on any phone or computer without the code.</span><button type="button" class="btn orange" id="btn-nudge">Create my PIN</button></div>
     <section class="card levelcard" id="level-card" aria-label="Your listing level">
       <p class="lv-now">Your listing level: <b id="lv-name">Free</b></p>
       <ol class="lv-steps" id="lv-steps">
@@ -180,6 +207,59 @@
     </div>
   </main>
 
+  <main id="screen-pincreate" class="wrap narrow" hidden>
+    <section class="card hero">
+      <h1 id="pc-title">Create your PIN</h1>
+      <p id="pc-intro">Pick a PIN once and you won't need the QR code again. Next time, choose <b>Sign in with PIN</b> on any phone or computer and enter your business, your name and this PIN. Your access code still works as a backup.</p>
+      <form id="pc-form" autocomplete="off" novalidate>
+        <label for="pc-name">Your name</label>
+        <input id="pc-name" autocomplete="username" autocapitalize="words" maxlength="40" placeholder="Like Pat">
+        <label for="pc-pin">New PIN (6 to 8 numbers)</label>
+        <input id="pc-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password">
+        <label for="pc-pin2">Type the PIN again</label>
+        <input id="pc-pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password">
+        <p class="hint">Avoid easy ones like 111111 or 123456. Keith and Bo never see your PIN.</p>
+        <div class="err" id="pc-err" role="alert"></div>
+        <button type="submit" class="btn big orange" id="btn-pc">Save my PIN</button>
+        <button type="button" class="btn ghost big gap" id="btn-pc-skip">Skip for now</button>
+        <p class="hint center">If you skip, we'll remind you the next time you sign in with the code.</p>
+      </form>
+    </section>
+  </main>
+
+  <main id="screen-people" class="wrap narrow" hidden>
+    <button type="button" class="btn ghost back" id="btn-pp-back">&larr; Back to my listing</button>
+    <section class="card" id="pp-owner-card">
+      <h1>People with access</h1>
+      <p class="hint" id="pp-sub">Each person signs in with your business, their own name and their own PIN.</p>
+      <ul class="people" id="pp-list"></ul>
+      <p class="hint" id="pp-count"></p>
+    </section>
+    <section class="card" id="pp-add-card">
+      <h2>Add a person</h2>
+      <p class="hint">A clerk, spouse or partner. Helpers can update the listing but can't add or remove people.</p>
+      <label for="pp-name">Name</label>
+      <input id="pp-name" maxlength="40" autocapitalize="words" placeholder="Sarah (clerk)">
+      <label for="pp-pin">Their PIN (6 to 8 numbers)</label>
+      <input id="pp-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password">
+      <p class="hint">Hand them the phone to type their own, or pick one and tell them.</p>
+      <label class="chk"><input type="checkbox" id="pp-co"> Co-owner (can add and remove people too)</label>
+      <div class="err" id="pp-err" role="alert"></div>
+      <button type="button" class="btn big" id="btn-pp-add">Add person</button>
+    </section>
+    <section class="card" id="pp-mine-card">
+      <h2>Change my PIN</h2>
+      <p class="hint" id="pp-mine-who"></p>
+      <label for="pm-pin">New PIN (6 to 8 numbers)</label>
+      <input id="pm-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password">
+      <label for="pm-pin2">Type it again</label>
+      <input id="pm-pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password">
+      <div class="err" id="pm-err" role="alert"></div>
+      <button type="button" class="btn big" id="btn-pm">Save new PIN</button>
+      <p class="hint" id="pp-helper-note" hidden>Only an owner can add or remove people. Ask them, or Keith or Bo.</p>
+    </section>
+  </main>
+
   <main id="screen-done" class="wrap narrow" hidden>
     <section class="card hero done">
       <div class="big-check" aria-hidden="true">✓</div>
@@ -194,7 +274,7 @@
   <script src="../js/config.js"></script>
   <script src="../js/deals.js"></script>
   <script src="../js/lightbox.js"></script>
-  <script src="business.js"></script>
+  <script src="business.js?v=20261215zy"></script>
 <script src="../js/plan-return.js"></script>
 </body>
 </html>

@@ -126,9 +126,11 @@
     clearCode();
     var ex = existing(p.id);
     if (ex && ex.code_on && !confirm(p.name + " already has a code (ends " + ex.code_hint + "). Make a new one? The old code stops working.")) return;
+    /* Dec 15, 2026: a new code can also clear every PIN (lost phone, someone left). */
+    var clearPins = !!(ex && ex.pin_people) && confirm("Also clear all " + ex.pin_people + " PIN" + (ex.pin_people === 1 ? "" : "s") + " for " + p.name + "?\n\nOK = everyone is signed out and the owner makes a new PIN with the new code (use this if a phone was lost or someone left).\nCancel = keep their PINs.");
     msg("Making a code…");
     currentId = p.id; showAll = false;
-    call("POST", "/biz/admin/code", { business_id: p.id, name: p.name, category: p.category, address: p.address, seed: { phone: p.phone, website: p.website } }).then(function (j) {
+    call("POST", "/biz/admin/code", { business_id: p.id, name: p.name, category: p.category, address: p.address, seed: { phone: p.phone, website: p.website }, clear_pins: clearPins }).then(function (j) {
       if (!j.ok) { msg(j.error || "Couldn't make a code.", true); return; }
       msg("");
       showCode(j.name, j.code);
@@ -203,7 +205,9 @@
     var list = ((data && data.businesses) || []).slice().sort(function (a, b) { return String(b.updated_at || b.code_created).localeCompare(String(a.updated_at || a.code_created)); });
     cardHtml = function (b) {
       var tags = (b.demo ? '<span class="ba-tag demo">DEMO · hidden from map</span>' : "") + (function (l) { return '<span class="ba-tag' + (l === "premium" ? " prem" : l === "featured" ? " on" : "") + '">' + (l === "premium" ? "★ Premium" : l === "featured" ? "★ Featured" : l === "basic" ? "Basic listing" : "Free listing") + "</span>"; })(lvlOf(b)) +
-        (b.code_on ? '<span class="ba-tag">Code ends ' + esc(b.code_hint) + "</span>" : '<span class="ba-tag off">Code off</span>') + (b.review ? '<span class="ba-tag">Review first</span>' : "");
+        (b.code_on ? '<span class="ba-tag">Code ends ' + esc(b.code_hint) + "</span>" : '<span class="ba-tag off">Code off</span>') + (b.review ? '<span class="ba-tag">Review first</span>' : "") +
+        (b.pin_owner ? '<span class="ba-tag on">PIN set</span>' : '<span class="ba-tag off">No PIN</span>') +
+        '<span class="ba-tag">' + (b.pin_people || 0) + (b.pin_people === 1 ? " person" : " people") + " with PIN</span>";
       var hasDeal = !!(b.view && b.view.listing && b.view.listing.deal_type), dvw = b.deal_views || { d7: 0, d30: 0 };
       if (hasDeal) tags += '<span class="ba-tag on">Has a deal</span>';
       var viewsLine = (hasDeal || dvw.d30) ? '<div class="ba-views">Deal views: <b>' + (dvw.d7 || 0) + "</b> in the last 7 days · <b>" + (dvw.d30 || 0) + "</b> in the last 30 days</div>" : "";
@@ -218,6 +222,7 @@
         '<div class="row"><button type="button" data-code="' + id + '">' + (b.code_on ? "New code" : "Make a code") + "</button>" +
         '<button type="button" class="ghost" data-undo="' + id + '">Undo last change</button>' +
         (b.code_on ? '<button type="button" class="ghost" data-revoke="' + id + '">Turn code off</button>' : "") +
+        (b.pin_people ? '<button type="button" class="warn" data-pinreset="' + id + '" data-pinn="' + (b.pin_people || 0) + '">Reset PINs</button>' : "") +
         (b.demo ? '<button type="button" class="warn" data-del="' + id + '">Delete</button>' : "") +
         (b.demo ? "" : '<a class="btn ghost" href="' + esc(formUrl(b.business_id)) + '" target="_blank" rel="noopener noreferrer">Fill form for this business</a>') + "</div>" +
         (hist ? '<ul class="ba-hist">' + hist + "</ul>" : "") + "</div>";
@@ -249,7 +254,12 @@
     else if (g("data-approve")) act("/biz/admin/pending", { business_id: g("data-biz"), pid: g("data-approve"), decision: "approve" }, "Approved. It's live on the map.");
     else if (g("data-decline")) act("/biz/admin/pending", { business_id: g("data-biz"), pid: g("data-decline"), decision: "decline" }, "Declined.");
     else if (g("data-undo")) { if (confirm("Undo this business's most recent change?")) act("/biz/admin/undo", { business_id: g("data-undo") }, "Undone."); }
-    else if (g("data-revoke")) { if (confirm("Turn this code off? The owner won't be able to sign in until you make a new one.")) act("/biz/admin/revoke", { business_id: g("data-revoke") }, "Code turned off."); }
+    else if (g("data-pinreset")) {
+      var pb = existing(g("data-pinreset")), pn = Number(g("data-pinn")) || 0;
+      if (confirm("Reset all PINs for " + ((pb && pb.name) || "this business") + "?\n\nThis removes " + pn + (pn === 1 ? " person" : " people") + " and signs them out everywhere. The owner signs in with the access code and makes a new PIN. Pair it with New code if the code was lost too."))
+        act("/biz/admin/pins-reset", { business_id: g("data-pinreset") }, "PINs reset. The owner can make a new PIN with their access code.");
+    }
+    else if (g("data-revoke")) { if (confirm("Turn this code off? The owner and everyone with a PIN won't be able to sign in until you make a new one.")) act("/biz/admin/revoke", { business_id: g("data-revoke") }, "Code turned off."); }
     else if (g("data-del")) { if (confirm("Delete this demo business and its pictures?")) act("/biz/admin/delete", { business_id: g("data-del") }, "Deleted."); }
     else if (g("data-code")) {
       var b = existing(g("data-code"));
