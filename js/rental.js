@@ -509,14 +509,12 @@
     });
     Object.keys(groups).forEach(function (k) {
       groups[k].sort(function (a, b) {
-        if (k === "business") {
-          /* Premium listings first, then nearest. */
-          var ap = a.item.props && a.item.props.level === "premium" ? 0 : 1;
-          var bp = b.item.props && b.item.props.level === "premium" ? 0 : 1;
-          if (ap !== bp) return ap - bp;
-        }
         return a.dist.meters - b.dist.meters;
       });
+      if (k === "business" && window.HBPremium) {
+        /* Nearest first, then Premium listings move ahead only within their own category (same Premium rule as the map). */
+        groups[k] = window.HBPremium.withinCategory(groups[k], function (x) { return x.item.props; });
+      }
     });
     return groups;
   }
@@ -731,7 +729,7 @@
     if (window.HBRide) return Promise.resolve();
     if (!rideScript) rideScript = new Promise(function (res, rej) {
       var sc = document.createElement("script");
-      sc.src = "js/ride-prompt.js"; sc.async = true;
+      sc.src = "js/ride-prompt.js?v=20261216g"; sc.async = true;
       sc.onload = function () { res(); }; sc.onerror = function () { rideScript = null; rej(new Error("ride prompt did not load")); };
       document.head.appendChild(sc);
     });
@@ -783,6 +781,8 @@
       return { d: d, dist: dist };
     });
     if (origin) rows.sort(function (a, b) { return a.dist.meters - b.dist.meters; });
+    /* Premium deals move ahead only within their own category. */
+    if (window.HBPremium) rows = window.HBPremium.withinCategory(rows, function (r) { return r.d.props; });
     dealRows = rows;
     var html = '<div class="rental-spotchips" role="group" aria-label="Deals"><button type="button" class="rental-spotchip" id="rental-chip-deals" aria-pressed="' + (on ? "true" : "false") + '">' +
       '<span class="rental-spotchip-ico"><i></i></span>Deals (' + list.length + ")</button>" + rentalsChipHtml() + "</div>";

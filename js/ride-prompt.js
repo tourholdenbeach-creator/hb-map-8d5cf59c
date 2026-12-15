@@ -18,7 +18,9 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function ga(name, params) { try { if (typeof gtag === "function") gtag("event", name, params || {}); } catch (e) { /* ignore */ } }
-  function lvl(p) { var n = LEVELS.indexOf(p && p.level); return n >= 0 ? n : (p && p.paid === true ? 2 : 0); }
+  function lvl(p) { if (window.HBPremium) return window.HBPremium.level(p); var n = LEVELS.indexOf(p && p.level); return n >= 0 ? n : (p && p.paid === true ? 2 : 0); }
+  /* Level order with Premium counted as Featured, so Premium gets no boost across categories. */
+  function baseLvl(p) { return window.HBPremium ? window.HBPremium.baseLevel(p) : Math.min(lvl(p), 2); }
   function dist(a, b) {
     var R = 6371000, t = Math.PI / 180, dLat = (b.lat - a.lat) * t, dLon = (b.lng - a.lng) * t;
     var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
@@ -51,7 +53,9 @@
       if (solver) { try { rm = solver.to(it.latlng); } catch (e) { rm = null; } }
       out.push({ item: it, p: it.props, level: lvl(it.props), m: rm != null ? rm : dist(ctx, it.latlng), road: rm != null });
     });
-    out.sort(function (a, b) { return b.level - a.level || ((a.m || 0) - (b.m || 0)) || String(a.p.name || "").localeCompare(String(b.p.name || "")); });
+    out.sort(function (a, b) { return baseLvl(b.p) - baseLvl(a.p) || ((a.m || 0) - (b.m || 0)) || String(a.p.name || "").localeCompare(String(b.p.name || "")); });
+    /* Premium first only among its own category. */
+    if (window.HBPremium) out = window.HBPremium.withinCategory(out, function (x) { return x.p; });
     return out;
   }
 

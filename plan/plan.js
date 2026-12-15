@@ -106,7 +106,27 @@
       fetch("../data/beach-accesses.geojson").then(function (r) { return r.json(); }).catch(function () { return { features: [] }; }),
       fetch("../data/businesses.geojson").then(function (r) { return r.json(); }).catch(function () { return { features: [] }; })
       ,fetch("../data/parks.geojson").then(function (r) { return r.json(); }).catch(function () { return { features: [] }; })
-    ]).then(function (all) { places.access = all[0].features || []; places.biz = all[1].features || []; places.parks = (all[2] && all[2].features) || []; return places; });
+      /* Listing levels (Premium etc.) come from the same /api/map-data "listings" the map uses; waits at most 4 s. */
+      ,Promise.race([
+        fetch(API + "/api/map-data").then(function (r) { return r.json(); }).then(function (d) { return (d && d.listings) || []; }).catch(function () { return []; }),
+        new Promise(function (res) { setTimeout(function () { res([]); }, 4000); })
+      ])
+    ]).then(function (all) {
+      places.access = all[0].features || []; places.biz = withListingLevels(all[1].features || [], all[3]); places.parks = (all[2] && all[2].features) || []; return places;
+    });
+  }
+  function withListingLevels(features, listings) {
+    if (!Array.isArray(listings) || !listings.length) return features;
+    var by = {}, L = ["free", "basic", "featured", "premium"];
+    listings.forEach(function (l) { if (l && l.business_id) by[l.business_id] = l; });
+    return features.map(function (f) {
+      var p = f.properties || {}, l = by[p.id];
+      if (!l) return f;
+      var n = L.indexOf(l.level);
+      if (n < 0) n = l.featured ? 2 : 0;
+      var q = Object.assign({}, p, { level: L[n], paid: n >= 2 });
+      return { type: f.type, geometry: f.geometry, properties: q };
+    });
   }
   function pt(f) { var c = f.geometry && f.geometry.coordinates; return c ? { lat: c[1], lng: c[0] } : null; }
   function meters(a, b) {
@@ -150,7 +170,11 @@
     return u;
   }
   function mapHref(lat, lng, layers) { return "../?layers=" + layers + "#17/" + Number(lat).toFixed(6) + "/" + Number(lng).toFixed(6); }
-  function lvl(p) { var L = ["free", "basic", "featured", "premium"], n = L.indexOf(p && p.level); return n >= 0 ? n : (p && p.paid === true ? 2 : 0); }
+  function lvl(p) { if (window.HBPremium) return window.HBPremium.level(p); var L = ["free", "basic", "featured", "premium"], n = L.indexOf(p && p.level); return n >= 0 ? n : (p && p.paid === true ? 2 : 0); }
+  /* Level order with Premium counted as Featured, so Premium gets no boost across categories (js/premium-order.js). */
+  function baseLvl(p) { return window.HBPremium ? window.HBPremium.baseLevel(p) : Math.min(lvl(p), 2); }
+  /* Premium first only among its own category; mixed lists keep every other business's relative order. */
+  function premiumInCategory(list, propsOf) { return window.HBPremium ? window.HBPremium.withinCategory(list, propsOf) : list; }
 
   /* ---------- My itinerary (Keith, Dec 14 2026) ---------- */
   function itinBtn(item) {
@@ -238,13 +262,15 @@
       }).join("");
       $("plan-access-sec").hidden = !acc.length;
 
-      function ranked(filter, n) {
+      function ranked(filter, n, mixed) {
         var seen = {};
-        return pl.biz.filter(function (f) { var p = f.properties || {}; if (!pt(f) || !filter(p)) return false; var k = p.id || p.name; if (seen[k]) return false; seen[k] = true; return true; })
+        var list = pl.biz.filter(function (f) { var p = f.properties || {}; if (!pt(f) || !filter(p)) return false; var k = p.id || p.name; if (seen[k]) return false; seen[k] = true; return true; })
           .map(function (f) { return { f: f, p: f.properties || {}, ll: pt(f), m: meters(from, pt(f)) }; })
           .sort(function (a, b) { return a.m - b.m; }).slice(0, Math.max(10, n * 2))
           .map(function (x) { x.d = distOf(from, x.ll); return x; })
-          .sort(function (a, b) { var d = lvl(b.p) - lvl(a.p); if (d) return d; return a.d.m - b.d.m; }).slice(0, n);
+          .sort(function (a, b) { var d = (mixed ? baseLvl(b.p) - baseLvl(a.p) : lvl(b.p) - lvl(a.p)); if (d) return d; return a.d.m - b.d.m; });
+        if (mixed) list = premiumInCategory(list, function (x) { return x.p; });
+        return list.slice(0, n);
       }
       var food = ranked(function (p) { return p.category === "Restaurants"; }, 5);
       $("plan-food").innerHTML = food.map(function (x) {
@@ -253,7 +279,7 @@
       $("plan-food-sec").hidden = !food.length;
 
       /* Rainy-day ideas: the same businesses the "Rainy day on Holden Beach?" pop-up lists (rainy: true), same level-then-nearest order. */
-      var rainy = ranked(function (p) { return p.rainy === true; }, 6);
+      var rainy = ranked(function (p) { return p.rainy === true; }, 6, true);
       $("plan-rain").innerHTML = rainy.map(function (x) {
         return row(x.p.name || "", [x.p.rainy_kind || "", x.p.address || ""].filter(Boolean).join(" \u00b7 "), distText(x.d), bizActs(x.p, x.ll, from) + itinBtn(bizItem(x.p, x.ll)), bizTitle(x.p));
       }).join("");
@@ -646,7 +672,8 @@
       list = list.slice(0, 10);
       list.forEach(function (x) { x.d = x.ll ? distOf(from, x.ll) : null; });
     }
-    list.sort(function (a, b) { var d = lvl(b.p) - lvl(a.p); if (d) return d; return (a.d ? a.d.m : a.m) - (b.d ? b.d.m : b.m); });
+    list.sort(function (a, b) { var d = baseLvl(b.p) - baseLvl(a.p); if (d) return d; return (a.d ? a.d.m : a.m) - (b.d ? b.d.m : b.m); });
+    list = premiumInCategory(list, function (x) { return x.p; });
     return list.slice(0, 5);
   }
   function renderAddons() {
@@ -820,7 +847,7 @@
       function bizRows(filter) {
         var seen = {};
         return biz.filter(function (x) { if (seen[x.p.id] || !filter(x.p)) return false; seen[x.p.id] = 1; return true; })
-          .map(function (x) { return { item: bizItem(x.p, x.ll), name: x.p.name, sub: x.p.address || "", ll: x.ll }; }).sort(near);
+          .map(function (x) { return { item: bizItem(x.p, x.ll), name: x.p.name, sub: x.p.address || "", ll: x.ll, p: x.p }; }).sort(near);
       }
       var ALSO_THINGS_TO_DO = ["biz-34-fantasy-isle-ice-cream-mini-golf", "biz-44-flamingo-snowballs-mini-golf"];
       var cats = [
@@ -834,7 +861,8 @@
       ];
       var used = {};
       cats.forEach(function (c) {
-        var rows = bizRows(function (p) { return (!used[p.id] || ALSO_THINGS_TO_DO.indexOf(p.id) >= 0) && c[1](p); });
+        /* Nearest first (original order when no location), then Premium ahead only within its own category. */
+        var rows = premiumInCategory(bizRows(function (p) { return (!used[p.id] || ALSO_THINGS_TO_DO.indexOf(p.id) >= 0) && c[1](p); }), function (x) { return x.p; });
         rows.forEach(function (x) { used[x.item.k.slice(2)] = 1; });
         if (rows.length) groups.push({ title: c[0], rows: rows });
       });

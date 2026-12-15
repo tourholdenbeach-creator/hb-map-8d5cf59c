@@ -520,9 +520,14 @@
   var BIZ_LEVELS = ["free", "basic", "featured", "premium"];
   /* 0 free, 1 basic, 2 featured, 3 premium. Businesses with no listing record are Free. */
   function bizLvl(p) {
+    if (window.HBPremium) return window.HBPremium.level(p);
     var n = BIZ_LEVELS.indexOf(p && p.level);
     if (n >= 0) return n;
     return p && p.paid === true ? 2 : 0;
+  }
+  /* Premium moves ahead only within its own category (js/premium-order.js). */
+  function premiumInCategory(list, propsOf) {
+    return window.HBPremium ? window.HBPremium.withinCategory(list, propsOf) : list;
   }
   function mergeListings(fc, listings) {
     if (!fc || !Array.isArray(fc.features) || !Array.isArray(listings) || !listings.length) return fc;
@@ -895,7 +900,7 @@
   function bizPopupHtml(pin) {
     var first = pin.items[0].props;
     var area = (AREA_TITLE[first.area] || [first.area])[0];
-    var lis = pin.items.map(function (it) { return bizCardHtml(it.props, pin); }).join("");
+    var lis = premiumInCategory(pin.items, function (it) { return it.props; }).map(function (it) { return bizCardHtml(it.props, pin); }).join("");
     return '<div class="popup">'
       + '<div class="popup-kicker">Pin ' + pin.num + " • " + escapeHtml(area) + "</div>"
       + '<ul class="popup-biz">' + lis + "</ul></div>";
@@ -955,7 +960,7 @@
   var DEAL_TAG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8zM6.5 8A1.5 1.5 0 1 1 6.5 5a1.5 1.5 0 0 1 0 3z"/></svg>';
   function bizHasDeal(p) { return !!(p && bizLvl(p) >= 2 && p.deal && window.HBDeal && window.HBDeal.active(p.deal)); }
 
-  /* Businesses with a live deal (Featured, filled in, not past its end date). One row per business, in pin order. */
+  /* Businesses with a live deal (Featured, filled in, not past its end date). One row per business, in pin order; Premium deals move ahead only within their own category. */
   function dealBusinesses() {
     var out = [];
     (state.features || []).forEach(function (it) {
@@ -963,7 +968,8 @@
       out.push({ id: it.props.id, props: it.props, pin: it.props.pin, latlng: it.latlng, headline: window.HBDeal.headline(it.props.deal).head });
     });
     out.sort(function (a, b) { return Number(a.pin) - Number(b.pin); });
-    return out;
+    return premiumInCategory(out, function (d) { return d.props; });
+
   }
 
   /* Rebuild the Deals layer and the little deal tag on numbered pins. Runs at load and again when a day rolls over,
@@ -2196,6 +2202,7 @@
           var its = inArea.filter(function (p) { return p.category === c; });
           if (!its.length) return;
           its.sort(function (x, y) { return x.name.toLowerCase().localeCompare(y.name.toLowerCase()); });
+          its = premiumInCategory(its); /* Premium first within this category, then A to Z */
           html.push(catHeadingHtml(c));
           its.forEach(function (p) {
             total += 1;
@@ -2314,9 +2321,6 @@
         if (ok) hits.push(item);
       }
       hits.sort(function (a, b) {
-        var ar = a.kind === "business" && bizLvl(a.props) >= 3 ? 0 : 1;
-        var br = b.kind === "business" && bizLvl(b.props) >= 3 ? 0 : 1;
-        if (ar !== br) return ar - br;
         var an = (a.props.name || "").toLowerCase();
         var bn = (b.props.name || "").toLowerCase();
         var ap = an.indexOf(q) === 0 ? 0 : 1;
@@ -2327,6 +2331,8 @@
         var num = Number(q.replace("#", ""));
         hits = state.features.filter(function (it) { return it.kind === "business" && it.props.pin === num; });
       }
+      /* Premium first only among its own category; non-business results never move. */
+      hits = premiumInCategory(hits, function (it) { return it.kind === "business" ? it.props : null; });
       hits = hits.slice(0, 40);
       if (!hits.length) {
         list._hits = [];
