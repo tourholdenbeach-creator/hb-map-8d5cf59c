@@ -1,10 +1,21 @@
 /* "Share upcoming events" on the events page (Keith, Dec 14 2026).
-   Shares a LINK, not an image: navigator.share with a title, short text and https://holdenbeachfamilymap.com/events/.
-   Messenger, Facebook and texts then show the page's branded Open Graph preview card, which links back to the site.
+   Shares a LINK, not an image: navigator.share with a title, short text and a dated link
+   https://hb-seashells-api.tourholdenbeach.workers.dev/share/events/<YYYY-MM-DD-HH> (New York date and hour).
+   That link serves a preview card with a fresh picture of the current upcoming events, and opens the events on the map.
    Without navigator.share (most desktops), the text and link are copied and "Link copied" is shown. */
 (function () {
   "use strict";
-  var PAGE = "https://holdenbeachfamilymap.com/events/";
+  var SHARE_BASE = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/events/";
+  /* Dated to the New York hour, so each share gets a fresh preview. */
+  function shareLink() {
+    var p = {};
+    try {
+      new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" })
+        .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    } catch (e) { var d = new Date(); p = { year: d.getUTCFullYear(), month: ("0" + (d.getUTCMonth() + 1)).slice(-2), day: ("0" + d.getUTCDate()).slice(-2), hour: ("0" + d.getUTCHours()).slice(-2) }; }
+    var hh = p.hour === "24" ? "00" : p.hour;
+    return SHARE_BASE + p.year + "-" + p.month + "-" + p.day + "-" + hh;
+  }
   var TITLE = "Upcoming Holden Beach events";
   var TEXT = "Upcoming events at Holden Beach";
   var box = document.getElementById("ev-share");
@@ -34,16 +45,16 @@
     } catch (e) { return false; }
   }
   function copyFallback() {
-    var full = TEXT + "\n" + PAGE;
+    var full = TEXT + "\n" + shareLink();
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(full).then(function () { say("Link copied"); }, function () { say(legacyCopy(full) ? "Link copied" : PAGE); });
-    } else say(legacyCopy(full) ? "Link copied" : PAGE);
+      navigator.clipboard.writeText(full).then(function () { say("Link copied"); }, function () { say(legacyCopy(full) ? "Link copied" : shareLink()); });
+    } else say(legacyCopy(full) ? "Link copied" : shareLink());
   }
   btn.addEventListener("click", function () {
     if (!count()) return;
     say("");
     if (navigator.share) {
-      navigator.share({ title: TITLE, text: TEXT, url: PAGE }).then(function () { say(""); }, function (e) {
+      navigator.share({ title: TITLE, text: TEXT, url: shareLink() }).then(function () { say(""); }, function (e) {
         if (e && e.name === "AbortError") return;
         copyFallback();
       });
