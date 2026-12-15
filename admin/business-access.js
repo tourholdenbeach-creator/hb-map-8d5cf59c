@@ -13,6 +13,8 @@
   var sec = $("biz-access");
   if (!sec) return;
   var all = [], data = null, loaded = false, busy = false;
+  /* Dec 15, 2026 (Keith): show only the company being worked on; the full list sits behind a toggle, closed by default. */
+  var currentId = null, showAll = false;
 
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function et(iso) { try { return new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET"; } catch (e) { return iso || ""; } }
@@ -32,6 +34,8 @@
     '<div class="ba-issue"><label for="ba-search"><b>Give a business its code</b></label>' +
     '<input id="ba-search" type="search" autocomplete="off" placeholder="Type a business name or pin #">' +
     '<ul id="ba-results" class="ba-results"></ul><div id="ba-code" class="ba-code" hidden></div></div>' +
+    '<div id="ba-current"></div>' +
+    '<button type="button" id="ba-clear" class="ba-clear" hidden>Done / Clear</button>' +
     '<div id="ba-pending"></div><div id="ba-msg" class="ba-msg" role="status"></div><div id="ba-list"></div>';
 
   var LEVELS = [["free", "Free"], ["basic", "Basic"], ["featured", "Featured"], ["premium", "Premium"]];
@@ -68,7 +72,11 @@
     ".ba-pend{border:2px solid #e8590c;border-radius:12px;padding:12px;margin:10px 0;background:#fff8f2}",
     ".ba-pend table{margin:6px 0}.ba-pend img{max-width:140px;max-height:100px;border-radius:8px;margin:4px 6px 0 0}",
     ".ba-msg{font-weight:700;color:#2a7f62;min-height:1.2em}.ba-msg.err{color:#b3261e}",
-    "button.warn{background:#b3261e}button.go{background:#2a7f62}"
+    "button.warn{background:#b3261e}button.go{background:#2a7f62}",
+".ba-clear{display:block;width:100%;min-height:56px;margin:12px 0 4px;padding:12px 16px;border:0;border-radius:12px;background:#e8590c;color:#fff;font-weight:800;font-size:20px;letter-spacing:.3px;box-shadow:0 2px 6px rgba(0,0,0,.18)}",
+".ba-clear[hidden]{display:none}",
+".ba-showall{display:block;width:100%;min-height:48px;margin:12px 0 4px;padding:10px 14px;background:#fff;color:#0b5d7a;border:2px solid #0b5d7a;border-radius:12px;font-weight:700;font-size:16px;box-shadow:none}",
+"#ba-current .ba-card{border:2px solid #0b5d7a}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -81,7 +89,7 @@
 
   $("ba-search").addEventListener("input", function () {
     var q = this.value.trim().toLowerCase();
-    if (q) clearCode();
+    if (q) startNew();
     var ul = $("ba-results");
     if (q.length < 2 && !/^\d+$/.test(q)) { ul.innerHTML = ""; return; }
     var hits = all.filter(function (p) {
@@ -103,12 +111,23 @@
   /* Dec 15, 2026: starting on another business must clear the last company's access code box
      (name, code, QR, Copy link / Text it link), so the old code can't be copied or texted by mistake. */
   function clearCode() { var box = $("ba-code"); box.hidden = true; box.innerHTML = ""; }
+  var cardHtml = null;
+
+  /* Starting on a new company: drop the last company's code box and card, and close the full list. */
+  function startNew() { clearCode(); currentId = null; showAll = false; if (loaded) render(); }
+  /* "Done / Clear" and Reload: back to just the search box, ready for the next company. */
+  function clearAll() {
+    clearCode(); currentId = null; showAll = false;
+    $("ba-search").value = ""; $("ba-results").innerHTML = ""; msg("");
+    if (loaded) render();
+  }
 
   function issue(p) {
     clearCode();
     var ex = existing(p.id);
     if (ex && ex.code_on && !confirm(p.name + " already has a code (ends " + ex.code_hint + "). Make a new one? The old code stops working.")) return;
     msg("Making a code…");
+    currentId = p.id; showAll = false;
     call("POST", "/biz/admin/code", { business_id: p.id, name: p.name, category: p.category, address: p.address, seed: { phone: p.phone, website: p.website } }).then(function (j) {
       if (!j.ok) { msg(j.error || "Couldn't make a code.", true); return; }
       msg("");
@@ -127,12 +146,12 @@
     box.innerHTML = '<div class="muted">Access code for</div><h3>' + esc(name) + '</h3><div class="code" id="ba-code-text">' + esc(code) + "</div>" +
       (qr ? '<div class="qr"><img src="' + qr + '" alt="QR code that opens the sign-in page with this code"></div><div class="muted">Owner scans this with their phone camera to sign in.</div>' : "") +
       '<div class="acts"><button type="button" id="ba-copy">Copy link</button><a class="btn ghost" href="sms:?&body=' + encodeURIComponent("Your Holden Beach Family Map listing: " + link) + '">Text it</a>' +
-      '<button type="button" class="ghost" id="ba-hide">Done</button></div>' +
+'</div>' +
       '<p class="muted">Shown once. If it\'s lost, make a new one.</p>';
     $("ba-copy").addEventListener("click", function () {
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { msg("Link copied."); }).catch(function () { prompt("Copy this link:", link); });
     });
-    $("ba-hide").addEventListener("click", function () { box.hidden = true; box.innerHTML = ""; });
+    if (loaded) paintCards(); else $("ba-clear").hidden = false;
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
@@ -182,7 +201,7 @@
         .then(function (b) { if (b) img.src = URL.createObjectURL(b); });
     });
     var list = ((data && data.businesses) || []).slice().sort(function (a, b) { return String(b.updated_at || b.code_created).localeCompare(String(a.updated_at || a.code_created)); });
-    $("ba-list").innerHTML = list.length ? list.map(function (b) {
+    cardHtml = function (b) {
       var tags = (b.demo ? '<span class="ba-tag demo">DEMO · hidden from map</span>' : "") + (function (l) { return '<span class="ba-tag' + (l === "premium" ? " prem" : l === "featured" ? " on" : "") + '">' + (l === "premium" ? "★ Premium" : l === "featured" ? "★ Featured" : l === "basic" ? "Basic listing" : "Free listing") + "</span>"; })(lvlOf(b)) +
         (b.code_on ? '<span class="ba-tag">Code ends ' + esc(b.code_hint) + "</span>" : '<span class="ba-tag off">Code off</span>') + (b.review ? '<span class="ba-tag">Review first</span>' : "");
       var hasDeal = !!(b.view && b.view.listing && b.view.listing.deal_type), dvw = b.deal_views || { d7: 0, d30: 0 };
@@ -202,7 +221,21 @@
         (b.demo ? '<button type="button" class="warn" data-del="' + id + '">Delete</button>' : "") +
         (b.demo ? "" : '<a class="btn ghost" href="' + esc(formUrl(b.business_id)) + '" target="_blank" rel="noopener noreferrer">Fill form for this business</a>') + "</div>" +
         (hist ? '<ul class="ba-hist">' + hist + "</ul>" : "") + "</div>";
-    }).join("") : '<p class="muted">No businesses have codes yet.</p>';
+    };
+    paintCards();
+  }
+
+  /* Show only the company being worked on; everything else is behind "Show all businesses with codes (N)". */
+  function paintCards() {
+    var list = ((data && data.businesses) || []).slice().sort(function (a, b) { return String(b.updated_at || b.code_created).localeCompare(String(a.updated_at || a.code_created)); });
+    var cur = currentId ? list.filter(function (b) { return b.business_id === currentId; })[0] : null;
+    $("ba-current").innerHTML = cur && !showAll ? cardHtml(cur) : "";
+    var n = list.length;
+    var toggle = n ? '<button type="button" class="ba-showall" id="ba-showall" aria-expanded="' + (showAll ? "true" : "false") + '">' +
+      (showAll ? "Hide all businesses with codes (" + n + ")" : "Show all businesses with codes (" + n + ")") + "</button>" : "";
+    $("ba-list").innerHTML = toggle + (showAll ? (n ? list.map(cardHtml).join("") : "") : "");
+    var codeShown = !$("ba-code").hidden;
+    $("ba-clear").hidden = !(cur || codeShown || showAll || currentId);
   }
 
   sec.addEventListener("click", function (e) {
@@ -228,7 +261,12 @@
     var t = e.target;
     if (t.getAttribute("data-review")) act("/biz/admin/update", { business_id: t.getAttribute("data-review"), review: t.checked }, t.checked ? "Their changes now wait for your OK." : "Their changes go live right away.");
   });
-  $("ba-reload").addEventListener("click", function () { clearCode(); $("ba-search").value = ""; $("ba-results").innerHTML = ""; load(); });
+  $("ba-reload").addEventListener("click", function () { clearAll(); load(); });
+  $("ba-clear").addEventListener("click", function () { clearAll(); $("ba-search").focus({ preventScroll: true }); });
+  sec.addEventListener("click", function (e) {
+    var t = e.target.closest("#ba-showall"); if (!t) return;
+    showAll = !showAll; render();
+  });
 
   function load() {
     if (!pin()) return Promise.resolve();
