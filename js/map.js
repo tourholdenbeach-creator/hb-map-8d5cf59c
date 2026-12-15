@@ -403,8 +403,10 @@
     var parkParking = kind === "park"
       ? '<p class="park-parking-note">Free parking for park use when spaces are available (check posted signs).</p>'
       : "";
+    var itinParkAttr = "";
+    if (kind === "park" && p.id) itinParkAttr = ' data-itin-key="b:park.' + escapeHtml(p.id) + '" data-itin-name="' + escapeHtml(name) + '" data-itin-type="Park"';
     var itinAttr = kind === "access" && p.id ? ' data-itin-key="a:' + escapeHtml(p.id) + '" data-itin-name="' + escapeHtml(name) + '" data-itin-type="Beach access"' : "";
-    return '<div class="popup"' + itinAttr + ">"
+    return '<div class="popup"' + (itinAttr || itinParkAttr) + ">"
       + '<div class="popup-kicker">' + escapeHtml(kicker) + "</div>"
       + "<h2>" + escapeHtml(name) + "</h2>"
       + (addr ? '<p class="popup-addr">' + escapeHtml(addr) + "</p>" : "")
@@ -2462,7 +2464,7 @@
     var fb = ev.facebookUrl ? '<a class="popup-fb-link" href="' + escapeHtml(ev.facebookUrl) + '" target="_blank" rel="noopener">View on Facebook</a>' : "";
     var pimg = ev.imageUrl ? ev.imageUrl : (ev.imageKind && /^[a-z]+$/.test(ev.imageKind) ? "assets/event-defaults/" + ev.imageKind + ".svg" : "");
     var picture = pimg ? '<img src="' + escapeHtml(pimg) + '" alt="" loading="lazy" style="display:block;width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin:0 0 8px">' : "";
-    return '<div class="popup"><div class="popup-kicker">Event</div>' + picture + tag + "<h2>" +
+    return '<div class="popup"' + (ev.id ? ' data-itin-key="e:' + escapeHtml(ev.id) + '" data-itin-name="' + escapeHtml(ev.title || "Event") + '" data-itin-type="Event"' : "") + '><div class="popup-kicker">Event</div>' + picture + tag + "<h2>" +
       escapeHtml(ev.title || "Event") + "</h2>" + when + loc + fb + "</div>";
   }
 

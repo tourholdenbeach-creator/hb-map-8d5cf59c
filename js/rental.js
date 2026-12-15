@@ -636,6 +636,40 @@
       + "</div></section>";
   }
 
+
+  /* "+ Itinerary" toggle on Near My Beach House / What's Near Me Now rows (Keith, Dec 14 2026).
+     Same list as /plan/ (js/itinerary.js). Businesses, beach accesses, parks and events only. */
+  /* Only when the map was opened from the trip planner (same from=plan flag as "Back to my trip plan"). */
+  function itinFromPlan() {
+    try { if (new URLSearchParams(location.search).get("from") === "plan") return true; } catch (e) { /* ignore */ }
+    try { return sessionStorage.getItem("hb-from-plan") === "1"; } catch (e) { return false; }
+  }
+  function itinKeyFor(row) {
+    if (!row) return null;
+    if (row.group === "event") return row.id ? { k: "e:" + row.id, n: row.title || "Event", t: "Event" } : null;
+    var it = row.item; if (!it) return null;
+    var p = it.props || {};
+    if (it.kind === "business" && p.id) return { k: "b:" + p.id, n: p.name || "", t: p.category || "Business" };
+    if (it.kind === "access" && p.id) return { k: "a:" + p.id, n: row.title || "", t: "Beach access" };
+    if (it.kind === "park" && p.id) return { k: "b:park." + p.id, n: p.name || "", t: "Park" };
+    return null;
+  }
+  function itinToggleHtml(info) {
+    if (!info || !window.HBItinerary || !itinFromPlan()) return "";
+    var on = window.HBItinerary.has(info.k);
+    return '<button type="button" class="rental-itin' + (on ? " is-in" : "") + '" data-itin="' + escapeHtml(info.k) + '" data-n="' + escapeHtml(info.n) + '" data-t="' + escapeHtml(info.t) + '" aria-pressed="' + (on ? "true" : "false") + '">' + (on ? "\u2713 In itinerary" : "+ Itinerary") + "</button>";
+  }
+  function refreshItinToggles() {
+    if (!window.HBItinerary) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".rental-itin[data-itin]"), function (b) {
+      var on = window.HBItinerary.has(b.getAttribute("data-itin"));
+      b.classList.toggle("is-in", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.textContent = on ? "\u2713 In itinerary" : "+ Itinerary";
+    });
+  }
+  if (window.HBItinerary) window.HBItinerary.onChange(refreshItinToggles);
+  window.addEventListener("storage", function (e) { if (e.key === "hb-plan-itinerary-v1") refreshItinToggles(); });
+
   function renderGroup(title, rows, emptyHtml) {
     var html = '<section class="rental-sec"><h3>' + escapeHtml(title) + "</h3>";
     if (!rows || !rows.length) {
@@ -647,7 +681,7 @@
       html += '<li><button type="button" class="rental-hit" data-kind="' + escapeHtml(row.item.kind) + '" data-i="' + i + '" data-group="' + escapeHtml(row.group) + '">' +
         '<span class="rental-hit-text"><span class="rental-hit-title">' + escapeHtml(row.title) + "</span>" +
         (row.sub ? '<span class="rental-hit-sub">' + escapeHtml(row.sub) + "</span>" : "") +
-        "</span><span class=\"rental-hit-dist\">" + escapeHtml(row.distLabel) + "</span></button></li>";
+        "</span><span class=\"rental-hit-dist\">" + escapeHtml(row.distLabel) + "</span></button>" + itinToggleHtml(itinKeyFor(row)) + "</li>";
     });
     html += "</ul></section>";
     return html;
@@ -672,6 +706,7 @@
         + '<span class="rental-hit-dist"><span>' + escapeHtml(row.dist.text) + "</span><span>" + escapeHtml(row.dist.drive) + "</span></span>"
         + "</button>"
         + '<a class="rental-dirs" href="' + escapeHtml(row.dirs) + '" target="_blank" rel="noopener noreferrer">Directions</a>'
+        + itinToggleHtml(itinKeyFor(row))
         + "</li>";
     });
     html += "</ul>";
@@ -798,7 +833,7 @@
         '<span class="rental-event-ico" aria-hidden="true">' + svg + '</span>' +
         '<span class="rental-hit-text"><span class="rental-hit-title">' + escapeHtml(row.title) + "</span>" +
         (row.sub ? '<span class="rental-hit-sub">' + escapeHtml(row.sub) + "</span>" : "") +
-        '</span><span class="rental-hit-dist">' + escapeHtml(row.distLabel) + "</span></button></li>";
+        '</span><span class="rental-hit-dist">' + escapeHtml(row.distLabel) + "</span></button>" + itinToggleHtml(itinKeyFor(row)) + "</li>";
     });
     html += "</ul></section>";
     return html + '<p class="rental-events-more"><a href="events/?plan=1">See more events / Plan my visit →</a></p>';
@@ -1198,6 +1233,20 @@
     var results = $("rental-results");
     if (results) {
       results.addEventListener("click", function (e) {
+        var itinBtn = e.target.closest && e.target.closest(".rental-itin[data-itin]");
+        if (itinBtn && window.HBItinerary) {
+          e.preventDefault(); e.stopPropagation();
+          window.HBItinerary.toggle({ k: itinBtn.getAttribute("data-itin"), n: itinBtn.getAttribute("data-n") || "", t: itinBtn.getAttribute("data-t") || "" });
+          refreshItinToggles();
+          return;
+        }
+        var nearHit = e.target.closest && e.target.closest("button.rental-hit");
+        if (nearHit) {
+          var info = null;
+          if (nearHit.hasAttribute("data-event-i")) info = itinKeyFor((lastRows.event || [])[Number(nearHit.getAttribute("data-event-i"))]);
+          else info = itinKeyFor(((lastRows[nearHit.getAttribute("data-group")] || [])[Number(nearHit.getAttribute("data-i"))]));
+          window.HBNearItinPending = info ? { info: info, at: Date.now() } : null;
+        }
         var showT = e.target.closest("#rental-show-turtles");
         if (showT) {
           if ($("ly-turtles")) $("ly-turtles").checked = true;
