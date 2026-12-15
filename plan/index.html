@@ -1365,6 +1365,12 @@
     .ps-list li { padding: 2px 0; }
     .ps-qr { margin-top: 10px; padding-top: 8px; }
     .top, header, footer { display: none !important; }
+    /* One Letter page, no blank trailing page: drop the screen-only page height, padding and anything else in the body (Keith, Dec 15 2026) */
+    @page { size: Letter; margin: 0.5in; }
+    html, body, body.page { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
+    body > *:not(main) { display: none !important; }
+    body.page main, body main.plan-main { display: block !important; max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; }
+    #plan-print-sheet { break-after: avoid; page-break-after: avoid; break-before: avoid; }
   }
   .plan-share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .plan-share-actions button { flex: 1 1 140px; min-height: 48px; }

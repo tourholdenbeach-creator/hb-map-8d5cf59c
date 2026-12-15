@@ -5,6 +5,7 @@
   var API = (window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev";
   var $ = function (id) { return document.getElementById(id); };
   var published = [];
+  var eventsP = Promise.resolve();
 
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function isDay(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !isNaN(Date.parse(s + "T12:00:00Z")); }
@@ -97,9 +98,11 @@
 
   /* ---------- trip summary: closest beach access, restaurants, rainy-day ideas (existing site data only) ---------- */
   var places = { access: null, biz: null };
+  var placesP = null;
   function loadPlaces() {
     if (places.access) return Promise.resolve(places);
-    return Promise.all([
+    if (placesP) return placesP;
+    return placesP = Promise.all([
       fetch("../data/beach-accesses.geojson").then(function (r) { return r.json(); }).catch(function () { return { features: [] }; }),
       fetch("../data/businesses.geojson").then(function (r) { return r.json(); }).catch(function () { return { features: [] }; })
       ,fetch("../data/parks.geojson").then(function (r) { return r.json(); }).catch(function () { return { features: [] }; })
@@ -1105,7 +1108,8 @@
     if (gs.length) h += '<h2 class="ps-h">Who\u2019s coming</h2><ul class="ps-list">' + gs.map(function (g) {
       return "<li><b>" + esc(g.n ? g.n + " \u2014 " + g.place : g.place) + "</b>" + (g.res ? ' <span class="ps-sub">' + esc(g.res.replace(/\s+/g, " ").trim()) + "</span>" : "") + "</li>";
     }).join("") + "</ul>";
-    h += '<h2 class="ps-h">Itinerary</h2><div id="ps-itin"><p>Loading\u2026</p></div>';
+    var psReady = !!places.access; /* places already loaded: the itinerary is filled right now, in the same call (no "Loading" frame) */
+    h += '<h2 class="ps-h">Itinerary</h2><div id="ps-itin">' + (psReady ? "" : "<p>Loading\u2026</p>") + "</div>";
     var need = ADDONS.filter(function (it) { return planChoices.a[it.id] === "n"; }).map(function (it) { return it.name; });
     var arr = [];
     if (planChoices.lg === "y") arr.push("Help unloading and carrying luggage");
@@ -1122,7 +1126,7 @@
       '<div class="ps-qr"><div class="ps-qr-img">' + qrSvg(qrUrl) + '</div><div class="ps-qr-text"><p class="ps-qr-cap">Scan to open this itinerary on your phone</p><p class="ps-qr-site">holdenbeachfamilymap.com/plan</p></div></div>');
     sheet.innerHTML = h;
     sheet.setAttribute("data-qr-url", qrUrl);
-    return loadPlaces().then(function (pl) {
+    function fillItin(pl) {
       var l = window.HBItinerary ? window.HBItinerary.list() : [];
       var body = $("ps-itin"); if (!body) return;
       if (!l.length) { body.innerHTML = "<p>No places added to the itinerary.</p>"; return; }
@@ -1167,7 +1171,9 @@
         }).join("") + "</ul>";
       });
       body.innerHTML = out;
-    });
+    }
+    if (psReady) { fillItin(places); return Promise.resolve(); }
+    return loadPlaces().then(fillItin);
   }
   /* The link the QR code opens: the planner uses the same link as Share trip (follows "Include my rental address");
      the shared view uses the link it was opened with, without preview flags. No utm tags. */
@@ -1191,10 +1197,21 @@
       return svg.replace("<svg ", '<svg role="img" aria-label="QR code that opens this itinerary" ');
     } catch (e) { return ""; }
   }
+  /* Print: wait for the places and events data and for the sheet to be filled, then open the print dialog.
+     Chrome fires beforeprint inside window.print() and draws the preview straight away, so the sheet must already be
+     complete: with the data loaded, buildPrintSheet() fills it in the same call (also on beforeprint and matchMedia("print")). */
   function printItinerary() {
-    Promise.resolve(buildPrintSheet()).then(function () { setTimeout(function () { window.print(); }, 50); }, function () { window.print(); });
+    var go = function () { setTimeout(function () { window.print(); }, 50); };
+    Promise.all([loadPlaces(), eventsP]).then(function () { return buildPrintSheet(); }).then(go, go);
   }
   window.addEventListener("beforeprint", function () { buildPrintSheet(); });
+  try {
+    if (window.matchMedia) {
+      var psMq = window.matchMedia("print"), psOn = function (e) { if (e.matches) buildPrintSheet(); };
+      if (psMq.addEventListener) psMq.addEventListener("change", psOn); else if (psMq.addListener) psMq.addListener(psOn);
+    }
+  } catch (e) { /* ignore */ }
+
   window.HBPlan = {
     rental: function () { return savedRental(); },
     refreshShare: function () { if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl(); }
@@ -1210,7 +1227,7 @@
     if (e.key === "hb-rental-v1" && pageRental === undefined) render();
   });
 
-  fetch(API + "/events", { cache: "no-store" })
+  eventsP = fetch(API + "/events", { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : { events: [] }; })
     .then(function (data) {
       published = (data.events || []).filter(function (ev) { return ev.status === "published" && !eventIsPast(ev); });
@@ -1219,7 +1236,11 @@
       renderItinerary();
       renderSharedView();
     })
-    .catch(function () { render(); });
+    .catch(function () { render(); })
+    .then(function () { /* settled either way */ });
+
+  /* Load the data ahead of time so a print started from the browser menu finds it ready too. */
+  Promise.all([loadPlaces(), eventsP]).then(function () { buildPrintSheet(); });
 
   /* A shared trip link that is opened counts as a date search too (same session debounce as applying dates). */
   var t0 = tripDates();
