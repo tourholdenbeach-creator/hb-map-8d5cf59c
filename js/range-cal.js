@@ -93,7 +93,7 @@
       }
       h += "</div>";
       h += '<p class="hrc-range">' + rangeText(start, end) + "</p>";
-      h += '<div class="hrc-actions">' + (opts.noDone ? "" : '<button type="button" class="hrc-done">Done</button>') + '<button type="button" class="hrc-clear">Clear</button></div>';
+      h += '<div class="hrc-actions">' + (opts.noDone ? "" : '<button type="button" class="hrc-done">Done</button>') + (opts.noClear ? "" : '<button type="button" class="hrc-clear">Clear</button>') + (opts.noDone && opts.noClear ? "" : '</div>');
       h += '<p class="hrc-hint">Tap your first day, then your last day. Swipe or use the arrows to change months.</p>';
       root.innerHTML = h;
     }

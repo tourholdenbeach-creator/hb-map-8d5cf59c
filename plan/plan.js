@@ -302,7 +302,7 @@
     var trip = tripDates();
     var active = $("plan-active");
     active.hidden = !trip;
-    $("plan-clear").hidden = !trip;
+    $("plan-clear").hidden = !trip && !$("plan-from").value;
     if (trip) {
       $("plan-active-text").textContent = "Your trip: " + (trip.from === trip.to ? dayLabel(trip.from) : dayLabel(trip.from) + " \u2013 " + dayLabel(trip.to));
       $("plan-from").value = trip.from; $("plan-to").value = trip.to;
@@ -361,10 +361,19 @@
     to.min = this.value;
   });
   $("plan-clear").addEventListener("click", function () { $("plan-from").value = ""; $("plan-to").value = ""; setTrip("", ""); });
+  (function () {
+    var mount = $("plan-range-cal");
+    if (!mount) return;
+    mount.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button[data-d]");
+      if (b) $("plan-clear").hidden = !tripDates() && !$("plan-from").value;
+    });
+  })();
   if (window.HBRangeCal) {
     window.__planCal = window.HBRangeCal.attach({
       mount: "plan-range-cal", from: "plan-from", to: "plan-to",
       noDone: true,
+      noClear: true, /* one Clear only: the "Clear dates" button below (Keith, Dec 14 2026) */
       onDone: function (f, t) {
         /* Apply the range automatically (no Done / Show my trip buttons), without scrolling away from the calendar. */
         if (!isDay(f)) return;
@@ -684,17 +693,19 @@
         return biz.filter(function (x) { if (seen[x.p.id] || !filter(x.p)) return false; seen[x.p.id] = 1; return true; })
           .map(function (x) { return { item: bizItem(x.p, x.ll), name: x.p.name, sub: x.p.address || "", ll: x.ll }; }).sort(near);
       }
+      var ALSO_THINGS_TO_DO = ["biz-34-fantasy-isle-ice-cream-mini-golf", "biz-44-flamingo-snowballs-mini-golf"];
       var cats = [
         ["Restaurants", function (p) { return p.category === "Restaurants"; }],
         ["Ice cream / coffee / treats", function (p) { return p.category === "Coffee, Sweets & Treats" || p.category === "Candy & Ice Cream"; }],
-        ["Things to do", function (p) { return p.category === "Fun & Attractions" || p.rainy === true; }],
+        /* Picker-only second category (Keith, Dec 14 2026): these two are ice cream/snowballs AND mini golf. Map data has no secondary category. */
+        ["Things to do & mini golf", function (p) { return p.category === "Fun & Attractions" || p.rainy === true || ALSO_THINGS_TO_DO.indexOf(p.id) >= 0; }],
         ["Rentals and water sports", function (p) { return p.category === "Rentals & Water Sports"; }],
         ["Shops and groceries", function (p) { return p.category === "Shopping & Groceries" || p.category === "Seafood Markets"; }],
         ["Services", function (p) { return p.category === "Services & Lodging"; }]
       ];
       var used = {};
       cats.forEach(function (c) {
-        var rows = bizRows(function (p) { return !used[p.id] && c[1](p); });
+        var rows = bizRows(function (p) { return (!used[p.id] || ALSO_THINGS_TO_DO.indexOf(p.id) >= 0) && c[1](p); });
         rows.forEach(function (x) { used[x.item.k.slice(2)] = 1; });
         if (rows.length) groups.push({ title: c[0], rows: rows });
       });
