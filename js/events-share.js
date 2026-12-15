@@ -6,15 +6,16 @@
 (function () {
   "use strict";
   var SHARE_BASE = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/events/";
-  /* Dated to the New York hour, so each share gets a fresh preview. */
+  /* Dated to the New York half hour (YYYY-MM-DD-HHMM, MM = 00 or 30), so each share gets a fresh preview URL. */
   function shareLink() {
     var p = {};
     try {
-      new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" })
+      new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
         .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-    } catch (e) { var d = new Date(); p = { year: d.getUTCFullYear(), month: ("0" + (d.getUTCMonth() + 1)).slice(-2), day: ("0" + d.getUTCDate()).slice(-2), hour: ("0" + d.getUTCHours()).slice(-2) }; }
+    } catch (e) { var d = new Date(); p = { year: d.getUTCFullYear(), month: ("0" + (d.getUTCMonth() + 1)).slice(-2), day: ("0" + d.getUTCDate()).slice(-2), hour: ("0" + d.getUTCHours()).slice(-2), minute: ("0" + d.getUTCMinutes()).slice(-2) }; }
     var hh = p.hour === "24" ? "00" : p.hour;
-    return SHARE_BASE + p.year + "-" + p.month + "-" + p.day + "-" + hh;
+    var mm = Number(p.minute) >= 30 ? "30" : "00";
+    return SHARE_BASE + p.year + "-" + p.month + "-" + p.day + "-" + hh + mm;
   }
   var TITLE = "Upcoming Holden Beach events";
   var TEXT = "Upcoming events at Holden Beach";
