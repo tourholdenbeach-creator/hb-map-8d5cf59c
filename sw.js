@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261215zw";
+var CACHE_VERSION = "20261215zx";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 var TILES = "hb-tiles-" + CACHE_VERSION;
 
@@ -27,6 +27,7 @@ var PRECACHE = [
   "./js/brief.js",
   "./js/brief-share.js",
   "./js/pwa.js",
+  "./js/refresh-map.js",
   "./js/share-spot.js",
   "./js/dismiss.js",
   "./js/tour-boot.js",
@@ -89,6 +90,11 @@ function isSameOrigin(url) {
 function isTile(url) {
   return /\/tiles\//.test(url);
 }
+
+/* "Refresh map" button: a waiting worker takes over right away when asked. */
+self.addEventListener("message", function (event) {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
 
 self.addEventListener("fetch", function (event) {
   var req = event.request;

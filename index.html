@@ -351,6 +351,14 @@
       <button type="button" class="install-dismiss" id="install-dismiss" aria-label="Dismiss">×</button>
     </div>
 
+    <!-- "Refresh map" (Dec 15 2026): one tap gets the newest version of the map. Saved trips and favorites stay. -->
+    <div class="refresh-map-wrap" id="refresh-map-wrap">
+      <button type="button" class="refresh-nudge" id="refresh-nudge" hidden>New version available, tap to refresh</button>
+      <button type="button" class="refresh-map-btn" id="btn-refresh-map" aria-label="Refresh map: load the newest version">
+        <span class="refresh-map-ico" aria-hidden="true">&#8635;</span><span class="refresh-map-label" id="refresh-map-label">Refresh map</span>
+      </button>
+    </div>
+
     <div id="toast" class="toast" hidden role="status"></div>
   </div>
 
@@ -381,6 +389,7 @@
   <script src="js/brief.js"></script>
   <script src="js/brief-share.js"></script>
   <script src="js/pwa.js"></script>
+  <script src="js/refresh-map.js"></script>
   <script src="js/share-spot.js"></script>
   <script src="js/dismiss.js"></script>
   <script src="js/tour-boot.js"></script>

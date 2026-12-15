@@ -1947,3 +1947,52 @@ html.hb-lb-lock, html.hb-lb-lock body { overflow: hidden; }
 /* Plan button: Keith's TRIP suitcase art (Dec 14 2026), fills the cream button */
 .plan-btn-nav picture { display: flex; align-items: center; justify-content: center; }
 .plan-btn-nav .plan-btn-art { width: 38px; height: 38px; display: block; object-fit: contain; }
+
+/* "Refresh map" button, lower middle of the map (Dec 15 2026).
+   Phones: sits in the band kept clear above the Android nav bar / browser toolbar, between the zoom buttons and
+   the locate button, just under the attribution line. Desktop: bottom middle, just above the attribution. */
+.refresh-map-wrap {
+  position: absolute; z-index: 1100;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(4px + var(--safe-bottom));
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  pointer-events: none;
+}
+.refresh-map-wrap > * { pointer-events: auto; }
+.refresh-map-btn {
+  min-height: 44px; min-width: 44px; padding: 0 14px;
+  border: 2px solid var(--teal); border-radius: 22px;
+  background: var(--cream); color: var(--teal);
+  box-shadow: var(--shadow); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: "Nunito", "Josefin Sans", "Segoe UI", system-ui, sans-serif;
+  font-weight: 800; font-size: 0.9rem; line-height: 1; white-space: nowrap;
+}
+.refresh-map-btn:active { transform: scale(0.97); }
+.refresh-map-btn:focus-visible, .refresh-nudge:focus-visible { outline: 3px solid var(--gold-hi, #f2cf6a); outline-offset: 2px; }
+.refresh-map-ico { font-size: 1.2rem; line-height: 1; display: inline-block; }
+.refresh-map-btn.is-updating { background: var(--teal); color: var(--cream); cursor: progress; }
+.refresh-map-btn.is-updating .refresh-map-ico { animation: refresh-map-spin 0.9s linear infinite; }
+@keyframes refresh-map-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .refresh-map-btn.is-updating .refresh-map-ico { animation: none; } }
+.refresh-nudge {
+  min-height: 44px; padding: 6px 14px; border: 0; border-radius: 22px;
+  background: var(--navy); color: var(--cream); box-shadow: var(--shadow); cursor: pointer;
+  font-family: "Nunito", "Josefin Sans", "Segoe UI", system-ui, sans-serif;
+  font-weight: 800; font-size: 0.85rem; white-space: nowrap;
+}
+.refresh-nudge[hidden] { display: none; }
+body.hb-sheet-open .refresh-map-wrap, body.hb-tour-on .refresh-map-wrap { visibility: hidden; }
+@media (max-width: 720px) {
+  /* Just under the attribution line, in the band kept clear above the Android nav bar / browser toolbar. */
+  .refresh-map-wrap { bottom: calc(var(--dock) + 20px); }
+}
+@media (min-width: 721px) {
+  .refresh-map-wrap { bottom: calc(var(--dock) + 20px); }
+}
+@media (max-width: 380px) {
+  /* Narrow phones: slide left a little so the top-right corner clears the Whole island button. */
+  .refresh-map-wrap { left: calc(50% - 24px); }
+}
+.refresh-nudge { position: absolute; bottom: calc(100% + 104px); }
+@media (max-width: 380px) { .refresh-nudge { margin-left: 24px; } }
