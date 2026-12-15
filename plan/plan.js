@@ -742,37 +742,54 @@
     if (window.HBItinerary) window.HBItinerary.onChange(function () { if (!pick.hidden) renderPicker(); });
   })();
 
-  /* ---------- Simple numbered steps with a small Next link (no wizard, nothing hidden) ---------- */
+  /* ---------- Five phases: "Next" links and the sticky phase chips (layout only; Keith, Dec 14 2026) ---------- */
   (function () {
-    var steps = [
-      ["plan-dates-heading", "plan-rental-heading"],
-      ["plan-rental-heading", "plan-groups-heading"],
-      ["plan-groups-heading", "plan-events-heading"],
-      ["plan-itin-heading", "plan-addons-heading"],
-      ["plan-addons-heading", "plan-notes-heading"],
-      ["plan-notes-heading", null]
-    ];
-    steps.forEach(function (st, i) {
-      var h = $(st[0]);
-      if (!h || h.querySelector(".plan-step")) return;
-      var n = document.createElement("span");
-      n.className = "plan-step"; n.textContent = String(i + 1);
-      n.setAttribute("aria-hidden", "true");
-      h.insertBefore(n, h.firstChild);
-      if (st[1]) {
-        var a = document.createElement("a");
-        a.className = "plan-next plan-noprint";
-        a.href = "#" + st[1];
-        a.textContent = "Next \u2193";
-        a.addEventListener("click", function (e) {
-          var t = $(st[1]); if (!t) return;
-          e.preventDefault();
-          var sec = t.closest("section") || t;
-          sec.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-        h.parentElement.appendChild(a);
-      }
+    var topH = function () { var h = document.querySelector("header.top"); return h ? Math.round(h.getBoundingClientRect().height) : 0; };
+    var setTop = function () { document.documentElement.style.setProperty("--plan-top-h", topH() + "px"); };
+    setTop();
+    var navH = function () { var n = $("plan-phase-nav"); return topH() + (n ? n.offsetHeight : 0) + 8; };
+    function goTo(id) {
+      var t = $(id); if (!t) return;
+      var y = t.getBoundingClientRect().top + window.scrollY - navH();
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".plan-phase-next, .plan-phase-chip"), function (a) {
+      a.addEventListener("click", function (e) {
+        var id = (a.getAttribute("href") || "").slice(1);
+        if (!$(id)) return;
+        e.preventDefault();
+        goTo(id);
+        if (a.classList.contains("plan-phase-chip")) { try { history.replaceState(null, "", location.pathname + location.search); } catch (x) { /* ignore */ } }
+      });
     });
+    var chips = Array.prototype.slice.call(document.querySelectorAll(".plan-phase-chip"));
+    var phases = [1, 2, 3, 4, 5].map(function (n) { return $("plan-phase-" + n); });
+    var current = 0;
+    function mark(n) {
+      if (n === current) return;
+      current = n;
+      chips.forEach(function (c) {
+        var on = Number(c.getAttribute("data-phase")) === n;
+        c.classList.toggle("is-current", on);
+        if (on) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current");
+      });
+    }
+    function update() {
+      var line = navH() + 12, best = 1;
+      phases.forEach(function (p, i) { if (p && p.getBoundingClientRect().top <= line + 40) best = i + 1; });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) best = 5;
+      mark(best);
+    }
+    var ticking = false;
+    function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(function () { ticking = false; update(); }); }
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(onScroll, { rootMargin: "-10% 0px -60% 0px", threshold: [0, 0.01, 0.5, 1] });
+      phases.forEach(function (p) { if (p) io.observe(p); });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", function () { setTop(); onScroll(); });
+    window.addEventListener("load", function () { setTop(); onScroll(); });
+    update();
   })();
   window.HBPlan = {
     rental: function () { return savedRental(); },

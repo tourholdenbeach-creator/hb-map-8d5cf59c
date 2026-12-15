@@ -1246,6 +1246,27 @@
   .itin-opt.is-in .itin-opt-mark { background: #2a7f62; color: #fff; }
   .plan-step { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-right: 8px; border-radius: 50%; background: #0b5d7a; color: #fff; font-family: "Lilita One", "Arial Rounded MT Bold", sans-serif; font-size: 1rem; vertical-align: 2px; }
   .plan-next { display: inline-block; margin-top: 10px; font-weight: 800; color: #0b5d7a; text-decoration: none; }
+  /* Five phases (Keith, Dec 14 2026): layout only. Tinted bands + sticky phase chips. */
+  .plan-phases { position: sticky; top: var(--plan-top-h, 64px); z-index: 15; display: flex; gap: 4px; margin: 0 -6px 12px; padding: 6px; background: #fffbf4; border-bottom: 1px solid #e3dcc8; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+  .plan-phase-chip { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 4px 2px; border-radius: 999px; border: 2px solid #c9d9df; background: #fff; color: #0b5d7a; font-weight: 800; font-size: .86rem; text-decoration: none; white-space: nowrap; }
+  .plan-phase-chip b { font-weight: 800; }
+  .plan-phase-chip.is-current { background: #0b5d7a; border-color: #0b5d7a; color: #fff; }
+  .plan-phase-chip:focus-visible { outline: 3px solid #e8624a; outline-offset: 2px; }
+  .plan-phase { --ph: #0b5d7a; --ph-bg: #eef6f8; margin: 0 0 18px; padding: 12px 10px 10px; border-radius: 16px; background: var(--ph-bg); border-left: 6px solid var(--ph); scroll-margin-top: calc(var(--plan-top-h, 64px) + 60px); }
+  .plan-phase-1 { --ph: #0b5d7a; --ph-bg: #eef6f8; }
+  .plan-phase-2 { --ph: #2a7f62; --ph-bg: #eef7f1; }
+  .plan-phase-3 { --ph: #c4513a; --ph-bg: #fdf1ec; }
+  .plan-phase-4 { --ph: #8a6a12; --ph-bg: #fbf5e3; }
+  .plan-phase-5 { --ph: #12304b; --ph-bg: #eef1f6; }
+  .plan-phase-head { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; }
+  .plan-phase-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ph); color: #fff; font-family: "Lilita One", "Arial Rounded MT Bold", sans-serif; font-size: 1.2rem; }
+  .plan-phase .plan-phase-title { margin: 0; font-family: "Lilita One", "Arial Rounded MT Bold", sans-serif; font-weight: 400; font-size: 1.45rem; line-height: 1.1; color: var(--ph); }
+  .plan-phase-sub { margin: 2px 0 0; font-size: .9rem; color: #33474f; }
+  .plan-phase > .plan-card:last-of-type { margin-bottom: 8px; }
+  .plan-phase-next { display: block; text-align: right; margin: 4px 6px 2px; color: var(--ph); }
+  .plan-phase .plan-card, .plan-phase .plan-phase-head { scroll-margin-top: calc(var(--plan-top-h, 64px) + 60px); }
+  @media (max-width: 360px) { .plan-phase-chip { font-size: .8rem; } }
+  @media print { .plan-phases { display: none !important; } .plan-phase { background: none !important; border-left: 0 !important; padding: 0 !important; } }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://holdenbeachfamilymap.com/plan/#app", "name": "Plan My Beach Vacation", "description": "Plan a Holden Beach, NC family vacation: events for your dates, closest beach access, restaurants, rental add-ons and drive time from anywhere in the US.", "url": "https://holdenbeachfamilymap.com/plan/", "applicationCategory": "TravelApplication", "operatingSystem": "Any (web browser)", "image": "https://holdenbeachfamilymap.com/assets/og-plan-v1.jpg", "publisher": {"@type": "Organization", "name": "The Holden Beach Family Map", "url": "https://holdenbeachfamilymap.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Holden Beach Family Map", "item": "https://holdenbeachfamilymap.com/"}, {"@type": "ListItem", "position": 2, "name": "Plan My Beach Vacation", "item": "https://holdenbeachfamilymap.com/plan/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I plan a Holden Beach vacation?", "acceptedAnswer": {"@type": "Answer", "text": "Open Plan My Beach Vacation, pick your trip dates on the calendar, and add your rental address if you like. The page then shows the events during your stay, the closest beach access, nearby restaurants, rental add-ons and arrival help, and you can share the plan with your family."}}, {"@type": "Question", "name": "How far is Holden Beach from me?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Who's coming? section on this page. Enter the city, state or ZIP each traveling group is coming from, and it shows the approximate driving miles and drive time to your rental or to Holden Beach, with a Directions button that opens Google Maps."}}, {"@type": "Question", "name": "What events are happening at Holden Beach?", "acceptedAnswer": {"@type": "Answer", "text": "Pick your trip dates and the planner shows the community events and local specials on and around Holden Beach during your stay. You can also see all upcoming events on the Events page."}}, {"@type": "Question", "name": "Can several families coming from different places plan together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add each traveling group in Who's coming? to see everyone's approximate drive, then share one trip link so the whole family sees the same plan."}}]}]}</script>
 </head>
@@ -1274,135 +1295,166 @@
     <p>Pick the days you&rsquo;ll be on Holden Beach to see what&rsquo;s on, and add your rental address to see how far away things are.</p>
   </div>
 
-  <section class="cal-card plan-card" aria-labelledby="plan-dates-heading">
-    <h2 id="plan-dates-heading">Your trip dates</h2>
-    <form class="plan-form" id="plan-form">
-      <div class="plan-dates">
-        <label>From <input type="date" id="plan-from" required></label>
-        <label>To <input type="date" id="plan-to"></label>
-        <div id="plan-range-cal"></div>
+  <nav class="plan-phases plan-noprint" id="plan-phase-nav" aria-label="Trip phases">
+    <a class="plan-phase-chip" href="#plan-phase-1" data-phase="1"><b>1</b> Trip</a>
+    <a class="plan-phase-chip" href="#plan-phase-2" data-phase="2"><b>2</b> Who</a>
+    <a class="plan-phase-chip" href="#plan-phase-3" data-phase="3"><b>3</b> Do</a>
+    <a class="plan-phase-chip" href="#plan-phase-4" data-phase="4"><b>4</b> Settle</a>
+    <a class="plan-phase-chip" href="#plan-phase-5" data-phase="5"><b>5</b> Share</a>
+  </nav>
+
+  <div class="plan-phase plan-phase-1" id="plan-phase-1" role="group" aria-labelledby="plan-phase-1-title">
+    <div class="plan-phase-head"><span class="plan-phase-num" aria-hidden="true">1</span><div><h2 class="plan-phase-title" id="plan-phase-1-title">Your trip</h2><p class="plan-phase-sub">Pick your dates and add your rental address.</p></div></div>
+    <section class="cal-card plan-card" aria-labelledby="plan-dates-heading">
+      <h2 id="plan-dates-heading">Your trip dates</h2>
+      <form class="plan-form" id="plan-form">
+        <div class="plan-dates">
+          <label>From <input type="date" id="plan-from" required></label>
+          <label>To <input type="date" id="plan-to"></label>
+          <div id="plan-range-cal"></div>
+        </div>
+        <div class="plan-actions">
+          <button type="submit" class="plan-show">Show my trip</button>
+          <button type="button" class="plan-cancel" id="plan-clear" hidden>Clear dates</button>
+        </div>
+        <p class="plan-err" id="plan-err" role="alert"></p>
+      </form>
+      <div class="plan-active" id="plan-active" hidden>
+        <span id="plan-active-text"></span>
       </div>
+    </section>
+
+    <section class="cal-card plan-card" aria-labelledby="plan-rental-heading">
+      <h2 id="plan-rental-heading">Your rental address <span class="plan-opt">(optional)</span></h2>
+      <p class="plan-saved" id="plan-saved" hidden></p>
+      <form id="plan-rental-form" class="plan-rental-form" autocomplete="off">
+        <div class="plan-suggest-wrap">
+          <label class="sr-only" for="plan-rental">Rental address</label>
+          <input id="plan-rental" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="plan-rental-suggest" placeholder="Type your rental address">
+        </div>
+        <ul id="plan-rental-suggest" class="rental-suggest" role="listbox" hidden></ul>
+        <button type="submit" class="plan-show">Use this address</button>
+        <button type="button" class="plan-cancel" id="plan-rental-clear" hidden>Clear</button>
+      </form>
+      <p class="plan-err" id="plan-rental-msg" role="status"></p>
+      <label class="plan-include"><input type="checkbox" id="plan-include" checked> Include my rental address in the shared link</label>
+      <p class="plan-links"><a href="../?rental=open">See beach accesses, parking and more near your rental on the map &rarr;</a></p>
+    </section>
+
+    <a class="plan-next plan-phase-next plan-noprint" href="#plan-phase-2">Next: Who&rsquo;s coming &darr;</a>
+  </div>
+
+  <div class="plan-phase plan-phase-2" id="plan-phase-2" role="group" aria-labelledby="plan-phase-2-title">
+    <div class="plan-phase-head"><span class="plan-phase-num" aria-hidden="true">2</span><div><h2 class="plan-phase-title" id="plan-phase-2-title">Who&rsquo;s coming</h2><p class="plan-phase-sub">Add each traveling group and see everyone&rsquo;s drive.</p></div></div>
+    <section class="cal-card plan-card" id="plan-groups" aria-labelledby="plan-groups-heading">
+      <h2 id="plan-groups-heading">Who&rsquo;s coming? <span class="plan-opt">(optional)</span></h2>
+      <p class="lead">Family coming from different places? Add each traveling group to see everyone&rsquo;s approximate drive to Holden Beach.</p>
+      <div id="plan-groups-list" class="pg-list"></div>
+      <div class="plan-actions pg-actions"><button type="button" class="plan-cancel" id="plan-group-add">+ Add another group</button></div>
+      <p class="pg-note" id="plan-groups-note"></p>
+      <p class="plan-privacy">We count trip plans anonymously (dates, rental area, where you&rsquo;re traveling from) to improve the map. No names or contact info.</p>
+    </section>
+
+    <a class="plan-next plan-phase-next plan-noprint" href="#plan-phase-3">Next: Things to do &darr;</a>
+  </div>
+
+  <div class="plan-phase plan-phase-3" id="plan-phase-3" role="group" aria-labelledby="plan-phase-3-title">
+    <div class="plan-phase-head"><span class="plan-phase-num" aria-hidden="true">3</span><div><h2 class="plan-phase-title" id="plan-phase-3-title">Things to do</h2><p class="plan-phase-sub">Events during your dates, places nearby, and your itinerary.</p></div></div>
+    <section class="cal-card plan-card" aria-labelledby="plan-events-heading">
+      <h2 id="plan-events-heading">Events during your trip</h2>
+      <p class="lead" id="plan-events-lead">Pick your dates above to see events during your trip.</p>
+      <div id="event-list" class="event-list" hidden></div>
+      <p id="event-list-empty" hidden></p>
+      <p class="plan-links"><a id="plan-events-link" href="../events/">See all upcoming events &rarr;</a></p>
+    </section>
+
+    <section class="cal-card plan-card" id="plan-access-sec" aria-labelledby="plan-access-heading" hidden>
+      <h2 id="plan-access-heading">Closest beach access</h2>
+      <ul class="plan-rows" id="plan-access"></ul>
+    </section>
+
+    <section class="cal-card plan-card" id="plan-food-sec" aria-labelledby="plan-food-heading" hidden>
+      <h2 id="plan-food-heading">Closest restaurants</h2>
+      <ul class="plan-rows" id="plan-food"></ul>
+    </section>
+
+    <section class="cal-card plan-card" id="plan-rain-sec" aria-labelledby="plan-rain-heading" hidden>
+      <h2 id="plan-rain-heading">&#9748; Rainy day ideas</h2>
+      <ul class="plan-rows" id="plan-rain"></ul>
+    </section>
+
+    <section class="cal-card plan-card" id="plan-itin-sec" aria-labelledby="plan-itin-heading">
+      <h2 id="plan-itin-heading">My itinerary</h2>
+      <ul class="itin-list" id="plan-itin-list"></ul>
+      <p class="itin-empty" id="plan-itin-empty">Tap &lsquo;+ Add to itinerary&rsquo;, or &lsquo;Add to my itinerary&rsquo; on any place or event above.</p>
+      <div class="plan-actions itin-picker-actions"><button type="button" class="plan-cancel" id="plan-itin-open" aria-expanded="false" aria-controls="plan-itin-picker">+ Add to itinerary</button></div>
+      <div class="itin-picker" id="plan-itin-picker" hidden>
+        <label class="sr-only" for="plan-itin-search">Search places and events</label>
+        <input id="plan-itin-search" class="itin-search" type="search" autocomplete="off" placeholder="Search places and events">
+        <div id="plan-itin-options" class="itin-options"></div>
+      </div>
+    </section>
+
+    <a class="plan-next plan-phase-next plan-noprint" href="#plan-phase-4">Next: Getting settled &darr;</a>
+  </div>
+
+  <div class="plan-phase plan-phase-4" id="plan-phase-4" role="group" aria-labelledby="plan-phase-4-title">
+    <div class="plan-phase-head"><span class="plan-phase-num" aria-hidden="true">4</span><div><h2 class="plan-phase-title" id="plan-phase-4-title">Getting settled</h2><p class="plan-phase-sub">Rental add-ons and help for arrival day.</p></div></div>
+    <section class="cal-card plan-card" id="plan-addons-sec" aria-labelledby="plan-addons-heading">
+      <h2 id="plan-addons-heading">Rental add-ons</h2>
+      <p class="lead">For each item, tap what your group is doing. Anything marked &ldquo;Need to rent&rdquo; shows local providers from the map.</p>
+      <div id="plan-addons" class="plan-addons"></div>
+    </section>
+
+    <section class="cal-card plan-card" id="plan-arrival-sec" aria-labelledby="plan-arrival-heading">
+      <h2 id="plan-arrival-heading">Arrival help</h2>
+      <div class="plan-addon">
+        <p class="plan-addon-name" id="plan-luggage-label">Need help unloading and carrying luggage?</p>
+        <div class="plan-choices" role="radiogroup" aria-labelledby="plan-luggage-label" id="plan-luggage"></div>
+        <div class="plan-providers" id="plan-luggage-providers" hidden></div>
+      </div>
+      <div class="plan-addon">
+        <p class="plan-addon-name" id="plan-grocery-label">Want groceries delivered for arrival?</p>
+        <div class="plan-choices" role="group" aria-labelledby="plan-grocery-label" id="plan-grocery"></div>
+        <div class="plan-providers" id="plan-grocery-links" hidden></div>
+      </div>
+    </section>
+
+    <a class="plan-next plan-phase-next plan-noprint" href="#plan-phase-5">Next: Share with family &darr;</a>
+  </div>
+
+  <div class="plan-phase plan-phase-5" id="plan-phase-5" role="group" aria-labelledby="plan-phase-5-title">
+    <div class="plan-phase-head"><span class="plan-phase-num" aria-hidden="true">5</span><div><h2 class="plan-phase-title" id="plan-phase-5-title">Share with family</h2><p class="plan-phase-sub">Notes, the trip link, and more for your trip.</p></div></div>
+    <section class="cal-card plan-card" id="plan-notes-sec" aria-labelledby="plan-notes-heading">
+      <h2 id="plan-notes-heading">Notes for the family</h2>
+      <label class="sr-only" for="plan-notes">Notes for the family</label>
+      <textarea id="plan-notes" class="plan-notes" rows="3" maxlength="240" placeholder="Anything the family should know, like arrival time or who brings the cooler"></textarea>
+    </section>
+
+    <section class="cal-card plan-card plan-summary" id="plan-share-box" aria-labelledby="plan-share-heading">
+      <h2 id="plan-share-heading">Share this trip</h2>
+      <p class="lead">Send your family one link with the trip dates, events, and (if you choose) your rental and what&rsquo;s close to it.</p>
       <div class="plan-actions">
-        <button type="submit" class="plan-show">Show my trip</button>
-        <button type="button" class="plan-cancel" id="plan-clear" hidden>Clear dates</button>
+        <button type="button" class="plan-show" id="plan-share-main">Share trip link</button>
+        <button type="button" class="plan-cancel" id="plan-copy">Copy link</button>
+        <button type="button" class="plan-cancel" id="plan-print">Print</button>
+        <a class="plan-cancel plan-fb" id="plan-fb-share" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fholdenbeachfamilymap.com%2Fplan%2F" target="_blank" rel="noopener">Share on Facebook</a>
       </div>
-      <p class="plan-err" id="plan-err" role="alert"></p>
-    </form>
-    <div class="plan-active" id="plan-active" hidden>
-      <span id="plan-active-text"></span>
-    </div>
-  </section>
+      <p class="plan-share-msg" id="plan-share-msg" role="status"></p>
+      <p class="plan-share-url" id="plan-share-url"></p>
+    </section>
 
-  <section class="cal-card plan-card" aria-labelledby="plan-rental-heading">
-    <h2 id="plan-rental-heading">Your rental address <span class="plan-opt">(optional)</span></h2>
-    <p class="plan-saved" id="plan-saved" hidden></p>
-    <form id="plan-rental-form" class="plan-rental-form" autocomplete="off">
-      <div class="plan-suggest-wrap">
-        <label class="sr-only" for="plan-rental">Rental address</label>
-        <input id="plan-rental" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="plan-rental-suggest" placeholder="Type your rental address">
-      </div>
-      <ul id="plan-rental-suggest" class="rental-suggest" role="listbox" hidden></ul>
-      <button type="submit" class="plan-show">Use this address</button>
-      <button type="button" class="plan-cancel" id="plan-rental-clear" hidden>Clear</button>
-    </form>
-    <p class="plan-err" id="plan-rental-msg" role="status"></p>
-    <label class="plan-include"><input type="checkbox" id="plan-include" checked> Include my rental address in the shared link</label>
-    <p class="plan-links"><a href="../?rental=open">See beach accesses, parking and more near your rental on the map &rarr;</a></p>
-  </section>
-
-  <section class="cal-card plan-card" id="plan-groups" aria-labelledby="plan-groups-heading">
-    <h2 id="plan-groups-heading">Who&rsquo;s coming? <span class="plan-opt">(optional)</span></h2>
-    <p class="lead">Family coming from different places? Add each traveling group to see everyone&rsquo;s approximate drive to Holden Beach.</p>
-    <div id="plan-groups-list" class="pg-list"></div>
-    <div class="plan-actions pg-actions"><button type="button" class="plan-cancel" id="plan-group-add">+ Add another group</button></div>
-    <p class="pg-note" id="plan-groups-note"></p>
-    <p class="plan-privacy">We count trip plans anonymously (dates, rental area, where you&rsquo;re traveling from) to improve the map. No names or contact info.</p>
-  </section>
-
-  <section class="cal-card plan-card" aria-labelledby="plan-events-heading">
-    <h2 id="plan-events-heading">Events during your trip</h2>
-    <p class="lead" id="plan-events-lead">Pick your dates above to see events during your trip.</p>
-    <div id="event-list" class="event-list" hidden></div>
-    <p id="event-list-empty" hidden></p>
-    <p class="plan-links"><a id="plan-events-link" href="../events/">See all upcoming events &rarr;</a></p>
-  </section>
-
-  <section class="cal-card plan-card" id="plan-access-sec" aria-labelledby="plan-access-heading" hidden>
-    <h2 id="plan-access-heading">Closest beach access</h2>
-    <ul class="plan-rows" id="plan-access"></ul>
-  </section>
-
-  <section class="cal-card plan-card" id="plan-food-sec" aria-labelledby="plan-food-heading" hidden>
-    <h2 id="plan-food-heading">Closest restaurants</h2>
-    <ul class="plan-rows" id="plan-food"></ul>
-  </section>
-
-  <section class="cal-card plan-card" id="plan-rain-sec" aria-labelledby="plan-rain-heading" hidden>
-    <h2 id="plan-rain-heading">&#9748; Rainy day ideas</h2>
-    <ul class="plan-rows" id="plan-rain"></ul>
-  </section>
-
-  <section class="cal-card plan-card" id="plan-itin-sec" aria-labelledby="plan-itin-heading">
-    <h2 id="plan-itin-heading">My itinerary</h2>
-    <ul class="itin-list" id="plan-itin-list"></ul>
-    <p class="itin-empty" id="plan-itin-empty">Tap &lsquo;+ Add to itinerary&rsquo;, or &lsquo;Add to my itinerary&rsquo; on any place or event above.</p>
-    <div class="plan-actions itin-picker-actions"><button type="button" class="plan-cancel" id="plan-itin-open" aria-expanded="false" aria-controls="plan-itin-picker">+ Add to itinerary</button></div>
-    <div class="itin-picker" id="plan-itin-picker" hidden>
-      <label class="sr-only" for="plan-itin-search">Search places and events</label>
-      <input id="plan-itin-search" class="itin-search" type="search" autocomplete="off" placeholder="Search places and events">
-      <div id="plan-itin-options" class="itin-options"></div>
-    </div>
-  </section>
-
-  <section class="cal-card plan-card" id="plan-addons-sec" aria-labelledby="plan-addons-heading">
-    <h2 id="plan-addons-heading">Rental add-ons</h2>
-    <p class="lead">For each item, tap what your group is doing. Anything marked &ldquo;Need to rent&rdquo; shows local providers from the map.</p>
-    <div id="plan-addons" class="plan-addons"></div>
-  </section>
-
-  <section class="cal-card plan-card" id="plan-arrival-sec" aria-labelledby="plan-arrival-heading">
-    <h2 id="plan-arrival-heading">Arrival help</h2>
-    <div class="plan-addon">
-      <p class="plan-addon-name" id="plan-luggage-label">Need help unloading and carrying luggage?</p>
-      <div class="plan-choices" role="radiogroup" aria-labelledby="plan-luggage-label" id="plan-luggage"></div>
-      <div class="plan-providers" id="plan-luggage-providers" hidden></div>
-    </div>
-    <div class="plan-addon">
-      <p class="plan-addon-name" id="plan-grocery-label">Want groceries delivered for arrival?</p>
-      <div class="plan-choices" role="group" aria-labelledby="plan-grocery-label" id="plan-grocery"></div>
-      <div class="plan-providers" id="plan-grocery-links" hidden></div>
-    </div>
-  </section>
-
-  <section class="cal-card plan-card" id="plan-notes-sec" aria-labelledby="plan-notes-heading">
-    <h2 id="plan-notes-heading">Notes for the family</h2>
-    <label class="sr-only" for="plan-notes">Notes for the family</label>
-    <textarea id="plan-notes" class="plan-notes" rows="3" maxlength="240" placeholder="Anything the family should know, like arrival time or who brings the cooler"></textarea>
-  </section>
-
-  <section class="cal-card plan-card plan-summary" id="plan-share-box" aria-labelledby="plan-share-heading">
-    <h2 id="plan-share-heading">Share this trip</h2>
-    <p class="lead">Send your family one link with the trip dates, events, and (if you choose) your rental and what&rsquo;s close to it.</p>
-    <div class="plan-actions">
-      <button type="button" class="plan-show" id="plan-share-main">Share trip link</button>
-      <button type="button" class="plan-cancel" id="plan-copy">Copy link</button>
-      <button type="button" class="plan-cancel" id="plan-print">Print</button>
-      <a class="plan-cancel plan-fb" id="plan-fb-share" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fholdenbeachfamilymap.com%2Fplan%2F" target="_blank" rel="noopener">Share on Facebook</a>
-    </div>
-    <p class="plan-share-msg" id="plan-share-msg" role="status"></p>
-    <p class="plan-share-url" id="plan-share-url"></p>
-  </section>
-
-  <section class="cal-card plan-card plan-noprint" aria-labelledby="plan-more-heading">
-    <h2 id="plan-more-heading">More for your trip</h2>
-    <ul class="plan-more">
-      <li><a href="../?layers=todo"><strong>Things to Do</strong><span>Parks, the Fit Trail, fishing piers and boat launches on the map.</span></a></li>
-      <li><a href="../?layers=beach"><strong>Beach Information</strong><span>Beach accesses, parking areas, restrooms and Today&rsquo;s Beach Brief.</span></a></li>
-      <li><a href="../?rental=open"><strong>Near My Beach House</strong><span>Closest beach accesses, parking, restrooms and services to your rental.</span></a></li>
-      <li><a href="../?layers=directory"><strong>Local Business Directory</strong><span>Restaurants, shops and services.</span></a></li>
-      <li><a href="../visit/"><strong>Home</strong><span>Your local guide to Holden Beach, the Causeway and Supply.</span></a></li>
-    </ul>
-  </section>
+    <section class="cal-card plan-card plan-noprint" aria-labelledby="plan-more-heading">
+      <h2 id="plan-more-heading">More for your trip</h2>
+      <ul class="plan-more">
+        <li><a href="../?layers=todo"><strong>Things to Do</strong><span>Parks, the Fit Trail, fishing piers and boat launches on the map.</span></a></li>
+        <li><a href="../?layers=beach"><strong>Beach Information</strong><span>Beach accesses, parking areas, restrooms and Today&rsquo;s Beach Brief.</span></a></li>
+        <li><a href="../?rental=open"><strong>Near My Beach House</strong><span>Closest beach accesses, parking, restrooms and services to your rental.</span></a></li>
+        <li><a href="../?layers=directory"><strong>Local Business Directory</strong><span>Restaurants, shops and services.</span></a></li>
+        <li><a href="../visit/"><strong>Home</strong><span>Your local guide to Holden Beach, the Causeway and Supply.</span></a></li>
+      </ul>
+    </section>
+  </div>
   <section class="cal-card plan-card plan-seo-sec" aria-labelledby="plan-seo-heading">
     <h2 id="plan-seo-heading">Planning a Holden Beach trip from anywhere</h2>
     <p class="plan-seo-intro">This Holden Beach vacation planner helps you plan a family vacation on Holden Beach, North Carolina, whether you&rsquo;re coming from Charlotte, Raleigh, Atlanta, Ohio, Pennsylvania or anywhere else in the US. Choose your dates to see community events and things to do during your stay, and enter your rental to find the closest beach accesses and restaurants nearby. Sort out rental add-ons and arrival help, add every group who&rsquo;s coming to see each family&rsquo;s approximate drive time, then share one link so a family reunion or beach week is easy to organize. It&rsquo;s all part of The Holden Beach Family Map, our illustrated guide for every generation.</p>
