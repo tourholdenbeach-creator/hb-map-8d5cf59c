@@ -678,10 +678,10 @@
       }
       var cats = [
         ["Restaurants", function (p) { return p.category === "Restaurants"; }],
-        ["Coffee, sweets and treats", function (p) { return p.category === "Coffee, Sweets & Treats" || p.category === "Candy & Ice Cream"; }],
+        ["Ice cream / coffee / treats", function (p) { return p.category === "Coffee, Sweets & Treats" || p.category === "Candy & Ice Cream"; }],
         ["Things to do", function (p) { return p.category === "Fun & Attractions" || p.rainy === true; }],
         ["Rentals and water sports", function (p) { return p.category === "Rentals & Water Sports"; }],
-        ["Shopping, groceries and seafood", function (p) { return p.category === "Shopping & Groceries" || p.category === "Seafood Markets"; }],
+        ["Shops and groceries", function (p) { return p.category === "Shopping & Groceries" || p.category === "Seafood Markets"; }],
         ["Services", function (p) { return p.category === "Services & Lodging"; }]
       ];
       var used = {};
@@ -701,26 +701,54 @@
       return groups;
     });
   }
+  /* Category dropdowns (Keith, Dec 14 2026): collapsed <details> headings; search shows matches across categories. */
+  var pickerOpen = {};
+  function pickerRowHtml(x) {
+    var on = window.HBItinerary && window.HBItinerary.has(x.item.k);
+    var it = x.item;
+    var data = ' data-itin="' + esc(it.k) + '" data-n="' + esc(it.n || "") + '" data-t="' + esc(it.t || "") + '"' +
+      (it.lat != null ? ' data-lat="' + Number(it.lat) + '" data-lng="' + Number(it.lng) + '"' : "") + (it.ad ? ' data-ad="' + esc(it.ad) + '"' : "");
+    return '<li><button type="button" class="itin-opt' + (on ? " is-in" : "") + '"' + data + ' aria-pressed="' + (on ? "true" : "false") + '"><span class="sg-text"><span class="sg-main">' + esc(x.name) + '</span>' +
+      (x.sub || x.dist ? '<span class="sg-sub">' + esc([x.sub, x.dist].filter(Boolean).join(" \u00b7 ")) + '</span>' : "") + '</span><span class="itin-opt-mark" aria-hidden="true">' + (on ? "\u2713" : "+") + '</span></button></li>';
+  }
+  function addedCount(rows) {
+    if (!window.HBItinerary) return 0;
+    return rows.filter(function (x) { return window.HBItinerary.has(x.item.k); }).length;
+  }
   function renderPicker() {
     var box = $("plan-itin-options");
     if (!box) return;
     var q = ($("plan-itin-search").value || "").trim().toLowerCase();
     pickerGroups().then(function (groups) {
+      var y = window.scrollY;
+      Array.prototype.forEach.call(box.querySelectorAll("details.itin-cat"), function (d) { pickerOpen[d.getAttribute("data-cat")] = d.open; });
+      var focusKey = null;
+      if (document.activeElement && box.contains(document.activeElement) && document.activeElement.getAttribute) focusKey = document.activeElement.getAttribute("data-itin");
       var h = "", total = 0;
-      groups.forEach(function (g) {
-        var rows = g.rows.filter(function (x) { return !q || (x.name + " " + x.sub).toLowerCase().indexOf(q) >= 0; });
-        if (!rows.length) return;
-        total += rows.length;
-        h += '<p class="itin-group">' + esc(g.title) + '</p><ul class="rental-suggest itin-sug">' + rows.map(function (x) {
-          var on = window.HBItinerary && window.HBItinerary.has(x.item.k);
-          var it = x.item;
-          var data = ' data-itin="' + esc(it.k) + '" data-n="' + esc(it.n || "") + '" data-t="' + esc(it.t || "") + '"' +
-            (it.lat != null ? ' data-lat="' + Number(it.lat) + '" data-lng="' + Number(it.lng) + '"' : "") + (it.ad ? ' data-ad="' + esc(it.ad) + '"' : "");
-          return '<li><button type="button" class="itin-opt' + (on ? " is-in" : "") + '"' + data + '><span class="sg-text"><span class="sg-main">' + esc(x.name) + '</span>' +
-            (x.sub || x.dist ? '<span class="sg-sub">' + esc([x.sub, x.dist].filter(Boolean).join(" \u00b7 ")) + '</span>' : "") + '</span><span class="itin-opt-mark">' + (on ? "\u2713" : "+") + '</span></button></li>';
-        }).join("") + "</ul>";
-      });
-      box.innerHTML = total ? h : '<p class="itin-empty">No matches.</p>';
+      if (q) {
+        groups.forEach(function (g) {
+          var rows = g.rows.filter(function (x) { return (x.name + " " + x.sub + " " + g.title).toLowerCase().indexOf(q) >= 0; });
+          if (!rows.length) return;
+          total += rows.length;
+          h += '<p class="itin-search-group">' + esc(g.title) + '</p><ul class="rental-suggest itin-sug">' + rows.map(pickerRowHtml).join("") + "</ul>";
+        });
+        box.innerHTML = total ? h : '<p class="itin-empty">No matches.</p>';
+      } else {
+        groups.forEach(function (g) {
+          if (!g.rows.length) return;
+          var n = addedCount(g.rows);
+          h += '<details class="itin-cat" data-cat="' + esc(g.title) + '"' + (pickerOpen[g.title] ? " open" : "") + '>' +
+            '<summary><span class="itin-cat-name">' + esc(g.title) + '</span><span class="itin-cat-count">' + g.rows.length + '</span>' +
+            (n ? '<span class="itin-cat-added">\u2713 ' + n + ' added</span>' : "") + '</summary>' +
+            '<ul class="rental-suggest itin-sug">' + g.rows.map(pickerRowHtml).join("") + "</ul></details>";
+        });
+        box.innerHTML = h || '<p class="itin-empty">Nothing to show yet.</p>';
+      }
+      if (focusKey) {
+        var f = box.querySelector('.itin-opt[data-itin="' + focusKey.replace(/"/g, "") + '"]');
+        if (f) { try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+      }
+      if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
     });
   }
   (function () {

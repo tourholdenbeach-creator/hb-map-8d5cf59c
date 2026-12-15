@@ -1125,10 +1125,6 @@
   .plan-links { margin: 10px 0 0; font-weight: 800; }
   .plan-links a { color: #0b5d7a; }
   .event-dist { margin: 4px 0 0; font-weight: 800; color: var(--teal, #13808a); font-size: .9rem; }
-  .plan-more { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .plan-more a { display: block; padding: 12px 14px; border: 1px solid var(--line, #e3dcc8); border-radius: 12px; background: #fff; text-decoration: none; color: inherit; min-height: 44px; }
-  .plan-more strong { display: block; color: #0b5d7a; font-size: 1.05rem; }
-  .plan-more span { display: block; font-size: .9rem; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .plan-include { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-weight: 800; min-height: 44px; }
   .plan-include input { width: 22px; height: 22px; flex: none; }
@@ -1257,6 +1253,17 @@
   .plan-phase-2 { --ph: #2a7f62; --ph-bg: #eef7f1; }
   .plan-phase-3 { --ph: #c4513a; --ph-bg: #fdf1ec; }
   .plan-phase-4 { --ph: #8a6a12; --ph-bg: #fbf5e3; }
+  .itin-cat { margin: 6px 0; border: 1px solid #d5e1e6; border-radius: 12px; background: #fff; }
+  .itin-cat > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 12px; cursor: pointer; list-style: none; font-weight: 800; color: #12304b; font-size: 1rem; }
+  .itin-cat > summary::-webkit-details-marker { display: none; }
+  .itin-cat > summary::before { content: "\25B8"; color: #0b5d7a; font-size: 1.1rem; width: 16px; flex: none; }
+  .itin-cat[open] > summary::before { content: "\25BE"; }
+  .itin-cat > summary:focus-visible { outline: 3px solid #e8624a; outline-offset: 2px; border-radius: 12px; }
+  .itin-cat-name { flex: 1; }
+  .itin-cat-count { flex: none; font-size: .82rem; font-weight: 700; color: #5d7079; background: #eef3f5; border-radius: 999px; padding: 2px 8px; }
+  .itin-cat-added { flex: none; font-size: .82rem; font-weight: 800; color: #1f6b50; background: #e3f2ea; border-radius: 999px; padding: 2px 8px; }
+  .itin-cat .itin-sug { border-width: 1px 0 0; border-radius: 0 0 12px 12px; }
+  .itin-search-group { margin: 10px 2px 4px; font-family: "Lilita One", "Arial Rounded MT Bold", sans-serif; font-size: 1rem; color: #0b5d7a; }
   .plan-phase-5 { --ph: #12304b; --ph-bg: #eef1f6; }
   .plan-phase-head { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; }
   .plan-phase-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ph); color: #fff; font-family: "Lilita One", "Arial Rounded MT Bold", sans-serif; font-size: 1.2rem; }
@@ -1424,7 +1431,7 @@
   </div>
 
   <div class="plan-phase plan-phase-5" id="plan-phase-5" role="group" aria-labelledby="plan-phase-5-title">
-    <div class="plan-phase-head"><span class="plan-phase-num" aria-hidden="true">5</span><div><h2 class="plan-phase-title" id="plan-phase-5-title">Share with family</h2><p class="plan-phase-sub">Notes, the trip link, and more for your trip.</p></div></div>
+    <div class="plan-phase-head"><span class="plan-phase-num" aria-hidden="true">5</span><div><h2 class="plan-phase-title" id="plan-phase-5-title">Share with family</h2><p class="plan-phase-sub">Notes for the family and the trip link.</p></div></div>
     <section class="cal-card plan-card" id="plan-notes-sec" aria-labelledby="plan-notes-heading">
       <h2 id="plan-notes-heading">Notes for the family</h2>
       <label class="sr-only" for="plan-notes">Notes for the family</label>
@@ -1444,16 +1451,6 @@
       <p class="plan-share-url" id="plan-share-url"></p>
     </section>
 
-    <section class="cal-card plan-card plan-noprint" aria-labelledby="plan-more-heading">
-      <h2 id="plan-more-heading">More for your trip</h2>
-      <ul class="plan-more">
-        <li><a href="../?layers=todo"><strong>Things to Do</strong><span>Parks, the Fit Trail, fishing piers and boat launches on the map.</span></a></li>
-        <li><a href="../?layers=beach"><strong>Beach Information</strong><span>Beach accesses, parking areas, restrooms and Today&rsquo;s Beach Brief.</span></a></li>
-        <li><a href="../?rental=open"><strong>Near My Beach House</strong><span>Closest beach accesses, parking, restrooms and services to your rental.</span></a></li>
-        <li><a href="../?layers=directory"><strong>Local Business Directory</strong><span>Restaurants, shops and services.</span></a></li>
-        <li><a href="../visit/"><strong>Home</strong><span>Your local guide to Holden Beach, the Causeway and Supply.</span></a></li>
-      </ul>
-    </section>
   </div>
   <section class="cal-card plan-card plan-seo-sec" aria-labelledby="plan-seo-heading">
     <h2 id="plan-seo-heading">Planning a Holden Beach trip from anywhere</h2>
