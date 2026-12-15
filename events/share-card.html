@@ -41,9 +41,9 @@
     });
   }
   /* Layout (Dec 15 2026): Facebook's feed crops this picture to 1.91:1 and its composer to a near-square centre crop, so
-     everything that matters sits in one centred column (x 270..930, content x 294..906, inside the middle 630x630).
+     everything that matters sits in one centred column (x 270..930, content x 320..880, inside the middle 560px).
      The illustrated map art only fills the outer sides. */
-  var PX = 270, PW = 660, CX = 294, CW = 612;
+  var PX = 270, PW = 660, CX = 320, CW = 560;
   function draw(list, og, mark) {
     var c = document.getElementById("card"); c.width = W; c.height = H;
     var x = c.getContext("2d");
