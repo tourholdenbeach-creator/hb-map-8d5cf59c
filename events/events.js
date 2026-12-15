@@ -832,6 +832,8 @@
 
   /* ---- Plan my visit (Keith, Dec 14 2026): ?from=YYYY-MM-DD&to=YYYY-MM-DD filters the list to those dates. Client-side only. ---- */
   var publishedList = [];
+  /* Upcoming published events for the "Share upcoming events" image (js/events-share.js). */
+  window.HBEventsUpcoming = function () { return publishedList.slice(); };
   function isDay(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !isNaN(Date.parse(s + "T12:00:00Z")); }
   function nyDay(iso, endOfDay) {
     var s = String(iso || "");
@@ -1005,6 +1007,7 @@
         });
         renderPublished();
         updatePlanLink();
+        try { window.dispatchEvent(new Event("hb-events-loaded")); } catch (e) { /* ignore */ }
         var t0 = tripDates();
         if (t0 && window.HBVisitBeacon) window.HBVisitBeacon(t0.from, t0.to);
       })
@@ -1485,3 +1488,4 @@
     .then(init)
     .catch(function () { init({}); });
 })();
+
