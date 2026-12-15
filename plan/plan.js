@@ -261,6 +261,33 @@
     });
   }
 
+  /* ---------- Name your trip (Keith, Dec 15 2026) ----------
+     Saved in localStorage with the trip, carried in the share link as tn= (60 characters at most), shown as the
+     title of the shared view, the print sheet and the share text. Always escaped when shown. */
+  var NAME_KEY = "hb-plan-name-v1", NAME_MAX = 60;
+  function cleanName(s) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, NAME_MAX); }
+  function defaultTripName() { var t = tripDates(); return (t ? t.from.slice(0, 4) : String(new Date().getFullYear())) + " Family Beach Trip"; }
+  function savedTripName() { try { return cleanName(localStorage.getItem(NAME_KEY) || ""); } catch (e) { return ""; } }
+  function urlTripName() { try { return cleanName(new URLSearchParams(location.search).get("tn") || ""); } catch (e) { return ""; } }
+  function tripName() {
+    if (document.body.classList.contains("sv-on")) return urlTripName(); /* a shared view shows the sender's name */
+    return savedTripName() || defaultTripName();
+  }
+  function syncTripNameField() {
+    var f = $("plan-trip-name"); if (!f || document.activeElement === f) return;
+    f.value = savedTripName() || defaultTripName();
+  }
+  (function () {
+    var f = $("plan-trip-name"); if (!f) return;
+    f.value = savedTripName() || defaultTripName();
+    f.addEventListener("input", function () {
+      var v = cleanName(f.value);
+      try { if (v) localStorage.setItem(NAME_KEY, v); else localStorage.removeItem(NAME_KEY); } catch (e) { /* private mode */ }
+      if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl();
+    });
+    f.addEventListener("blur", function () { f.value = cleanName(f.value); if (!f.value) syncTripNameField(); });
+  })();
+
   /* ---------- share link (everything in the URL, nothing stored on a server) ---------- */
   function includeRental() { var c = $("plan-include"); return !c || c.checked; }
   function shareUrl() {
@@ -278,6 +305,8 @@
     if (ip) url.searchParams.set("itin", ip); else url.searchParams.delete("itin");
     var gp = window.HBPlanGroups ? window.HBPlanGroups.param() : "";
     if (gp) url.searchParams.set("g", gp); else url.searchParams.delete("g");
+    var tn = tripName();
+    if (tn) url.searchParams.set("tn", tn); else url.searchParams.delete("tn");
     var a = encodeChoices(planChoices);
     [["a", a], ["lg", planChoices.lg], ["gr", planChoices.gr], ["nt", planChoices.nt]].forEach(function (kv) {
       if (kv[1]) url.searchParams.set(kv[0], kv[1]); else url.searchParams.delete(kv[0]);
@@ -302,7 +331,7 @@
   }
   $("plan-share-main").addEventListener("click", function () { beaconChoices(true);
     var url = shareUrl();
-    if (navigator.share) { navigator.share({ title: sharedShareText(), text: sharedShareText(), url: url }).catch(function () {}); return; }
+    if (navigator.share) { navigator.share({ title: tripName() || sharedShareText(), text: sharedShareText(), url: url }).catch(function () {}); return; }
     copyLink();
   });
   $("plan-print").addEventListener("click", printItinerary);
@@ -313,6 +342,7 @@
   });
 
   function render() {
+    syncTripNameField();
     renderPlaces();
     renderAddons();
     if (window.HBPlanGroups) window.HBPlanGroups.refresh();
@@ -665,6 +695,7 @@
       return '<li><span class="itin-name">' + esc(it.n || "Loading\u2026") + '</span><span class="itin-type">' + esc(type) + '</span><button type="button" class="itin-remove" data-itin-remove="' + esc(it.k) + '" aria-label="Remove ' + esc(it.n || "item") + ' from my itinerary">\u00d7</button></li>';
     }).join("");
     empty.hidden = l.length > 0;
+    var he = $("plan-share-empty"); if (he) he.hidden = l.length > 0 || (window.HBItinerary.isShared && window.HBItinerary.isShared());
     var clr = $("plan-itin-clear");
     if (clr) {
       clr.hidden = !(l.length > 0) || window.HBItinerary.isShared();
@@ -914,7 +945,7 @@
      unless this tab is the planner that built them (hb-plan-editing, set when the visitor changes something here). */
   var sharedView = (function () {
     var q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
-    var KEYS = ["from", "to", "r", "rn", "itin", "g", "a", "lg", "gr", "nt"];
+    var KEYS = ["from", "to", "r", "rn", "itin", "g", "a", "lg", "gr", "nt", "tn"];
     /* Dates alone also come from the /events "Plan my visit" link, so older links count as shared only with another trip param. */
     var hasPlan = ["r", "rn", "itin", "g", "a", "lg", "gr", "nt"].some(function (k) { return q.has(k); });
     if (!hasPlan && !q.has("v")) return null;
@@ -944,7 +975,8 @@
   }
   function sharedShareText() {
     var t = tripDates(), r = tripRangeText(t);
-    return "Our Holden Beach trip itinerary" + (r ? ", " + r : "") + " \ud83c\udfd6\ufe0f";
+    var n = tripName();
+    return (n ? n + " \u2013 our Holden Beach trip itinerary" : "Our Holden Beach trip itinerary") + (r ? ", " + r : "") + " \ud83c\udfd6\ufe0f";
   }
   function withView(u) { try { var x = new URL(u); x.searchParams.set("v", "1"); x.searchParams.delete("preview"); x.searchParams.delete("from_plan"); return x.toString(); } catch (e) { return u; } }
   function sharedGroups(q) {
@@ -986,7 +1018,7 @@
     if (prev && prev.hidden) box.hidden = true;
     var linkRental = urlRental();
     var t = tripDates();
-    var h = '<div class="sv-card sv-head"><p class="sv-kicker">Shared with you</p><h2 id="sv-title">Trip itinerary</h2>';
+    var h = '<div class="sv-card sv-head"><p class="sv-kicker">Shared with you</p><h2 id="sv-title">' + esc(urlTripName() || "Trip itinerary") + '</h2>';
     if (t) {
       var nights = Math.round((Date.parse(t.to + "T12:00:00Z") - Date.parse(t.from + "T12:00:00Z")) / 86400000);
       h += '<p class="sv-dates"><b>' + esc(dayLabel(t.from)) + (t.to !== t.from ? " \u2013 " + esc(dayLabel(t.to)) : "") + "</b>" + (nights > 0 ? " \u00b7 " + nights + (nights === 1 ? " night" : " nights") : "") + "</p>";
@@ -1088,7 +1120,8 @@
     var r = savedRental();
     if (inShared && !urlRental()) r = null; /* shared link without the rental: don't print the viewer's own rental */
     var t = tripDates();
-    var h = '<h1 class="ps-title">Holden Beach trip itinerary</h1>';
+    var nm = tripName();
+    var h = '<h1 class="ps-title">' + esc(nm || "Holden Beach trip itinerary") + "</h1>" + (nm ? '<p class="ps-line ps-subtitle">Holden Beach trip itinerary</p>' : "");
     if (t) {
       var nights = Math.round((Date.parse(t.to + "T12:00:00Z") - Date.parse(t.from + "T12:00:00Z")) / 86400000);
       h += '<p class="ps-line"><b>Dates:</b> ' + esc(dayLabel(t.from)) + (t.to !== t.from ? " \u2013 " + esc(dayLabel(t.to)) : "") + (nights > 0 ? " \u00b7 " + nights + (nights === 1 ? " night" : " nights") : "") + "</p>";
@@ -1201,8 +1234,92 @@
      Chrome fires beforeprint inside window.print() and draws the preview straight away, so the sheet must already be
      complete: with the data loaded, buildPrintSheet() fills it in the same call (also on beforeprint and matchMedia("print")). */
   function printItinerary() {
-    var go = function () { setTimeout(function () { window.print(); }, 50); };
+    var info = inAppInfo();
+    var go = function () {
+      /* In-app browsers (Facebook, Instagram, Messenger...) cannot print: window.print() does nothing there. */
+      if (typeof window.print !== "function" || info.app) { showPrintHelp(info); return; }
+      var fired = false;
+      window.addEventListener("beforeprint", function () { fired = true; }, { once: true });
+      setTimeout(function () {
+        try { window.print(); } catch (e) { showPrintHelp(info); return; }
+        if (info.webview) setTimeout(function () { if (!fired) showPrintHelp(info); }, 700); /* print silently did nothing */
+      }, 50);
+    };
     Promise.all([loadPlaces(), eventsP]).then(function () { return buildPrintSheet(); }).then(go, go);
+  }
+  function inAppInfo() {
+    var ua = navigator.userAgent || "", app = "";
+    if (/FB_IAB\/MESSENGER|Messenger/i.test(ua)) app = "Messenger";
+    else if (/FBAN|FBAV|FB_IAB|FBIOS/.test(ua)) app = "Facebook";
+    else if (/Instagram/i.test(ua)) app = "Instagram";
+    else if (/Snapchat/i.test(ua)) app = "Snapchat";
+    else if (/TikTok|musical_ly|BytedanceWebview/i.test(ua)) app = "TikTok";
+    else if (/Line\//.test(ua)) app = "LINE";
+    else if (/Twitter/i.test(ua)) app = "X";
+    return { app: app, webview: !!app || /; wv\)/.test(ua), android: /Android/i.test(ua) };
+  }
+  function sheetModel() {
+    var sheet = $("plan-print-sheet"); if (!sheet) return null;
+    var t = sheet.querySelector(".ps-title"), sub = sheet.querySelector(".ps-subtitle"), blocks = [];
+    sheet.querySelectorAll("h2.ps-h, h3.ps-cat, li, p.ps-line").forEach(function (el) {
+      if (el.classList.contains("ps-subtitle")) return;
+      var tag = el.tagName;
+      if (tag === "H2") blocks.push({ k: "h", t: el.textContent });
+      else if (tag === "H3") blocks.push({ k: "cat", t: el.textContent });
+      else if (tag === "LI") {
+        var b = el.querySelector("b"), d = el.querySelector(".ps-dist"), sb = el.querySelector(".ps-sub");
+        blocks.push({ k: "item", name: b ? b.textContent : el.textContent, dist: d ? d.textContent : "", sub: sb ? sb.textContent.replace(/\s+/g, " ").trim() : "" });
+      } else {
+        var runs = [];
+        Array.prototype.forEach.call(el.childNodes, function (n) { runs.push({ t: n.textContent, b: n.nodeName === "B" }); });
+        blocks.push({ k: "line", runs: runs });
+      }
+    });
+    return { title: t ? t.textContent : "Holden Beach trip itinerary", subtitle: sub ? sub.textContent : "", blocks: blocks, qrUrl: sheet.getAttribute("data-qr-url") || "" };
+  }
+  function makePdf() {
+    return Promise.all([loadPlaces(), eventsP]).then(function () { return buildPrintSheet(); }).then(function () {
+      return window.HBTripPdf ? window.HBTripPdf.build(sheetModel()) : null;
+    });
+  }
+  function pdfName() {
+    var n = (tripName() || "Holden Beach trip itinerary").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "Holden-Beach-itinerary";
+    return n + ".pdf";
+  }
+  function showPrintHelp(info) {
+    var old = $("plan-print-help"); if (old) old.remove();
+    var link = printShareUrl(document.body.classList.contains("sv-on")), intent = "";
+    try { var u = new URL(link); intent = "intent://" + u.host + u.pathname + u.search + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(link) + ";end"; } catch (e) { intent = ""; }
+    var who = info.app ? info.app + "\u2019s built-in browser" : "this browser";
+    var d = document.createElement("div");
+    d.id = "plan-print-help"; d.className = "pph"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "pph-title");
+    d.innerHTML = '<div class="pph-card"><h2 id="pph-title">Printing is not available in ' + esc(who) + '</h2>' +
+      '<p>Open this page in your phone\u2019s browser to print it, or save it as a PDF right here.</p>' +
+      (info.android && intent ? '<a class="plan-show pph-btn" id="pph-chrome" href="' + esc(intent) + '">Open in Chrome to print</a>' : "") +
+      '<button type="button" class="plan-cancel pph-btn" id="pph-pdf">Download PDF</button>' +
+      '<button type="button" class="plan-cancel pph-btn" id="pph-copy">Copy link</button>' +
+      '<p class="pph-tip">' + (info.android ? "Or tap \u22ee (top right), then Open in browser." : "Or tap the \u2026 or share button, then Open in Safari.") + '</p>' +
+      '<p class="pph-msg" id="pph-msg" role="status"></p>' +
+      '<button type="button" class="plan-textlink" id="pph-close">Close</button></div>';
+    document.body.appendChild(d);
+    var msg = $("pph-msg");
+    $("pph-close").addEventListener("click", function () { d.remove(); });
+    d.addEventListener("click", function (e) { if (e.target === d) d.remove(); });
+    $("pph-copy").addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function () { msg.textContent = "Link copied. Paste it into Chrome."; }, function () { msg.textContent = link; });
+      else msg.textContent = link;
+    });
+    $("pph-pdf").addEventListener("click", function () {
+      msg.textContent = "Making the PDF\u2026";
+      makePdf().then(function (bytes) {
+        if (!bytes) { msg.textContent = "The PDF could not be made here. Use Open in Chrome instead."; return; }
+        var url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+        var a = document.createElement("a"); a.href = url; a.download = pdfName(); document.body.appendChild(a); a.click(); a.remove();
+        msg.textContent = "PDF ready. If nothing downloads in this browser, use Open in Chrome.";
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 60000);
+      }, function () { msg.textContent = "The PDF could not be made here. Use Open in Chrome instead."; });
+    });
+    var first = $("pph-chrome") || $("pph-pdf"); if (first) first.focus();
   }
   window.addEventListener("beforeprint", function () { buildPrintSheet(); });
   try {
@@ -1214,6 +1331,7 @@
 
   window.HBPlan = {
     rental: function () { return savedRental(); },
+    pdfBytes: makePdf, showPrintHelp: function () { showPrintHelp(inAppInfo()); },
     refreshShare: function () { if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl(); }
   };
   (function () {

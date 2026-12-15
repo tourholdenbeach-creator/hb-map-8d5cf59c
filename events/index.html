@@ -1105,6 +1105,14 @@
   .plan-visit { margin: 0 0 12px; }
   /* Share upcoming events (Keith, Dec 14 2026) */
   .ev-share { margin: 0 0 12px; }
+  /* Share upcoming events now sits quietly at the very bottom (Keith, Dec 15 2026) */
+  .ev-share-quiet { margin: 22px 0 0; padding-top: 12px; border-top: 1px solid #e6dfd0; text-align: left; }
+  .ev-share-end { margin: 18px 0 26px; padding: 12px 4px 0; }
+  .ev-share-quiet .ev-share-btn { min-height: 38px; padding: 6px 14px; border-width: 1px; border-radius: 10px; font-size: .9rem; font-weight: 700; background: transparent; color: #4d6169; border-color: #b9cdd4; }
+  .plan-active-top { margin: 0 0 12px; }
+  .cal-card #add-event-btn + .plan-visit { margin-top: 24px; padding-top: 18px; border-top: 1px solid #e6dfd0; }
+  .events-brand { min-height: 56px; padding: 4px 8px; margin-left: -8px; border-radius: 12px; -webkit-tap-highlight-color: rgba(255,251,244,.25); }
+  .events-brand:focus-visible { outline: 3px solid #f4c430; outline-offset: 2px; }
   .ev-share[hidden] { display: none; }
   .ev-share-btn { min-height: 46px; padding: 10px 18px; border: 2px solid var(--teal, #13808a); border-radius: 12px; background: #fff; color: var(--teal, #13808a); font: inherit; font-weight: 800; font-size: 1.02rem; cursor: pointer; }
   .ev-share-btn:disabled { opacity: .7; cursor: default; }
@@ -1141,6 +1149,7 @@
     body.form-open main > .form-card { display: block; }
     main > .sponsor-banner { order: 3; }
     main > .intro { order: 4; }
+    main > .ev-share-wrap { order: 5; }
     .add-event-btn { display: block; width: 100%; margin: 14px 0 0; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--coral, #e8624a); color: #fff; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
     body.form-open .add-event-btn { display: none; }
   }
@@ -1154,7 +1163,7 @@
 <header class="top">
   <div class="wrap events-header">
 
-    <a class="events-brand" href="../" aria-label="The Holden Beach Family Map homepage">
+    <a class="events-brand" href="../" aria-label="The Holden Beach Family Map: back to the map" title="Back to the map">
       <img src="../assets/family-mark-80.png" width="48" height="48" alt="">
       <span class="events-brand-text">
         <strong>The Holden Beach Family Map</strong>
@@ -1197,11 +1206,16 @@
   </a>
 
   <section class="cal-card" aria-labelledby="upcoming-heading">
-    <div class="ev-share" id="ev-share" hidden>
-      <button type="button" class="ev-share-btn" id="ev-share-btn">Share upcoming events</button>
-      <a class="ev-share-map" href="../">&#8592; Back to the map</a>
-      <p class="ev-share-msg" id="ev-share-msg" role="status"></p>
-    </div>
+    <h2 id="upcoming-heading">Upcoming events</h2>
+    <p class="lead">Community events and local specials on and around the island.</p>
+    <div class="plan-active plan-active-top" id="plan-active" hidden>
+        <span id="plan-active-text"></span>
+        <button type="button" class="plan-change" id="plan-change">Change dates</button>
+        <button type="button" class="plan-all" id="plan-all-btn">All upcoming</button>
+      </div>
+    <div id="event-list" class="event-list" hidden></div>
+    <p id="event-list-empty">No upcoming events are posted yet.</p>
+    <button type="button" id="add-event-btn" class="add-event-btn">+ Add an event</button>
     <div class="plan-visit" id="plan-visit">
       <button type="button" class="plan-btn plan-btn-two" id="plan-btn" aria-expanded="false" aria-controls="plan-form"><span class="plan-btn-main">&#128197; Plan My Vacation</span><span class="plan-btn-sub">See events during my stay</span></button>
       <form class="plan-form" id="plan-form" hidden>
@@ -1217,18 +1231,8 @@
         </div>
         <p class="plan-err" id="plan-err" role="alert"></p>
       </form>
-      <div class="plan-active" id="plan-active" hidden>
-        <span id="plan-active-text"></span>
-        <button type="button" class="plan-change" id="plan-change">Change dates</button>
-        <button type="button" class="plan-all" id="plan-all-btn">All upcoming</button>
-      </div>
     </div>
     <p class="plan-trip-link"><a id="plan-trip-link" href="../plan/">Planning a whole trip? Plan My Beach Vacation &rarr;</a></p>
-    <h2 id="upcoming-heading">Upcoming events</h2>
-    <p class="lead">Community events and local specials on and around the island.</p>
-    <div id="event-list" class="event-list" hidden></div>
-    <p id="event-list-empty">No upcoming events are posted yet.</p>
-    <button type="button" id="add-event-btn" class="add-event-btn">+ Add an event</button>
   </section>
 
   <section class="form-card" id="submit" aria-labelledby="submit-heading">
@@ -1395,6 +1399,13 @@
 
     <p class="note">Businesses with direct Google Calendar editor access can also add, update, or delete their own events in Google Calendar. Everyone else is welcome to use this form.</p>
   </section>
+
+  <div class="wrap ev-share-wrap">
+      <div class="ev-share ev-share-quiet ev-share-end" id="ev-share" hidden>
+        <button type="button" class="ev-share-btn" id="ev-share-btn">Share upcoming events</button>
+        <p class="ev-share-msg" id="ev-share-msg" role="status"></p>
+      </div>
+  </div>
 </main>
 
 <footer>

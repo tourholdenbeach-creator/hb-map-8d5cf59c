@@ -969,6 +969,7 @@
       $("plan-err").textContent = "";
       form.hidden = false; btn.setAttribute("aria-expanded", "true");
       try { $("plan-from").focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      try { form.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { /* ignore */ } /* the form now sits below the list */
     }
     function closeForm() { form.hidden = true; btn.setAttribute("aria-expanded", "false"); }
     btn.addEventListener("click", function () { if (form.hidden) openForm(); else closeForm(); });

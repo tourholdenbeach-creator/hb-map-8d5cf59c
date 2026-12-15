@@ -11,8 +11,8 @@
 <meta property="og:title" content="Plan My Beach Vacation | The Holden Beach Family Map">
 <meta property="og:description" content="Pick your dates and see events, the closest beach access, restaurants, rental add-ons and everyone&rsquo;s drive time &mdash; then share the plan with your family.">
 <meta property="og:url" content="https://holdenbeachfamilymap.com/plan/">
-<meta property="og:image" content="https://holdenbeachfamilymap.com/assets/og-plan-v1.jpg">
-<meta property="og:image:secure_url" content="https://holdenbeachfamilymap.com/assets/og-plan-v1.jpg">
+<meta property="og:image" content="https://holdenbeachfamilymap.com/assets/og-plan-v2.jpg">
+<meta property="og:image:secure_url" content="https://holdenbeachfamilymap.com/assets/og-plan-v2.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Plan My Beach Vacation | The Holden Beach Family Map">
 <meta name="twitter:description" content="Pick your dates and see events, the closest beach access, restaurants, rental add-ons and everyone&rsquo;s drive time &mdash; then share the plan with your family.">
-<meta name="twitter:image" content="https://holdenbeachfamilymap.com/assets/og-plan-v1.jpg">
+<meta name="twitter:image" content="https://holdenbeachfamilymap.com/assets/og-plan-v2.jpg">
 <meta name="theme-color" content="#064e5c">
 <title>Plan Your Holden Beach Vacation | Trip Planner &amp; Events</title>
 <link rel="icon" href="../favicon.ico">
@@ -1352,6 +1352,7 @@
     .ps-brand-name { font-family: "Lilita One", "Trebuchet MS", sans-serif !important; font-size: 19pt; line-height: 1.1; margin: 0; color: #fffbf4; }
     .ps-brand-tag { margin: 2px 0 0; font-size: 11pt; color: #fffbf4; letter-spacing: .02em; }
     .ps-title { font-size: 17pt; margin: 0 0 4px; color: #0b3d52; }
+    .ps-subtitle { margin: 0 0 6px; font-size: 10pt; color: #333; }
     .ps-h { color: #0b5d7a; border-bottom: 2px solid #0b5d7a; }
     .ps-cat { color: #000; font-weight: 800; }
     .ps-qr { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding-top: 10px; border-top: 2px solid #0b5d7a; break-inside: avoid; }
@@ -1372,12 +1373,25 @@
     body.page main, body main.plan-main { display: block !important; max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; }
     #plan-print-sheet { break-after: avoid; page-break-after: avoid; break-before: avoid; }
   }
+  /* Name your trip + print help for in-app browsers (Keith, Dec 15 2026) */
+  .plan-name-input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 10px 14px; border: 2px solid #b9cdd4; border-radius: 12px; font: inherit; font-size: 1.15rem; font-weight: 800; color: #0b3d52; background: #fff; }
+  .plan-name-input:focus { outline: 3px solid #f4c430; border-color: #0b5d7a; }
+  .plan-share-hint { margin: 6px 0 0; font-size: .92rem; font-weight: 700; color: #8a4b10; }
+  .plan-name-hint { margin: 6px 0 0; font-size: .9rem; color: #5d7079; }
+  .pph { position: fixed; inset: 0; z-index: 9999; background: rgba(8, 21, 40, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .pph-card { background: #fffbf4; border-radius: 16px; padding: 20px 18px 12px; max-width: 420px; width: 100%; box-sizing: border-box; box-shadow: 0 12px 40px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 10px; }
+  .pph-card h2 { margin: 0; font-family: "Lilita One", "Trebuchet MS", sans-serif; font-weight: 400; font-size: 1.35rem; color: #0b3d52; }
+  .pph-card p { margin: 0; }
+  .pph-btn { display: block; box-sizing: border-box; width: 100%; min-height: 48px; text-align: center; text-decoration: none; padding: 12px 14px; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer; }
+  a.pph-btn { background: #e8604c; color: #fff; border: 0; }
+  .pph-tip { font-size: .92rem; color: #5d7079; }
+  .pph-msg { font-size: .92rem; font-weight: 700; color: #0b5d7a; word-break: break-word; }
   .plan-share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .plan-share-actions button { flex: 1 1 140px; min-height: 48px; }
   .plan-preview-line { margin: 10px 0 0; }
   .plan-textlink { background: none; border: 0; padding: 8px 0; min-height: 44px; font: inherit; font-weight: 800; color: #0b5d7a; text-decoration: underline; cursor: pointer; }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://holdenbeachfamilymap.com/plan/#app", "name": "Plan My Beach Vacation", "description": "Plan a Holden Beach, NC family vacation: events for your dates, closest beach access, restaurants, rental add-ons and drive time from anywhere in the US.", "url": "https://holdenbeachfamilymap.com/plan/", "applicationCategory": "TravelApplication", "operatingSystem": "Any (web browser)", "image": "https://holdenbeachfamilymap.com/assets/og-plan-v1.jpg", "publisher": {"@type": "Organization", "name": "The Holden Beach Family Map", "url": "https://holdenbeachfamilymap.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Holden Beach Family Map", "item": "https://holdenbeachfamilymap.com/"}, {"@type": "ListItem", "position": 2, "name": "Plan My Beach Vacation", "item": "https://holdenbeachfamilymap.com/plan/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I plan a Holden Beach vacation?", "acceptedAnswer": {"@type": "Answer", "text": "Open Plan My Beach Vacation, pick your trip dates on the calendar, and add your rental address if you like. The page then shows the events during your stay, the closest beach access, nearby restaurants, rental add-ons and arrival help, and you can share the plan with your family."}}, {"@type": "Question", "name": "How far is Holden Beach from me?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Who's coming? section on this page. Enter the city, state or ZIP each traveling group is coming from, and it shows the approximate driving miles and drive time to your rental or to Holden Beach, with a Directions button that opens Google Maps."}}, {"@type": "Question", "name": "What events are happening at Holden Beach?", "acceptedAnswer": {"@type": "Answer", "text": "Pick your trip dates and the planner shows the community events and local specials on and around Holden Beach during your stay. You can also see all upcoming events on the Events page."}}, {"@type": "Question", "name": "Can several families coming from different places plan together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add each traveling group in Who's coming? to see everyone's approximate drive, then share one trip link so the whole family sees the same plan."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://holdenbeachfamilymap.com/plan/#app", "name": "Plan My Beach Vacation", "description": "Plan a Holden Beach, NC family vacation: events for your dates, closest beach access, restaurants, rental add-ons and drive time from anywhere in the US.", "url": "https://holdenbeachfamilymap.com/plan/", "applicationCategory": "TravelApplication", "operatingSystem": "Any (web browser)", "image": "https://holdenbeachfamilymap.com/assets/og-plan-v2.jpg", "publisher": {"@type": "Organization", "name": "The Holden Beach Family Map", "url": "https://holdenbeachfamilymap.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Holden Beach Family Map", "item": "https://holdenbeachfamilymap.com/"}, {"@type": "ListItem", "position": 2, "name": "Plan My Beach Vacation", "item": "https://holdenbeachfamilymap.com/plan/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I plan a Holden Beach vacation?", "acceptedAnswer": {"@type": "Answer", "text": "Open Plan My Beach Vacation, pick your trip dates on the calendar, and add your rental address if you like. The page then shows the events during your stay, the closest beach access, nearby restaurants, rental add-ons and arrival help, and you can share the plan with your family."}}, {"@type": "Question", "name": "How far is Holden Beach from me?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Who's coming? section on this page. Enter the city, state or ZIP each traveling group is coming from, and it shows the approximate driving miles and drive time to your rental or to Holden Beach, with a Directions button that opens Google Maps."}}, {"@type": "Question", "name": "What events are happening at Holden Beach?", "acceptedAnswer": {"@type": "Answer", "text": "Pick your trip dates and the planner shows the community events and local specials on and around Holden Beach during your stay. You can also see all upcoming events on the Events page."}}, {"@type": "Question", "name": "Can several families coming from different places plan together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add each traveling group in Who's coming? to see everyone's approximate drive, then share one trip link so the whole family sees the same plan."}}]}]}</script>
 </head>
 <body class="page">
 <header class="top">
@@ -1414,6 +1428,13 @@
 
   <div class="plan-phase plan-phase-1" id="plan-phase-1" role="group" aria-labelledby="plan-phase-1-title">
     <div class="plan-phase-head"><span class="plan-phase-num" aria-hidden="true">1</span><div><h2 class="plan-phase-title" id="plan-phase-1-title">Your trip</h2><p class="plan-phase-sub">Pick your dates and add your rental address.</p></div></div>
+    <section class="cal-card plan-card plan-name-card plan-noprint" aria-labelledby="plan-name-heading">
+      <h2 id="plan-name-heading">Name your trip</h2>
+      <label class="sr-only" for="plan-trip-name">Trip name</label>
+      <input type="text" id="plan-trip-name" class="plan-name-input" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="2027 Smith Family Beach Trip">
+      <p class="plan-name-hint">Your family sees this name when you share. Type over it to make it yours.</p>
+    </section>
+
     <section class="cal-card plan-card" aria-labelledby="plan-dates-heading">
       <h2 id="plan-dates-heading">Your trip dates</h2>
       <form class="plan-form" id="plan-form">
@@ -1548,6 +1569,7 @@
         <button type="button" class="plan-cancel" id="plan-print">Print itinerary</button>
       </div>
       <p class="plan-preview-line"><button type="button" class="plan-textlink" id="plan-preview">Preview what my family sees</button></p>
+      <p class="plan-share-hint" id="plan-share-empty" hidden>Your itinerary has no places yet, so your family will see only the dates and add-ons. Add places above first.</p>
       <p class="plan-print-tip">Tip: when you print, choose Save as PDF to text the branded itinerary sheet to family.</p>
       <p class="plan-share-msg" id="plan-share-msg" role="status"></p>
       <p class="plan-share-url" id="plan-share-url"></p>
@@ -1574,6 +1596,7 @@
 <script src="../js/plan-data.js"></script>
 <script src="../js/itinerary.js"></script>
 <script src="../vendor/qrcode-generator/qrcode.js"></script>
+<script src="trip-pdf.js"></script>
 <script src="plan.js"></script>
 <script src="../js/plan-groups.js"></script>
 <script src="../js/plan-return.js"></script>
