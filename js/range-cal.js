@@ -93,7 +93,7 @@
       }
       h += "</div>";
       h += '<p class="hrc-range">' + rangeText(start, end) + "</p>";
-      h += '<div class="hrc-actions"><button type="button" class="hrc-done">Done</button><button type="button" class="hrc-clear">Clear</button></div>';
+      h += '<div class="hrc-actions">' + (opts.noDone ? "" : '<button type="button" class="hrc-done">Done</button>') + '<button type="button" class="hrc-clear">Clear</button></div>';
       h += '<p class="hrc-hint">Tap your first day, then your last day. Swipe or use the arrows to change months.</p>';
       root.innerHTML = h;
     }
@@ -112,7 +112,13 @@
       var b = e.target.closest("button");
       if (!b || !root.contains(b)) return;
       if (b.hasAttribute("data-nav")) { move(Number(b.getAttribute("data-nav"))); return; }
-      if (b.hasAttribute("data-d")) { if (!b.disabled) pick(b.getAttribute("data-d")); return; }
+      if (b.hasAttribute("data-d")) {
+        if (b.disabled) return;
+        pick(b.getAttribute("data-d"));
+        /* noDone (Keith, Dec 14 2026): finishing a range applies it right away, as Done used to. */
+        if (opts.noDone && start && end && typeof opts.onDone === "function") opts.onDone(start, end);
+        return;
+      }
       if (b.classList.contains("hrc-clear")) {
         start = ""; end = ""; sync(); render();
         if (typeof opts.onClear === "function") opts.onClear();

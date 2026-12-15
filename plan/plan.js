@@ -364,7 +364,15 @@
   if (window.HBRangeCal) {
     window.__planCal = window.HBRangeCal.attach({
       mount: "plan-range-cal", from: "plan-from", to: "plan-to",
-      onDone: function () { var f = $("plan-form"); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); },
+      noDone: true,
+      onDone: function (f, t) {
+        /* Apply the range automatically (no Done / Show my trip buttons), without scrolling away from the calendar. */
+        if (!isDay(f)) return;
+        t = t || f;
+        if (t < f) return;
+        $("plan-err").textContent = "";
+        setTrip(f, t, true);
+      },
       onClear: function () { $("plan-from").value = ""; $("plan-to").value = ""; setTrip("", ""); }
     });
     var t0c = tripDates();
