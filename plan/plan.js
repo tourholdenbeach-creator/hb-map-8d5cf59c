@@ -263,23 +263,25 @@
 
   /* ---------- Name your trip (Keith, Dec 15 2026) ----------
      Saved in localStorage with the trip, carried in the share link as tn= (60 characters at most), shown as the
-     title of the shared view, the print sheet and the share text. Always escaped when shown. */
+     title of the shared view, the print sheet and the share text. Always escaped when shown.
+     Keith, Dec 15 2026: the name box is never filled in for them. "2027 Family Beach Trip" is only the gray
+     placeholder. With no name saved, Share / Print / Preview first ask "Do you want to name your family
+     beach trip?" in a small in-page panel, and an unnamed trip goes out without a name. */
   var NAME_KEY = "hb-plan-name-v1", NAME_MAX = 60;
   function cleanName(s) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, NAME_MAX); }
-  function defaultTripName() { var t = tripDates(); return (t ? t.from.slice(0, 4) : String(new Date().getFullYear())) + " Family Beach Trip"; }
   function savedTripName() { try { return cleanName(localStorage.getItem(NAME_KEY) || ""); } catch (e) { return ""; } }
   function urlTripName() { try { return cleanName(new URLSearchParams(location.search).get("tn") || ""); } catch (e) { return ""; } }
   function tripName() {
     if (document.body.classList.contains("sv-on")) return urlTripName(); /* a shared view shows the sender's name */
-    return savedTripName() || defaultTripName();
+    return savedTripName();
   }
   function syncTripNameField() {
     var f = $("plan-trip-name"); if (!f || document.activeElement === f) return;
-    f.value = savedTripName() || defaultTripName();
+    f.value = savedTripName();
   }
   (function () {
     var f = $("plan-trip-name"); if (!f) return;
-    f.value = savedTripName() || defaultTripName();
+    f.value = savedTripName();
     f.addEventListener("input", function () {
       var v = cleanName(f.value);
       try { if (v) localStorage.setItem(NAME_KEY, v); else localStorage.removeItem(NAME_KEY); } catch (e) { /* private mode */ }
@@ -329,17 +331,61 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareTextWithLink()).then(function () { msg.textContent = "Link copied"; }, function () { msg.textContent = "Copy the link below."; });
     else msg.textContent = "Copy the link below.";
   }
-  $("plan-share-main").addEventListener("click", function () { beaconChoices(true);
+  function doShare() {
     var url = shareUrl();
     if (navigator.share) { navigator.share({ title: tripName() || sharedShareText(), text: sharedShareText(), url: url }).catch(function () {}); return; }
     copyLink();
+  }
+  $("plan-share-main").addEventListener("click", function () { beaconChoices(true);
+    askTripName($("plan-share-main"), doShare);
   });
-  $("plan-print").addEventListener("click", printItinerary);
+  $("plan-print").addEventListener("click", function () { askTripName($("plan-print"), printItinerary); });
   $("plan-include").addEventListener("change", function () { $("plan-share-msg").textContent = ""; if ($("plan-share-url").textContent) showShareUrl(); });
   if ($("plan-preview")) $("plan-preview").addEventListener("click", function () {
-    var u = new URL(shareUrl()); u.searchParams.set("preview", "1");
-    window.open(u.toString(), "_blank", "noopener");
+    askTripName($("plan-preview"), function () {
+      var u = new URL(shareUrl()); u.searchParams.set("preview", "1");
+      window.open(u.toString(), "_blank", "noopener");
+    });
   });
+
+  /* ---------- "Do you want to name your family beach trip?" (Keith, Dec 15 2026) ----------
+     Shown only in the planner when no trip name is saved. An in-page panel, never window.prompt (the Facebook
+     in-app browser handles prompts badly). The chosen button's click is the user gesture, so navigator.share and
+     window.print still work when the action continues from it. */
+  function setTripName(v) {
+    v = cleanName(v);
+    try { if (v) localStorage.setItem(NAME_KEY, v); else localStorage.removeItem(NAME_KEY); } catch (e) { /* private mode */ }
+    var f = $("plan-trip-name"); if (f) f.value = v;
+    if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl();
+  }
+  function askTripName(fromBtn, next) {
+    var inShared = document.body.classList.contains("sv-on");
+    if (inShared || tripName() || $("plan-name-ask")) { next(); return; }
+    var d = document.createElement("div");
+    d.id = "plan-name-ask"; d.className = "pna"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "pna-title");
+    d.innerHTML = '<form class="pna-card" novalidate>' +
+      '<h2 id="pna-title">Do you want to name your family beach trip?</h2>' +
+      '<label class="sr-only" for="pna-input">Trip name</label>' +
+      '<input type="text" id="pna-input" class="plan-name-input" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="2027 Family Beach Trip">' +
+      '<button type="submit" class="plan-show pna-btn" id="pna-save">Save name &amp; share</button>' +
+      '<button type="button" class="plan-cancel pna-btn" id="pna-skip">Share without a name</button>' +
+      '<button type="button" class="plan-textlink pna-cancel" id="pna-cancel">Cancel</button></form>';
+    document.body.appendChild(d);
+    var inp = $("pna-input");
+    function close() { d.remove(); }
+    function finish(save) {
+      if (save) { var v = cleanName(inp.value); if (v) setTripName(v); }
+      close();
+      next();
+    }
+    d.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); finish(true); });
+    $("pna-skip").addEventListener("click", function () { finish(false); });
+    function cancel() { close(); if (fromBtn && fromBtn.focus) fromBtn.focus(); }
+    $("pna-cancel").addEventListener("click", cancel);
+    d.addEventListener("click", function (e) { if (e.target === d) cancel(); });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); cancel(); } });
+    try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+  }
 
   function render() {
     syncTripNameField();
