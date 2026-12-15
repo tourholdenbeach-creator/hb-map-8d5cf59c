@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261216d";
+var CACHE_VERSION = "20261216e";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 var TILES = "hb-tiles-" + CACHE_VERSION;
 
@@ -101,7 +101,8 @@ self.addEventListener("fetch", function (event) {
   if (req.method !== "GET") return;
   var url = req.url;
   // Never cache the Seashell Spots API (or any *.workers.dev response).
-  if (/\.workers\.dev(?:[:/?#]|$)/.test(url) || /\/api\/seashells/.test(url)) return;
+  // Never cache the shared family trip API (Plan together) either.
+  if (/\.workers\.dev(?:[:/?#]|$)/.test(url) || /\/api\/seashells/.test(url) || /\/api\/trip(?:[/?#]|$)/.test(url)) return;
   if (!isSameOrigin(url)) return;
 
   var path = new URL(url, self.location.href).pathname;

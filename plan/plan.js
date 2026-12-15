@@ -272,18 +272,20 @@
   function savedTripName() { try { return cleanName(localStorage.getItem(NAME_KEY) || ""); } catch (e) { return ""; } }
   function urlTripName() { try { return cleanName(new URLSearchParams(location.search).get("tn") || ""); } catch (e) { return ""; } }
   function tripName() {
+    if (window.HBTogether && window.HBTogether.active()) return cleanName(window.HBTogether.name()); /* Plan together: the shared trip's name */
     if (document.body.classList.contains("sv-on")) return urlTripName(); /* a shared view shows the sender's name */
     return savedTripName();
   }
   function syncTripNameField() {
     var f = $("plan-trip-name"); if (!f || document.activeElement === f) return;
-    f.value = savedTripName();
+    f.value = window.HBTogether && window.HBTogether.active() ? cleanName(window.HBTogether.name()) : savedTripName();
   }
   (function () {
     var f = $("plan-trip-name"); if (!f) return;
     f.value = savedTripName();
     f.addEventListener("input", function () {
       var v = cleanName(f.value);
+      if (window.HBTogether && window.HBTogether.active()) { window.HBTogether.nameInput(v); return; } /* shared trip: never touches this device's own trip name */
       try { if (v) localStorage.setItem(NAME_KEY, v); else localStorage.removeItem(NAME_KEY); } catch (e) { /* private mode */ }
       if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl();
     });
@@ -736,15 +738,21 @@
     var ul = $("plan-itin-list"), empty = $("plan-itin-empty");
     if (!ul || !window.HBItinerary) return;
     var l = window.HBItinerary.list();
-    ul.innerHTML = l.map(function (it) {
+    var tg = !!(window.HBItinerary.isTogether && window.HBItinerary.isTogether());
+    var tgOrg = tg && window.HBTogether && window.HBTogether.isOrganizer();
+    ul.innerHTML = l.map(function (it, i) {
       var type = it.t || ({ b: "Place", a: "Beach access", e: "Event" })[it.k.charAt(0)] || "";
-      return '<li><span class="itin-name">' + esc(it.n || "Loading\u2026") + '</span><span class="itin-type">' + esc(type) + '</span><button type="button" class="itin-remove" data-itin-remove="' + esc(it.k) + '" aria-label="Remove ' + esc(it.n || "item") + ' from my itinerary">\u00d7</button></li>';
+      var rm = '<button type="button" class="itin-remove" data-itin-remove="' + esc(it.k) + '" aria-label="Remove ' + esc(it.n || "item") + ' from my itinerary">\u00d7</button>';
+      if (!tg) return '<li><span class="itin-name">' + esc(it.n || "Loading\u2026") + '</span><span class="itin-type">' + esc(type) + '</span>' + rm + '</li>';
+      /* Plan together: who added it; remove only for your own items (organizer: any), organizer can move items up/down. */
+      var mv = tgOrg && l.length > 1 ? '<span class="tg-move"><button type="button" data-tg-move="' + esc(it.k) + '" data-dir="-1" aria-label="Move ' + esc(it.n || "item") + ' up"' + (i === 0 ? " disabled" : "") + '>\u2191</button><button type="button" data-tg-move="' + esc(it.k) + '" data-dir="1" aria-label="Move ' + esc(it.n || "item") + ' down"' + (i === l.length - 1 ? " disabled" : "") + '>\u2193</button></span>' : "";
+      return '<li class="tg-li"><span class="itin-name">' + esc(it.n || "Loading\u2026") + '<span class="tg-by">Added by ' + esc(it.by || "someone") + '</span></span><span class="itin-type">' + esc(type) + '</span>' + mv + (it.canRemove === false ? "" : rm) + '</li>';
     }).join("");
     empty.hidden = l.length > 0;
     var he = $("plan-share-empty"); if (he) he.hidden = l.length > 0 || (window.HBItinerary.isShared && window.HBItinerary.isShared());
     var clr = $("plan-itin-clear");
     if (clr) {
-      clr.hidden = !(l.length > 0) || window.HBItinerary.isShared();
+      clr.hidden = !(l.length > 0) || window.HBItinerary.isShared() || tg;
       if (clr.hidden) hideClearConfirm();
       else { var q = $("plan-itin-clear-q"); if (q && !$("plan-itin-clear-confirm").hidden) q.textContent = clearQ(l.length); }
     }
@@ -780,7 +788,7 @@
     renderItinerary();
     try {
       var url = new URL(location.href), ip = window.HBItinerary.param();
-      if (window.HBItinerary.isShared()) return;
+      if (window.HBItinerary.isShared() || (window.HBItinerary.isTogether && window.HBItinerary.isTogether())) return;
       if (ip) url.searchParams.set("itin", ip); else url.searchParams.delete("itin");
       history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
     } catch (e) { /* ignore */ }
@@ -1141,7 +1149,7 @@
           published.forEach(function (ev) { if (ev.id === id) { name = name || ev.title; when = ev.whenLabel || ""; sub = ev.location || ""; if (hasLL(ev)) ll = { lat: Number(ev.lat), lng: Number(ev.lng) }; } });
           if (!when && it.ed) when = dayLabel(it.ed);
         }
-        (buckets[cat] = buckets[cat] || []).push({ name: name || "Place", sub: sub, when: when, ll: ll });
+        (buckets[cat] = buckets[cat] || []).push({ name: name || "Place", sub: sub, when: when, ll: ll, by: it.by || "" });
       });
       var out = "";
       order.forEach(function (c) {
@@ -1238,14 +1246,14 @@
           published.forEach(function (ev) { if (ev.id === id) { name = name || ev.title; when = ev.whenLabel || ""; sub = ev.location || ""; if (hasLL(ev)) ll = { lat: Number(ev.lat), lng: Number(ev.lng) }; } });
           if (!when && it.ed) when = dayLabel(it.ed);
         }
-        (buckets[cat] = buckets[cat] || []).push({ name: name || "Place", sub: sub, when: when, ll: ll });
+        (buckets[cat] = buckets[cat] || []).push({ name: name || "Place", sub: sub, when: when, ll: ll, by: it.by || "" });
       });
       var out = "";
       order.forEach(function (c) {
         var rows = buckets[c]; if (!rows) return;
         out += '<h3 class="ps-cat">' + esc(c) + '</h3><ul class="ps-list">' + rows.map(function (x) {
           var d = from && x.ll ? distText(distOf(from, x.ll)) : "";
-          var sub = [x.when, x.sub].filter(Boolean).join(" \u00b7 ");
+          var sub = [x.when, x.sub, x.by ? "Added by " + x.by : ""].filter(Boolean).join(" \u00b7 ");
           return '<li><b>' + esc(x.name) + "</b>" + (d ? ' <span class="ps-dist">' + esc(d) + "</span>" : "") + (sub ? '<br><span class="ps-sub">' + esc(sub) + "</span>" : "") + "</li>";
         }).join("") + "</ul>";
       });
@@ -1257,6 +1265,7 @@
   /* The link the QR code opens: the planner uses the same link as Share trip (follows "Include my rental address");
      the shared view uses the link it was opened with, without preview flags. No utm tags. */
   function printShareUrl(inShared) {
+    if (window.HBTogether && window.HBTogether.active()) return window.HBTogether.joinUrl(); /* shared trip: the QR opens the live trip */
     var u;
     if (inShared) {
       try { var x = new URL(location.href); x.searchParams.delete("preview"); x.searchParams.delete("from_plan"); x.searchParams.set("v", "1"); u = x.toString(); }
@@ -1377,6 +1386,7 @@
 
   window.HBPlan = {
     rental: function () { return savedRental(); },
+    print: printItinerary, renderItinerary: function () { renderItinerary(); syncTripNameField(); },
     pdfBytes: makePdf, showPrintHelp: function () { showPrintHelp(inAppInfo()); },
     refreshShare: function () { if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl(); }
   };
@@ -1431,7 +1441,7 @@
       return null;
     }
     function saveDates() {
-      if (isSharedNow()) return;
+      if (isSharedNow() || (window.HBTogether && window.HBTogether.active())) return;
       var t = tripDates();
       lsSet(DATES_KEY, t ? JSON.stringify({ from: t.from, to: t.to }) : null);
     }

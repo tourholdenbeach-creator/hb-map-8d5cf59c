@@ -9,6 +9,9 @@
   var MAX = 60;
   var listeners = [];
   var sharedItems = null; /* array when this view shows a shared link's itinerary */
+  /* "Plan together with family" (Keith, Dec 15 2026): on /plan/?trip=<id> the list is the live shared trip,
+     kept by js/plan-together.js through setRemote(). The visitor's own saved list is never read or changed there. */
+  var remote = null;
 
   function clean(s, n) { return String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n || 120); }
   function validKey(k) { return /^[bea]:[A-Za-z0-9_.:-]{1,80}$/.test(k || ""); }
@@ -46,9 +49,13 @@
   try {
     var q = new URLSearchParams(location.search);
     if (/\/plan\/?$/.test(location.pathname) && q.has("itin")) sharedItems = decode(q.get("itin"));
+    if (/\/plan\/?$/.test(location.pathname) && /^[A-Za-z0-9_-]{20,32}$/.test(q.get("trip") || "")) {
+      sharedItems = null;
+      remote = { pending: true, items: function () { return []; } }; /* replaced once the trip loads */
+    }
   } catch (e) { /* ignore */ }
 
-  function list() { return (sharedItems || readLocal()).map(function (x) { var o = {}; for (var k in x) o[k] = x[k]; return o; }); }
+  function list() { if (remote) return remote.items().map(function (x) { var o = {}; for (var k in x) o[k] = x[k]; return o; }); return (sharedItems || readLocal()).map(function (x) { var o = {}; for (var k in x) o[k] = x[k]; return o; }); }
   function emit() { listeners.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } }); }
   function save(next) {
     if (sharedItems) sharedItems = null; /* the viewer edited a shared plan: it becomes their own list */
@@ -63,24 +70,34 @@
     isShared: function () { return !!sharedItems; },
     has: function (k) { return indexOf(list(), k) >= 0; },
     /* item: {k, n, t, lat, lng, ad, ed, d}. Returns true if now in the list. */
+    isTogether: function () { return !!remote; },
+    setRemote: function (r) { remote = r; emit(); },
+    changed: function () { emit(); },
     toggle: function (item) {
       var o = norm(item); if (!o) return false;
+      if (remote) {
+        if (remote.pending) return false;
+        if (indexOf(list(), o.k) >= 0) { remote.remove(o.k); return false; }
+        return remote.add(o) !== false;
+      }
       var l = list(), i = indexOf(l, o.k);
       if (i >= 0) { l.splice(i, 1); save(l); return false; }
       if (l.length >= MAX) return false;
       l.push(o); save(l); return true;
     },
     add: function (item) { if (!this.has(item && item.k)) this.toggle(item); },
-    remove: function (k) { var l = list(), i = indexOf(l, k); if (i >= 0) { l.splice(i, 1); save(l); } },
+    remove: function (k) { if (remote) { if (!remote.pending) remote.remove(k); return; } var l = list(), i = indexOf(l, k); if (i >= 0) { l.splice(i, 1); save(l); } },
     /* Clear all (Keith, Dec 14 2026): empties only the itinerary list in localStorage. */
-    clear: function () { save([]); },
+    clear: function () { if (remote) return; save([]); },
     setDay: function (k, d) {
+      if (remote) { if (!remote.pending && remote.setDay) remote.setDay(k, isDay(d) ? d : ""); return; }
       var l = list(), i = indexOf(l, k); if (i < 0) return;
       if (isDay(d)) l[i].d = d; else delete l[i].d;
       save(l);
     },
     /* fill in names/locations for items that came from a shared link (ids only) */
     fill: function (k, info) {
+      if (remote) return remote.fill ? remote.fill(k, info) : false;
       var target = sharedItems || readLocal(), i = indexOf(target, k);
       if (i < 0) return;
       var o = target[i], ch = false;
@@ -92,5 +109,5 @@
     param: function () { return encode(list()); },
     onChange: function (f) { if (typeof f === "function") listeners.push(f); }
   };
-  window.addEventListener("storage", function (e) { if (e.key === KEY && !sharedItems) emit(); });
+  window.addEventListener("storage", function (e) { if (e.key === KEY && !sharedItems && !remote) emit(); });
 })();
