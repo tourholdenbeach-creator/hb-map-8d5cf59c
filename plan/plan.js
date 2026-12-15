@@ -1365,4 +1365,106 @@
   render();
   renderSharedView();
   if (t0 && window.HBVisitBeacon) window.HBVisitBeacon(t0.from, t0.to);
+
+  /* ---------- Start a new trip + auto-clear of ended trips (Keith, Dec 15 2026) ----------
+     Per-trip state on this device: dates (hb-plan-dates-v1, new), itinerary (hb-plan-itinerary-v1), trip name
+     (hb-plan-name-v1), add-ons/notes (hb-plan-addons-v1), who's coming (hb-plan-groups-v1) and the trip params in the URL.
+     The rental address (hb-rental-v1, also "My Beach House" on the map) and everything unrelated is left alone. */
+  (function () {
+    var DATES_KEY = "hb-plan-dates-v1";
+    var TRIP_KEYS = ["hb-plan-itinerary-v1", "hb-plan-name-v1", "hb-plan-addons-v1", "hb-plan-groups-v1", DATES_KEY];
+    var URL_KEYS = ["from", "to", "itin", "g", "a", "lg", "gr", "nt", "tn"];
+    var btn = $("plan-newtrip-btn"), conf = $("plan-newtrip-confirm");
+    if (!btn || !conf) return;
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+    function isSharedNow() { return !!(sharedView && sharedView.open) || document.body.classList.contains("sv-on"); }
+    function todayLocal() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+    function readSavedDates() {
+      try { var o = JSON.parse(lsGet(DATES_KEY) || "null"); if (o && isDay(o.from)) return { from: o.from, to: isDay(o.to) && o.to >= o.from ? o.to : o.from }; } catch (e) { /* ignore */ }
+      return null;
+    }
+    function saveDates() {
+      if (isSharedNow()) return;
+      var t = tripDates();
+      lsSet(DATES_KEY, t ? JSON.stringify({ from: t.from, to: t.to }) : null);
+    }
+    function stripUrl() {
+      try { var u = new URL(location.href); URL_KEYS.forEach(function (k) { u.searchParams.delete(k); }); history.replaceState(null, "", u.pathname + (u.search || "") + u.hash); } catch (e) { /* ignore */ }
+    }
+    function refreshAll() {
+      render();
+      renderItinerary();
+      if ($("plan-notes")) $("plan-notes").value = planChoices.nt || "";
+      if ($("plan-print-sheet")) buildPrintSheet();
+      if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl();
+      if (window.HBPlanReturnSave) window.HBPlanReturnSave();
+    }
+    /* Clears the trip. Returns a snapshot for Undo. */
+    function clearTrip() {
+      var snap = { ls: {}, url: location.search, groups: (function () { try { var g = JSON.parse(lsGet("hb-plan-groups-v1") || "null"); return Array.isArray(g) ? g : []; } catch (e) { return []; } })(), itin: window.HBItinerary ? window.HBItinerary.list() : [], dates: tripDates() };
+      TRIP_KEYS.forEach(function (k) { snap.ls[k] = lsGet(k); });
+      if (window.HBItinerary) window.HBItinerary.clear();
+      lsSet("hb-plan-name-v1", null);
+      lsSet("hb-plan-addons-v1", null);
+      lsSet(DATES_KEY, null);
+      planChoices = { a: {}, lg: "", gr: "", nt: "" };
+      if (window.HBPlanGroups && window.HBPlanGroups.reset) window.HBPlanGroups.reset([]);
+      else { lsSet("hb-plan-groups-v1", null); try { sessionStorage.removeItem("hb-plan-origin"); } catch (e) { /* ignore */ } }
+      $("plan-from").value = ""; $("plan-to").value = "";
+      stripUrl();
+      var f = $("plan-trip-name"); if (f) f.value = "";
+      refreshAll();
+      syncTripNameField();
+      return snap;
+    }
+    function restoreTrip(snap) {
+      TRIP_KEYS.forEach(function (k) { lsSet(k, snap.ls[k]); });
+      if (window.HBItinerary) {
+        window.HBItinerary.clear();
+        (snap.itin || []).forEach(function (it) { window.HBItinerary.add(it); });
+        (snap.itin || []).forEach(function (it) { if (it.d) window.HBItinerary.setDay(it.k, it.d); });
+      }
+      if (window.HBPlanGroups && window.HBPlanGroups.reset) window.HBPlanGroups.reset(snap.groups || []);
+      planChoices = loadChoices();
+      try { history.replaceState(null, "", location.pathname + (snap.url || "") + location.hash); } catch (e) { /* ignore */ }
+      if (!tripDates() && snap.dates) setTrip(snap.dates.from, snap.dates.to, false);
+      saveDates();
+      var f = $("plan-trip-name"); if (f) f.value = "";
+      refreshAll();
+    }
+
+    btn.addEventListener("click", function () { conf.hidden = false; $("plan-newtrip-yes").focus(); });
+    $("plan-newtrip-no").addEventListener("click", function () { conf.hidden = true; btn.focus(); });
+    $("plan-newtrip-yes").addEventListener("click", function () {
+      conf.hidden = true;
+      var note = $("plan-ended-note"); if (note) note.hidden = true;
+      clearTrip();
+      btn.focus();
+    });
+
+    /* Dates: remember the planner's own dates so a later visit (even without ?from=) knows the trip. */
+    var origSetTrip = window.__nt ? setTrip : setTrip;
+    setTrip = function (from, to, sendBeacon) { origSetTrip(from, to, sendBeacon); saveDates(); };
+
+    if (!isSharedNow()) {
+      var urlT = tripDates(), saved = readSavedDates();
+      var q0; try { q0 = new URLSearchParams(location.search); } catch (e) { q0 = new URLSearchParams(); }
+      /* Came back to the plain planner: bring back the saved dates. */
+      if (!urlT && saved && !q0.has("from") && !q0.has("to")) { origSetTrip(saved.from, saved.to, false); urlT = tripDates(); }
+      else if (urlT) saveDates();
+      var t = tripDates();
+      if (t && t.to < todayLocal()) {
+        var label = tripRangeText(t);
+        var snap = clearTrip();
+        var note = $("plan-ended-note");
+        $("plan-ended-text").textContent = "Your last trip (" + label + ") ended, so we started a fresh one.";
+        note.hidden = false;
+        $("plan-ended-undo").onclick = function () {
+          note.hidden = true;
+          restoreTrip(snap);
+        };
+      }
+    }
+  })();
 })();

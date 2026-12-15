@@ -1377,6 +1377,15 @@
   .plan-name-input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 10px 14px; border: 2px solid #b9cdd4; border-radius: 12px; font: inherit; font-size: 1.15rem; font-weight: 800; color: #0b3d52; background: #fff; }
   .plan-name-input:focus { outline: 3px solid #f4c430; border-color: #0b5d7a; }
   .plan-share-hint { margin: 6px 0 0; font-size: .92rem; font-weight: 700; color: #8a4b10; }
+  .plan-newtrip { margin: -4px 0 14px; }
+  .plan-newtrip-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 18px; border: 2px solid #b5502f; border-radius: 22px; background: #fff; color: #b5502f; font: inherit; font-weight: 800; cursor: pointer; }
+  .plan-newtrip-btn:focus-visible, .plan-ended-undo:focus-visible { outline: 3px solid #e8624a; outline-offset: 2px; }
+  .plan-newtrip-confirm { margin-top: 8px; }
+  .plan-ended-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 12px; border: 1.5px solid #e8d58a; border-radius: 12px; background: #fff8e1; color: #12304b; font-size: .95rem; }
+  .plan-ended-note[hidden], .plan-newtrip-confirm[hidden] { display: none; }
+  .plan-ended-note span { flex: 1 1 200px; }
+  .plan-ended-undo { min-height: 36px; padding: 4px 14px; border-radius: 18px; border: 2px solid #0b5d7a; background: #fff; color: #0b5d7a; font: inherit; font-weight: 800; cursor: pointer; }
+  @media print { .plan-newtrip { display: none !important; } }
   .plan-name-hint { margin: 6px 0 0; font-size: .9rem; color: #5d7079; }
   .pph { position: fixed; inset: 0; z-index: 9999; background: rgba(8, 21, 40, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .pph-card { background: #fffbf4; border-radius: 16px; padding: 20px 18px 12px; max-width: 420px; width: 100%; box-sizing: border-box; box-shadow: 0 12px 40px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 10px; }
@@ -1434,6 +1443,16 @@
       <input type="text" id="plan-trip-name" class="plan-name-input" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="2027 Smith Family Beach Trip">
       <p class="plan-name-hint">Your family sees this name when you share. Type over it to make it yours.</p>
     </section>
+
+    <div class="plan-newtrip plan-noprint" id="plan-newtrip">
+      <div class="plan-ended-note" id="plan-ended-note" role="status" hidden><span id="plan-ended-text"></span> <button type="button" class="plan-ended-undo" id="plan-ended-undo">Undo</button></div>
+      <button type="button" class="plan-newtrip-btn" id="plan-newtrip-btn">&#8634; Start a new trip</button>
+      <div class="itin-clear-confirm plan-newtrip-confirm" id="plan-newtrip-confirm" role="group" aria-labelledby="plan-newtrip-q" hidden>
+        <p id="plan-newtrip-q">Clear all places, dates and the trip name and start over?</p>
+        <button type="button" class="itin-clear-yes" id="plan-newtrip-yes">Yes, start a new trip</button>
+        <button type="button" id="plan-newtrip-no">Keep my trip</button>
+      </div>
+    </div>
 
     <section class="cal-card plan-card" aria-labelledby="plan-dates-heading">
       <h2 id="plan-dates-heading">Your trip dates</h2>

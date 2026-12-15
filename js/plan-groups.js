@@ -294,6 +294,15 @@
   window.HBPlanGroups = {
     param: function () { return encodeParam(groups); },
     refresh: function () { updateResults(); },
-    count: function () { return groups.filter(function (g) { return g.n || g.q; }).length; }
+    count: function () { return groups.filter(function (g) { return g.n || g.q; }).length; },
+    /* Start a new trip (Keith, Dec 15 2026): replaces the groups on this device. list null/[] = empty. */
+    reset: function (list) {
+      shared = false;
+      groups = Array.isArray(list) && list.length ? list.slice(0, MAX).map(norm) : [];
+      try { if (groups.length) localStorage.setItem(KEY, JSON.stringify(groups)); else localStorage.removeItem(KEY); } catch (e) { /* private mode */ }
+      try { sessionStorage.removeItem("hb-plan-origin"); } catch (e) { /* ignore */ }
+      render(); resolveMissing();
+    },
+    snapshot: function () { try { return JSON.parse(JSON.stringify(groups)); } catch (e) { return []; } },
   };
 })();
