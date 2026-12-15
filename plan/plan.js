@@ -89,7 +89,9 @@
     var fb = ev.facebookUrl ? '<a class="fb-link" href="' + esc(ev.facebookUrl) + '" target="_blank" rel="noopener">View on Facebook</a>' : "";
     var map = hasLL(ev) ? '<a class="map-link" href="../?layers=events&amp;event=' + encodeURIComponent(ev.id || "") + "&elat=" + encodeURIComponent(ev.lat) + "&elng=" + encodeURIComponent(ev.lng) + '">Show on the map</a>' : "";
     var biz = ev.business && ev.business !== ev.title ? '<p class="biz">' + esc(ev.business) + "</p>" : "";
-    return '<article class="event-card">' + img + biz + "<h3>" + esc(ev.title || "Event") + "</h3>" + when + loc + blurb + map + fb + distLine(ev) + "</article>";
+    /* Event cards also get "Add to my itinerary" (Keith, Dec 14 2026). */
+    var add = ev.id ? itinBtn(eventItem(ev)) : "";
+    return '<article class="event-card">' + img + biz + "<h3>" + esc(ev.title || "Event") + "</h3>" + when + loc + blurb + map + fb + distLine(ev) + (add ? '<div class="plan-row-acts itin-acts">' + add + "</div>" : "") + "</article>";
   }
 
 
@@ -100,7 +102,8 @@
     return Promise.all([
       fetch("../data/beach-accesses.geojson").then(function (r) { return r.json(); }).catch(function () { return { features: [] }; }),
       fetch("../data/businesses.geojson").then(function (r) { return r.json(); }).catch(function () { return { features: [] }; })
-    ]).then(function (all) { places.access = all[0].features || []; places.biz = all[1].features || []; return places; });
+      ,fetch("../data/parks.geojson").then(function (r) { return r.json(); }).catch(function () { return { features: [] }; })
+    ]).then(function (all) { places.access = all[0].features || []; places.biz = all[1].features || []; places.parks = (all[2] && all[2].features) || []; return places; });
   }
   function pt(f) { var c = f.geometry && f.geometry.coordinates; return c ? { lat: c[1], lng: c[0] } : null; }
   function meters(a, b) {
@@ -145,9 +148,63 @@
   }
   function mapHref(lat, lng, layers) { return "../?layers=" + layers + "#17/" + Number(lat).toFixed(6) + "/" + Number(lng).toFixed(6); }
   function lvl(p) { var L = ["free", "basic", "featured", "premium"], n = L.indexOf(p && p.level); return n >= 0 ? n : (p && p.paid === true ? 2 : 0); }
-  function row(title, sub, dist, acts) {
-    return "<li><div class=\"plan-row-top\"><span class=\"plan-row-title\">" + esc(title) + "</span>" + (dist ? "<span class=\"plan-row-dist\">" + esc(dist) + "</span>" : "") + "</div>" +
-      (sub ? "<span class=\"plan-row-sub\">" + esc(sub) + "</span>" : "") + (acts ? "<div class=\"plan-row-acts\">" + acts + "</div>" : "") + "</li>";
+
+  /* ---------- My itinerary (Keith, Dec 14 2026) ---------- */
+  function itinBtn(item) {
+    if (!window.HBItinerary || !item || !item.k) return "";
+    var on = window.HBItinerary.has(item.k);
+    var data = ' data-itin="' + esc(item.k) + '" data-n="' + esc(item.n || "") + '" data-t="' + esc(item.t || "") + '"' +
+      (item.lat != null ? ' data-lat="' + Number(item.lat) + '" data-lng="' + Number(item.lng) + '"' : "") +
+      (item.ad ? ' data-ad="' + esc(item.ad) + '"' : "") + (item.ed ? ' data-ed="' + esc(item.ed) + '"' : "");
+    return '<button type="button" class="itin-add' + (on ? " is-in" : "") + '"' + data + ' aria-pressed="' + (on ? "true" : "false") + '">' + (on ? "\u2713 In itinerary" : "Add to my itinerary") + "</button>";
+  }
+  function bizItem(p, ll) {
+    var o = { k: "b:" + (p.id || ""), n: p.name || "", t: p.category || "Business", ad: p.address || "" };
+    if (ll) { o.lat = ll.lat; o.lng = ll.lng; }
+    return p.id ? o : null;
+  }
+  function accessItem(f, ll) {
+    var p = f.properties || {}, id = p.id || "";
+    var label = String(p.map_label || id).toUpperCase().match(/PW\s*(\d+)/);
+    var o = { k: "a:" + id, n: "Beach Access " + (label ? "PW" + label[1] : (p.name || "")), t: "Beach access", ad: p.address || "" };
+    if (ll) { o.lat = ll.lat; o.lng = ll.lng; }
+    return id ? o : null;
+  }
+  function eventItem(ev) {
+    var o = { k: "e:" + ev.id, n: ev.title || "Event", t: "Event", ad: ev.location || "" };
+    if (hasLL(ev)) { o.lat = Number(ev.lat); o.lng = Number(ev.lng); }
+    var d = nyDay(ev.start); if (d) o.ed = d;
+    return o;
+  }
+  function bizTitle(p) {
+    if (!p.id) return esc(p.name || "");
+    return '<a class="plan-biz-link" href="../?biz=' + encodeURIComponent(p.id) + '&amp;from=plan">' + esc(p.name || "") + "</a>";
+  }
+  function refreshItinButtons() {
+    if (!window.HBItinerary) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".itin-add[data-itin]"), function (b) {
+      var on = window.HBItinerary.has(b.getAttribute("data-itin"));
+      b.classList.toggle("is-in", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.textContent = on ? "\u2713 In itinerary" : "Add to my itinerary";
+    });
+  }
+  function itinFromButton(b) {
+    var o = { k: b.getAttribute("data-itin"), n: b.getAttribute("data-n") || "", t: b.getAttribute("data-t") || "" };
+    if (b.getAttribute("data-lat") != null) { o.lat = Number(b.getAttribute("data-lat")); o.lng = Number(b.getAttribute("data-lng")); }
+    if (b.getAttribute("data-ad")) o.ad = b.getAttribute("data-ad");
+    if (b.getAttribute("data-ed")) o.ed = b.getAttribute("data-ed");
+    return o;
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".itin-add[data-itin]");
+    if (!b || !window.HBItinerary) return;
+    var item = itinFromButton(b);
+    var added = window.HBItinerary.toggle(item);
+  });
+  function row(title, sub, dist, acts, titleHtml) {
+    return "<li><div class=\"plan-row-top\"><span class=\"plan-row-title\">" + (titleHtml || esc(title)) + "</span>" + (dist ? "<span class=\"plan-row-dist\">" + esc(dist) + "</span>" : "") + "</div>" +
+      (sub ? "<span class=\"plan-row-sub\">" + esc(sub) + "</span>" : "") + (acts ? "<div class=\"plan-row-acts itin-acts\">" + acts + "</div>" : "") + "</li>";
   }
   function bizActs(p, ll, from) {
     var h = "";
@@ -174,7 +231,7 @@
         if (p.restroom) bits.push("restroom");
         if (p.ada) bits.push("ADA");
         return row("Beach Access " + (label ? "PW" + label[1] : (p.name || "")), [p.address || ""].concat(bits).filter(Boolean).join(" \u00b7 "), distText(x.d),
-          '<a href="' + esc("../#17/" + Number(x.ll.lat).toFixed(6) + "/" + Number(x.ll.lng).toFixed(6)) + '">Show on the map</a><a href="' + esc(dirHref(x.ll, from)) + '" target="_blank" rel="noopener">Directions</a>');
+          '<a href="' + esc("../#17/" + Number(x.ll.lat).toFixed(6) + "/" + Number(x.ll.lng).toFixed(6)) + '">Show on the map</a><a href="' + esc(dirHref(x.ll, from)) + '" target="_blank" rel="noopener">Directions</a>' + itinBtn(accessItem(x.f, x.ll)));
       }).join("");
       $("plan-access-sec").hidden = !acc.length;
 
@@ -188,14 +245,14 @@
       }
       var food = ranked(function (p) { return p.category === "Restaurants"; }, 5);
       $("plan-food").innerHTML = food.map(function (x) {
-        return row(x.p.name || "Restaurant", x.p.address || "", distText(x.d), bizActs(x.p, x.ll, from));
+        return row(x.p.name || "Restaurant", x.p.address || "", distText(x.d), bizActs(x.p, x.ll, from) + itinBtn(bizItem(x.p, x.ll)), bizTitle(x.p));
       }).join("");
       $("plan-food-sec").hidden = !food.length;
 
       /* Rainy-day ideas: the same businesses the "Rainy day on Holden Beach?" pop-up lists (rainy: true), same level-then-nearest order. */
       var rainy = ranked(function (p) { return p.rainy === true; }, 6);
       $("plan-rain").innerHTML = rainy.map(function (x) {
-        return row(x.p.name || "", [x.p.rainy_kind || "", x.p.address || ""].filter(Boolean).join(" \u00b7 "), distText(x.d), bizActs(x.p, x.ll, from));
+        return row(x.p.name || "", [x.p.rainy_kind || "", x.p.address || ""].filter(Boolean).join(" \u00b7 "), distText(x.d), bizActs(x.p, x.ll, from) + itinBtn(bizItem(x.p, x.ll)), bizTitle(x.p));
       }).join("");
       $("plan-rain-sec").hidden = !rainy.length;
     });
@@ -212,6 +269,8 @@
       var name = r.address || r.label || "";
       if (name) url.searchParams.set("rn", name);
     }
+    var ip = window.HBItinerary ? window.HBItinerary.param() : "";
+    if (ip) url.searchParams.set("itin", ip); else url.searchParams.delete("itin");
     var gp = window.HBPlanGroups ? window.HBPlanGroups.param() : "";
     if (gp) url.searchParams.set("g", gp); else url.searchParams.delete("g");
     var a = encodeChoices(planChoices);
@@ -229,7 +288,7 @@
   }
   $("plan-share-main").addEventListener("click", function () { beaconChoices(true);
     var url = shareUrl();
-    if (navigator.share) { navigator.share({ title: "Our Holden Beach trip", text: "Our Holden Beach trip plan", url: url }).catch(function () {}); return; }
+    if (navigator.share) { navigator.share({ title: "Our Holden Beach trip", text: itinShareText(), url: url }).catch(function () {}); return; }
     copyLink();
   });
   $("plan-copy").addEventListener("click", function () { beaconChoices(true); copyLink(); });
@@ -456,8 +515,9 @@
       if (lvl(p) >= 1 && /^https?:\/\//i.test(p.website || "")) acts += '<a href="' + esc(p.website) + '" target="_blank" rel="noopener">Website</a>';
       if (x.ll) acts += '<a href="' + esc(dirHref(x.ll, from)) + '" target="_blank" rel="noopener">Directions</a>';
       if (p.id) acts += '<a href="../?biz=' + encodeURIComponent(p.id) + '">Show on the map</a>';
+      acts += itinBtn(bizItem(p, x.ll));
       var dist = x.d ? distText(x.d) : "";
-      return row(p.name || "", p.address || "", dist, acts);
+      return row(p.name || "", p.address || "", dist, acts, bizTitle(p));
     }).join("") + "</ul>";
   }
   function findProviders(match, biz, from) {
@@ -535,6 +595,185 @@
   function groceryList() { return planChoices.gr === "b" ? ["f", "w"] : (planChoices.gr ? [planChoices.gr] : []); }
   planChoices = loadChoices();
   renderAddons();
+
+  /* ---------- My itinerary section: short list with name, type and Remove ---------- */
+  function itinShareText() {
+    var l = window.HBItinerary ? window.HBItinerary.list() : [];
+    if (!l.length) return "Our Holden Beach trip plan";
+    return "Our Holden Beach trip plan\n\nMy itinerary:\n" + l.map(function (it) { return "\u2022 " + (it.n || "Item") + (it.t ? " (" + it.t + ")" : ""); }).join("\n");
+  }
+  function fillItinDetails(list) {
+    var need = list.some(function (it) { return !it.n; });
+    if (!need) return;
+    loadPlaces().then(function (pl) {
+      list.forEach(function (it) {
+        if (it.n) return;
+        var kind = it.k.charAt(0), id = it.k.slice(2), info = null;
+        if (kind === "b") pl.biz.forEach(function (f) { var p = f.properties || {}; if (p.id === id) info = { n: p.name || "", t: p.category || "Business" }; });
+        if (kind === "b" && id.indexOf("park.") === 0) (pl.parks || []).forEach(function (f) { var q = f.properties || {}; if ("park." + q.id === id) info = { n: q.name || "", t: "Park" }; });
+        if (kind === "a") pl.access.forEach(function (f) {
+          var p = f.properties || {};
+          if (p.id === id) { var m = String(p.map_label || id).toUpperCase().match(/PW\s*(\d+)/); info = { n: "Beach Access " + (m ? "PW" + m[1] : (p.name || "")), t: "Beach access" }; }
+        });
+        if (kind === "e") published.forEach(function (ev) { if (ev.id === id) info = { n: ev.title || "Event", t: "Event" }; });
+        if (info) window.HBItinerary.fill(it.k, info);
+      });
+      renderItinerary(true);
+    });
+  }
+  var itinFilling = false;
+  function renderItinerary(filled) {
+    var ul = $("plan-itin-list"), empty = $("plan-itin-empty");
+    if (!ul || !window.HBItinerary) return;
+    var l = window.HBItinerary.list();
+    ul.innerHTML = l.map(function (it) {
+      var type = it.t || ({ b: "Place", a: "Beach access", e: "Event" })[it.k.charAt(0)] || "";
+      return '<li><span class="itin-name">' + esc(it.n || "Loading\u2026") + '</span><span class="itin-type">' + esc(type) + '</span><button type="button" class="itin-remove" data-itin-remove="' + esc(it.k) + '" aria-label="Remove ' + esc(it.n || "item") + ' from my itinerary">\u00d7</button></li>';
+    }).join("");
+    empty.hidden = l.length > 0;
+    if (!filled) fillItinDetails(l);
+    refreshItinButtons();
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-itin-remove]");
+    if (b && window.HBItinerary) window.HBItinerary.remove(b.getAttribute("data-itin-remove"));
+  });
+  if (window.HBItinerary) window.HBItinerary.onChange(function () {
+    renderItinerary();
+    try {
+      var url = new URL(location.href), ip = window.HBItinerary.param();
+      if (window.HBItinerary.isShared()) return;
+      if (ip) url.searchParams.set("itin", ip); else url.searchParams.delete("itin");
+      history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+    } catch (e) { /* ignore */ }
+    if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl();
+    if (window.HBPlanReturnSave) window.HBPlanReturnSave();
+  });
+  renderItinerary();
+
+  /* ---------- "+ Add to itinerary" picker: suggestions from existing map data, grouped, searchable ---------- */
+  function pickerGroups() {
+    return loadPlaces().then(function (pl) {
+      var r = savedRental();
+      var from = r ? { lat: Number(r.lat), lng: Number(r.lng) } : null;
+      function dist(ll) { return from && ll ? distText(distOf(from, ll)) : ""; }
+      function near(a, b) {
+        if (!from) return 0;
+        return (a.ll ? distOf(from, a.ll).m : 1e12) - (b.ll ? distOf(from, b.ll).m : 1e12);
+      }
+      var groups = [];
+      var trip = tripDates();
+      if (trip) {
+        var evs = published.filter(function (ev) { return overlaps(ev, trip) && ev.id; }).map(function (ev) {
+          var it = eventItem(ev);
+          return { item: it, name: it.n, sub: ev.whenLabel || "", ll: hasLL(ev) ? { lat: Number(ev.lat), lng: Number(ev.lng) } : null };
+        });
+        if (evs.length) groups.push({ title: "Events during your dates", rows: evs });
+      }
+      var biz = pl.biz.map(function (f) { var p = f.properties || {}; return { p: p, ll: pt(f) }; }).filter(function (x) { return x.p.id && x.p.name; });
+      function bizRows(filter) {
+        var seen = {};
+        return biz.filter(function (x) { if (seen[x.p.id] || !filter(x.p)) return false; seen[x.p.id] = 1; return true; })
+          .map(function (x) { return { item: bizItem(x.p, x.ll), name: x.p.name, sub: x.p.address || "", ll: x.ll }; }).sort(near);
+      }
+      var cats = [
+        ["Restaurants", function (p) { return p.category === "Restaurants"; }],
+        ["Coffee, sweets and treats", function (p) { return p.category === "Coffee, Sweets & Treats" || p.category === "Candy & Ice Cream"; }],
+        ["Things to do", function (p) { return p.category === "Fun & Attractions" || p.rainy === true; }],
+        ["Rentals and water sports", function (p) { return p.category === "Rentals & Water Sports"; }],
+        ["Shopping, groceries and seafood", function (p) { return p.category === "Shopping & Groceries" || p.category === "Seafood Markets"; }],
+        ["Services", function (p) { return p.category === "Services & Lodging"; }]
+      ];
+      var used = {};
+      cats.forEach(function (c) {
+        var rows = bizRows(function (p) { return !used[p.id] && c[1](p); });
+        rows.forEach(function (x) { used[x.item.k.slice(2)] = 1; });
+        if (rows.length) groups.push({ title: c[0], rows: rows });
+      });
+      var parks = (pl.parks || []).filter(function (f) { return f.properties && f.properties.id && f.properties.name; }).map(function (f) {
+        var q = f.properties, ll = pt(f);
+        return { item: { k: "b:park." + q.id, n: q.name, t: "Park", lat: ll ? ll.lat : null, lng: ll ? ll.lng : null }, name: q.name, sub: "Park", ll: ll };
+      }).sort(near);
+      if (parks.length) groups.push({ title: "Parks and the Fit Trail", rows: parks });
+      var acc = pl.access.map(function (f) { var ll = pt(f); var it = accessItem(f, ll); return it ? { item: it, name: it.n, sub: (f.properties || {}).address || "", ll: ll } : null; }).filter(Boolean).sort(near);
+      if (acc.length) groups.push({ title: "Beach accesses", rows: acc });
+      groups.forEach(function (g) { g.rows.forEach(function (x) { x.dist = dist(x.ll); }); });
+      return groups;
+    });
+  }
+  function renderPicker() {
+    var box = $("plan-itin-options");
+    if (!box) return;
+    var q = ($("plan-itin-search").value || "").trim().toLowerCase();
+    pickerGroups().then(function (groups) {
+      var h = "", total = 0;
+      groups.forEach(function (g) {
+        var rows = g.rows.filter(function (x) { return !q || (x.name + " " + x.sub).toLowerCase().indexOf(q) >= 0; });
+        if (!rows.length) return;
+        total += rows.length;
+        h += '<p class="itin-group">' + esc(g.title) + '</p><ul class="rental-suggest itin-sug">' + rows.map(function (x) {
+          var on = window.HBItinerary && window.HBItinerary.has(x.item.k);
+          var it = x.item;
+          var data = ' data-itin="' + esc(it.k) + '" data-n="' + esc(it.n || "") + '" data-t="' + esc(it.t || "") + '"' +
+            (it.lat != null ? ' data-lat="' + Number(it.lat) + '" data-lng="' + Number(it.lng) + '"' : "") + (it.ad ? ' data-ad="' + esc(it.ad) + '"' : "");
+          return '<li><button type="button" class="itin-opt' + (on ? " is-in" : "") + '"' + data + '><span class="sg-text"><span class="sg-main">' + esc(x.name) + '</span>' +
+            (x.sub || x.dist ? '<span class="sg-sub">' + esc([x.sub, x.dist].filter(Boolean).join(" \u00b7 ")) + '</span>' : "") + '</span><span class="itin-opt-mark">' + (on ? "\u2713" : "+") + '</span></button></li>';
+        }).join("") + "</ul>";
+      });
+      box.innerHTML = total ? h : '<p class="itin-empty">No matches.</p>';
+    });
+  }
+  (function () {
+    var open = $("plan-itin-open"), pick = $("plan-itin-picker");
+    if (!open || !pick) return;
+    open.addEventListener("click", function () {
+      var show = pick.hidden;
+      pick.hidden = !show;
+      open.setAttribute("aria-expanded", show ? "true" : "false");
+      if (show) { renderPicker(); try { $("plan-itin-search").focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    });
+    $("plan-itin-search").addEventListener("input", renderPicker);
+    pick.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".itin-opt[data-itin]");
+      if (!b || !window.HBItinerary) return;
+      var item = itinFromButton(b);
+      if (window.HBItinerary.has(item.k)) window.HBItinerary.remove(item.k); else window.HBItinerary.add(item);
+    });
+    if (window.HBItinerary) window.HBItinerary.onChange(function () { if (!pick.hidden) renderPicker(); });
+  })();
+
+  /* ---------- Simple numbered steps with a small Next link (no wizard, nothing hidden) ---------- */
+  (function () {
+    var steps = [
+      ["plan-dates-heading", "plan-rental-heading"],
+      ["plan-rental-heading", "plan-groups-heading"],
+      ["plan-groups-heading", "plan-events-heading"],
+      ["plan-itin-heading", "plan-addons-heading"],
+      ["plan-addons-heading", "plan-notes-heading"],
+      ["plan-notes-heading", null]
+    ];
+    steps.forEach(function (st, i) {
+      var h = $(st[0]);
+      if (!h || h.querySelector(".plan-step")) return;
+      var n = document.createElement("span");
+      n.className = "plan-step"; n.textContent = String(i + 1);
+      n.setAttribute("aria-hidden", "true");
+      h.insertBefore(n, h.firstChild);
+      if (st[1]) {
+        var a = document.createElement("a");
+        a.className = "plan-next plan-noprint";
+        a.href = "#" + st[1];
+        a.textContent = "Next \u2193";
+        a.addEventListener("click", function (e) {
+          var t = $(st[1]); if (!t) return;
+          e.preventDefault();
+          var sec = t.closest("section") || t;
+          sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        h.parentElement.appendChild(a);
+      }
+    });
+  })();
   window.HBPlan = {
     rental: function () { return savedRental(); },
     refreshShare: function () { if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl(); }
@@ -556,6 +795,7 @@
       published = (data.events || []).filter(function (ev) { return ev.status === "published" && !eventIsPast(ev); });
       published.sort(function (a, b) { return String(a.start || "").localeCompare(String(b.start || "")); });
       render();
+      renderItinerary();
     })
     .catch(function () { render(); });
 

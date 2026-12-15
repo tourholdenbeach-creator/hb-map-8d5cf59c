@@ -403,7 +403,8 @@
     var parkParking = kind === "park"
       ? '<p class="park-parking-note">Free parking for park use when spaces are available (check posted signs).</p>'
       : "";
-    return '<div class="popup">'
+    var itinAttr = kind === "access" && p.id ? ' data-itin-key="a:' + escapeHtml(p.id) + '" data-itin-name="' + escapeHtml(name) + '" data-itin-type="Beach access"' : "";
+    return '<div class="popup"' + itinAttr + ">"
       + '<div class="popup-kicker">' + escapeHtml(kicker) + "</div>"
       + "<h2>" + escapeHtml(name) + "</h2>"
       + (addr ? '<p class="popup-addr">' + escapeHtml(addr) + "</p>" : "")
@@ -863,7 +864,7 @@
   function bizCardHtml(p, pin) {
     var ext = ' target="_blank" rel="noopener noreferrer"';
     var n = bizLvl(p);
-    var h = '<li class="biz-card lvl-' + BIZ_LEVELS[n] + (n >= 2 ? " paid" : "") + (n >= 3 ? " premium" : "") + '">';
+    var h = '<li class="biz-card lvl-' + BIZ_LEVELS[n] + (n >= 2 ? " paid" : "") + (n >= 3 ? " premium" : "") + '"' + (p.id ? ' data-itin-key="b:' + escapeHtml(p.id) + '" data-itin-name="' + escapeHtml(p.name || "") + '" data-itin-type="' + escapeHtml(p.category || "Business") + '"' : "") + ">";
     if (n >= 2 && photoUrl(p.photo)) h += '<img class="biz-photo" src="' + escapeHtml(photoUrl(p.photo)) + '" alt="' + escapeHtml(p.name) + '" loading="lazy">';
     if (n >= 2 && safeUrl(p.logo)) h += '<img class="biz-logo" src="' + escapeHtml(p.logo) + '" alt="' + escapeHtml(p.name) + ' logo" loading="lazy">';
     h += "<b>" + escapeHtml(p.name) + (n >= 3 ? ' <span class="biz-premium">Premium</span>' : "") + "</b>";
