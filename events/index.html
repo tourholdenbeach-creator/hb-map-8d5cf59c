@@ -1103,6 +1103,10 @@
     margin: 10px 0 0;
   }
   .plan-visit { margin: 0 0 12px; }
+  /* Events page "Plan My Vacation" button, two lines (Keith, Dec 14 2026) */
+  .plan-btn-two { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; max-width: 100%; line-height: 1.15; padding: 8px 18px; }
+  .plan-btn-two .plan-btn-main { font-size: 1.02rem; font-weight: 800; white-space: nowrap; }
+  .plan-btn-two .plan-btn-sub { font-size: .8rem; font-weight: 600; opacity: .95; white-space: nowrap; }
   .plan-btn { min-height: 46px; padding: 10px 18px; border: 0; border-radius: 12px; background: var(--teal, #13808a); color: #fff; font: inherit; font-weight: 800; font-size: 1.02rem; cursor: pointer; }
   .plan-form { margin-top: 10px; padding: 12px; border: 2px solid var(--teal, #13808a); border-radius: 12px; background: #fff; }
   .plan-lead { margin: 0 0 8px; font-weight: 700; }
@@ -1185,7 +1189,7 @@
 
   <section class="cal-card" aria-labelledby="upcoming-heading">
     <div class="plan-visit" id="plan-visit">
-      <button type="button" class="plan-btn" id="plan-btn" aria-expanded="false" aria-controls="plan-form">&#128197; Plan my visit</button>
+      <button type="button" class="plan-btn plan-btn-two" id="plan-btn" aria-expanded="false" aria-controls="plan-form"><span class="plan-btn-main">&#128197; Plan My Vacation</span><span class="plan-btn-sub">See events during my stay</span></button>
       <form class="plan-form" id="plan-form" hidden>
         <p class="plan-lead">Pick the days you&rsquo;ll be here to see what&rsquo;s on.</p>
         <div class="plan-dates">

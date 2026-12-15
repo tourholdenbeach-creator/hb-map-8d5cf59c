@@ -662,9 +662,36 @@
       return '<li><span class="itin-name">' + esc(it.n || "Loading\u2026") + '</span><span class="itin-type">' + esc(type) + '</span><button type="button" class="itin-remove" data-itin-remove="' + esc(it.k) + '" aria-label="Remove ' + esc(it.n || "item") + ' from my itinerary">\u00d7</button></li>';
     }).join("");
     empty.hidden = l.length > 0;
+    var clr = $("plan-itin-clear");
+    if (clr) {
+      clr.hidden = !(l.length > 0) || window.HBItinerary.isShared();
+      if (clr.hidden) hideClearConfirm();
+      else { var q = $("plan-itin-clear-q"); if (q && !$("plan-itin-clear-confirm").hidden) q.textContent = clearQ(l.length); }
+    }
     if (!filled) fillItinDetails(l);
     refreshItinButtons();
   }
+  function clearQ(n) { return "Clear all " + n + (n === 1 ? " item" : " items") + " from your itinerary?"; }
+  function hideClearConfirm() { var c = $("plan-itin-clear-confirm"); if (c) c.hidden = true; }
+  (function () {
+    var btn = $("plan-itin-clear"), c = $("plan-itin-clear-confirm");
+    if (!btn || !c) return;
+    btn.addEventListener("click", function () {
+      var n = window.HBItinerary ? window.HBItinerary.list().length : 0;
+      if (!n || window.HBItinerary.isShared()) return;
+      $("plan-itin-clear-q").textContent = clearQ(n);
+      c.hidden = false;
+      $("plan-itin-clear-yes").focus();
+    });
+    $("plan-itin-clear-no").addEventListener("click", function () { hideClearConfirm(); btn.focus(); });
+    $("plan-itin-clear-yes").addEventListener("click", function () {
+      hideClearConfirm();
+      if (!window.HBItinerary || window.HBItinerary.isShared()) return;
+      window.HBItinerary.clear(); /* onChange re-renders the list, picker checkmarks, chip counts and the URL */
+      if ($("plan-print-sheet")) buildPrintSheet();
+      var o = $("plan-itin-open"); if (o) o.focus();
+    });
+  })();
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-itin-remove]");
     if (b && window.HBItinerary) window.HBItinerary.remove(b.getAttribute("data-itin-remove"));
@@ -1087,7 +1114,14 @@
     if (arr.length) h += '<p class="ps-line"><b>Arrival help:</b> ' + esc(arr.join(", ")) + "</p>";
     if (planChoices.nt) h += '<h2 class="ps-h">Notes for the family</h2><p class="ps-line ps-notes">' + esc(planChoices.nt) + "</p>";
     h += '<p class="ps-foot">holdenbeachfamilymap.com/plan</p>';
+    /* Branded sheet with a QR code to the share link (Keith, Dec 14 2026). */
+    var qrUrl = printShareUrl(inShared);
+    h = '<div class="ps-brand"><img class="ps-logo" src="../assets/family-mark.png" width="64" height="64" alt="">' +
+      '<div class="ps-brand-text"><p class="ps-brand-name">The Holden Beach Family Map</p><p class="ps-brand-tag">A Map for Every Generation</p></div></div>' + h;
+    h = h.replace('<p class="ps-foot">holdenbeachfamilymap.com/plan</p>',
+      '<div class="ps-qr"><div class="ps-qr-img">' + qrSvg(qrUrl) + '</div><div class="ps-qr-text"><p class="ps-qr-cap">Scan to open this itinerary on your phone</p><p class="ps-qr-site">holdenbeachfamilymap.com/plan</p></div></div>');
     sheet.innerHTML = h;
+    sheet.setAttribute("data-qr-url", qrUrl);
     return loadPlaces().then(function (pl) {
       var l = window.HBItinerary ? window.HBItinerary.list() : [];
       var body = $("ps-itin"); if (!body) return;
@@ -1134,6 +1168,28 @@
       });
       body.innerHTML = out;
     });
+  }
+  /* The link the QR code opens: the planner uses the same link as Share trip (follows "Include my rental address");
+     the shared view uses the link it was opened with, without preview flags. No utm tags. */
+  function printShareUrl(inShared) {
+    var u;
+    if (inShared) {
+      try { var x = new URL(location.href); x.searchParams.delete("preview"); x.searchParams.delete("from_plan"); x.searchParams.set("v", "1"); u = x.toString(); }
+      catch (e) { u = location.href; }
+    } else u = shareUrl();
+    try { var y = new URL(u); Array.from(y.searchParams.keys()).forEach(function (k) { if (/^utm_/i.test(k)) y.searchParams.delete(k); }); u = y.origin + y.pathname + (y.search || ""); } catch (e) { /* keep */ }
+    return u;
+  }
+  function qrSvg(text) {
+    if (typeof window.qrcode !== "function") return "";
+    try {
+      window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
+      var qr = window.qrcode(0, "M");
+      qr.addData(text);
+      qr.make();
+      var svg = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+      return svg.replace("<svg ", '<svg role="img" aria-label="QR code that opens this itinerary" ');
+    } catch (e) { return ""; }
   }
   function printItinerary() {
     Promise.resolve(buildPrintSheet()).then(function () { setTimeout(function () { window.print(); }, 50); }, function () { window.print(); });

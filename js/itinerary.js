@@ -72,6 +72,8 @@
     },
     add: function (item) { if (!this.has(item && item.k)) this.toggle(item); },
     remove: function (k) { var l = list(), i = indexOf(l, k); if (i >= 0) { l.splice(i, 1); save(l); } },
+    /* Clear all (Keith, Dec 14 2026): empties only the itinerary list in localStorage. */
+    clear: function () { save([]); },
     setDay: function (k, d) {
       var l = list(), i = indexOf(l, k); if (i < 0) return;
       if (isDay(d)) l[i].d = d; else delete l[i].d;

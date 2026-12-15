@@ -1227,6 +1227,17 @@
   .itin-type { font-size: .8rem; color: #5d7079; white-space: nowrap; }
   .itin-remove { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #e5eef2; color: #0b5d7a; font-size: 20px; line-height: 1; cursor: pointer; }
   .itin-empty { margin: 4px 0 0; color: #5d7079; }
+  .plan-print-tip { margin: 6px 0 0; font-size: .9rem; color: #5d7079; }
+  /* Clear all, small and secondary (Keith, Dec 14 2026) */
+  .itin-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .itin-clear { flex: none; min-height: 36px; padding: 4px 10px; border: 0; border-radius: 18px; background: none; color: #5d7079; font: inherit; font-size: .88rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .itin-clear[hidden], .itin-clear-confirm[hidden] { display: none; }
+  .itin-clear:focus-visible { outline: 3px solid #e8624a; outline-offset: 2px; }
+  .itin-clear-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 8px; padding: 10px 12px; border: 1.5px solid #cfe3ea; border-radius: 12px; background: #f6fafb; }
+  .itin-clear-confirm p { flex: 1 1 100%; margin: 0; font-weight: 700; color: #12304b; }
+  .itin-clear-confirm button { min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 2px solid #9bb8c4; background: #fff; color: #0b5d7a; font: inherit; font-weight: 800; cursor: pointer; }
+  .itin-clear-confirm .itin-clear-yes { border-color: #b5502f; color: #b5502f; }
+  @media print { .itin-clear, .itin-clear-confirm { display: none !important; } }
   .plan-biz-link { color: inherit; }
   @media print { .itin-add, .itin-remove, .itin-picker, .itin-picker-actions, .plan-next { display: none !important; } }
   .itin-picker-actions { margin-top: 10px; }
@@ -1334,6 +1345,25 @@
     .ps-dist { font-weight: 700; }
     .ps-notes { white-space: pre-wrap; }
     .ps-foot { margin-top: 16px; font-size: 9pt; color: #444; }
+    /* Branded print sheet (Keith, Dec 14 2026) */
+    #plan-print-sheet { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ps-brand { display: flex; align-items: center; gap: 12px; background: #064e5c; color: #fffbf4; border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; border-bottom: 4px solid #e8b84a; }
+    .ps-logo { width: 52px; height: 52px; object-fit: contain; flex: none; background: #fffbf4; border-radius: 50%; }
+    .ps-brand-name { font-family: "Lilita One", "Trebuchet MS", sans-serif !important; font-size: 19pt; line-height: 1.1; margin: 0; color: #fffbf4; }
+    .ps-brand-tag { margin: 2px 0 0; font-size: 11pt; color: #fffbf4; letter-spacing: .02em; }
+    .ps-title { font-size: 17pt; margin: 0 0 4px; color: #0b3d52; }
+    .ps-h { color: #0b5d7a; border-bottom: 2px solid #0b5d7a; }
+    .ps-cat { color: #000; font-weight: 800; }
+    .ps-qr { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding-top: 10px; border-top: 2px solid #0b5d7a; break-inside: avoid; }
+    .ps-qr-img { flex: none; width: 1.3in; height: 1.3in; background: #fff; }
+    .ps-qr-img svg { display: block; width: 100%; height: 100%; }
+    .ps-qr-cap { margin: 0 0 4px; font-family: "Lilita One", "Trebuchet MS", sans-serif; font-size: 13pt; color: #0b3d52; }
+    .ps-qr-site { margin: 0; font-size: 10pt; color: #000; }
+    .ps-brand { padding: 7px 12px; margin-bottom: 8px; }
+    .ps-h { margin: 9px 0 3px; font-size: 14pt; }
+    .ps-cat { margin: 5px 0 1px; }
+    .ps-list li { padding: 2px 0; }
+    .ps-qr { margin-top: 10px; padding-top: 8px; }
     .top, header, footer { display: none !important; }
   }
   .plan-share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1456,7 +1486,8 @@
     </section>
 
     <section class="cal-card plan-card" id="plan-itin-sec" aria-labelledby="plan-itin-heading">
-      <h2 id="plan-itin-heading">My itinerary</h2>
+      <div class="itin-head"><h2 id="plan-itin-heading">My itinerary</h2><button type="button" class="itin-clear" id="plan-itin-clear" hidden>Clear all</button></div>
+      <div class="itin-clear-confirm" id="plan-itin-clear-confirm" role="group" aria-labelledby="plan-itin-clear-q" hidden><p id="plan-itin-clear-q"></p><button type="button" class="itin-clear-yes" id="plan-itin-clear-yes">Yes, clear all</button><button type="button" class="itin-clear-no" id="plan-itin-clear-no">Keep them</button></div>
       <ul class="itin-list" id="plan-itin-list"></ul>
       <p class="itin-empty" id="plan-itin-empty">Tap &lsquo;+ Add to itinerary&rsquo;, or &lsquo;Add to my itinerary&rsquo; on any place or event above.</p>
       <div class="plan-actions itin-picker-actions"><button type="button" class="plan-cancel" id="plan-itin-open" aria-expanded="false" aria-controls="plan-itin-picker">+ Add to itinerary</button></div>
@@ -1511,6 +1542,7 @@
         <button type="button" class="plan-cancel" id="plan-print">Print itinerary</button>
       </div>
       <p class="plan-preview-line"><button type="button" class="plan-textlink" id="plan-preview">Preview what my family sees</button></p>
+      <p class="plan-print-tip">Tip: when you print, choose Save as PDF to text the branded itinerary sheet to family.</p>
       <p class="plan-share-msg" id="plan-share-msg" role="status"></p>
       <p class="plan-share-url" id="plan-share-url"></p>
     </section>
@@ -1535,6 +1567,7 @@
 <script src="../js/range-cal.js"></script>
 <script src="../js/plan-data.js"></script>
 <script src="../js/itinerary.js"></script>
+<script src="../vendor/qrcode-generator/qrcode.js"></script>
 <script src="plan.js"></script>
 <script src="../js/plan-groups.js"></script>
 <script src="../js/plan-return.js"></script>
