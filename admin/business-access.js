@@ -81,6 +81,7 @@
 
   $("ba-search").addEventListener("input", function () {
     var q = this.value.trim().toLowerCase();
+    if (q) clearCode();
     var ul = $("ba-results");
     if (q.length < 2 && !/^\d+$/.test(q)) { ul.innerHTML = ""; return; }
     var hits = all.filter(function (p) {
@@ -99,7 +100,12 @@
 
   function existing(id) { return data && (data.businesses || []).filter(function (b) { return b.business_id === id; })[0]; }
 
+  /* Dec 15, 2026: starting on another business must clear the last company's access code box
+     (name, code, QR, Copy link / Text it link), so the old code can't be copied or texted by mistake. */
+  function clearCode() { var box = $("ba-code"); box.hidden = true; box.innerHTML = ""; }
+
   function issue(p) {
+    clearCode();
     var ex = existing(p.id);
     if (ex && ex.code_on && !confirm(p.name + " already has a code (ends " + ex.code_hint + "). Make a new one? The old code stops working.")) return;
     msg("Making a code…");
@@ -222,7 +228,7 @@
     var t = e.target;
     if (t.getAttribute("data-review")) act("/biz/admin/update", { business_id: t.getAttribute("data-review"), review: t.checked }, t.checked ? "Their changes now wait for your OK." : "Their changes go live right away.");
   });
-  $("ba-reload").addEventListener("click", load);
+  $("ba-reload").addEventListener("click", function () { clearCode(); $("ba-search").value = ""; $("ba-results").innerHTML = ""; load(); });
 
   function load() {
     if (!pin()) return Promise.resolve();
