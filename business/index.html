@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0b5d7a">
   <title>Business owners · The Holden Beach Family Map</title>
   <link rel="icon" href="../favicon.ico">
-  <link rel="stylesheet" href="business.css?v=20261215zy">
+  <link rel="stylesheet" href="business.css?v=20261216a">
   <link rel="stylesheet" href="../css/deals.css">
 </head>
 <body>
@@ -201,6 +201,76 @@
         <a class="btn ghost full" id="view-map" target="_blank" rel="noopener">See it on the map</a>
       </aside>
     </div>
+    <section class="card evcard lvsec" id="ev-card" data-need="3" aria-label="Events">
+      <h2>Events <span class="feat-tag">Premium</span></h2>
+      <p class="hint">Put your event on the Holden Beach events calendar. Keith or Bo check it first, then it shows on the events page and the map by itself.</p>
+      <button type="button" class="btn" id="ev-add">+ Add an event</button>
+      <div id="ev-form" class="ev-form" hidden>
+        <label for="ev-title">Event name</label>
+        <input id="ev-title" maxlength="120" placeholder="Like Oyster Roast on the Deck">
+        <label for="ev-date">Date</label>
+        <input id="ev-date" type="date">
+        <div class="times"><div><label for="ev-start">Starts</label><input id="ev-start" type="time"></div><div><label for="ev-end">Ends (optional)</label><input id="ev-end" type="time"></div></div>
+        <label for="ev-location">Where</label>
+        <input id="ev-location" maxlength="200" placeholder="Your address">
+        <p class="hint">We filled in your address. Change it if the event is somewhere else.</p>
+        <label for="ev-desc">Description</label>
+        <textarea id="ev-desc" rows="3" maxlength="1000" placeholder="What's happening, who it's for, prices or tickets"></textarea>
+        <span class="lbl">Picture (optional)</span>
+        <div class="evpic"><img id="ev-pic-img" alt="Event picture" hidden><span id="ev-pic-none">No picture yet</span></div>
+        <div class="row2">
+          <label class="btn ghost">Upload my flyer<input type="file" accept="image/*" id="ev-pic-file" hidden></label>
+          <button type="button" class="btn aibtn" id="ev-pic-ai">&#10024; Make one with AI</button>
+        </div>
+        <p class="hint ai-lockline" id="ev-pic-ai-lock" hidden>AI pictures are an add-on: <b>$30/month</b>. Ask us to turn it on.</p>
+        <button type="button" class="link" id="ev-pic-remove" hidden>Remove picture</button>
+        <div class="err" id="ev-err" role="alert"></div>
+        <button type="button" class="btn big orange" id="ev-send">Send my event</button>
+        <button type="button" class="btn ghost big gap" id="ev-cancel">Cancel</button>
+      </div>
+      <div id="ev-mine"></div>
+      <p class="lvlock">Unlocks with Premium.</p>
+    </section>
+
+    <section class="card aicard" id="ai-card" aria-label="AI pictures">
+      <h2>AI pictures <span class="feat-tag addon">Add-on</span></h2>
+      <div id="ai-locked" class="ai-locked">
+        <div class="ai-lockico" aria-hidden="true">&#128274;</div>
+        <p><b>Make eye-catching pictures for your events, deals and listing photo.</b> Describe the scene, we add your words in the Family Map lettering, and you download it for Facebook, flyers or your website.</p>
+        <p class="ai-price"><b>$30/month</b> &middot; works with any listing level</p>
+        <a class="btn orange" id="ai-mail" href="mailto:tourholdenbeach@gmail.com">Ask us to turn it on</a>
+      </div>
+      <div id="ai-on" hidden>
+        <p class="ai-left" id="ai-left"></p>
+        <label for="ai-purpose">What is it for?</label>
+        <select id="ai-purpose"><option value="event">An event</option><option value="deal">My deal</option><option value="photo">My listing photo</option></select>
+        <label for="ai-scene">Describe the picture</label>
+        <textarea id="ai-scene" rows="3" maxlength="400" placeholder="Families flying kites on the beach at sunset"></textarea>
+        <p class="hint">Describe only the scene. The AI doesn't write words; we add yours below in our lettering.</p>
+        <div class="err" id="ai-err" role="alert"></div>
+        <button type="button" class="btn big aibtn" id="ai-go">&#10024; Make my picture</button>
+        <p class="ai-wait" id="ai-wait" hidden>Making your picture&hellip; this takes about 10 seconds.</p>
+        <div id="ai-result-box" class="ai-result" hidden>
+          <img id="ai-result" alt="Your AI picture with your words">
+          <div class="row2">
+            <button type="button" class="btn" id="ai-download">&#11015; Download</button>
+            <button type="button" class="btn ghost" id="ai-regen">&#8635; Regenerate</button>
+          </div>
+          <button type="button" class="btn orange full" id="ai-use">Use for my event</button>
+          <p class="hint" id="ai-use-note" hidden></p>
+          <p class="hint">Regenerate makes a new scene and counts toward today's pictures. Changing the words below is free.</p>
+        </div>
+        <details class="ai-words" open>
+          <summary>Words on the picture</summary>
+          <label for="ai-title">Big title</label><input id="ai-title" maxlength="80">
+          <label for="ai-l2">Second line</label><input id="ai-l2" maxlength="80" placeholder="Like Sat, Jan 9 &middot; 6&ndash;8 PM">
+          <label for="ai-l3">Third line</label><input id="ai-l3" maxlength="90" placeholder="Like the place">
+          <label for="ai-label">Small label at the top</label><input id="ai-label" maxlength="50">
+          <button type="button" class="link" id="ai-fill">Fill in from my event or deal again</button>
+        </details>
+        <div id="ai-recent"></div>
+      </div>
+    </section>
     <div class="savebar">
       <div class="err" id="save-err" role="alert"></div>
       <button type="button" class="btn big" id="btn-save">Save &amp; publish</button>
@@ -274,7 +344,8 @@
   <script src="../js/config.js"></script>
   <script src="../js/deals.js"></script>
   <script src="../js/lightbox.js"></script>
-  <script src="business.js?v=20261215zy"></script>
+  <script src="biz-ai.js?v=20261216a"></script>
+  <script src="business.js?v=20261216a"></script>
 <script src="../js/plan-return.js"></script>
 </body>
 </html>

@@ -181,6 +181,21 @@
     }).join("");
   }
 
+  /* AI pictures add-on ($30/month, any level): switched on by hand until Stripe is connected; daily limit per business (default 10). */
+  function aiRow(b, id) {
+    var a = b.ai || { on: false, limit: 10 };
+    return '<div class="row ba-ai"><label class="ba-tog"><input type="checkbox" data-aion="' + id + '"' + (a.on ? " checked" : "") + "> AI pictures add-on ($30/month)</label>" +
+      '<label class="ba-ailim">Daily limit <input type="number" inputmode="numeric" min="1" max="50" value="' + (Number(a.limit) || 10) + '" data-ailim="' + id + '"></label>' +
+      '<span class="ba-aiused">' + (b.ai_used || 0) + " made today</span></div>";
+  }
+  (function () {
+    var st = document.createElement("style");
+    st.textContent = ".ba-ai{align-items:center;gap:12px;flex-wrap:wrap;background:#f5f0ff;border-radius:10px;padding:8px 10px;margin:8px 0}" +
+      ".ba-ailim{display:flex;align-items:center;gap:6px;font-weight:700}.ba-ailim input{width:72px;font-size:16px;padding:6px 8px;border:2px solid #c9b8f0;border-radius:8px}" +
+      ".ba-aiused{color:#5b21b6;font-size:14px}.ba-tag.ai{background:#ede4ff;color:#5b21b6}";
+    document.head.appendChild(st);
+  })();
+
   function render() {
     var pend = (data && data.pending) || [];
     var badge = $("ba-badge"); badge.hidden = !pend.length; badge.textContent = pend.length + " waiting";
@@ -207,6 +222,7 @@
       var tags = (b.demo ? '<span class="ba-tag demo">DEMO · hidden from map</span>' : "") + (function (l) { return '<span class="ba-tag' + (l === "premium" ? " prem" : l === "featured" ? " on" : "") + '">' + (l === "premium" ? "★ Premium" : l === "featured" ? "★ Featured" : l === "basic" ? "Basic listing" : "Free listing") + "</span>"; })(lvlOf(b)) +
         (b.code_on ? '<span class="ba-tag">Code ends ' + esc(b.code_hint) + "</span>" : '<span class="ba-tag off">Code off</span>') + (b.review ? '<span class="ba-tag">Review first</span>' : "") +
         (b.pin_owner ? '<span class="ba-tag on">PIN set</span>' : '<span class="ba-tag off">No PIN</span>') +
+        (b.ai && b.ai.on ? '<span class="ba-tag ai">AI pictures on</span>' : "") +
         '<span class="ba-tag">' + (b.pin_people || 0) + (b.pin_people === 1 ? " person" : " people") + " with PIN</span>";
       var hasDeal = !!(b.view && b.view.listing && b.view.listing.deal_type), dvw = b.deal_views || { d7: 0, d30: 0 };
       if (hasDeal) tags += '<span class="ba-tag on">Has a deal</span>';
@@ -219,12 +235,14 @@
         '<span class="ba-lvl-k">Listing level</span><div class="ba-lvl" role="group" aria-label="Listing level for ' + esc(b.name) + '">' +
         LEVELS.map(function (L) { return '<button type="button" data-lv="' + L[0] + '" data-lvbiz="' + id + '" aria-pressed="' + (lvlOf(b) === L[0] ? "true" : "false") + '">' + L[1] + "</button>"; }).join("") + "</div>" +
         '<div class="row"><label class="ba-tog"><input type="checkbox" data-review="' + id + '"' + (b.review ? " checked" : "") + "> Review first</label></div>" +
+        aiRow(b, id) +
         '<div class="row"><button type="button" data-code="' + id + '">' + (b.code_on ? "New code" : "Make a code") + "</button>" +
         '<button type="button" class="ghost" data-undo="' + id + '">Undo last change</button>' +
         (b.code_on ? '<button type="button" class="ghost" data-revoke="' + id + '">Turn code off</button>' : "") +
         (b.pin_people ? '<button type="button" class="warn" data-pinreset="' + id + '" data-pinn="' + (b.pin_people || 0) + '">Reset PINs</button>' : "") +
         (b.demo ? '<button type="button" class="warn" data-del="' + id + '">Delete</button>' : "") +
-        (b.demo ? "" : '<a class="btn ghost" href="' + esc(formUrl(b.business_id)) + '" target="_blank" rel="noopener noreferrer">Fill form for this business</a>') + "</div>" +
+        (b.demo ? "" : '<a class="btn ghost" href="' + esc(formUrl(b.business_id)) + '" target="_blank" rel="noopener noreferrer">Fill form for this business</a>') +
+        '<button type="button" class="ghost" data-preview="' + id + '">Open their business page</button>' + "</div>" +
         (hist ? '<ul class="ba-hist">' + hist + "</ul>" : "") + "</div>";
     };
     paintCards();
@@ -260,6 +278,15 @@
         act("/biz/admin/pins-reset", { business_id: g("data-pinreset") }, "PINs reset. The owner can make a new PIN with their access code.");
     }
     else if (g("data-revoke")) { if (confirm("Turn this code off? The owner and everyone with a PIN won't be able to sign in until you make a new one.")) act("/biz/admin/revoke", { business_id: g("data-revoke") }, "Code turned off."); }
+    else if (g("data-preview")) {
+      /* Opens /business/ as this business for 1 hour (helper rights) without touching their code or PINs. */
+      var w = window.open("", "_blank");
+      call("POST", "/biz/admin/preview", { business_id: g("data-preview") }).then(function (j) {
+        if (!j.ok || !j.token) { if (w) w.close(); msg(j.error || "Couldn't open it.", true); return; }
+        try { localStorage.setItem("hb-biz-admin-as", j.token); } catch (e2) { /* ignore */ }
+        if (w) w.location.href = SITE + "/business/"; else location.href = SITE + "/business/";
+      }).catch(function () { if (w) w.close(); msg("Couldn't reach the server.", true); });
+    }
     else if (g("data-del")) { if (confirm("Delete this demo business and its pictures?")) act("/biz/admin/delete", { business_id: g("data-del") }, "Deleted."); }
     else if (g("data-code")) {
       var b = existing(g("data-code"));
@@ -270,6 +297,16 @@
   sec.addEventListener("change", function (e) {
     var t = e.target;
     if (t.getAttribute("data-review")) act("/biz/admin/update", { business_id: t.getAttribute("data-review"), review: t.checked }, t.checked ? "Their changes now wait for your OK." : "Their changes go live right away.");
+    else if (t.getAttribute("data-aion")) {
+      var ab = existing(t.getAttribute("data-aion")), an = (ab && ab.name) || "this business";
+      if (!confirm((t.checked ? "Turn ON" : "Turn OFF") + " the AI pictures add-on ($30/month) for " + an + "?")) { t.checked = !t.checked; return; }
+      act("/biz/admin/update", { business_id: t.getAttribute("data-aion"), ai_on: t.checked }, t.checked ? "AI pictures are on for " + an + "." : "AI pictures are off for " + an + ".");
+    }
+    else if (t.getAttribute("data-ailim")) {
+      var lim = Math.round(Number(t.value));
+      if (!(lim >= 1 && lim <= 50)) { msg("The daily limit must be 1 to 50.", true); return; }
+      act("/biz/admin/update", { business_id: t.getAttribute("data-ailim"), ai_limit: lim }, "AI pictures limit set to " + lim + " a day.");
+    }
   });
   $("ba-reload").addEventListener("click", function () { clearAll(); load(); });
   $("ba-clear").addEventListener("click", function () { clearAll(); $("ba-search").focus({ preventScroll: true }); });

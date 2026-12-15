@@ -34,7 +34,7 @@
   }
 
   function cardHtml(e) {
-    var src = e.source === "calendar" ? "Calendar" : "Submitted";
+    var src = e.source === "calendar" ? "Calendar" : e.source === "business" ? "From " + (e.business || "a business") : "Submitted";
     var img = e.imageUrl ? '<img class="ev-thumb" alt="" loading="lazy" src="' + esc(e.imageUrl) + '">' : '<div class="ev-thumb ev-none">No photo</div>';
     return '<div class="ev-row" data-id="' + esc(e.id) + '">' + img + '<div class="ev-main"><b>' + esc(e.title) + '</b>' +
       (e.edited ? ' <span class="sync-tag chg">edited</span>' : "") + ' <span class="sync-tag ev-src">' + src + "</span><br>" +

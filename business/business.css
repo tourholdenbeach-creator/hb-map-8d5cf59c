@@ -187,3 +187,40 @@ html.hb-lb-lock, html.hb-lb-lock body { overflow: hidden; }
 .forgot .btn { margin: 0 0 12px; }
 .forgot a { color: var(--teal); }
 .pin-nudge.calm { background: #eef6f6; border-color: #b9d6dc; font-weight: 400; }
+
+/* ---- Dec 15, 2026: Events (Premium) + AI pictures add-on ---- */
+@font-face { font-family: "Nunito"; src: url("../fonts/nunito-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("../fonts/nunito-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+.evcard, .aicard { max-width: 640px; margin: 16px auto 0; }
+.evcard h2, .aicard h2 { margin-top: 0; }
+.feat-tag.addon { background: linear-gradient(90deg,#7c3aed,#db2777); color: #fff; }
+.ev-form .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ev-form select, .aicard select { width: 100%; font: inherit; font-size: 17px; padding: 12px; border: 2px solid #c9d8de; border-radius: 12px; background: #fff; color: #12384a; }
+.aicard select { margin-bottom: 2px; }
+.evpic { margin: 6px 0 10px; border: 2px dashed #c9d8de; border-radius: 14px; min-height: 90px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f7fafb; color: var(--muted); font-size: 14px; }
+.evpic img { display: block; width: 100%; height: auto; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.row2 .btn { width: 100%; }
+.btn.aibtn { background: linear-gradient(90deg,#7c3aed,#db2777); color: #fff; }
+.ai-lockline { color: #7c3aed; }
+.ai-locked { text-align: center; background: linear-gradient(160deg,#f5f0ff,#fff5f9); border: 2px solid #e5d8fb; border-radius: 16px; padding: 16px; }
+.ai-locked p { margin: 0 0 10px; }
+.ai-lockico { font-size: 34px; line-height: 1; margin-bottom: 6px; }
+.ai-price { font-size: 19px; color: #5b21b6; }
+.ai-left { font-weight: 700; color: #5b21b6; background: #f5f0ff; border-radius: 10px; padding: 8px 12px; margin: 0 0 6px; }
+.ai-wait { text-align: center; font-weight: 700; color: #5b21b6; }
+.ai-result { margin-top: 14px; }
+.ai-result img { display: block; width: 100%; border-radius: 14px; box-shadow: 0 6px 20px rgba(8,21,40,.2); }
+.ai-words { margin-top: 14px; border-top: 1px solid #e5eef2; padding-top: 8px; }
+.ai-words summary { font-weight: 700; cursor: pointer; color: var(--teal); }
+.ai-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; }
+.ai-rc { flex: none; width: 64px; height: 64px; border-radius: 10px; border: 2px solid #e5d8fb; background: #eee center/cover no-repeat; cursor: pointer; }
+.ev-list { list-style: none; padding: 0; margin: 6px 0 0; }
+.ev-list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid #e5eef2; }
+.ev-list img, .ev-list .noimg { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; background: #e5eef2; }
+.ev-list b, .ev-list small { display: block; }
+.evst { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 2px 10px; margin-top: 4px; }
+.evst.wait { background: #fff4e0; color: #9a5b00; }
+.evst.on { background: #e3f4ec; color: #1d6b4f; }
+.evcard .lbl, .aicard .lbl { display: block; font-weight: 700; margin: 14px 0 4px; }
+.aicard .link, .evcard .link[data-withdraw] { color: var(--teal); }

@@ -37,7 +37,10 @@
   function keepCode(c, remember) {
     try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); (remember ? localStorage : sessionStorage).setItem(KEY, c); } catch (e) { /* private mode */ }
   }
-  function forget() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); localStorage.removeItem(KEY_S); sessionStorage.removeItem(KEY_S); } catch (e) { /* ignore */ } }
+  function forget() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); localStorage.removeItem(KEY_S); sessionStorage.removeItem(KEY_S); sessionStorage.removeItem(KEY_ADM); localStorage.removeItem(KEY_ADM_IN); } catch (e) { /* ignore */ } }
+  /* Admin preview (Dec 15, 2026): /admin/ "Open their business page" hands over a 1-hour token through localStorage (same site);
+     it is moved to this tab's sessionStorage right away and never replaces the owner's own saved code or PIN sign-in. */
+  var KEY_ADM = "hb-biz-admin-session", KEY_ADM_IN = "hb-biz-admin-as";
 
   function api(method, path, body) {
     return fetch(API + path, {
@@ -80,6 +83,7 @@
     var m = mapUrl();
     ["view-map", "done-map"].forEach(function (id) { var a = $(id); a.hidden = !m; if (m) a.href = m; });
     counts(); preview();
+    if (window.HBBizAI) window.HBBizAI.render(biz);
   }
   function setThumb(kind, url) {
     var t = $(kind + "-thumb");
@@ -318,7 +322,8 @@
 
   function paintWho() {
     var p = pinInfo || {};
-    $("whoami").textContent = p.via === "pin" ? "Signed in as " + p.name + (p.role === "owner" ? " (owner)" : " (helper)") : "Signed in with your access code";
+    $("whoami").textContent = p.via === "admin" ? "Admin preview: " + p.name + " (1 hour)" : p.via === "pin" ? "Signed in as " + p.name + (p.role === "owner" ? " (owner)" : " (helper)") : "Signed in with your access code";
+    $("btn-people").hidden = p.via === "admin";
     $("pin-nudge").hidden = p.via !== "code";
     $("nudge-text").textContent = p.owner_set ? "You're signed in as the owner with your access code. Your PIN still works as before." : "Make a PIN so you can sign in on any phone or computer without the code.";
     $("btn-nudge").textContent = p.owner_set ? "Change PIN" : "Create my PIN";
@@ -573,9 +578,26 @@
   onPick("logo"); onPick("photo"); onPick("dealphoto");
   window.addEventListener("beforeunload", function (e) { if (logoData || photoData || dealPhotoData || galNew.length) { e.preventDefault(); e.returnValue = ""; } });
 
+  /* Shared with biz-ai.js (events + AI pictures). */
+  window.HBBiz = {
+    api: api, biz: function () { return biz; }, lvl: lvl, toast: toast, signedOut: function (m2) { signedOut(m2); },
+    dealHeadline: function () { var dv = dealValues(); return dv && window.HBDeal ? (HBDeal.headline(dv) || "") : ""; },
+    usePicture: function (kind, d) {
+      if (lvl() < 2) { toast("Photos show on Featured and Premium listings."); return; }
+      if (kind === "dealphoto") { if (!dealOn) { setDealOpen(true); dealType(); } dealPhotoData = d; removeDealPhoto = false; }
+      else { photoData = d; removePhoto = false; }
+      setThumb(kind, d); preview();
+      var t = $(kind + "-thumb"); if (t && t.scrollIntoView) t.scrollIntoView({ block: "center", behavior: "smooth" });
+      toast("Picture added. Tap " + $("btn-save").textContent + " to put it on the map.");
+    }
+  };
+  var admIn = ""; try { admIn = localStorage.getItem(KEY_ADM_IN) || ""; localStorage.removeItem(KEY_ADM_IN); if (admIn) sessionStorage.setItem(KEY_ADM, admIn); else admIn = sessionStorage.getItem(KEY_ADM) || ""; } catch (e) { admIn = ""; }
+
   /* #code=XXXX-XXXX-XXXX in a link or QR fills the box (the part after # never reaches any server). */
   var m = /(?:^|[#&])code=([A-Za-z0-9-]{12,16})/.exec(location.hash || "");
-  if (m) {
+  if (admIn && !m) {
+    resumeSession(admIn);
+  } else if (m) {
     history.replaceState(null, "", location.pathname);
     $("code").value = fmtCode(m[1]);
     signin(m[1], true);
