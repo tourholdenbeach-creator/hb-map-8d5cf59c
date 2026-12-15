@@ -650,7 +650,11 @@
     var it = row.item; if (!it) return null;
     var p = it.props || {};
     if (it.kind === "business" && p.id) return { k: "b:" + p.id, n: p.name || "", t: p.category || "Business" };
-    if (it.kind === "access" && p.id) return { k: "a:" + p.id, n: row.title || "", t: "Beach access" };
+    if (it.kind === "access" && p.id) {
+      /* Same name as the planner: "Beach Access PW220" (Keith, Dec 14 2026). */
+      var lab = String(p.map_label || p.id).toUpperCase().match(/PW\s*(\d+)/);
+      return { k: "a:" + p.id, n: "Beach Access " + (lab ? "PW" + lab[1] : (p.name || "")), t: "Beach access" };
+    }
     if (it.kind === "park" && p.id) return { k: "b:park." + p.id, n: p.name || "", t: "Park" };
     return null;
   }
@@ -903,8 +907,8 @@
       renderGroup("Closest parking & ADA parking", lastRows.parking) +
       renderEssentials(lastRows.essentials) +
       renderGroup("Closest restrooms", lastRows.restroom) +
-      renderGroup("Closest services &amp; businesses", lastRows.business) +
-      renderGroup("Nearby places &amp; activities", lastRows.place) +
+      renderGroup("Closest services & businesses", lastRows.business) +
+      renderGroup("Nearby places & activities", lastRows.place) +
       renderGroup("Nearby sea turtle nests", lastRows.turtle, turtleEmpty) +
       (lastRows.safety && lastRows.safety.length
         ? renderSafetyStation(lastRows.safety)

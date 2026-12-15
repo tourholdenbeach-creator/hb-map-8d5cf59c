@@ -16,6 +16,8 @@
   function norm(it) {
     if (!it || typeof it !== "object" || !validKey(it.k)) return null;
     var o = { k: it.k, n: clean(it.n, 120), t: clean(it.t, 40) };
+    /* Older items added from the map's Near My Beach House list were saved as "PW220". Show them like the planner does. */
+    if (o.k.charAt(0) === "a" && /^PW\s*\d+[A-Za-z]?$/i.test(o.n)) o.n = "Beach Access " + o.n.toUpperCase().replace(/\s+/g, "");
     if (isDay(it.d)) o.d = it.d;
     if (it.lat != null && it.lng != null && isFinite(Number(it.lat)) && isFinite(Number(it.lng))) { o.lat = Number(it.lat); o.lng = Number(it.lng); }
     if (it.ad) o.ad = clean(it.ad, 120);
