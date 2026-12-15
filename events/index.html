@@ -34,7 +34,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Holden Beach Family Map">
 <meta property="og:title" content="Holden Beach Events &amp; Specials — The Holden Beach Family Map">
-<meta property="og:description" content="Discover Holden Beach events, local business specials, community activities, festivals and things to do. Find what's happening around Holden Beach, the Causeway and Supply.">
+<meta property="og:description" content="See upcoming Holden Beach events, local business specials, community activities, festivals and things to do on The Holden Beach Family Map, around Holden Beach, the Causeway and Supply.">
 <meta property="og:url" content="https://holdenbeachfamilymap.com/events/">
 <meta property="og:image" content="https://holdenbeachfamilymap.com/assets/og-family-map-v2.jpg">
 <meta property="og:image:width" content="1200">
@@ -42,7 +42,7 @@
 <meta property="og:image:alt" content="The Holden Beach Family Map — A Map for Every Generation">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Holden Beach Events &amp; Specials — The Holden Beach Family Map">
-<meta name="twitter:description" content="Discover Holden Beach events, local business specials, community activities, festivals and things to do. Find what's happening around Holden Beach, the Causeway and Supply.">
+<meta name="twitter:description" content="See upcoming Holden Beach events, local business specials, community activities, festivals and things to do on The Holden Beach Family Map, around Holden Beach, the Causeway and Supply.">
 <meta name="twitter:image" content="https://holdenbeachfamilymap.com/assets/og-family-map-v2.jpg">
 
 <meta name="theme-color" content="#064e5c">
@@ -1108,13 +1108,10 @@
   .ev-share[hidden] { display: none; }
   .ev-share-btn { min-height: 46px; padding: 10px 18px; border: 2px solid var(--teal, #13808a); border-radius: 12px; background: #fff; color: var(--teal, #13808a); font: inherit; font-weight: 800; font-size: 1.02rem; cursor: pointer; }
   .ev-share-btn:disabled { opacity: .7; cursor: default; }
-  .ev-share-panel { position: relative; margin-top: 12px; padding: 12px; border: 2px solid #cfe3ea; border-radius: 14px; background: #fff; max-width: 420px; }
   .ev-share-panel[hidden] { display: none; }
-  .ev-share-panel img { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
-  .ev-share-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #e5eef2; color: #0b5d7a; font-size: 22px; cursor: pointer; }
-  .ev-share-actions { margin: 10px 0 0; text-align: center; }
-  .ev-share-dl { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #e5eef2; color: #0b5d7a; font-weight: 800; text-decoration: none; }
-  .ev-share-msg { margin: 6px 0 0; text-align: center; color: #4d6169; font-size: .92rem; }
+  .ev-share-msg { margin: 6px 0 0; color: #4d6169; font-size: .92rem; }
+  .ev-share-msg:empty { display: none; }
+  .ev-share-map { display: inline-flex; align-items: center; min-height: 44px; margin-left: 10px; padding: 0 6px; color: #0b5d7a; font-weight: 800; }
   /* Events page "Plan My Vacation" button, two lines (Keith, Dec 14 2026) */
   .plan-btn-two { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; max-width: 100%; line-height: 1.15; padding: 8px 18px; }
   .plan-btn-two .plan-btn-main { font-size: 1.02rem; font-weight: 800; white-space: nowrap; }
@@ -1202,12 +1199,8 @@
   <section class="cal-card" aria-labelledby="upcoming-heading">
     <div class="ev-share" id="ev-share" hidden>
       <button type="button" class="ev-share-btn" id="ev-share-btn">Share upcoming events</button>
-      <div class="ev-share-panel" id="ev-share-panel" hidden>
-        <button type="button" class="ev-share-close" id="ev-share-close" aria-label="Close share image">&times;</button>
-        <img id="ev-share-img" alt="Upcoming Holden Beach events share image" hidden>
-        <p class="ev-share-actions"><a class="ev-share-dl" id="ev-share-download" download="holden-beach-upcoming-events.png">Download image</a></p>
-        <p class="ev-share-msg" id="ev-share-msg" role="status"></p>
-      </div>
+      <a class="ev-share-map" href="../">&#8592; Back to the map</a>
+      <p class="ev-share-msg" id="ev-share-msg" role="status"></p>
     </div>
     <div class="plan-visit" id="plan-visit">
       <button type="button" class="plan-btn plan-btn-two" id="plan-btn" aria-expanded="false" aria-controls="plan-form"><span class="plan-btn-main">&#128197; Plan My Vacation</span><span class="plan-btn-sub">See events during my stay</span></button>
