@@ -40,12 +40,10 @@
       return l;
     });
   }
-  function fit(x, s, max) {
-    s = String(s || "");
-    if (x.measureText(s).width <= max) return s;
-    while (s.length > 1 && x.measureText(s + "\u2026").width > max) s = s.slice(0, -1);
-    return s.replace(/\s+$/, "") + "\u2026";
-  }
+  /* Layout (Dec 15 2026): Facebook's feed crops this picture to 1.91:1 and its composer to a near-square centre crop, so
+     everything that matters sits in one centred column (x 270..930, content x 294..906, inside the middle 630x630).
+     The illustrated map art only fills the outer sides. */
+  var PX = 270, PW = 660, CX = 294, CW = 612;
   function draw(list, og, mark) {
     var c = document.getElementById("card"); c.width = W; c.height = H;
     var x = c.getContext("2d");
@@ -54,51 +52,57 @@
     var J = function (s, bold) { return (bold ? "700 " : "400 ") + s + 'px "Josefin Sans", Arial, sans-serif'; };
     function text(s, px, py, font, color) { x.font = font; x.fillStyle = color; x.fillText(s, px, font.indexOf("Lilita") >= 0 ? py + parseInt(font, 10) * 0.12 : py); }
     function rr(rx, ry, rw, rh, r, fill, stroke) { x.beginPath(); x.roundRect(rx, ry, rw, rh, r); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 2; x.stroke(); } }
+    /* largest font size (<= max, >= min) whose text fits maxW */
+    function fitPx(s, maxW, max, min, mk) { var p = max; for (; p > min; p--) { x.font = mk(p); if (x.measureText(s).width <= maxW) break; } return p; }
 
-    x.fillStyle = SAND; x.fillRect(0, 0, W, H);
-    /* Left: the Beach Brief illustrated strip and brand */
-    var LW = 440;
-    x.save(); x.beginPath(); x.rect(0, 0, LW, H); x.clip();
+    /* Outer sides: the real illustrated map art, cover-fit, under a soft teal veil */
     var sh = H, sw = og.width * (sh / og.height);
-    x.drawImage(og, 0, 0, og.width, og.height, (LW - sw) / 2 - 60, 0, sw, sh);
-    x.restore();
-    x.fillStyle = TEALDK; x.fillRect(0, 400, LW, H - 400);
-    x.fillStyle = SAND; x.beginPath(); x.arc(LW / 2, 372, 62, 0, Math.PI * 2); x.fill();
-    x.drawImage(mark, LW / 2 - 55, 317, 110, 110);
+    x.drawImage(og, 0, 0, og.width, og.height, (W - sw) / 2, 0, sw, sh);
+    x.fillStyle = "rgba(6,78,92,0.28)"; x.fillRect(0, 0, W, H);
+    /* Centre column */
+    x.fillStyle = SAND; x.fillRect(PX, 0, PW, H);
+    x.fillStyle = GOLD; x.fillRect(PX - 6, 0, 6, H); x.fillRect(PX + PW, 0, 6, H);
+    /* Brand band */
+    x.fillStyle = TEALDK; x.fillRect(PX, 0, PW, 118);
+    x.fillStyle = GOLD; x.fillRect(PX, 118, PW, 5);
+    x.fillStyle = SAND; x.beginPath(); x.arc(CX + 44, 59, 46, 0, Math.PI * 2); x.fill();
+    x.drawImage(mark, CX + 4, 19, 80, 80);
+    var BX = CX + 104, BW = CX + CW - BX;
+    var bp = fitPx("The Holden Beach Family Map", BW, 38, 20, L); text("The Holden Beach Family Map", BX, 22, L(bp), SAND);
+    var tp = fitPx("A Map for Every Generation", BW, 22, 14, function (p) { return J(p, true); }); text("A Map for Every Generation", BX, 74, J(tp, true), GOLD);
+    /* Title, auto-fit to the column */
     x.textAlign = "center";
-    text("The Holden Beach", LW / 2, 446, L(46), SAND);
-    text("Family Map", LW / 2, 498, L(46), SAND);
-    text("A Map for Every Generation", LW / 2, 556, J(24, true), GOLD);
-    x.textAlign = "left";
-    x.fillStyle = GOLD; x.fillRect(LW, 0, 8, H);
-
-    /* Right: upcoming events */
-    var RX = LW + 40, RW = W - RX - 36;
-    text("Upcoming Holden Beach Events", RX, 26, L(50), TEALDK);
+    var T = "Upcoming Holden Beach Events";
+    var pp = fitPx(T, CW, 50, 24, L); text(T, PX + PW / 2, 138, L(pp), TEALDK);
     var today = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date());
-    text("As of " + today + "  \u00b7  Holden Beach, NC", RX + 2, 88, J(22, true), GREY);
-    var top = 128, bottom = 590, gap = 10;
+    var A = "As of " + today + "  \u00b7  Holden Beach, NC";
+    var ap = fitPx(A, CW, 22, 14, function (p) { return J(p, true); }); text(A, PX + PW / 2, 138 + Math.round(pp * 1.25) + 4, J(ap, true), GREY);
+    x.textAlign = "left";
+    var top = 138 + Math.round(pp * 1.25) + 40, bottom = 560, gap = 10;
     if (!list.length) {
-      rr(RX, top, RW, 120, 18, "#fff", "#ded6c6");
-      text("No upcoming events are posted yet.", RX + 24, top + 30, J(30, true), NAVY);
-      text("Check back soon.", RX + 24, top + 72, J(26), GREY);
+      rr(CX, top, CW, 120, 18, "#fff", "#ded6c6");
+      text("No upcoming events are posted yet.", CX + 22, top + 30, J(28, true), NAVY);
+      text("Check back soon.", CX + 22, top + 72, J(24), GREY);
     } else {
-      var maxN = Math.min(list.length, 5);
-      var n = maxN, rowH = 0;
+      var n = Math.min(list.length, 3), rowH = 0;
       for (; n >= 1; n--) { rowH = Math.floor((bottom - top - gap * (n - 1)) / n); if (rowH >= 84 || n === 1) break; }
       rowH = Math.min(rowH, 112);
       for (var i = 0; i < n; i++) {
         var ev = list[i], y = top + i * (rowH + gap);
-        rr(RX, y, RW, rowH, 16, "#fff", "#ded6c6");
-        var ts = rowH >= 100 ? 32 : 28;
-        text(fit(x, ev.title, RW - 44), RX + 22, y + 10, L(ts), NAVY); x.font = L(ts);
-        var yy = y + 10 + ts + 8;
-        if (ev.whenLabel) { text(fit(x, ev.whenLabel, RW - 44), RX + 22, yy, J(rowH >= 100 ? 24 : 21, true), CORAL); yy += rowH >= 100 ? 30 : 26; }
-        if (ev.location && rowH >= 100) text(fit(x, ev.location, RW - 44), RX + 22, yy, J(21), GREY);
+        rr(CX, y, CW, rowH, 16, "#fff", "#ded6c6");
+        var ts = fitPx(ev.title, CW - 40, rowH >= 100 ? 32 : 28, 20, L);
+        text(ev.title, CX + 20, y + 10, L(ts), NAVY);
+        var yy = y + 10 + Math.round(ts * 1.2) + 6;
+        if (ev.whenLabel) { var wp = fitPx(ev.whenLabel, CW - 40, rowH >= 100 ? 24 : 21, 14, function (p) { return J(p, true); }); text(ev.whenLabel, CX + 20, yy, J(wp, true), CORAL); yy += Math.round(wp * 1.25); }
+        if (ev.location && yy + 24 <= y + rowH) { var lp = fitPx(ev.location, CW - 40, 21, 13, function (p) { return J(p, false); }); text(ev.location, CX + 20, yy, J(lp), GREY); }
       }
-      if (list.length > n) { x.textAlign = "right"; text("+ " + (list.length - n) + " more on the events page", W - 36, 596, J(20, true), GREY); x.textAlign = "left"; }
+      x.textAlign = "center";
+      if (list.length > n) text("+ " + (list.length - n) + " more on the events page", PX + PW / 2, 566, J(20, true), GREY);
+      x.textAlign = "left";
     }
-    text("holdenbeachfamilymap.com/events", RX, 596, J(20, true), TEALDK);
+    x.textAlign = "center";
+    text("holdenbeachfamilymap.com/events", PX + PW / 2, 592, J(20, true), TEALDK);
+    x.textAlign = "left";
     return c;
   }
   window.HBEventsCard = {

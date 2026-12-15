@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   var SHARE_BASE = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/events/";
-  /* Dated to the New York half hour (YYYY-MM-DD-HHMM, MM = 00 or 30), so each share gets a fresh preview URL. */
+  /* Dated to the New York half hour (YYYY-MM-DD-HHMM-v2, MM = 00 or 30), so each share gets a fresh preview URL. */
   function shareLink() {
     var p = {};
     try {
@@ -15,7 +15,7 @@
     } catch (e) { var d = new Date(); p = { year: d.getUTCFullYear(), month: ("0" + (d.getUTCMonth() + 1)).slice(-2), day: ("0" + d.getUTCDate()).slice(-2), hour: ("0" + d.getUTCHours()).slice(-2), minute: ("0" + d.getUTCMinutes()).slice(-2) }; }
     var hh = p.hour === "24" ? "00" : p.hour;
     var mm = Number(p.minute) >= 30 ? "30" : "00";
-    return SHARE_BASE + p.year + "-" + p.month + "-" + p.day + "-" + hh + mm;
+    return SHARE_BASE + p.year + "-" + p.month + "-" + p.day + "-" + hh + mm + "-v2"; /* -v2: picture design of Dec 15 2026, a fresh address for Facebook */
   }
   var TITLE = "Upcoming Holden Beach events";
   var TEXT = "Upcoming events at Holden Beach";
