@@ -1274,6 +1274,36 @@
   .plan-phase .plan-card, .plan-phase .plan-phase-head { scroll-margin-top: calc(var(--plan-top-h, 64px) + 60px); }
   @media (max-width: 360px) { .plan-phase-chip { font-size: .8rem; } }
   @media print { .plan-phases { display: none !important; } .plan-phase { background: none !important; border-left: 0 !important; padding: 0 !important; } }
+  /* Shared trip link: read-only Trip itinerary view (Keith, Dec 14 2026) */
+  body.sv-on main.plan-main > *:not(.sv) { display: none !important; }
+  .sv { display: grid; gap: 12px; }
+  .sv[hidden] { display: none; }
+  .sv-card { background: #fff; border: 2px solid #cfe3ea; border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(11,61,82,.06); }
+  .sv-head { border-color: #0b5d7a; background: #f1f8fa; }
+  .sv-kicker { margin: 0; font-size: .85rem; font-weight: 800; color: #5d7079; text-transform: uppercase; letter-spacing: .04em; }
+  .sv h2 { font-family: "Lilita One", "Trebuchet MS", sans-serif; font-weight: 400; color: #0b3d52; font-size: 1.9rem; margin: 2px 0 8px; }
+  .sv h3 { font-family: "Lilita One", "Trebuchet MS", sans-serif; font-weight: 400; color: #0b5d7a; font-size: 1.35rem; margin: 0 0 8px; }
+  .sv-dates { margin: 0 0 6px; font-size: 1.05rem; }
+  .sv-rental { margin: 0; } .sv-rental span { font-weight: 800; }
+  .sv-list { list-style: none; margin: 0; padding: 0; }
+  .sv-list li { padding: 8px 0; border-top: 1px solid #e6eef1; }
+  .sv-list li:first-child { border-top: 0; }
+  .sv-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .sv-dist { color: #0b5d7a; font-weight: 800; white-space: nowrap; font-size: .92rem; }
+  .sv-sub { display: block; color: #4d6169; font-size: .92rem; margin-top: 2px; }
+  .sv-cat { margin: 12px 0 2px; font-size: 1rem; color: #b5502f; }
+  .sv-cat:first-child { margin-top: 0; }
+  .sv-dir { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; margin-top: 6px; border-radius: 22px; background: #e5eef2; color: #0b5d7a; font-weight: 800; text-decoration: none; }
+  .sv-line { margin: 4px 0; }
+  .sv-notes { white-space: pre-wrap; }
+  .sv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sv-actions button { min-height: 48px; }
+  .sv-foot { margin: 0 0 8px; font-size: .9rem; color: #5d7079; }
+  @media print {
+    body.sv-on .sv-actions, body.sv-on .sv-foot { display: none !important; }
+    .sv-card { box-shadow: none !important; break-inside: avoid; }
+    .sv-dir { display: none !important; }
+  }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://holdenbeachfamilymap.com/plan/#app", "name": "Plan My Beach Vacation", "description": "Plan a Holden Beach, NC family vacation: events for your dates, closest beach access, restaurants, rental add-ons and drive time from anywhere in the US.", "url": "https://holdenbeachfamilymap.com/plan/", "applicationCategory": "TravelApplication", "operatingSystem": "Any (web browser)", "image": "https://holdenbeachfamilymap.com/assets/og-plan-v1.jpg", "publisher": {"@type": "Organization", "name": "The Holden Beach Family Map", "url": "https://holdenbeachfamilymap.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Holden Beach Family Map", "item": "https://holdenbeachfamilymap.com/"}, {"@type": "ListItem", "position": 2, "name": "Plan My Beach Vacation", "item": "https://holdenbeachfamilymap.com/plan/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I plan a Holden Beach vacation?", "acceptedAnswer": {"@type": "Answer", "text": "Open Plan My Beach Vacation, pick your trip dates on the calendar, and add your rental address if you like. The page then shows the events during your stay, the closest beach access, nearby restaurants, rental add-ons and arrival help, and you can share the plan with your family."}}, {"@type": "Question", "name": "How far is Holden Beach from me?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Who's coming? section on this page. Enter the city, state or ZIP each traveling group is coming from, and it shows the approximate driving miles and drive time to your rental or to Holden Beach, with a Directions button that opens Google Maps."}}, {"@type": "Question", "name": "What events are happening at Holden Beach?", "acceptedAnswer": {"@type": "Answer", "text": "Pick your trip dates and the planner shows the community events and local specials on and around Holden Beach during your stay. You can also see all upcoming events on the Events page."}}, {"@type": "Question", "name": "Can several families coming from different places plan together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add each traveling group in Who's coming? to see everyone's approximate drive, then share one trip link so the whole family sees the same plan."}}]}]}</script>
 </head>
@@ -1444,6 +1474,7 @@
         <button type="button" class="plan-show" id="plan-share-main">Share trip link</button>
         <button type="button" class="plan-cancel" id="plan-copy">Copy link</button>
         <button type="button" class="plan-cancel" id="plan-print">Print</button>
+        <button type="button" class="plan-cancel" id="plan-preview">Preview what my family sees</button>
         <a class="plan-cancel plan-fb" id="plan-fb-share" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fholdenbeachfamilymap.com%2Fplan%2F" target="_blank" rel="noopener">Share on Facebook</a>
       </div>
       <p class="plan-share-msg" id="plan-share-msg" role="status"></p>

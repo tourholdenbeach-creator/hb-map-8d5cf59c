@@ -263,6 +263,8 @@
   function shareUrl() {
     var url = new URL(location.href);
     url.searchParams.delete("r"); url.searchParams.delete("rn");
+    url.searchParams.delete("preview");
+    url.searchParams.set("v", "1"); /* shared links open the read-only Trip itinerary view */
     var r = savedRental();
     if (r && includeRental()) {
       url.searchParams.set("r", Number(r.lat).toFixed(5) + "," + Number(r.lng).toFixed(5));
@@ -277,23 +279,36 @@
     [["a", a], ["lg", planChoices.lg], ["gr", planChoices.gr], ["nt", planChoices.nt]].forEach(function (kv) {
       if (kv[1]) url.searchParams.set(kv[0], kv[1]); else url.searchParams.delete(kv[0]);
     });
-    return url.toString();
+    /* Compact, still readable by the same URLSearchParams parsing: keep : , ~ @ and / as-is, and don't
+       encode the groups value a second time (it is already encoded). Old links keep working. */
+    var out = [];
+    url.searchParams.forEach(function (v, k) {
+      var e = encodeURIComponent(v).replace(/%3A/g, ":").replace(/%2C/g, ",").replace(/%7E/gi, "~").replace(/%40/g, "@").replace(/%2F/gi, "/");
+      if (k === "g") e = v.replace(/&/g, "%26").replace(/#/g, "%23").replace(/\+/g, "%2B");
+      out.push(encodeURIComponent(k) + "=" + e);
+    });
+    return url.origin + url.pathname + (out.length ? "?" + out.join("&") : "") + url.hash;
   }
   function showShareUrl() { $("plan-share-url").textContent = shareUrl(); }
+  function shareTextWithLink() { return sharedShareText() + "\n" + shareUrl(); }
   function copyLink() {
     var url = shareUrl(), msg = $("plan-share-msg");
     showShareUrl();
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { msg.textContent = "Link copied."; }, function () { msg.textContent = "Copy the link below."; });
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareTextWithLink()).then(function () { msg.textContent = "Link copied."; }, function () { msg.textContent = "Copy the link below."; });
     else msg.textContent = "Copy the link below.";
   }
   $("plan-share-main").addEventListener("click", function () { beaconChoices(true);
     var url = shareUrl();
-    if (navigator.share) { navigator.share({ title: "Our Holden Beach trip", text: itinShareText(), url: url }).catch(function () {}); return; }
+    if (navigator.share) { navigator.share({ title: sharedShareText(), text: sharedShareText(), url: url }).catch(function () {}); return; }
     copyLink();
   });
   $("plan-copy").addEventListener("click", function () { beaconChoices(true); copyLink(); });
   $("plan-print").addEventListener("click", function () { window.print(); });
   $("plan-include").addEventListener("change", function () { $("plan-share-msg").textContent = ""; if ($("plan-share-url").textContent) showShareUrl(); });
+  if ($("plan-preview")) $("plan-preview").addEventListener("click", function () {
+    var u = new URL(shareUrl()); u.searchParams.set("preview", "1");
+    window.open(u.toString(), "_blank", "noopener");
+  });
 
   function render() {
     renderPlaces();
@@ -838,6 +853,176 @@
     window.addEventListener("load", function () { setTop(); onScroll(); });
     update();
   })();
+
+  /* ---------- Shared trip link: read-only "Trip itinerary" view (Keith, Dec 14 2026) ----------
+     New share links carry v=1. Older shared links (from, r, itin, g, a, lg, gr, nt) open the same view,
+     unless this tab is the planner that built them (hb-plan-editing, set when the visitor changes something here). */
+  var sharedView = (function () {
+    var q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+    var KEYS = ["from", "to", "r", "rn", "itin", "g", "a", "lg", "gr", "nt"];
+    /* Dates alone also come from the /events "Plan my visit" link, so older links count as shared only with another trip param. */
+    var hasPlan = ["r", "rn", "itin", "g", "a", "lg", "gr", "nt"].some(function (k) { return q.has(k); });
+    if (!hasPlan && !q.has("v")) return null;
+    var sig = KEYS.map(function (k) { return k + "=" + (q.get(k) || ""); }).join("&");
+    function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+    var open = q.get("v") === "1" || ss("hb-plan-editing") !== "1";
+    if (ss("hb-plan-opened") === sig) open = false;
+    if (q.get("v") === "1" && q.get("preview") === "1") open = true;
+    return { q: q, sig: sig, open: open, ss: ss };
+  })();
+  function markEditing() { try { sessionStorage.setItem("hb-plan-editing", "1"); } catch (e) { /* ignore */ } }
+  ["pointerdown", "keydown", "change"].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      if (document.body.classList.contains("sv-on")) return;
+      if (e.target && e.target.closest && e.target.closest("main.plan-main")) markEditing();
+    }, true);
+  });
+  function shortDay(d, withMonth) {
+    var dt = new Date(d + "T12:00:00Z");
+    return dt.toLocaleDateString("en-US", withMonth === false ? { day: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", timeZone: "UTC" });
+  }
+  function tripRangeText(t) {
+    if (!t) return "";
+    if (t.from === t.to) return shortDay(t.from);
+    var sameMonth = t.from.slice(0, 7) === t.to.slice(0, 7);
+    return shortDay(t.from) + "\u2013" + shortDay(t.to, !sameMonth);
+  }
+  function sharedShareText() {
+    var t = tripDates(), r = tripRangeText(t);
+    return "Our Holden Beach trip itinerary" + (r ? ", " + r : "") + " \ud83c\udfd6\ufe0f";
+  }
+  function withView(u) { try { var x = new URL(u); x.searchParams.set("v", "1"); x.searchParams.delete("preview"); x.searchParams.delete("from_plan"); return x.toString(); } catch (e) { return u; } }
+  function sharedGroups(q) {
+    if (!q.has("g")) return [];
+    return String(q.get("g") || "").split("_").slice(0, 10).map(function (part) {
+      var f = part.split("~"), o = { n: "", place: "", lat: null, lng: null, city: "", state: "" };
+      try { o.n = decodeURIComponent(f[0] || ""); } catch (e) { /* ignore */ }
+      var p = f[1] || "", at = p.indexOf("@");
+      if (at >= 0) {
+        var ll = p.slice(at + 1);
+        try { ll = decodeURIComponent(ll); } catch (e) { /* ignore */ }
+        var m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(ll);
+        if (m) { o.lat = Number(m[1]); o.lng = Number(m[2]); }
+        p = p.slice(0, at);
+      }
+      try { o.place = decodeURIComponent(p); o.city = decodeURIComponent(f[2] || ""); o.state = decodeURIComponent(f[3] || ""); } catch (e) { /* ignore */ }
+      return o;
+    }).filter(function (g) { return g.n || g.place; });
+  }
+  function driveMiles(a, b) {
+    var R = 3958.8, t = Math.PI / 180, dLat = (b.lat - a.lat) * t, dLng = (b.lng - a.lng) * t;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h))) * 1.2;
+  }
+  function driveText(mi) {
+    var m = Math.round(mi), mins = Math.round(mi / 55 * 60 / 5) * 5, hr = Math.floor(mins / 60), mm = mins % 60;
+    return "about " + (mins < 60 ? Math.max(5, mins) + " min" : hr + " hr" + (mm ? " " + mm + " min" : "")) + ", ~" + m + " mi";
+  }
+  function renderSharedView() {
+    if (!sharedView || !sharedView.open) return;
+    var q = sharedView.q;
+    var prev = $("plan-shared-view");
+    if (prev) { prev.remove(); }
+    document.body.classList.add("sv-on");
+    var box = document.createElement("section");
+    box.className = "sv"; box.id = "plan-shared-view"; box.setAttribute("aria-labelledby", "sv-title");
+    var main = document.querySelector("main.plan-main");
+    main.insertBefore(box, main.firstChild);
+    if (prev && prev.hidden) box.hidden = true;
+    var linkRental = urlRental();
+    var t = tripDates();
+    var h = '<div class="sv-card sv-head"><p class="sv-kicker">Shared with you</p><h2 id="sv-title">Trip itinerary</h2>';
+    if (t) {
+      var nights = Math.round((Date.parse(t.to + "T12:00:00Z") - Date.parse(t.from + "T12:00:00Z")) / 86400000);
+      h += '<p class="sv-dates"><b>' + esc(dayLabel(t.from)) + (t.to !== t.from ? " \u2013 " + esc(dayLabel(t.to)) : "") + "</b>" + (nights > 0 ? " \u00b7 " + nights + (nights === 1 ? " night" : " nights") : "") + "</p>";
+    }
+    if (linkRental) h += '<p class="sv-rental"><span>Rental:</span> ' + esc(linkRental.address || (linkRental.lat.toFixed(5) + ", " + linkRental.lng.toFixed(5))) + "</p>";
+    h += "</div>";
+    var gs = sharedGroups(q);
+    if (gs.length) {
+      var dest = linkRental ? { lat: linkRental.lat, lng: linkRental.lng } : { lat: 33.9126, lng: -78.2636 };
+      h += '<div class="sv-card" id="sv-groups"><h3>Who\u2019s coming</h3><ul class="sv-list">' + gs.map(function (g) {
+        var where = [g.city, g.state].filter(Boolean).join(", ") || g.place;
+        var drive = g.lat != null ? driveText(driveMiles({ lat: g.lat, lng: g.lng }, dest)) + (linkRental ? " to the rental" : " to Holden Beach") + " (approximate)" : "";
+        return "<li><b>" + esc(g.n ? g.n + " \u2014 " + where : where) + "</b>" + (drive ? '<span class="sv-sub">' + esc(drive) + "</span>" : "") + "</li>";
+      }).join("") + "</ul></div>";
+    }
+    h += '<div class="sv-card" id="sv-itin"><h3>Itinerary</h3><div id="sv-itin-body"><p class="sv-sub">Loading\u2026</p></div></div>';
+    var need = ADDONS.filter(function (it) { return planChoices.a[it.id] === "n"; }).map(function (it) { return it.name; });
+    var arr = [];
+    if (planChoices.lg === "y") arr.push("Help unloading and carrying luggage");
+    groceryList().forEach(function (g) { if (GROCERY[g]) arr.push("Groceries from " + GROCERY[g].name); });
+    if (need.length || arr.length) {
+      h += '<div class="sv-card" id="sv-addons"><h3>Getting settled</h3>';
+      if (need.length) h += '<p class="sv-line"><b>Need to rent:</b> ' + esc(need.join(", ")) + "</p>";
+      if (arr.length) h += '<p class="sv-line"><b>Arrival help:</b> ' + esc(arr.join(", ")) + "</p>";
+      h += "</div>";
+    }
+    if (planChoices.nt) h += '<div class="sv-card" id="sv-notes"><h3>Notes for the family</h3><p class="sv-line sv-notes">' + esc(planChoices.nt) + "</p></div>";
+    var preview = q.get("preview") === "1";
+    h += '<div class="sv-actions"><button type="button" class="plan-show" id="sv-open">' + (preview ? "Back to the planner" : "Open the full planner to make your own changes") + '</button>' +
+      '<button type="button" class="plan-cancel" id="sv-print">Print this itinerary</button></div>' +
+      '<p class="sv-foot">Made with <a href="./">Plan My Beach Vacation</a> on The Holden Beach Family Map.</p>';
+    box.innerHTML = h;
+    $("sv-open").addEventListener("click", function () {
+      document.body.classList.remove("sv-on");
+      sharedView.open = false;
+      sharedView.ss("hb-plan-opened", sharedView.sig);
+      markEditing();
+      box.hidden = true;
+      window.scrollTo(0, 0);
+      var first = $("plan-phase-1"); if (first && !preview) { try { history.replaceState(null, "", location.href); } catch (e) { /* ignore */ } }
+    });
+    $("sv-print").addEventListener("click", function () { window.print(); });
+    Promise.all([loadPlaces(), new Promise(function (res) { if (window.HBRoad && !window.HBRoad.ready()) { window.HBRoad.onReady(res); setTimeout(res, 4000); } else res(); })]).then(function (all) {
+      var pl = all[0];
+      var l = window.HBItinerary ? window.HBItinerary.list() : [];
+      var body = $("sv-itin-body");
+      if (!l.length) { body.innerHTML = '<p class="sv-sub">No places were added to this itinerary.</p>'; return; }
+      var from = linkRental ? { lat: linkRental.lat, lng: linkRental.lng } : null;
+      var ALSO = ["biz-34-fantasy-isle-ice-cream-mini-golf", "biz-44-flamingo-snowballs-mini-golf"];
+      var order = ["Events", "Restaurants", "Ice cream / coffee / treats", "Things to do & mini golf", "Rentals and water sports", "Shops and groceries", "Services", "Parks and the Fit Trail", "Beach accesses", "Other places"];
+      var buckets = {};
+      l.forEach(function (it) {
+        var kind = it.k.charAt(0), id = it.k.slice(2), cat = "Other places", name = it.n, sub = "", ll = null, when = "";
+        if (kind === "b" && id.indexOf("park.") === 0) {
+          cat = "Parks and the Fit Trail";
+          (pl.parks || []).forEach(function (f) { var p = f.properties || {}; if ("park." + p.id === id) { name = name || p.name; ll = pt(f); } });
+        } else if (kind === "b") {
+          pl.biz.forEach(function (f) {
+            var p = f.properties || {}; if (p.id !== id) return;
+            name = name || p.name; sub = p.address || ""; ll = pt(f);
+            var c = p.category || "";
+            if (ALSO.indexOf(id) >= 0 || c === "Fun & Attractions" || p.rainy === true) cat = "Things to do & mini golf";
+            else if (c === "Restaurants") cat = "Restaurants";
+            else if (c === "Coffee, Sweets & Treats" || c === "Candy & Ice Cream") cat = "Ice cream / coffee / treats";
+            else if (c === "Rentals & Water Sports") cat = "Rentals and water sports";
+            else if (c === "Shopping & Groceries" || c === "Seafood Markets") cat = "Shops and groceries";
+            else if (c === "Services & Lodging") cat = "Services";
+          });
+        } else if (kind === "a") {
+          cat = "Beach accesses";
+          pl.access.forEach(function (f) { var it2 = accessItem(f, pt(f)); if (it2 && it2.k === it.k) { name = name || it2.n; sub = it2.ad || ""; ll = pt(f); } });
+        } else if (kind === "e") {
+          cat = "Events";
+          published.forEach(function (ev) { if (ev.id === id) { name = name || ev.title; when = ev.whenLabel || ""; sub = ev.location || ""; if (hasLL(ev)) ll = { lat: Number(ev.lat), lng: Number(ev.lng) }; } });
+          if (!when && it.ed) when = dayLabel(it.ed);
+        }
+        (buckets[cat] = buckets[cat] || []).push({ name: name || "Place", sub: sub, when: when, ll: ll });
+      });
+      var out = "";
+      order.forEach(function (c) {
+        var rows = buckets[c]; if (!rows) return;
+        out += '<h4 class="sv-cat">' + esc(c === "Events" ? "Events" : c) + '</h4><ul class="sv-list">' + rows.map(function (x) {
+          var d = from && x.ll ? distText(distOf(from, x.ll)) : "";
+          return '<li><div class="sv-row"><b>' + esc(x.name) + "</b>" + (d ? '<span class="sv-dist">' + esc(d) + "</span>" : "") + "</div>" +
+            ((x.when || x.sub) ? '<span class="sv-sub">' + esc([x.when, x.sub].filter(Boolean).join(" \u00b7 ")) + "</span>" : "") +
+            (x.ll ? '<a class="sv-dir" href="' + esc(dirHref(x.ll, from)) + '" target="_blank" rel="noopener">Directions</a>' : "") + "</li>";
+        }).join("") + "</ul>";
+      });
+      body.innerHTML = out;
+    });
+  }
   window.HBPlan = {
     rental: function () { return savedRental(); },
     refreshShare: function () { if ($("plan-share-url") && $("plan-share-url").textContent) showShareUrl(); }
@@ -860,11 +1045,13 @@
       published.sort(function (a, b) { return String(a.start || "").localeCompare(String(b.start || "")); });
       render();
       renderItinerary();
+      renderSharedView();
     })
     .catch(function () { render(); });
 
   /* A shared trip link that is opened counts as a date search too (same session debounce as applying dates). */
   var t0 = tripDates();
   render();
+  renderSharedView();
   if (t0 && window.HBVisitBeacon) window.HBVisitBeacon(t0.from, t0.to);
 })();
