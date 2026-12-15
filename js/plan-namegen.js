@@ -186,6 +186,45 @@
   }
   function compose(base, year) { return year ? base + " " + year : base; }
 
+
+  /* ---------- Show the whole trip name (Keith, Dec 15 2026) ----------
+     The trip name fields are auto-growing textareas. Resize on typing, and whenever code sets the value
+     (the generator, a saved name, Plan together updates), by watching the element's value property.
+     Enter is blocked so the name stays one line of text; pasted line breaks become spaces. */
+  function fit(el) {
+    if (!el || el.tagName !== "TEXTAREA") return;
+    el.style.height = "auto";
+    var cs = window.getComputedStyle(el);
+    var extra = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    if (cs.boxSizing !== "border-box") extra = 0;
+    el.style.height = (el.scrollHeight + extra) + "px";
+  }
+  function watchField(el) {
+    if (!el || el.dataset.pngFit) return;
+    el.dataset.pngFit = "1";
+    if (el.tagName === "TEXTAREA") {
+      var desc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+      try {
+        Object.defineProperty(el, "value", {
+          configurable: true,
+          get: function () { return desc.get.call(this); },
+          set: function (v) { desc.set.call(this, v); fit(this); }
+        });
+      } catch (e) { /* ignore */ }
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
+    }
+    el.addEventListener("input", function () {
+      if (el.value.indexOf("\n") !== -1) { var p = el.selectionStart; el.value = el.value.replace(/[\r\n]+/g, " "); try { el.setSelectionRange(p, p); } catch (x) { /* ignore */ } }
+      fit(el);
+    });
+    el.addEventListener("blur", function () { setTimeout(function () { fit(el); }, 0); });
+    fit(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(el); });
+  }
+  var fitTimer = 0;
+  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { fit(document.getElementById("plan-trip-name")); fit(document.getElementById("pna-input")); }, 100); });
+  window.HBPlanNameFit = fit;
+
   /* ---------- UI ---------- */
   var CSS = "" +
     ".png-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin-top:8px;padding:10px 18px;border:2px solid #0b5d7a;border-radius:24px;background:#fff;color:#0b5d7a;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}" +
@@ -194,7 +233,7 @@
     ".png-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}" +
     ".png-choices[hidden],.png-years[hidden]{display:none}" +
     ".png-choice{flex:1 1 30%;min-width:0;min-height:48px;padding:8px 8px;border:2px solid #b9cdd4;border-radius:12px;background:#eef6f8;color:#0b3d52;font:inherit;font-weight:800;font-size:.95rem;line-height:1.15;cursor:pointer}" +
-    ".png-choice.png-like{background:#0b5d7a;border-color:#0b5d7a;color:#fff}" +
+    ".png-choice{flex-basis:40%}.png-own{background:#fff;border-style:dashed;border-color:#0b5d7a;color:#0b5d7a}.png-choice.png-like{background:#0b5d7a;border-color:#0b5d7a;color:#fff}" +
     ".png-years{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding:10px;border:1.5px solid #e8d58a;border-radius:12px;background:#fff8e1}" +
     ".png-years-label{flex:1 1 100%;margin:0;font-weight:800;color:#0b3d52;font-size:.95rem}" +
     ".png-year{flex:1 1 20%;min-width:64px;min-height:48px;padding:8px 10px;border:2px solid #0b5d7a;border-radius:12px;background:#fff;color:#0b5d7a;font:inherit;font-weight:800;cursor:pointer}" +
@@ -220,7 +259,8 @@
     var bName = btn("png-choice", "Change the name");
     var bYear = btn("png-choice", "Change the year"); bYear.setAttribute("aria-expanded", "false");
     var bLike = btn("png-choice png-like", "I like it");
-    choices.appendChild(bName); choices.appendChild(bYear); choices.appendChild(bLike);
+    var bOwn = btn("png-choice png-own", "Use my own name");
+    choices.appendChild(bName); choices.appendChild(bYear); choices.appendChild(bLike); choices.appendChild(bOwn);
     var years = document.createElement("div"); years.className = "png-years"; years.hidden = true; years.setAttribute("role", "group"); years.setAttribute("aria-label", "Pick a year");
     var lab = document.createElement("p"); lab.className = "png-years-label"; lab.textContent = "Which year?"; years.appendChild(lab);
 
@@ -263,6 +303,15 @@
       state.year = y; setValue(compose(state.base, y));
       buildYears(); years.hidden = true; bYear.setAttribute("aria-expanded", "false");
     });
+    bOwn.addEventListener("click", function () {
+      /* Clear the generated name so they can type their own; the gray "2027 Family Beach Trip" placeholder shows again.
+         "Name it for me" stays available if they change their mind. */
+      state.base = ""; state.year = null;
+      setValue("");
+      choices.hidden = true; years.hidden = true; bYear.setAttribute("aria-expanded", "false");
+      try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+      try { input.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { /* ignore */ }
+    });
     bLike.addEventListener("click", function () {
       choices.hidden = true; years.hidden = true;
       if (opts.onLike) opts.onLike();
@@ -276,6 +325,7 @@
   function init() {
     injectCss();
     var main = document.getElementById("plan-trip-name");
+    watchField(main);
     if (main) {
       var hint = main.parentNode.querySelector(".plan-name-hint");
       attach(main, hint || main, { save: true, id: "plan-namegen-main" });
@@ -283,7 +333,9 @@
     /* The share panel is built by plan.js when needed; watch for it. */
     function hookPanel() {
       var inp = document.getElementById("pna-input");
-      if (!inp || inp.dataset.pngAttached) return;
+      if (!inp) return;
+      watchField(inp);
+      if (inp.dataset.pngAttached) return;
       attach(inp, inp, { save: false, id: "plan-namegen-ask", onLike: function () { var s = document.getElementById("pna-save"); if (s) s.focus(); } });
     }
     hookPanel();

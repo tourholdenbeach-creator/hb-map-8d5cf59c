@@ -394,7 +394,7 @@
     d.innerHTML = '<form class="pna-card" novalidate>' +
       '<h2 id="pna-title">Do you want to name your family beach trip?</h2>' +
       '<label class="sr-only" for="pna-input">Trip name</label>' +
-      '<input type="text" id="pna-input" class="plan-name-input" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="2027 Family Beach Trip">' +
+      '<textarea id="pna-input" class="plan-name-input" rows="1" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="2027 Family Beach Trip"></textarea>' +
       '<button type="submit" class="plan-show pna-btn" id="pna-save">Save name &amp; share</button>' +
       '<button type="button" class="plan-cancel pna-btn" id="pna-skip">Share without a name</button>' +
       '<button type="button" class="plan-textlink pna-cancel" id="pna-cancel">Cancel</button></form>';

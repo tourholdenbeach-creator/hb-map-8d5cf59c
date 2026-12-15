@@ -1457,6 +1457,9 @@
   body.tg-on #plan-newtrip-btn, body.tg-on #plan-newtrip-confirm { display: none !important; }
   body.tg-guest [class^="png-"], body.tg-guest [class*=" png-"] { display: none !important; }
   @media print { .tg-overlay, .tg-banner, .tg-toast, .tg-card, .tg-move { display: none !important; } }
+  /* Trip name shows in full (Keith, Dec 15 2026): auto-growing wrapping field; names elsewhere wrap instead of being cut off */
+  textarea.plan-name-input { display: block; resize: none; overflow: hidden; min-height: 52px; line-height: 1.3; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-family: "Nunito", system-ui, sans-serif; }
+  .sv h2, .ps-title, .ps-subtitle, .tg-banner, .tg-banner b, .tg-trip, .tg-trip b, .tg-sheet h2, #tg-join-title, #tg-final-title, .pna-card h2 { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; word-break: break-word; }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://holdenbeachfamilymap.com/plan/#app", "name": "Plan My Beach Vacation", "description": "Plan a Holden Beach, NC family vacation: events for your dates, closest beach access, restaurants, rental add-ons and drive time from anywhere in the US.", "url": "https://holdenbeachfamilymap.com/plan/", "applicationCategory": "TravelApplication", "operatingSystem": "Any (web browser)", "image": "https://holdenbeachfamilymap.com/assets/og-plan-v2.jpg", "publisher": {"@type": "Organization", "name": "The Holden Beach Family Map", "url": "https://holdenbeachfamilymap.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Holden Beach Family Map", "item": "https://holdenbeachfamilymap.com/"}, {"@type": "ListItem", "position": 2, "name": "Plan My Beach Vacation", "item": "https://holdenbeachfamilymap.com/plan/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I plan a Holden Beach vacation?", "acceptedAnswer": {"@type": "Answer", "text": "Open Plan My Beach Vacation, pick your trip dates on the calendar, and add your rental address if you like. The page then shows the events during your stay, the closest beach access, nearby restaurants, rental add-ons and arrival help, and you can share the plan with your family."}}, {"@type": "Question", "name": "How far is Holden Beach from me?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Who's coming? section on this page. Enter the city, state or ZIP each traveling group is coming from, and it shows the approximate driving miles and drive time to your rental or to Holden Beach, with a Directions button that opens Google Maps."}}, {"@type": "Question", "name": "What events are happening at Holden Beach?", "acceptedAnswer": {"@type": "Answer", "text": "Pick your trip dates and the planner shows the community events and local specials on and around Holden Beach during your stay. You can also see all upcoming events on the Events page."}}, {"@type": "Question", "name": "Can several families coming from different places plan together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add each traveling group in Who's coming? to see everyone's approximate drive, then share one trip link so the whole family sees the same plan."}}]}]}</script>
 </head>
@@ -1498,7 +1501,7 @@
     <section class="cal-card plan-card plan-name-card plan-noprint" aria-labelledby="plan-name-heading">
       <h2 id="plan-name-heading">Name your trip</h2>
       <label class="sr-only" for="plan-trip-name">Trip name</label>
-      <input type="text" id="plan-trip-name" class="plan-name-input" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="2027 Family Beach Trip">
+      <textarea id="plan-trip-name" class="plan-name-input" rows="1" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="2027 Family Beach Trip"></textarea>
       <p class="plan-name-hint">Your family sees this name when you share. Leave it blank if you like.</p>
     </section>
 
@@ -1694,9 +1697,9 @@
 <script src="../js/itinerary.js?v=20261216e"></script>
 <script src="../vendor/qrcode-generator/qrcode.js"></script>
 <script src="trip-pdf.js"></script>
-<script src="plan.js?v=20261216g"></script>
+<script src="plan.js?v=20261216h"></script>
 <script src="../js/plan-groups.js"></script>
-<script src="../js/plan-namegen.js?v=20261216d"></script>
+<script src="../js/plan-namegen.js?v=20261216h"></script>
 <script src="../js/plan-together.js?v=20261216e"></script>
 <script src="../js/plan-return.js"></script>
 </body>
