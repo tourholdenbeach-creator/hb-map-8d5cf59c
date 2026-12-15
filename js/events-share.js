@@ -1,21 +1,37 @@
-/* "Share upcoming events" on the events page (Keith, Dec 14 2026).
+/* "Share upcoming events" on the events page (Keith, Dec 14 2026; link moved to the Family Map domain Dec 15 2026).
    Shares a LINK, not an image: navigator.share with a title, short text and a dated link
-   https://hb-seashells-api.tourholdenbeach.workers.dev/share/events/<YYYY-MM-DD-HH> (New York date and hour).
-   That link serves a preview card with a fresh picture of the current upcoming events, and opens the events on the map.
+   https://holdenbeachfamilymap.com/events/share/<YYYY-MM-DD>/  (New York date)
+   so Facebook shows holdenbeachfamilymap.com. Each dated page is a tiny static page (tools/make-event-share-pages.py) that carries its own
+   Open Graph tags (Facebook doesn't run JavaScript), uses the Worker's picture of the current upcoming events for that date,
+   and sends people on to /events/. After the last dated page (SHARE_LAST) it falls back to the older Worker link
+   https://hb-seashells-api.tourholdenbeach.workers.dev/share/events/<YYYY-MM-DD-HHMM>, so sharing never breaks.
+   When someone taps Share, the day's picture is requested once so it is already drawn when Facebook asks for it.
    Without navigator.share (most desktops), the text and link are copied and "Link copied" is shown. */
 (function () {
   "use strict";
-  var SHARE_BASE = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/events/";
-  /* Dated to the New York half hour (YYYY-MM-DD-HHMM-v3, MM = 00 or 30), so each share gets a fresh preview URL. */
-  function shareLink() {
+  var SHARE_SITE = "https://holdenbeachfamilymap.com/events/share/";
+  var WORKER_SHARE = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/events/";
+  var SHARE_FIRST = "2026-12-15", SHARE_LAST = "2027-12-31"; /* dated pages that exist */
+  function nyNow() {
     var p = {};
     try {
       new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
         .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
     } catch (e) { var d = new Date(); p = { year: d.getUTCFullYear(), month: ("0" + (d.getUTCMonth() + 1)).slice(-2), day: ("0" + d.getUTCDate()).slice(-2), hour: ("0" + d.getUTCHours()).slice(-2), minute: ("0" + d.getUTCMinutes()).slice(-2) }; }
-    var hh = p.hour === "24" ? "00" : p.hour;
-    var mm = Number(p.minute) >= 30 ? "30" : "00";
-    return SHARE_BASE + p.year + "-" + p.month + "-" + p.day + "-" + hh + mm + "-v3"; /* -v3: picture design of Dec 15 2026, a fresh address for Facebook */
+    p.hour = p.hour === "24" ? "00" : p.hour;
+    p.ymd = p.year + "-" + p.month + "-" + p.day;
+    return p;
+  }
+  function hasPage(ymd) { return ymd >= SHARE_FIRST && ymd <= SHARE_LAST; }
+  function shareLink() {
+    var p = nyNow();
+    if (hasPage(p.ymd)) return SHARE_SITE + p.ymd + "/";
+    /* no dated page for this date: the Worker link, dated to the New York half hour */
+    return WORKER_SHARE + p.ymd + "-" + p.hour + (Number(p.minute) >= 30 ? "30" : "00") + "-v3";
+  }
+  /* Ask for today's picture now (once per tap) so it is drawn and cached before Facebook asks for it. */
+  function warmPicture() {
+    try { var p = nyNow(); if (hasPage(p.ymd)) (new Image()).src = WORKER_SHARE + p.ymd + ".jpg"; } catch (e) { /* ignore */ }
   }
   var TITLE = "Upcoming Holden Beach events";
   var TEXT = "Upcoming events at Holden Beach";
@@ -54,6 +70,7 @@
   btn.addEventListener("click", function () {
     if (!count()) return;
     say("");
+    warmPicture();
     if (navigator.share) {
       navigator.share({ title: TITLE, text: TEXT, url: shareLink() }).then(function () { say(""); }, function (e) {
         if (e && e.name === "AbortError") return;
