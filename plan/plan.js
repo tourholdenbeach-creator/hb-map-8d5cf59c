@@ -1140,6 +1140,7 @@
     var preview = q.get("preview") === "1";
     h += '<div class="sv-actions"><button type="button" class="plan-show" id="sv-open">' + (preview ? "Back to the planner" : "Open the full planner to make your own changes") + '</button>' +
       '<button type="button" class="plan-cancel" id="sv-print">Print this itinerary</button></div>' +
+      (preview ? "" : '<div class="sv-own"><p>Want to plan your own Holden Beach trip?</p><a class="sv-own-btn" id="sv-own" href="/plan/">Plan your own trip</a></div>') +
       '<p class="sv-foot">Made with <a href="./">Plan My Beach Vacation</a> on The Holden Beach Family Map.</p>';
     box.innerHTML = h;
     $("sv-open").addEventListener("click", function () {

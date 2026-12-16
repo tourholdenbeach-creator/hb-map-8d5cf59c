@@ -1311,8 +1311,12 @@
   .sv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .sv-actions button { min-height: 48px; }
   .sv-foot { margin: 0 0 8px; font-size: .9rem; color: #5d7079; }
+  .sv-own { background: #fff7ec; border: 2px solid #e8b53e; border-radius: 16px; padding: 14px 16px; text-align: center; }
+  .sv-own p { margin: 0 0 10px; font-weight: 800; color: #12304b; }
+  .sv-own-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 12px; background: #13808a; color: #fff; font-weight: 900; font-size: 1.15rem; text-decoration: none; }
+  .sv-own-btn:focus-visible { outline: 3px solid #e2694f; outline-offset: 2px; }
   @media print {
-    body.sv-on .sv-actions, body.sv-on .sv-foot { display: none !important; }
+    body.sv-on .sv-actions, body.sv-on .sv-foot, body.sv-on .sv-own { display: none !important; }
     .sv-card { box-shadow: none !important; break-inside: avoid; }
     .sv-dir { display: none !important; }
   }
@@ -1500,7 +1504,7 @@
   .pc-style.pc-on { border-color: #e2694f; background: #fff6f3; box-shadow: 0 0 0 2px #e2694f inset; }
   .pc-style.pc-on b { background: #e2694f; color: #fff; }
   .pc-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: 10px; box-shadow: 0 4px 14px rgba(11,31,51,.22); background: #fcf6ea; }
-  .pc-status { margin: 6px 0 0; font-size: .9rem; font-weight: 700; color: #4f6b78; }
+  .pc-status { margin: 6px 0 0; font-size: .9rem; font-weight: 700; color: #4f6b78; white-space: pre-line; overflow-wrap: anywhere; }
   .pc-status:empty { display: none; }
   .pc-actions { margin-top: 10px; }
   .pc-actions button { width: 100%; min-height: 50px; }
@@ -1744,8 +1748,8 @@
 <script src="../vendor/qrcode-generator/qrcode.js"></script>
 <script src="trip-pdf.js"></script>
 <script src="../js/signup-deadline.js?v=20261216k"></script>
-<script src="plan.js?v=20261216n"></script>
-<script src="postcard.js?v=20261216s" defer></script>
+<script src="plan.js?v=20261216t"></script>
+<script src="postcard.js?v=20261216t" defer></script>
 <script src="../js/plan-groups.js"></script>
 <script src="../js/plan-namegen.js?v=20261216h"></script>
 <script src="../js/plan-together.js?v=20261216p"></script>

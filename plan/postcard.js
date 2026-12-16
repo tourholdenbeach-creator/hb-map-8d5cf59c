@@ -67,10 +67,13 @@
     try { if (window.HBPlanShare && window.HBPlanShare.url) return window.HBPlanShare.url(); } catch (e) { /* fall through */ }
     return location.href;
   }
+  /* People who see the postcard on social media can't tap the picture, so the text also tells them where to plan their own trip. No utm tags. */
+  var PLAN_OWN = "Plan your own Holden Beach trip: https://holdenbeachfamilymap.com/plan/";
   function shareText() {
     var t = tripDates(), n = tripName(), d = "";
     if (t) d = ", " + datesText(t);
-    return (n ? n + " \u2013 our Holden Beach trip" : "Our Holden Beach trip") + d + " \ud83c\udfd6\ufe0f\n" + tripLink();
+    return (n ? n + " \u2013 our Holden Beach trip" : "Our Holden Beach trip") + d + " \ud83c\udfd6\ufe0f\n" + tripLink() +
+      "\n" + PLAN_OWN;
   }
 
   /* ---------- assets, loaded on first open ---------- */
@@ -329,7 +332,7 @@
     a.href = url; a.download = fileName();
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    $("pc-status").textContent = "Postcard saved as a picture. Attach it to your text or post, with your trip link: " + tripLink();
+    $("pc-status").textContent = "Postcard saved as a picture. Attach it to your text or post, with this text:\n" + tripLink() + "\n" + PLAN_OWN;
   }
   function share() {
     var btn = $("pc-share"); btn.disabled = true;
