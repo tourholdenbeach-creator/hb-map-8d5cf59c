@@ -1102,7 +1102,9 @@
      If the phone cannot share image files, the link is shared as before. If there is no share sheet at all, a small
      box offers to save the image and copy the link. The share sheet only opens straight after a tap, so the picture
      is drawn ahead of time (when the panel opens, and a few seconds after the map loads). */
-  var SHARE_URL = "https://holdenbeachfamilymap.com/?brief=1";
+  var SHARE_URL_BASE = "https://holdenbeachfamilymap.com/?brief=1";
+  /* Map colors: shared links carry ?palette= when the visitor picked other colors (js/map-colors.js). */
+  function shareUrl() { return window.HBColors ? window.HBColors.addParam(SHARE_URL_BASE) : SHARE_URL_BASE; }
   var SHARE_TITLE = "Today\u2019s Beach Brief \u00b7 Holden Beach";
   var SHARE_TEXT = "Check today\u2019s weather, tides, fishing windows & beach safety on the Family Map.";
   var FRESH_MS = 10 * 60 * 1000;
@@ -1150,7 +1152,7 @@
   function copyLinkForShare() {
     linkCopied = false;
     try {
-      copyNow(SHARE_URL).then(function (ok) { linkCopied = !!ok; if (ok) briefToast(COPIED_MSG, 4000); }, function () { /* silent */ });
+      copyNow(shareUrl()).then(function (ok) { linkCopied = !!ok; if (ok) briefToast(COPIED_MSG, 4000); }, function () { /* silent */ });
     } catch (e) { /* silent */ }
   }
   /* After "Preparing…" the toast is hidden; if the link was copied, leave the copied message up instead. */
@@ -1189,7 +1191,7 @@
     var cap = g && g.caption ? g.caption.replace(/\s+$/, "") : SHARE_TEXT;
     /* The caption already ends with the site address; the shared link opens the Beach Brief itself. */
     cap = cap.replace(/\n?Full Beach Brief, tides and map:\s*\S+\s*$/, "");
-    return cap + "\nFull Beach Brief, tides and map: " + SHARE_URL;
+    return cap + "\nFull Beach Brief, tides and map: " + shareUrl();
   }
   function canShareFiles(g) {
     if (!g || !g.file || !navigator.share || !navigator.canShare) return false;
@@ -1218,7 +1220,7 @@
     box.querySelector(".bbs-x").addEventListener("click", closeBox);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && box && !box.hidden) closeBox(); });
     box.querySelector(".bbs-copy").addEventListener("click", function () {
-      copyText(SHARE_URL).then(function (ok) { box.querySelector(".bbs-status").textContent = ok ? "Link copied" : "Copy this link: " + SHARE_URL; });
+      copyText(shareUrl()).then(function (ok) { box.querySelector(".bbs-status").textContent = ok ? "Link copied" : "Copy this link: " + shareUrl(); });
     });
     box.querySelector(".bbs-share").addEventListener("click", function () {
       closeBox();
@@ -1250,7 +1252,7 @@
   }
 
   function linkShare() {
-    var data = { title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL };
+    var data = { title: SHARE_TITLE, text: SHARE_TEXT, url: shareUrl() };
     if (navigator.share) {
       navigator.share(data).then(function () { /* shared */ }, function (err) {
         if (err && err.name === "AbortError") return;
@@ -1261,8 +1263,8 @@
     copyThenToast();
   }
   function copyThenToast() {
-    copyText(SHARE_URL).then(function (ok) {
-      briefToast(ok ? "Link copied" : "Copy this link: " + SHARE_URL);
+    copyText(shareUrl()).then(function (ok) {
+      briefToast(ok ? "Link copied" : "Copy this link: " + shareUrl());
     });
   }
 

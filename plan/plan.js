@@ -325,6 +325,8 @@
     url.searchParams.delete("r"); url.searchParams.delete("rn");
     url.searchParams.delete("preview");
     url.searchParams.set("v", "1"); /* shared links open the read-only Trip itinerary view */
+    url.searchParams.delete("palette");
+    if (window.HBColors && window.HBColors.id() !== "current") url.searchParams.set("palette", window.HBColors.id()); /* Map colors */
     var r = savedRental();
     if (r && includeRental()) {
       url.searchParams.set("r", Number(r.lat).toFixed(5) + "," + Number(r.lng).toFixed(5));

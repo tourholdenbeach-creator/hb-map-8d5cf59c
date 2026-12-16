@@ -27,7 +27,8 @@
   }
   function linkFor(q) {
     var p = pageFor(q);
-    return p ? SITE + "/s/" + p + "/" : SITE + "/?q=" + encodeURIComponent(clean(q));
+    var u = p ? SITE + "/s/" + p + "/" : SITE + "/?q=" + encodeURIComponent(clean(q));
+    return window.HBColors ? window.HBColors.addParam(u) : u; /* Map colors: carry ?palette= */
   }
   function imageFor(q) { var p = pageFor(q); return p ? "assets/share/" + p + ".jpg" : ""; }
   function captionLead(q) { return titleFor(q) + ", from The Holden Beach Family Map. Tap to see the list and contact them."; }

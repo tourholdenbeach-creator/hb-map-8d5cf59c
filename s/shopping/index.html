@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="Find shopping and groceries on Holden Beach, then tap a business to call or get directions. The Holden Beach Family Map: A Map for Every Generation.">
 <meta name="twitter:image" content="https://holdenbeachfamilymap.com/assets/share/shopping.jpg">
 <meta http-equiv="refresh" content="0;url=/?q=shopping">
-<script>location.replace("/?q=shopping" + location.hash);</script>
+<script>location.replace("/?q=shopping" + (/[?&]palette=(\w+)/.test(location.search) ? "&palette=" + RegExp.$1 : "") + location.hash);</script>
 </head>
 <body style="font-family:system-ui,sans-serif;background:#fff8ec;color:#081528;padding:24px">
 <p><a href="/?q=shopping">Opening the list on The Holden Beach Family Map&hellip;</a></p>

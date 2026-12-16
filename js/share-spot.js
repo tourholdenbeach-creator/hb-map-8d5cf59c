@@ -37,6 +37,16 @@
   var MARK_SRC = "assets/family-mark.png";
   var DEFAULT_CAPTION_LEAD = "Making memories at Holden Beach \uD83C\uDF0A";
 
+  /* Map colors (js/map-colors.js): the picture uses the visitor's palette for the map art, water and header bands,
+     and the shared link carries ?palette= so the person who opens it sees the same colors (unless they chose their own). */
+  function artDir(dir) { return window.HBColors ? window.HBColors.tileDir(dir) : "tiles/" + dir; }
+  function syncPalette() {
+    var p = window.HBColors ? window.HBColors.current() : null;
+    WATER = p ? p.water : "#66a6a5";
+    TEAL = p ? p.header : "#064e5c";
+  }
+  function shareLink() { return window.HBColors ? window.HBColors.addParam(SHARE_URL) : SHARE_URL; }
+
   var featureCache = null;
   var assetCache = {};
   var modal = null;
@@ -387,9 +397,9 @@
           x: tx * TILE - x0,
           y: ty * TILE - y0,
           base: [
-            "tiles/illustrated/" + path + ".webp",
-            "tiles/illustrated-wide/" + path + ".webp",
-            "tiles/illustrated-supply/" + path + ".webp"
+            artDir("illustrated") + "/" + path + ".webp",
+            artDir("illustrated-wide") + "/" + path + ".webp",
+            artDir("illustrated-supply") + "/" + path + ".webp"
           ],
           names: names
         });
@@ -770,6 +780,7 @@
       zoom = Math.round(zoom);
       var x0 = lngToX(center.lng, zoom) - lay.w / 2;
       var y0 = latToY(center.lat, zoom) - lay.mapH / 2;
+      syncPalette();
       var canvas = document.createElement("canvas");
       canvas.width = lay.w;
       canvas.height = lay.h;
@@ -916,7 +927,7 @@
   }
 
   function facebookUrl() {
-    return "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(SHARE_URL);
+    return "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareLink());
   }
 
   /* ---------------- modal ---------------- */
@@ -1205,7 +1216,7 @@
   function onShare() {
     if (!session || !session.blob) return;
     var file = fileFromBlob(session.blob);
-    var data = { text: session.caption, url: SHARE_URL };
+    var data = { text: session.caption, url: shareLink() };
     if (file && canShareFiles(file)) data.files = [file];
     if (navigator.share) {
       navigator.share(data).catch(function (err) {

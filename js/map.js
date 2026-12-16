@@ -2683,6 +2683,7 @@
       }
     });
     new Key().addTo(map);
+    if (window.HBColors) window.HBColors.mountControl(map);
   }
 
   /* ----------------------------- layers panel ----------------------------- */
@@ -2764,8 +2765,10 @@
     try { localStorage.setItem("hb-basemap", ill ? "illustrated" : "plain"); } catch (e) { /* private mode */ }
   }
 
+  /* Map colors (js/map-colors.js): the illustrated art folder for the visitor's palette ("tiles/illustrated" for the default). */
+  function artDir(dir) { return window.HBColors ? window.HBColors.tileDir(dir) : "tiles/" + dir; }
   function illLayer(z18, bounds, dir) {
-    return L.tileLayer("tiles/" + (dir || "illustrated") + "/{z}/{x}/{y}.webp", {
+    return L.tileLayer(artDir(dir || "illustrated") + "/{z}/{x}/{y}.webp", {
       minZoom: z18 ? 18 : MIN_ZOOM,
       maxZoom: MAX_ZOOM,
       minNativeZoom: z18 ? 18 : 11,
@@ -2785,9 +2788,9 @@
   var BACKDROP_LAND = "231,215,191";
   var BACKDROP_LINE = [[591942, 838391], [592872, 838361]]; // shoreline through the art's west and east edges
   function backdropLayer(landRgb) {
-    var land = landRgb || BACKDROP_LAND;
     var Backdrop = L.GridLayer.extend({
       createTile: function (coords) {
+        var land = landRgb || (window.HBColors ? window.HBColors.current().land : BACKDROP_LAND);
         var c = document.createElement("canvas"), size = this.getTileSize();
         c.width = size.x; c.height = size.y;
         var g = c.getContext("2d");
@@ -3533,7 +3536,7 @@
     state.tiles.illSupply = illLayer(false, ILL_SUPPLY, "illustrated-supply");
     state.tiles.backdrop = backdropLayer();
     state.tiles.backdropPlain = backdropLayer("242,228,198"); // plain map sand (#f2e4c6)
-    state.tiles.illWide = L.tileLayer("tiles/illustrated-wide/{z}/{x}/{y}.webp", {
+    state.tiles.illWide = L.tileLayer(artDir("illustrated-wide") + "/{z}/{x}/{y}.webp", {
       minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, minNativeZoom: 11, maxNativeZoom: 16,
       bounds: ILL_WIDE, noWrap: true, errorTileUrl: "tiles/clear.png", zIndex: 1
     });
@@ -3557,6 +3560,14 @@
     state.tiles.ill18 = illLayer(true, ILL_Z18);
     state.tiles.ill18fire = illLayer(true, ILL_Z18_FIRE);
     state.tiles.ill18pier = illLayer(true, ILL_Z18_PIER);
+    /* Map colors picker: swap the art folders and the land backdrop in place (no reload). */
+    if (window.HBColors) window.HBColors.onChange(function () {
+      var t = state.tiles;
+      [t.ill, t.ill18, t.ill18fire, t.ill18pier].forEach(function (l) { if (l) l.setUrl(artDir("illustrated") + "/{z}/{x}/{y}.webp"); });
+      if (t.illSupply) t.illSupply.setUrl(artDir("illustrated-supply") + "/{z}/{x}/{y}.webp");
+      if (t.illWide) t.illWide.setUrl(artDir("illustrated-wide") + "/{z}/{x}/{y}.webp");
+      if (t.backdrop) t.backdrop.redraw();
+    });
     /* Street-name tiles are lossless WebP (58% smaller, pixel-identical to the PNGs); a browser that cannot show WebP gets the PNGs. */
     var canWebp = false;
     try { canWebp = document.createElement("canvas").toDataURL("image/webp").indexOf("data:image/webp") === 0; } catch (e) { canWebp = false; }

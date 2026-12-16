@@ -176,9 +176,17 @@
     return Promise.all(['72px "Lilita One"', '400 30px "Josefin Sans"', '700 30px "Josefin Sans"'].map(function (f) { return document.fonts.load(f, "Today"); }));
   }
 
+  /* Map colors (js/map-colors.js): a visitor sharing the Beach Brief from the map gets the picture in the colors they
+     picked (recolored strip + header band). The Facebook Page post (Map Admin, and the Worker's ?briefrender) does not
+     load map-colors.js or forces the default, so it always uses the original colors. */
+  function palette() { return window.HBColors ? window.HBColors.current() : null; }
   function draw(d) {
     var strip = stripChoice();
-    return Promise.all([loadImg(strip ? "assets/brief-strip-" + strip + ".jpg" : "assets/og-family-map-v2.jpg"), loadImg("assets/family-mark.png"), fontsReady()]).then(function (a) {
+    var pal = palette(), pid = pal ? pal.id : "current";
+    TEALDK = pid === "current" ? "#064e5c" : pal.header;
+    TEAL = pid === "current" ? "#0b5c6a" : pal.teal;
+    var stripSrc = strip ? (pid === "current" ? "assets/brief-strip-" + strip + ".jpg" : "assets/palettes/" + pid + "/brief-strip-" + strip + ".webp") : "assets/og-family-map-v2.jpg";
+    return Promise.all([loadImg(stripSrc), loadImg("assets/family-mark.png"), fontsReady()]).then(function (a) {
       var og = a[0], mark = a[1];
       var c = document.createElement("canvas"); c.width = W; c.height = H;
       var x = c.getContext("2d");

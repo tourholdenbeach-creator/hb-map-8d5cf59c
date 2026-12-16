@@ -1996,3 +1996,52 @@ body.hb-sheet-open .refresh-map-wrap, body.hb-tour-on .refresh-map-wrap { visibi
 }
 .refresh-nudge { position: absolute; bottom: calc(100% + 104px); }
 @media (max-width: 380px) { .refresh-nudge { margin-left: 24px; } }
+
+/* ---- Map colors (Dec 15, 2026): default = no data-palette attribute, so the original look is unchanged.
+   js/map-colors.js sets <html data-palette="sunny|nautical|beachday"> and swaps the illustrated tiles. ---- */
+html[data-palette="sunny"]    { --water: #7ea2c3; --header: #1b4f7c; --teal: #1f5a8a; --teal-dk: #1b4f7c; }
+html[data-palette="nautical"] { --water: #647ba6; --header: #0e2344; --teal: #1d3a6b; --teal-dk: #0e2344; }
+html[data-palette="beachday"] { --water: #72b0bb; --header: #0d3b78; --teal: #124a8c; --teal-dk: #0d3b78; }
+html[data-palette="sunny"] .topbar    { background: linear-gradient(180deg, rgba(27,79,124,0.96) 0%, rgba(27,79,124,0.88) 72%, rgba(27,79,124,0) 100%); }
+html[data-palette="nautical"] .topbar { background: linear-gradient(180deg, rgba(14,35,68,0.96) 0%, rgba(14,35,68,0.88) 72%, rgba(14,35,68,0) 100%); }
+html[data-palette="beachday"] .topbar { background: linear-gradient(180deg, rgba(13,59,120,0.96) 0%, rgba(13,59,120,0.88) 72%, rgba(13,59,120,0) 100%); }
+.hb-colors.leaflet-control { margin-left: calc(14px + var(--safe-left)) !important; margin-bottom: 8px !important; position: relative; }
+.hb-colors-btn {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: 12px;
+  background: var(--cream); color: var(--navy); cursor: pointer;
+  font-family: "Lilita One", system-ui, sans-serif; font-size: 16px; letter-spacing: 0.02em; box-shadow: var(--shadow);
+}
+.hb-colors-btn.on { background: var(--navy); color: var(--gold-hi); }
+.hb-colors-btn:focus-visible, .hb-colors-opt:focus-visible, .hb-colors-done:focus-visible { outline: 3px solid var(--gold, #d6b03e); outline-offset: 2px; }
+.hb-colors-dots { display: inline-grid; grid-template-columns: 10px 10px; gap: 2px; }
+.hb-colors-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(8,21,40,0.25); }
+.hb-colors-card {
+  position: absolute; left: 0; bottom: 52px; width: min(290px, calc(100vw - 28px));
+  background: var(--cream); color: var(--navy); border-radius: 16px; box-shadow: var(--shadow);
+  padding: 10px; z-index: 1200;
+}
+.hb-colors-card[hidden] { display: none; }
+.hb-colors-title { margin: 2px 4px 8px; font-family: "Lilita One", system-ui, sans-serif; font-size: 20px; color: var(--navy); }
+.hb-colors-opt {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0 0 6px; padding: 6px 10px;
+  border: 2px solid #e2d6bd; border-radius: 12px; background: #fff; color: var(--navy); cursor: pointer; text-align: left;
+  font: 700 17px/1.2 "Josefin Sans", system-ui, sans-serif;
+}
+.hb-colors-opt.on { border-color: var(--navy); background: #fff8e6; }
+.hb-colors-sw { flex: none; width: 38px; height: 38px; border-radius: 50%; }
+.hb-colors-name { flex: 1; }
+.hb-colors-name small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.hb-colors-check { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; color: transparent; border: 2px solid #e2d6bd; }
+.hb-colors-opt.on .hb-colors-check { background: var(--navy); border-color: var(--navy); color: var(--gold-hi); }
+.hb-colors-done {
+  display: block; width: 100%; min-height: 48px; margin-top: 4px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--navy); color: var(--cream); font: 700 17px "Josefin Sans", system-ui, sans-serif;
+}
+.colors-open .leaflet-bottom.leaflet-left { z-index: 1300; }
+@media (min-width: 721px) {
+  /* Desktop: the Key sits beside the zoom buttons; Map colors goes beside the Key. */
+  .hb-colors.leaflet-control { position: fixed; left: calc(126px + var(--safe-left)); bottom: var(--dock); margin: 0 !important; }
+  .hb-colors-btn { min-height: 30px; font-size: 14px; border-radius: 10px; }
+  .hb-colors-card { bottom: 40px; }
+}
+

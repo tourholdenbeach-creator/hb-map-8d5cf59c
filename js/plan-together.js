@@ -92,6 +92,7 @@
     var u = location.origin + location.pathname + "?trip=" + encodeURIComponent(tripId);
     var t = state && state.trip;
     if (t && t.from) u += "&from=" + t.from + "&to=" + (t.to || t.from);
+    if (window.HBColors && window.HBColors.id() !== "current") u += "&palette=" + window.HBColors.id(); /* Map colors */
     return u;
   }
   function orgUrl() { return inviteUrl() + "#org=" + (keys(tripId).ok || ""); }

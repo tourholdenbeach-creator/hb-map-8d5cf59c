@@ -586,8 +586,9 @@
       scrollWheelZoom: true,
       attributionControl: true
     });
-    evMap.getContainer().style.background = "#66a6a5";
-    L.tileLayer("../tiles/illustrated/{z}/{x}/{y}.webp", {
+    var pal = window.HBColors ? window.HBColors.current() : null; /* Map colors (js/map-colors.js) */
+    evMap.getContainer().style.background = pal ? pal.water : "#66a6a5";
+    L.tileLayer((window.HBColors ? window.HBColors.tileDir("illustrated", "../tiles/") : "../tiles/illustrated") + "/{z}/{x}/{y}.webp", {
       minZoom: 12,
       maxZoom: 18,
       minNativeZoom: 11,
