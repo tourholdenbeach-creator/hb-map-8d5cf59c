@@ -249,10 +249,14 @@
     if (btn) { btn.disabled = false; btn.textContent = "Save my changes"; }
     await refresh(true);
     rebuild(); if (window.HBItinerary) window.HBItinerary.changed(); renderSaveBar();
+    /* One "save" signal per tap, so the organizer gets one email for the whole save, not one per item. */
+    var alertRes = "";
+    if (done > 0) { try { var sj = await api("/" + tripId + "/save", "POST", {}); alertRes = (sj && sj.organizerAlert) || ""; if (sj && sj.trip) state = sj; } catch (e) { /* saved anyway; the 10-minute check or hourly digest still emails the organizer */ } }
     if (err) { toast((done ? "Some changes were saved. " : "") + (err.message || "Couldn\u2019t save. Please try again.")); if (err.data && err.data.needJoin) openJoin(); return; }
     var on = state && state.trip && state.trip.name, who = organizerName();
     var emailOn = !!(state && state.alerts && state.alerts.enabled);
-    toast(emailOn && who ? "Saved! " + who + " will get an email about your changes." : "Saved! The organizer will be notified.");
+    var orgEmail = !(state && state.alerts && state.alerts.organizer === false) && alertRes !== "noemail";
+    toast(emailOn && who && orgEmail ? "Saved! " + who + " will get an email about your changes." : "Saved! The organizer will be notified.");
   }
   window.addEventListener("beforeunload", function (e) {
     if (memberMode() && pending.length && !saving) { e.preventDefault(); e.returnValue = "You have unsaved changes. Tap \u201cSave my changes\u201d before you leave."; return e.returnValue; }
