@@ -11,7 +11,7 @@
   "use strict";
   var SHARE_SITE = "https://holdenbeachfamilymap.com/events/share/";
   var WORKER_SHARE = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/events/";
-  var IMG_SUFFIX = "-v6"; /* keep in step with IMG_SUFFIX in tools/make-event-share-pages.py */
+  var IMG_SUFFIX = "-v7"; /* keep in step with IMG_SUFFIX in tools/make-event-share-pages.py */
   var SHARE_FIRST = "2026-12-15", SHARE_LAST = "2027-12-31"; /* dated pages that exist */
   function nyNow() {
     var p = {};
