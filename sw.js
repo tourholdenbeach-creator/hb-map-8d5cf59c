@@ -1,8 +1,12 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261216zg";
+var CACHE_VERSION = "20261216zh";
 var SHELL = "hb-shell-" + CACHE_VERSION;
-var TILES = "hb-tiles-" + CACHE_VERSION;
+/* Dec 16, 2026 (audit P1): map tiles live in one stable cache that does not change with CACHE_VERSION, so map areas a
+   visitor has already seen stay available offline after every site update. Bump TILE_CACHE_VERSION only when the tile
+   art itself is replaced and old tiles must be thrown away. */
+var TILE_CACHE_VERSION = "1";
+var TILES = "hb-tiles-v" + TILE_CACHE_VERSION;
 
 /* Install-time cache is kept lean on purpose: the big app icons and addresses.json are not fetched here
    (they are cached the first time something asks for them), which keeps a first visit light. */
@@ -34,6 +38,7 @@ var PRECACHE = [
   "./js/dismiss.js",
   "./js/tour-boot.js",
   "./js/rain-boot.js",
+  "./js/test-listing-filter.js",
   "./assets/rain-umbrella-keith.webp",
   "./assets/rain-umbrella-keith.png",
   "./css/share-spot.css",
@@ -79,9 +84,35 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (key) {
-        if (key !== SHELL && key !== TILES) return caches.delete(key);
-      }));
+      /* Move tiles saved under the old versioned tile caches (hb-tiles-<CACHE_VERSION>) into the stable tile cache
+         before those old caches are removed, so areas saved before this change are kept too. */
+      var oldTiles = keys.filter(function (key) { return key !== TILES && key.indexOf("hb-tiles-") === 0; });
+      /* Tiles re-saved with transparency on Dec 16, 2026 (audit M1): drop any older saved copy so the fixed tile is fetched. */
+      var replacedTiles = /\/tiles\/(?:palettes\/[^/]+\/)?illustrated\/11\/578\/818\.webp(?:\?|$)/;
+      return oldTiles.reduce(function (chain, key) {
+        return chain.then(function () {
+          return Promise.all([caches.open(key), caches.open(TILES)]).then(function (cs) {
+            return cs[0].keys().then(function (reqs) {
+              return Promise.all(reqs.map(function (req) {
+                return cs[1].match(req).then(function (have) {
+                  if (have) return;
+                  return cs[0].match(req).then(function (res) { if (res) return cs[1].put(req, res); });
+                });
+              }));
+            });
+          });
+        }).catch(function () {});
+      }, Promise.resolve()).then(function () {
+        return caches.open(TILES).then(function (c) {
+          return c.keys().then(function (reqs) {
+            return Promise.all(reqs.filter(function (req) { return replacedTiles.test(new URL(req.url).pathname); }).map(function (req) { return c.delete(req); }));
+          });
+        }).catch(function () {});
+      }).then(function () {
+        return Promise.all(keys.map(function (key) {
+          if (key !== SHELL && key !== TILES) return caches.delete(key);
+        }));
+      });
     }).then(function () {
       return self.clients.claim();
     })

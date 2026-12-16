@@ -55,7 +55,8 @@
     /* Offline: keep the saved copies so the map still opens. */
     if (navigator.onLine === false) return Promise.resolve();
     return withTimeout(caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+      /* Keep the saved map tiles (stable hb-tiles-v cache) so offline areas survive a refresh (audit P1). */
+      return Promise.all(keys.map(function (k) { return k.indexOf("hb-tiles-v") === 0 ? undefined : caches.delete(k); }));
     }), 4000);
   }
 
