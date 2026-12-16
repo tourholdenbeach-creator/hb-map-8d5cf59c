@@ -444,9 +444,12 @@
     chip.hidden = !show;
     var label = $("rental-chip-label");
     if (label && rental) {
-      label.textContent = "Near " + (rental.source === "gps"
+      var place = rental.source === "gps"
         ? "me"
-        : (rental.address || rental.label || "my rental"));
+        : (rental.address || rental.label || "my rental");
+      label.textContent = "Near " + place;
+      var chipOpenBtn = $("rental-chip-open");
+      if (chipOpenBtn) chipOpenBtn.setAttribute("aria-label", "Show list of places near " + place);
     }
   }
 

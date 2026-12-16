@@ -2046,3 +2046,21 @@ html[data-palette="beachday"] .topbar { background: linear-gradient(180deg, rgba
   .hb-colors-card { bottom: 52px; }
 }
 
+
+/* ---- Nearby bar: the whole bar (except the X) is one button that opens the list (Keith, Dec 16 2026) ---- */
+.status-row > #rental-chip.rental-chip { padding: 0 2px 0 0; gap: 0; }
+#rental-chip .rental-chip-open {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; align-self: stretch;
+  min-width: 0; min-height: 44px;
+  padding: 4px 4px 4px 12px; margin: 0;
+  border-radius: 999px 0 0 999px;
+  color: inherit; font: inherit; font-weight: 700; text-align: left;
+}
+#rental-chip .rental-chip-open:hover { text-decoration: none; }
+#rental-chip .rental-chip-open:focus-visible { outline: 2px solid var(--teal-dk, #064e5c); outline-offset: -2px; }
+#rental-chip .rental-chip-chevron { flex: none; color: #4c5a6a; font-weight: 700; font-size: 1.05rem; line-height: 1; padding: 0 4px 0 2px; }
+#rental-chip .status-pill-x { flex: none; width: 44px; height: 44px; margin: -8px 0; }
+@media (max-width: 899px) {
+  .status-row > #rental-chip.rental-chip { padding-top: 0; padding-bottom: 0; }
+}

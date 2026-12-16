@@ -203,9 +203,11 @@
         <a href="./" class="status-pill-clear" aria-label="Clear this view and show everything">✕ Clear</a>
       </div>
       <div id="rental-chip" class="view-chip rental-chip status-pill" hidden>
-        <svg class="status-pill-pin" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-        <span id="rental-chip-label">Near your rental</span>
-        <button type="button" class="rental-chip-open status-pill-action" id="rental-chip-open">See list ›</button>
+        <button type="button" class="rental-chip-open" id="rental-chip-open" aria-label="Show list of places near your rental" aria-haspopup="dialog">
+          <svg class="status-pill-pin" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+          <span id="rental-chip-label">Near your rental</span>
+          <span class="rental-chip-chevron" aria-hidden="true">›</span>
+        </button>
         <button type="button" class="status-pill-x" id="rental-chip-clear" aria-label="Clear nearby results">✕</button>
       </div>
       </div>
@@ -386,7 +388,7 @@
   <script src="js/map.js?v=20261216q"></script>
   <script src="js/road-dist.js"></script>
   <script src="js/plan-data.js"></script>
-  <script src="js/rental.js?v=20261216g"></script>
+  <script src="js/rental.js?v=20261216w"></script>
   <script src="js/rental-suggest.js"></script>
   <script src="js/brief.js"></script>
   <script src="js/signup-deadline.js?v=20261216k"></script>
