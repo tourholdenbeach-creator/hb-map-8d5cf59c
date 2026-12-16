@@ -365,8 +365,14 @@
     copyLink();
   }
   $("plan-share-main").addEventListener("click", function () { beaconChoices(true);
-    askTripName($("plan-share-main"), doShare);
+    if (window.HBShareSheet) window.HBShareSheet.open(); else askTripName($("plan-share-main"), doShare);
   });
+  /* One "Share my trip" sheet (Keith, Dec 15 2026): the sheet reuses the existing share, print and name prompt. */
+  window.HBPlanShare = {
+    viewOnly: function () { beaconChoices(true); askTripName($("plan-share-main"), doShare); },
+    print: function () { askTripName($("plan-print"), printItinerary); },
+    preview: function () { askTripName($("plan-preview"), function () { var u = new URL(shareUrl()); u.searchParams.set("preview", "1"); window.open(u.toString(), "_blank", "noopener"); }); }
+  };
   $("plan-print").addEventListener("click", function () { askTripName($("plan-print"), printItinerary); });
   $("plan-include").addEventListener("change", function () { $("plan-share-msg").textContent = ""; if ($("plan-share-url").textContent) showShareUrl(); });
   if ($("plan-preview")) $("plan-preview").addEventListener("click", function () {
@@ -773,7 +779,7 @@
       if (!tg) return '<li><span class="itin-name">' + esc(it.n || "Loading\u2026") + '</span><span class="itin-type">' + esc(type) + '</span>' + rm + '</li>';
       /* Plan together: who added it; remove only for your own items (organizer: any), organizer can move items up/down. */
       var mv = tgOrg && l.length > 1 ? '<span class="tg-move"><button type="button" data-tg-move="' + esc(it.k) + '" data-dir="-1" aria-label="Move ' + esc(it.n || "item") + ' up"' + (i === 0 ? " disabled" : "") + '>\u2191</button><button type="button" data-tg-move="' + esc(it.k) + '" data-dir="1" aria-label="Move ' + esc(it.n || "item") + ' down"' + (i === l.length - 1 ? " disabled" : "") + '>\u2193</button></span>' : "";
-      return '<li class="tg-li"><span class="itin-name">' + esc(it.n || "Loading\u2026") + '<span class="tg-by">Added by ' + esc(it.by || "someone") + '</span></span><span class="itin-type">' + esc(type) + '</span>' + mv + (it.canRemove === false ? "" : rm) + '</li>';
+      return '<li class="tg-li"><span class="itin-name">' + esc(it.n || "Loading\u2026") + '<span class="tg-by">Added by ' + esc(it.by || "someone") + (it.unsaved ? ' <span class="tg-unsaved">&middot; not saved yet</span>' : "") + '</span></span><span class="itin-type">' + esc(type) + '</span>' + mv + (it.canRemove === false ? "" : rm) + '</li>';
     }).join("");
     empty.hidden = l.length > 0;
     var he = $("plan-share-empty"); if (he) he.hidden = l.length > 0 || (window.HBItinerary.isShared && window.HBItinerary.isShared());

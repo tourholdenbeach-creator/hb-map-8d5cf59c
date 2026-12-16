@@ -1460,6 +1460,34 @@
   /* Trip name shows in full (Keith, Dec 15 2026): auto-growing wrapping field; names elsewhere wrap instead of being cut off */
   textarea.plan-name-input { display: block; resize: none; overflow: hidden; min-height: 52px; line-height: 1.3; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-family: "Nunito", system-ui, sans-serif; }
   .sv h2, .ps-title, .ps-subtitle, .tg-banner, .tg-banner b, .tg-trip, .tg-trip b, .tg-sheet h2, #tg-join-title, #tg-final-title, .pna-card h2 { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; word-break: break-word; }
+
+  /* ---------- Save my changes bar, one Share my trip sheet, Back to map (Dec 15 2026) ---------- */
+  .plan-backmap { margin: 6px 0 0; }
+  .plan-backmap a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 800; color: #0b5d7a; }
+  .plan-share-my { width: 100%; min-height: 52px; font-size: 1.1rem; }
+  body:not(.tg-on) #plan-together { display: none !important; }
+  body:not(.tg-on) #plan-together.tg-card-open { display: block !important; }
+  body:not(.tg-on) #plan-together.tg-card-open #tg-start { display: none; }
+  #tg-invite, #tg-copy { display: none !important; }
+  .tg-unsaved { color: #b5502f; font-weight: 800; }
+  .tg-savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2900; box-sizing: border-box; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 3px solid #e8624a; box-shadow: 0 -6px 18px rgba(0,0,0,.18); font-family: "Nunito", sans-serif; text-align: center; }
+  .tg-savebar[hidden] { display: none; }
+  .tg-savebar-count { margin: 0 0 6px; font-weight: 800; color: #b5502f; font-size: .95rem; }
+  .tg-savebar-btn { display: block; width: 100%; max-width: 440px; margin: 0 auto; min-height: 52px; border: 0; border-radius: 12px; background: #e8624a; color: #fff; font: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer; }
+  .tg-savebar-btn:disabled { opacity: .7; }
+  .tg-savebar-note { margin: 6px auto 0; max-width: 440px; font-size: .86rem; line-height: 1.35; color: #4f6b78; }
+  body.tg-savebar-on { padding-bottom: 150px; }
+  .sh-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: flex-end; justify-content: center; background: rgba(9, 30, 44, .62); }
+  .sh-sheet { box-sizing: border-box; width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 18px 18px 0 0; background: #fff; font-family: "Nunito", sans-serif; color: #12304b; }
+  .sh-sheet h2 { margin: 0 0 4px; font-family: "Lilita One", "Arial Rounded MT Bold", sans-serif; font-weight: 400; font-size: 1.6rem; color: #0b3d52; }
+  .sh-sub { margin: 0 0 12px; color: #4f6b78; }
+  .sh-opt { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 12px 14px; border: 2px solid #c9d8de; border-radius: 14px; background: #f7fbfc; color: #12304b; font: inherit; text-align: left; cursor: pointer; }
+  .sh-opt b { display: block; font-size: 1.05rem; color: #0b5d7a; }
+  .sh-opt span { display: block; margin-top: 2px; font-size: .9rem; color: #4f6b78; }
+  .sh-opt.sh-primary { border-color: #e8624a; background: #fff6f3; }
+  .sh-shared { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #eef7f1; font-weight: 700; color: #1f5f49; }
+  .sh-close { display: block; width: 100%; min-height: 46px; margin-top: 4px; border: 0; border-radius: 10px; background: #e5eef2; color: #0b5d7a; font: inherit; font-weight: 800; cursor: pointer; }
+  @media print { .tg-savebar, .sh-overlay { display: none !important; } }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://holdenbeachfamilymap.com/plan/#app", "name": "Plan My Beach Vacation", "description": "Plan a Holden Beach, NC family vacation: events for your dates, closest beach access, restaurants, rental add-ons and drive time from anywhere in the US.", "url": "https://holdenbeachfamilymap.com/plan/", "applicationCategory": "TravelApplication", "operatingSystem": "Any (web browser)", "image": "https://holdenbeachfamilymap.com/assets/og-plan-v2.jpg", "publisher": {"@type": "Organization", "name": "The Holden Beach Family Map", "url": "https://holdenbeachfamilymap.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Holden Beach Family Map", "item": "https://holdenbeachfamilymap.com/"}, {"@type": "ListItem", "position": 2, "name": "Plan My Beach Vacation", "item": "https://holdenbeachfamilymap.com/plan/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I plan a Holden Beach vacation?", "acceptedAnswer": {"@type": "Answer", "text": "Open Plan My Beach Vacation, pick your trip dates on the calendar, and add your rental address if you like. The page then shows the events during your stay, the closest beach access, nearby restaurants, rental add-ons and arrival help, and you can share the plan with your family."}}, {"@type": "Question", "name": "How far is Holden Beach from me?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Who's coming? section on this page. Enter the city, state or ZIP each traveling group is coming from, and it shows the approximate driving miles and drive time to your rental or to Holden Beach, with a Directions button that opens Google Maps."}}, {"@type": "Question", "name": "What events are happening at Holden Beach?", "acceptedAnswer": {"@type": "Answer", "text": "Pick your trip dates and the planner shows the community events and local specials on and around Holden Beach during your stay. You can also see all upcoming events on the Events page."}}, {"@type": "Question", "name": "Can several families coming from different places plan together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add each traveling group in Who's coming? to see everyone's approximate drive, then share one trip link so the whole family sees the same plan."}}]}]}</script>
 </head>
@@ -1486,6 +1514,7 @@
       <h1>Plan My Beach Vacation</h1>
     </div>
     <p>Pick the days you&rsquo;ll be on Holden Beach to see what&rsquo;s on, and add your rental address to see how far away things are.</p>
+    <p class="plan-backmap plan-noprint"><a href="../" id="plan-back-map">&larr; Back to map</a></p>
   </div>
 
   <nav class="plan-phases plan-noprint" id="plan-phase-nav" aria-label="Trip phases">
@@ -1661,13 +1690,13 @@
     </section>
 
     <section class="cal-card plan-card plan-summary" id="plan-share-box" aria-labelledby="plan-share-heading">
-      <h2 id="plan-share-heading">Share this trip</h2>
-      <p class="lead">Send your family one link with the trip dates, events, and (if you choose) your rental and what&rsquo;s close to it.</p>
+      <h2 id="plan-share-heading">Share my trip</h2>
+      <p class="lead">One button for everything: invite family to add to the trip, send a view-only copy, or print a clean copy.</p>
       <div class="plan-actions plan-share-actions">
-        <button type="button" class="plan-show" id="plan-share-main">Share trip</button>
-        <button type="button" class="plan-cancel" id="plan-print">Print itinerary</button>
+        <button type="button" class="plan-show plan-share-my" id="plan-share-main">Share my trip</button>
+        <button type="button" class="plan-cancel" id="plan-print" hidden>Print itinerary</button>
       </div>
-      <p class="plan-preview-line"><button type="button" class="plan-textlink" id="plan-preview">Preview what my family sees</button></p>
+      <p class="plan-preview-line" hidden><button type="button" class="plan-textlink" id="plan-preview">Preview what my family sees</button></p>
       <p class="plan-share-hint" id="plan-share-empty" hidden>Your itinerary has no places yet, so your family will see only the dates and add-ons. Add places above first.</p>
       <p class="plan-print-tip">Tip: when you print, choose Save as PDF to text the branded itinerary sheet to family.</p>
       <p class="plan-share-msg" id="plan-share-msg" role="status"></p>
@@ -1694,14 +1723,15 @@
 <script src="../js/visit-beacon.js"></script>
 <script src="../js/range-cal.js"></script>
 <script src="../js/plan-data.js"></script>
-<script src="../js/itinerary.js?v=20261216e"></script>
+<script src="../js/itinerary.js?v=20261216n"></script>
 <script src="../vendor/qrcode-generator/qrcode.js"></script>
 <script src="trip-pdf.js"></script>
 <script src="../js/signup-deadline.js?v=20261216k"></script>
-<script src="plan.js?v=20261216h"></script>
+<script src="plan.js?v=20261216n"></script>
 <script src="../js/plan-groups.js"></script>
 <script src="../js/plan-namegen.js?v=20261216h"></script>
-<script src="../js/plan-together.js?v=20261216e"></script>
-<script src="../js/plan-return.js"></script>
+<script src="../js/plan-together.js?v=20261216n"></script>
+<script src="../js/plan-share.js?v=20261216n"></script>
+<script src="../js/plan-return.js?v=20261216n"></script>
 </body>
 </html>

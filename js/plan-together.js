@@ -61,7 +61,33 @@
   }
 
   /* ---------- state ---------- */
-  var state = null, items = [], me = null, org = false, loadErr = "";
+  var state = null, items = [], serverItems = [], me = null, org = false, loadErr = "";
+  /* Members (not the organizer) keep their changes on this phone until they tap "Save my changes" (Keith, Dec 15 2026).
+     pending = [{ op: "add", item } | { op: "remove", k } | { op: "day", k, d }], in the order they were made. */
+  var pending = [];
+  function memberMode() { return !!tripId && !!me && !org; }
+  function pendKey() { return "hb-together-pending-" + tripId; }
+  function loadPending() { try { var a = JSON.parse(sessionStorage.getItem(pendKey()) || "[]"); pending = Array.isArray(a) ? a : []; } catch (e) { pending = []; } }
+  function savePending() { try { if (pending.length) sessionStorage.setItem(pendKey(), JSON.stringify(pending)); else sessionStorage.removeItem(pendKey()); } catch (e) { /* ignore */ } }
+  function cp(x) { var o = {}; for (var k in x) o[k] = x[k]; return o; }
+  function rebuild() {
+    var out = serverItems.map(cp);
+    if (memberMode()) pending.forEach(function (p) {
+      var key = p.op === "add" ? p.item.k : p.k, i = -1;
+      out.forEach(function (x, n) { if (x.k === key) i = n; });
+      if (p.op === "add") { if (i < 0) { var o = cp(p.item); o.by = me.name; o.byId = me.id; o.canRemove = true; o.id = ""; o.unsaved = true; out.push(o); } }
+      else if (p.op === "remove") { if (i >= 0) out.splice(i, 1); }
+      else if (p.op === "day" && i >= 0) { if (p.d) out[i].d = p.d; else delete out[i].d; out[i].unsaved = true; }
+    });
+    else if (pending.length) { pending = []; savePending(); }
+    items = out;
+  }
+  function pendingChanged() { savePending(); rebuild(); if (window.HBItinerary) window.HBItinerary.changed(); renderSaveBar(); }
+  function organizerName() {
+    if (!state) return "";
+    var o = state.members.filter(function (m) { return m.organizer; })[0];
+    return o ? o.name : "";
+  }
   function inviteUrl() {
     var u = location.origin + location.pathname + "?trip=" + encodeURIComponent(tripId);
     var t = state && state.trip;
@@ -75,6 +101,12 @@
     name: function () { return state && state.trip ? state.trip.name || "" : ""; },
     isOrganizer: function () { return org; },
     joinUrl: function () { return inviteUrl(); },
+    isSharedTrip: function () { return !!tripId; },
+    tripReady: function () { return !!state; },
+    invite: function () { shareInvite(); },
+    copyInvite: function () { copy(inviteUrl(), "Invite link copied."); },
+    finalView: function () { if (state) showFinal(); },
+    unsaved: function () { return memberMode() ? pending.length : 0; },
     nameInput: function (v) {
       if (!org) return;
       clearTimeout(nameT);
@@ -85,7 +117,8 @@
 
   function apply(j) {
     if (!j || j.same) return;
-    state = j; items = (j.items || []).slice(); me = j.me; org = !!j.organizer;
+    state = j; serverItems = (j.items || []).slice(); me = j.me; org = !!j.organizer;
+    rebuild();
     document.body.classList.toggle("tg-guest", !org);
     if (me && me.name) saveKeys(tripId, { name: me.name });
     if (window.HBItinerary) window.HBItinerary.changed();
@@ -109,6 +142,12 @@
     add: function (o) {
       if (!state) return false;
       if (!me) { pendingAdd = o; openJoin(); return false; }
+      if (memberMode()) {
+        var rm = pending.filter(function (p) { return p.op === "remove" && p.k === o.k; })[0];
+        if (rm) pending = pending.filter(function (p) { return p !== rm; });
+        else pending.push({ op: "add", item: cp(o) });
+        pendingChanged(); return true;
+      }
       var tmp = {}; for (var k in o) tmp[k] = o[k];
       tmp.by = me.name; tmp.canRemove = true; tmp.id = "";
       items.push(tmp); window.HBItinerary.changed();
@@ -121,11 +160,23 @@
     remove: function (k) {
       var it = findK(k); if (!it) return;
       if (it.canRemove === false) { toast("Only " + (it.by || "the person who added it") + " or the trip organizer can remove this."); window.HBItinerary.changed(); return; }
+      if (memberMode()) {
+        var wasNew = pending.filter(function (p) { return p.op === "add" && p.item.k === k; })[0];
+        if (wasNew) pending = pending.filter(function (p) { return p !== wasNew; });
+        else { pending = pending.filter(function (p) { return !(p.op === "day" && p.k === k); }); pending.push({ op: "remove", k: k }); }
+        pendingChanged(); return;
+      }
       items = items.filter(function (x) { return x !== it; }); window.HBItinerary.changed();
       api("/" + tripId + "/remove", "POST", { id: it.id, k: it.k }).then(apply).catch(function (e) { toast(e.message); refresh(true); });
     },
     setDay: function (k, d) {
       var it = findK(k); if (!it) return;
+      if (memberMode()) {
+        var isNew = pending.filter(function (p) { return p.op === "add" && p.item.k === k; })[0];
+        if (isNew) { if (d) isNew.item.d = d; else delete isNew.item.d; }
+        else { pending = pending.filter(function (p) { return !(p.op === "day" && p.k === k); }); pending.push({ op: "day", k: k, d: d, id: it.id }); }
+        pendingChanged(); return;
+      }
       api("/" + tripId + "/day", "POST", { id: it.id, k: k, d: d }).then(apply).catch(function (e) { toast(e.message); });
     },
     fill: function (k, info) {
@@ -156,6 +207,57 @@
     });
   }
 
+
+  /* ---------- "Save my changes" bar for members (Keith, Dec 15 2026) ---------- */
+  var saving = false;
+  function renderSaveBar() {
+    var bar = $("tg-savebar");
+    if (!memberMode() || !pending.length) { if (bar) bar.hidden = true; document.body.classList.remove("tg-savebar-on"); return; }
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "tg-savebar"; bar.className = "tg-savebar plan-noprint"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Save my changes");
+      bar.innerHTML = '<p class="tg-savebar-count" id="tg-savebar-count" role="status"></p>' +
+        '<button type="button" class="tg-savebar-btn" id="tg-savebar-save">Save my changes</button>' +
+        '<p class="tg-savebar-note">This will notify the organizer of your changes or additions to the itinerary.</p>';
+      document.body.appendChild(bar);
+      $("tg-savebar-save").addEventListener("click", saveMine);
+    }
+    bar.hidden = false; document.body.classList.add("tg-savebar-on");
+    var n = pending.length;
+    $("tg-savebar-count").textContent = n + (n === 1 ? " unsaved change" : " unsaved changes");
+  }
+  async function saveMine() {
+    if (saving || !pending.length) return;
+    saving = true;
+    var btn = $("tg-savebar-save"); if (btn) { btn.disabled = true; btn.textContent = "Saving\u2026"; }
+    var todo = pending.slice(), done = 0, err = null;
+    for (var i = 0; i < todo.length; i++) {
+      var p = todo[i];
+      try {
+        if (p.op === "add") await api("/" + tripId + "/add", "POST", { item: p.item });
+        else if (p.op === "remove") await api("/" + tripId + "/remove", "POST", { k: p.k });
+        else if (p.op === "day") await api("/" + tripId + "/day", "POST", { k: p.k, d: p.d });
+        done++;
+      } catch (e) {
+        if (p.op === "add" && e.status === 409) { done++; continue; } /* someone already added it: nothing left to save */
+        if (p.op === "remove" && e.status === 404) { done++; continue; }
+        err = e; break;
+      }
+    }
+    pending = pending.slice(done); savePending();
+    saving = false;
+    if (btn) { btn.disabled = false; btn.textContent = "Save my changes"; }
+    await refresh(true);
+    rebuild(); if (window.HBItinerary) window.HBItinerary.changed(); renderSaveBar();
+    if (err) { toast((done ? "Some changes were saved. " : "") + (err.message || "Couldn\u2019t save. Please try again.")); if (err.data && err.data.needJoin) openJoin(); return; }
+    var on = state && state.trip && state.trip.name, who = organizerName();
+    var emailOn = !!(state && state.alerts && state.alerts.enabled);
+    toast(emailOn && who ? "Saved! " + who + " will get an email about your changes." : "Saved! The organizer will be notified.");
+  }
+  window.addEventListener("beforeunload", function (e) {
+    if (memberMode() && pending.length && !saving) { e.preventDefault(); e.returnValue = "You have unsaved changes. Tap \u201cSave my changes\u201d before you leave."; return e.returnValue; }
+  });
+
   /* ---------- join screen ---------- */
   function openJoin() {
     if ($("tg-join")) { $("tg-join").hidden = false; try { $("tg-join-name").focus(); } catch (e) { /* ignore */ } return; }
@@ -165,7 +267,8 @@
     d.id = "tg-join"; d.className = "tg-overlay"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "tg-join-title");
     d.innerHTML = '<form class="tg-sheet" id="tg-join-form" novalidate>' +
       '<p class="tg-kicker">Family trip \u00b7 planning together</p>' +
-      '<h2 id="tg-join-title">' + esc(t.name || "Holden Beach family trip") + '</h2>' +
+      '<h2 id="tg-join-title">Add your changes</h2>' +
+      '<p class="tg-sub">' + esc(t.name || "Holden Beach family trip") + '</p>' +
       (names.length ? '<p class="tg-sub">Planning so far: ' + esc(names.slice(0, 6).join(", ")) + (names.length > 6 ? " and " + (names.length - 6) + " more" : "") + '</p>' : "") +
       '<label class="tg-label" for="tg-join-name">Your name</label>' +
       '<input id="tg-join-name" class="tg-input" type="text" maxlength="40" autocomplete="given-name" placeholder="e.g. Aunt Lisa" required>' +
@@ -335,6 +438,7 @@
   document.body.classList.add("tg-on");
   if (window.HBItinerary && window.HBItinerary.setRemote) window.HBItinerary.setRemote({ pending: true, items: function () { return []; } });
   renderBanner(); renderCard();
+  loadPending();
   refresh(true).then(function () {
     if (!state) { if (window.HBItinerary) window.HBItinerary.setRemote({ pending: true, items: function () { return []; } }); return; }
     /* Everyone sees the trip's dates: fix the URL once if it doesn't match. */
@@ -346,6 +450,8 @@
     }
     if (window.HBItinerary) window.HBItinerary.setRemote(adapter);
     apply(state);
+    rebuild(); if (window.HBItinerary) window.HBItinerary.changed();
+    renderSaveBar();
     if (!me && !org && !wantFinal) openJoin();
     if (location.hash === "#plan-together") { var c = $("plan-together"); if (c) setTimeout(function () { c.scrollIntoView({ block: "start" }); }, 300); }
     /* Organizer: the date picker on this page changes the trip's dates. */
