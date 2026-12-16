@@ -25,10 +25,10 @@
    Hidden on non-rainy days. ?rain=1 forces the button for testing (ignores the forecast, shows the label, writes nothing).
    GA: rain_button_show, rain_button_tap.
 
-   ALWAYS-ON ENTRY (Keith, Dec 16 2026: "put it somewhere on the site where people can click it at any time... on the near me section or
-   planning your vacation"): a "Planning for a rainy day?" row with Keith's umbrella sits in the Near My Beach House panel every day.
+   ALWAYS-ON ENTRY (Keith, Dec 16 2026): an icon-only umbrella chip sits next to the Deals and Rentals chips in the Near My Beach House
+   panel every day ("sitting in the background in case it does rain").
    Tapping it opens the same rainy-day list. ?rainlist=1 (the Plan My Trip page links here) opens the list once the map is ready.
-   On a day that is not rainy the list uses the neutral header "Planning for a rainy day?" / "Indoor and rainy-day ideas for your family".
+   On a day that is not rainy the list uses the neutral header "Rainy day ideas" / "Indoor fun for your family".
    GA: rain_entry_tap { location: near_panel | planner }.
 */
 (function () {
@@ -112,8 +112,8 @@
       var left = 2, bad = false;
       function one() { if (--left === 0) { if (window.HBRain) res(window.HBRain); else rej(new Error("rain panel missing")); } }
       function fail() { if (!bad) { bad = true; loading = null; rej(new Error("rain panel did not load")); } }
-      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/rain.css?v=4"; l.onload = one; l.onerror = fail; document.head.appendChild(l);
-      var sc = document.createElement("script"); sc.src = "js/rain.js?v=4"; sc.async = true; sc.onload = one; sc.onerror = fail; document.head.appendChild(sc);
+      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/rain.css?v=5"; l.onload = one; l.onerror = fail; document.head.appendChild(l);
+      var sc = document.createElement("script"); sc.src = "js/rain.js?v=5"; sc.async = true; sc.onload = one; sc.onerror = fail; document.head.appendChild(sc);
     });
     return loading;
   }
@@ -199,30 +199,38 @@
   }
 
 
-  /* ---- Always-on "Planning for a rainy day?" entry in the Near My Beach House panel ---- */
-  var ENTRY_CSS = '.rain-entry{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:10px 0 4px;padding:6px 14px 6px 10px;' +
-    'border:2px solid var(--gold,#d6b03e);border-radius:14px;background:#fffdf5;color:var(--teal-dk,#064e5c);font:800 1rem "Nunito","Josefin Sans",system-ui,sans-serif;' +
-    'text-align:left;cursor:pointer;box-sizing:border-box}' +
-    '.rain-entry img{display:block;width:32px;height:32px;flex:none;filter:drop-shadow(0 1px 1px rgba(8,21,40,0.25))}' +
-    '.rain-entry span{flex:1}.rain-entry .rain-entry-go{flex:none;font-size:1.3rem;line-height:1;color:var(--gold,#d6b03e)}' +
-    '.rain-entry:focus-visible{outline:3px solid var(--teal,#0a7080);outline-offset:2px}';
+  /* ---- Always-on umbrella chip in the Near My Beach House panel (Keith, Dec 16 2026: "just put the umbrella icon next to the
+     deals and rentals with no explanation ... sitting in the background in case it does rain"). Icon only, same chip style. ---- */
+  var ENTRY_CSS = '.rain-chip{padding:4px 10px;min-width:48px;justify-content:center;background:#fffdf5;border-color:var(--gold,#d6b03e)}' +
+    '.rain-chip picture{display:block;line-height:0}' +
+    '.rain-chip img{display:block;width:32px;height:32px;filter:drop-shadow(0 1px 1px rgba(8,21,40,0.25))}' +
+    '.rain-chip:focus-visible{outline:3px solid var(--teal,#0a7080);outline-offset:2px}';
   function umbrellaImg(px, cls) {
     return '<picture><source srcset="assets/rain-umbrella-keith.webp" type="image/webp">' +
       '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/rain-umbrella-keith.png" alt="" width="' + px + '" height="' + px + '" decoding="async" draggable="false"></picture>';
   }
   function addNearEntry() {
-    var panel = document.getElementById("rental-panel"), deals = document.getElementById("rental-deals");
-    if (!panel || document.getElementById("rain-entry-near")) return;
+    var deals = document.getElementById("rental-deals");
+    if (!deals) return;
     if (!document.getElementById("rain-entry-css")) { var st = document.createElement("style"); st.id = "rain-entry-css"; st.textContent = ENTRY_CSS; document.head.appendChild(st); }
-    var b = document.createElement("button");
-    b.type = "button"; b.id = "rain-entry-near"; b.className = "rain-entry"; b.setAttribute("aria-haspopup", "dialog");
-    b.innerHTML = umbrellaImg(32) + '<span>Planning for a rainy day?</span><span class="rain-entry-go" aria-hidden="true">\u203a</span>';
-    var content = panel.querySelector(".rental-content") || panel;
-    if (deals && deals.parentNode === content) content.insertBefore(b, deals); else content.appendChild(b);
-    b.addEventListener("click", function () {
-      ga("rain_entry_tap", { location: "near_panel" });
-      openList();
-    });
+    function put() {
+      var row = deals.querySelector(".rental-spotchips");
+      if (!row || document.getElementById("rain-entry-near")) return;
+      var b = document.createElement("button");
+      b.type = "button"; b.id = "rain-entry-near"; b.className = "rental-spotchip rain-chip"; b.setAttribute("aria-haspopup", "dialog");
+      b.setAttribute("aria-label", "Rainy day ideas"); b.title = "Rainy day ideas";
+      b.innerHTML = umbrellaImg(32);
+      row.appendChild(b);
+      var lab = row.getAttribute("aria-label") || "Deals";
+      if (lab.indexOf("rainy day") < 0) row.setAttribute("aria-label", lab + (lab === "Deals" ? ", rentals" : "") + " and rainy day ideas");
+      b.addEventListener("click", function () {
+        ga("rain_entry_tap", { location: "near_panel" });
+        openList();
+      });
+    }
+    put();
+    /* rental.js redraws the Deals / Rentals chips (innerHTML), so put the umbrella back whenever that happens. */
+    if (window.MutationObserver) new MutationObserver(put).observe(deals, { childList: true, subtree: true });
   }
   /* Open the rainy-day list on request. Rainy wording only when today is rainy (or ?rain=1); otherwise the neutral header. */
   function openList() {

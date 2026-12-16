@@ -183,7 +183,7 @@
     var list = rows();
     var dry = !!(opts && opts.dry); /* opened from an always-on entry on a day that is not rainy: neutral header */
     var h = heroHtml(!(opts && opts.alt === false)) + (dry
-      ? '<h2 id="rain-title">Planning for a rainy day?</h2><p class="rain-ask">Indoor and rainy-day ideas for your family</p>'
+      ? '<h2 id="rain-title">Rainy day ideas</h2><p class="rain-ask">Indoor fun for your family</p>'
       : '<h2 id="rain-title">It\u2019s raining today!</h2><p class="rain-ask">Looking for activities for your family?</p>');
     if (opts && opts.forecast && !dry) h += '<p class="rain-fc">Today\u2019s forecast: ' + esc(opts.forecast) + '</p>';
     if (list.length) {

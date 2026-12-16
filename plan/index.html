@@ -1264,13 +1264,14 @@
   .plan-biz-link { color: inherit; }
   @media print { .itin-add, .itin-remove, .itin-picker, .itin-picker-actions, .plan-next { display: none !important; } }
   .itin-picker-actions { margin-top: 10px; }
-  /* Always-on rainy-day entry by the itinerary (preview) */
-  .plan-rain-entry { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 12px 0 0; padding: 6px 14px 6px 10px; border: 2px solid #d6b03e; border-radius: 14px; background: #fffdf5; color: #064e5c; font-weight: 800; text-decoration: none; box-sizing: border-box; }
-  .plan-rain-entry picture { flex: none; display: block; }
-  .plan-rain-entry img { display: block; width: 34px; height: 34px; filter: drop-shadow(0 1px 1px rgba(8,21,40,0.25)); }
-  .plan-rain-entry span:not(.plan-rain-entry-go) { flex: 1; }
-  .plan-rain-entry-go { font-size: 1.4rem; line-height: 1; color: #d6b03e; }
-  .plan-rain-entry:focus-visible { outline: 3px solid #0a7080; outline-offset: 2px; }
+  /* Rainy-day closing card at the bottom of the planner (preview) */
+  .plan-rain-end { display: flex; align-items: center; gap: 14px; border: 2px solid #d6b03e; background: #fffdf5; }
+  .plan-rain-end picture { flex: none; display: block; }
+  .plan-rain-end img { display: block; width: 56px; height: 56px; filter: drop-shadow(0 2px 2px rgba(8,21,40,0.25)); }
+  .plan-rain-end-text { flex: 1; min-width: 0; }
+  .plan-rain-end h2 { margin: 0 0 8px; }
+  .plan-rain-end .plan-show { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 10px; font-weight: 800; text-decoration: none; background: #064e5c; color: #fffbf4; }
+  .plan-rain-end .plan-show:focus-visible { outline: 3px solid #d6b03e; outline-offset: 2px; }
   .itin-picker { margin-top: 10px; }
   .itin-picker[hidden] { display: none; }
   .itin-search { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 10px; border: 2px solid #9bb8c4; border-radius: 10px; }
@@ -1682,11 +1683,6 @@
       <ul class="itin-list" id="plan-itin-list"></ul>
       <p class="itin-empty" id="plan-itin-empty">Tap &lsquo;+ Add to itinerary&rsquo;, or &lsquo;Add to my itinerary&rsquo; on any place or event above.</p>
       <div class="plan-actions itin-picker-actions"><button type="button" class="plan-cancel" id="plan-itin-open" aria-expanded="false" aria-controls="plan-itin-picker">+ Add to itinerary</button></div>
-      <!-- Always-on rainy-day entry (Keith, Dec 16 2026, PREVIEW): opens the map's rainy-day list with ?rainlist=1. -->
-      <a class="plan-rain-entry plan-noprint" id="plan-rain-entry" href="../?rainlist=1">
-        <picture><source srcset="../assets/rain-umbrella-keith.webp" type="image/webp"><img src="../assets/rain-umbrella-keith.png" alt="" width="34" height="34" decoding="async" loading="lazy"></picture>
-        <span>Planning for a rainy day?</span><span class="plan-rain-entry-go" aria-hidden="true">&rsaquo;</span>
-      </a>
       <div class="itin-picker" id="plan-itin-picker" hidden>
         <label class="sr-only" for="plan-itin-search">Search places and events</label>
         <input id="plan-itin-search" class="itin-search" type="search" autocomplete="off" placeholder="Search places and events">
@@ -1770,6 +1766,15 @@
     <p class="plan-seo-intro">This Holden Beach vacation planner helps you plan a family vacation on Holden Beach, North Carolina, whether you&rsquo;re coming from Charlotte, Raleigh, Atlanta, Ohio, Pennsylvania or anywhere else in the US. Choose your dates to see community events and things to do during your stay, and enter your rental to find the closest beach accesses and restaurants nearby. Sort out rental add-ons and arrival help, add every group who&rsquo;s coming to see each family&rsquo;s approximate drive time, then share one link so a family reunion or beach week is easy to organize. It&rsquo;s all part of The Holden Beach Family Map, our illustrated guide for every generation.</p>
   </section>
 
+  <!-- Rainy-day closing card (Keith, Dec 16 2026, PREVIEW): a last thought at the bottom of the planner; opens the map's rainy-day list. -->
+  <section class="cal-card plan-card plan-rain-end plan-noprint" id="plan-rain-end" aria-labelledby="plan-rain-end-heading">
+    <picture><source srcset="../assets/rain-umbrella-keith.webp" type="image/webp"><img src="../assets/rain-umbrella-keith.png" alt="" width="56" height="56" decoding="async" loading="lazy"></picture>
+    <div class="plan-rain-end-text">
+      <h2 id="plan-rain-end-heading">Want to plan for a rainy day?</h2>
+      <a class="plan-show" id="plan-rain-entry" href="../?rainlist=1">See rainy day activities</a>
+    </div>
+  </section>
+
 <footer class="foot">
   <div class="wrap">
     <p><a href="../">Map</a> &middot; <a href="../events/">Events</a> &middot; <a href="../visit/">Home</a></p>
@@ -1799,7 +1804,7 @@
 <link rel="stylesheet" href="../css/plan-tour.css?v=1">
 <script src="../js/plan-tour.js?v=2" defer></script>
 <script>
-/* Rainy-day entry by the itinerary (preview): GA rain_entry_tap { location: "planner" } when Google Analytics is on the page. */
+/* Rainy-day card at the bottom of the planner (preview): GA rain_entry_tap { location: "planner" } when Google Analytics is on the page. */
 (function () { var a = document.getElementById("plan-rain-entry"); if (a) a.addEventListener("click", function () { try { if (typeof window.gtag === "function") window.gtag("event", "rain_entry_tap", { location: "planner" }); } catch (e) { /* ignore */ } }); })();
 </script>
 </body>
