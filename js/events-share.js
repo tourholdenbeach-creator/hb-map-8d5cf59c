@@ -11,6 +11,7 @@
   "use strict";
   var SHARE_SITE = "https://holdenbeachfamilymap.com/events/share/";
   var WORKER_SHARE = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/events/";
+  var IMG_SUFFIX = "-v5"; /* keep in step with IMG_SUFFIX in tools/make-event-share-pages.py */
   var SHARE_FIRST = "2026-12-15", SHARE_LAST = "2027-12-31"; /* dated pages that exist */
   function nyNow() {
     var p = {};
@@ -31,7 +32,7 @@
   }
   /* Ask for today's picture now (once per tap) so it is drawn and cached before Facebook asks for it. */
   function warmPicture() {
-    try { var p = nyNow(); if (hasPage(p.ymd)) (new Image()).src = WORKER_SHARE + p.ymd + ".jpg"; } catch (e) { /* ignore */ }
+    try { var p = nyNow(); if (hasPage(p.ymd)) (new Image()).src = WORKER_SHARE + p.ymd + IMG_SUFFIX + ".jpg"; } catch (e) { /* ignore */ }
   }
   var TITLE = "Upcoming Holden Beach events";
   var TEXT = "Upcoming events at Holden Beach";

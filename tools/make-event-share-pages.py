@@ -10,6 +10,9 @@ import sys, os, datetime, html
 first = datetime.date.fromisoformat(sys.argv[1]); last = datetime.date.fromisoformat(sys.argv[2])
 SITE = "https://holdenbeachfamilymap.com"
 WORKER = "https://hb-seashells-api.tourholdenbeach.workers.dev"
+# Picture version in the PATH (the Worker caches each picture by its path, not the query string). Bump it (v5, v6, ...)
+# whenever the share picture design changes, so the Worker draws a fresh picture and Facebook fetches a new image URL.
+IMG_SUFFIX = "-v5"
 DESC = "See upcoming Holden Beach events and local specials on The Holden Beach Family Map. Tap to see them on the events page."
 T = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -39,7 +42,7 @@ while d <= last:
     key = d.isoformat()
     label = d.strftime("%B ") + str(d.day) + d.strftime(", %Y")
     title = "Upcoming Holden Beach Events \u2014 " + label
-    page = T.format(title=html.escape(title), desc=html.escape(DESC), url=SITE + "/events/share/" + key + "/", img=WORKER + "/share/events/" + key + ".jpg")
+    page = T.format(title=html.escape(title), desc=html.escape(DESC), url=SITE + "/events/share/" + key + "/", img=WORKER + "/share/events/" + key + IMG_SUFFIX + ".jpg")
     os.makedirs("events/share/" + key, exist_ok=True)
     open("events/share/" + key + "/index.html", "w", encoding="utf-8").write(page)
     d += datetime.timedelta(days=1); n += 1
