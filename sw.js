@@ -33,6 +33,7 @@ var PRECACHE = [
   "./js/share-spot.js",
   "./js/dismiss.js",
   "./js/tour-boot.js",
+  "./js/rain-boot.js",
   "./css/share-spot.css",
   "./manifest.json",
   "./favicon.ico",

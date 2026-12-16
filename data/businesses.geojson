@@ -14,6 +14,8 @@
       },
       "properties": {
         "id": "biz-1-haley-s-ice-cream-parlor",
+        "rainy": true,
+        "rainy_kind": "Ice cream parlor",
         "pin": 1,
         "name": "Haley's Ice Cream Parlor",
         "category": "Candy & Ice Cream",
@@ -176,6 +178,8 @@
       },
       "properties": {
         "id": "biz-4-ocean-blvd-coffee",
+        "rainy": true,
+        "rainy_kind": "Coffee",
         "pin": 4,
         "name": "Ocean Blvd Coffee",
         "category": "Coffee, Sweets & Treats",
@@ -333,6 +337,8 @@
       },
       "properties": {
         "id": "biz-9-castaways",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 9,
         "name": "Castaways",
         "category": "Restaurants",
@@ -395,6 +401,8 @@
       },
       "properties": {
         "id": "biz-12-dock-house",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 12,
         "name": "Dock House",
         "category": "Restaurants",
@@ -426,6 +434,8 @@
       },
       "properties": {
         "id": "biz-13-mermaid-s-island-grill",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 13,
         "name": "Mermaid's Island Grill",
         "category": "Restaurants",
@@ -647,6 +657,8 @@
       },
       "properties": {
         "id": "biz-19-lucy-s-silver-jewelry-outlet",
+        "rainy": true,
+        "rainy_kind": "Shopping",
         "pin": 19,
         "name": "Lucy's Silver Jewelry Outlet",
         "category": "Shopping & Groceries",
@@ -712,6 +724,8 @@
       },
       "properties": {
         "id": "biz-20-reef-resort-wear",
+        "rainy": true,
+        "rainy_kind": "Shopping",
         "pin": 20,
         "name": "Reef Resort Wear",
         "category": "Shopping & Groceries",
@@ -838,6 +852,8 @@
       },
       "properties": {
         "id": "biz-24-lighthouse-crafts-gifts",
+        "rainy": true,
+        "rainy_kind": "Shopping",
         "pin": 24,
         "name": "Lighthouse Crafts & Gifts",
         "category": "Shopping & Groceries",
@@ -933,6 +949,8 @@
       },
       "properties": {
         "id": "biz-26-white-dove-boutique",
+        "rainy": true,
+        "rainy_kind": "Shopping",
         "pin": 26,
         "name": "White Dove Boutique",
         "category": "Shopping & Groceries",
@@ -1125,6 +1143,8 @@
       },
       "properties": {
         "id": "biz-31-mankins-causeway-cafe",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 31,
         "name": "Mankins Causeway Cafe",
         "category": "Restaurants",
@@ -1156,6 +1176,8 @@
       },
       "properties": {
         "id": "biz-32-cafe-ahora",
+        "rainy": true,
+        "rainy_kind": "Cafe",
         "pin": 32,
         "name": "Cafe Ahora",
         "category": "Coffee, Sweets & Treats",
@@ -1293,6 +1315,8 @@
       },
       "properties": {
         "id": "biz-33-mama-deluca-s",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 33,
         "name": "Mama DeLuca's",
         "category": "Restaurants",
@@ -1429,6 +1453,8 @@
       },
       "properties": {
         "id": "biz-35-seaside-daisy-boutique",
+        "rainy": true,
+        "rainy_kind": "Shopping",
         "pin": 35,
         "name": "Seaside Daisy Boutique",
         "category": "Shopping & Groceries",
@@ -1553,6 +1579,8 @@
       },
       "properties": {
         "id": "biz-39-islander-surf-resort-wear",
+        "rainy": true,
+        "rainy_kind": "Shopping",
         "pin": 39,
         "name": "Islander Surf & Resort Wear",
         "category": "Shopping & Groceries",
@@ -1650,6 +1678,8 @@
       },
       "properties": {
         "id": "biz-41-sugar-britches",
+        "rainy": true,
+        "rainy_kind": "Shopping",
         "pin": 41,
         "name": "Sugar Britches",
         "category": "Shopping & Groceries",
@@ -1716,6 +1746,8 @@
       },
       "properties": {
         "id": "biz-43-cape-fear-surf-shop",
+        "rainy": true,
+        "rainy_kind": "Shopping",
         "pin": 43,
         "name": "Cape Fear Surf Shop",
         "category": "Shopping & Groceries",
@@ -1813,6 +1845,8 @@
       },
       "properties": {
         "id": "biz-45-sorella",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 45,
         "name": "Sorella",
         "category": "Restaurants",
@@ -1906,6 +1940,8 @@
       },
       "properties": {
         "id": "biz-48-breeza-beachwear",
+        "rainy": true,
+        "rainy_kind": "Shopping",
         "pin": 48,
         "name": "Breeza Beachwear",
         "category": "Shopping & Groceries",
@@ -2061,6 +2097,8 @@
       },
       "properties": {
         "id": "biz-53-vincent-van-go-pottery",
+        "rainy": true,
+        "rainy_kind": "Pottery studio",
         "pin": 53,
         "name": "Vincent Van-Go Pottery",
         "category": "Coffee, Sweets & Treats",
@@ -2188,6 +2226,8 @@
       },
       "properties": {
         "id": "biz-56-surfer-s-caf",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 56,
         "name": "Surfer's Café",
         "category": "Restaurants",
@@ -2415,6 +2455,8 @@
       },
       "properties": {
         "id": "biz-61-rustic-crumb-company",
+        "rainy": true,
+        "rainy_kind": "Bakery & coffee",
         "pin": 61,
         "name": "Rustic Crumb Company",
         "category": "Coffee, Sweets & Treats",
@@ -2477,6 +2519,8 @@
       },
       "properties": {
         "id": "biz-63-salty-dogs-cafe",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 63,
         "name": "Salty Dogs Cafe",
         "category": "Restaurants",
@@ -2760,6 +2804,8 @@
       },
       "properties": {
         "id": "biz-71-silver-hill-grill",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 71,
         "name": "Silver Hill Grill",
         "category": "Restaurants",
@@ -2822,6 +2868,8 @@
       },
       "properties": {
         "id": "biz-73-seabreeze-market-boutique-gifts",
+        "rainy": true,
+        "rainy_kind": "Shopping",
         "pin": 73,
         "name": "SeaBreeze Market Boutique & Gifts",
         "category": "Shopping & Groceries",
@@ -3008,6 +3056,8 @@
       },
       "properties": {
         "id": "biz-79-the-wharf",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 79,
         "name": "The Wharf",
         "category": "Restaurants",
@@ -3072,6 +3122,8 @@
       },
       "properties": {
         "id": "biz-80-sea-biscuit-cafe",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 80,
         "name": "Sea Biscuit Cafe",
         "category": "Restaurants",
@@ -3105,6 +3157,8 @@
       },
       "properties": {
         "id": "biz-81-oak-anchor",
+        "rainy": true,
+        "rainy_kind": "Restaurant",
         "pin": 81,
         "name": "Oak & Anchor",
         "category": "Restaurants",
