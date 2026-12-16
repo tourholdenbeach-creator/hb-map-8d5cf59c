@@ -1264,6 +1264,13 @@
   .plan-biz-link { color: inherit; }
   @media print { .itin-add, .itin-remove, .itin-picker, .itin-picker-actions, .plan-next { display: none !important; } }
   .itin-picker-actions { margin-top: 10px; }
+  /* Always-on rainy-day entry by the itinerary (preview) */
+  .plan-rain-entry { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 12px 0 0; padding: 6px 14px 6px 10px; border: 2px solid #d6b03e; border-radius: 14px; background: #fffdf5; color: #064e5c; font-weight: 800; text-decoration: none; box-sizing: border-box; }
+  .plan-rain-entry picture { flex: none; display: block; }
+  .plan-rain-entry img { display: block; width: 34px; height: 34px; filter: drop-shadow(0 1px 1px rgba(8,21,40,0.25)); }
+  .plan-rain-entry span:not(.plan-rain-entry-go) { flex: 1; }
+  .plan-rain-entry-go { font-size: 1.4rem; line-height: 1; color: #d6b03e; }
+  .plan-rain-entry:focus-visible { outline: 3px solid #0a7080; outline-offset: 2px; }
   .itin-picker { margin-top: 10px; }
   .itin-picker[hidden] { display: none; }
   .itin-search { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 10px; border: 2px solid #9bb8c4; border-radius: 10px; }
@@ -1675,6 +1682,11 @@
       <ul class="itin-list" id="plan-itin-list"></ul>
       <p class="itin-empty" id="plan-itin-empty">Tap &lsquo;+ Add to itinerary&rsquo;, or &lsquo;Add to my itinerary&rsquo; on any place or event above.</p>
       <div class="plan-actions itin-picker-actions"><button type="button" class="plan-cancel" id="plan-itin-open" aria-expanded="false" aria-controls="plan-itin-picker">+ Add to itinerary</button></div>
+      <!-- Always-on rainy-day entry (Keith, Dec 16 2026, PREVIEW): opens the map's rainy-day list with ?rainlist=1. -->
+      <a class="plan-rain-entry plan-noprint" id="plan-rain-entry" href="../?rainlist=1">
+        <picture><source srcset="../assets/rain-umbrella-keith.webp" type="image/webp"><img src="../assets/rain-umbrella-keith.png" alt="" width="34" height="34" decoding="async" loading="lazy"></picture>
+        <span>Planning for a rainy day?</span><span class="plan-rain-entry-go" aria-hidden="true">&rsaquo;</span>
+      </a>
       <div class="itin-picker" id="plan-itin-picker" hidden>
         <label class="sr-only" for="plan-itin-search">Search places and events</label>
         <input id="plan-itin-search" class="itin-search" type="search" autocomplete="off" placeholder="Search places and events">
@@ -1786,5 +1798,9 @@
 <!-- Guided tour of the trip planner (Dec 16 2026): first-visit offer, ? button by the title, ?tour=1 -->
 <link rel="stylesheet" href="../css/plan-tour.css?v=1">
 <script src="../js/plan-tour.js?v=2" defer></script>
+<script>
+/* Rainy-day entry by the itinerary (preview): GA rain_entry_tap { location: "planner" } when Google Analytics is on the page. */
+(function () { var a = document.getElementById("plan-rain-entry"); if (a) a.addEventListener("click", function () { try { if (typeof window.gtag === "function") window.gtag("event", "rain_entry_tap", { location: "planner" }); } catch (e) { /* ignore */ } }); })();
+</script>
 </body>
 </html>

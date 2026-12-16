@@ -46,45 +46,44 @@ body.hb-rain-on #install-banner, body.hb-rain-on .ride-overlay { display: none !
 /* Keep the close X above the header art and easy to see on it. */
 .rain-card .bbs-x { z-index: 5; top: 16px; right: 20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,251,244,0.92); box-shadow: 0 1px 4px rgba(8,21,40,0.25); font-size: 1.6rem; }
 
-/* ---- Floating umbrella button (Keith, Dec 16 2026). Sits under the tour ? button at the top right; js/rain-boot.js sets top/right. ---- */
+/* ---- Floating umbrella (Keith, Dec 16 2026: "Looking for something a little bit more lively no circle around it").
+   Keith's own artwork (assets/rain-umbrella-keith.webp/.png) floats on the map under the tour ? button, no circle, ring or background.
+   js/rain-boot.js sets top/right. ---- */
 .rain-fab-wrap { position: fixed; z-index: 1090; display: flex; align-items: center; gap: 8px; pointer-events: none; }
-.rain-fab { pointer-events: auto; position: relative; width: 54px; height: 54px; padding: 0; border-radius: 50%; cursor: pointer;
-  border: 3px solid var(--gold, #d6b03e); background: radial-gradient(circle at 50% 35%, #ffffff 0%, #fffbf4 60%, #eef2f6 100%);
-  box-shadow: 0 4px 12px rgba(8,21,40,0.28); display: flex; align-items: center; justify-content: center; }
-.rain-fab:focus-visible { outline: 3px solid var(--teal, #0a7080); outline-offset: 2px; }
-.rain-fab-bounce { display: block; width: 42px; height: 36px; animation: rain-fab-bounce 12s ease-in-out 1.2s infinite; transform-origin: 50% 100%; }
-.rain-fab-ico { display: block; width: 100%; height: 100%; overflow: visible; }
-/* A few gentle bounces when it appears, then rest, with one small bounce later in the loop. */
-@keyframes rain-fab-bounce {
-  0% { transform: translateY(0); }
-  4% { transform: translateY(-11px); }
-  8% { transform: translateY(0); }
-  11% { transform: translateY(-6px); }
-  14% { transform: translateY(0); }
-  16.5% { transform: translateY(-3px); }
-  19% { transform: translateY(0); }
-  70% { transform: translateY(0); }
-  73% { transform: translateY(-6px); }
-  76% { transform: translateY(0); }
-  78% { transform: translateY(-2px); }
-  80%, 100% { transform: translateY(0); }
+.rain-fab { pointer-events: auto; position: relative; width: 66px; height: 66px; min-width: 44px; min-height: 44px; padding: 0; margin: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent; }
+.rain-fab:focus-visible { outline: 3px solid var(--teal, #0a7080); outline-offset: 2px; border-radius: 12px; }
+.rain-fab-bounce { display: block; width: 66px; height: 66px; animation: rain-fab-hop 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.rain-fab-bounce picture { display: block; width: 100%; height: 100%; }
+.rain-fab-ico { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 4px rgba(8,21,40,0.38)) drop-shadow(0 1px 1px rgba(8,21,40,0.25));
+  animation: rain-fab-sway 3.2s ease-in-out infinite; transform-origin: 50% 22%; -webkit-user-drag: none; user-select: none; }
+/* Bounce: lively hops with a squash on landing, looping continuously. */
+@keyframes rain-fab-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  6%  { transform: translateY(0) scale(1.06, 0.92); }
+  18% { transform: translateY(-14px) scale(0.97, 1.05); }
+  30% { transform: translateY(0) scale(1.05, 0.94); }
+  36% { transform: translateY(-6px) scale(1, 1); }
+  44% { transform: translateY(0) scale(1.03, 0.97); }
+  50%, 62% { transform: translateY(0) scale(1, 1); }
+  74% { transform: translateY(-9px) scale(0.98, 1.03); }
+  86% { transform: translateY(0) scale(1.04, 0.96); }
+  92% { transform: translateY(-3px) scale(1, 1); }
+}
+/* Sway: tilts a few degrees back and forth, like it is bobbing in the rain. */
+@keyframes rain-fab-sway {
+  0%, 100% { transform: rotate(-6deg); }
+  25% { transform: rotate(5deg); }
+  50% { transform: rotate(-4deg); }
+  75% { transform: rotate(6deg); }
 }
 .rain-fab-label { pointer-events: none; position: absolute; top: calc(100% + 9px); right: 0; padding: 7px 12px; border-radius: 999px; white-space: nowrap;
   background: var(--teal-dk, #064e5c); color: #fffbf4; font: 800 0.9rem "Nunito", "Josefin Sans", system-ui, sans-serif;
   box-shadow: 0 3px 10px rgba(8,21,40,0.25); animation: rain-fab-label-in 0.35s ease-out both; }
-.rain-fab-label::after { content: ""; position: absolute; right: 22px; top: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+.rain-fab-label::after { content: ""; position: absolute; right: 27px; top: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
 .rain-fab-label.is-leaving { opacity: 0; transition: opacity 0.5s ease; }
 @keyframes rain-fab-label-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .rain-fab-bounce, .rain-fab-label { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rain-fab-bounce, .rain-fab-ico, .rain-fab-label { animation: none; } }
 /* Step aside while the tour, a side panel, a business card or another pop-up is open. */
 body.hb-tour-on .rain-fab-wrap, body.hb-sheet-open .rain-fab-wrap, body.hb-rain-on .rain-fab-wrap, .rain-fab-wrap.is-covered { visibility: hidden; }
-
-/* ---- Umbrella button follows the map colors (Keith, Dec 16 2026). Bright red and bright yellow panels stay fixed; the theme panel
-   (teal by default) and the accent panel + ring (gold by default) follow the palette set by js/map-colors.js
-   (<html data-palette="sunny|nautical|beachday">; default = no attribute). CSS only, so it updates live when the visitor switches. ---- */
-.rain-fab { border-color: var(--rain-fab-ring, #d6b03e); }
-.rain-fab-ico .rain-fab-p-theme { fill: var(--rain-fab-theme, #0a7080); }
-.rain-fab-ico .rain-fab-p-accent { fill: var(--rain-fab-accent, #d6b03e); }
-html[data-palette="sunny"]    { --rain-fab-theme: #1f5a8a; --rain-fab-accent: #e6b325; --rain-fab-ring: #e6b325; }
-html[data-palette="nautical"] { --rain-fab-theme: #1d3a6b; --rain-fab-accent: #e8b923; --rain-fab-ring: #e8b923; }
-html[data-palette="beachday"] { --rain-fab-theme: #124a8c; --rain-fab-accent: #f0c419; --rain-fab-ring: #f0c419; }

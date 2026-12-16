@@ -24,6 +24,12 @@
    the icon. It waits until the map has loaded, and hides while the guided tour, a side panel, a business card or another pop-up is open.
    Hidden on non-rainy days. ?rain=1 forces the button for testing (ignores the forecast, shows the label, writes nothing).
    GA: rain_button_show, rain_button_tap.
+
+   ALWAYS-ON ENTRY (Keith, Dec 16 2026: "put it somewhere on the site where people can click it at any time... on the near me section or
+   planning your vacation"): a "Planning for a rainy day?" row with Keith's umbrella sits in the Near My Beach House panel every day.
+   Tapping it opens the same rainy-day list. ?rainlist=1 (the Plan My Trip page links here) opens the list once the map is ready.
+   On a day that is not rainy the list uses the neutral header "Planning for a rainy day?" / "Indoor and rainy-day ideas for your family".
+   GA: rain_entry_tap { location: near_panel | planner }.
 */
 (function () {
   "use strict";
@@ -106,30 +112,17 @@
       var left = 2, bad = false;
       function one() { if (--left === 0) { if (window.HBRain) res(window.HBRain); else rej(new Error("rain panel missing")); } }
       function fail() { if (!bad) { bad = true; loading = null; rej(new Error("rain panel did not load")); } }
-      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/rain.css?v=3"; l.onload = one; l.onerror = fail; document.head.appendChild(l);
-      var sc = document.createElement("script"); sc.src = "js/rain.js?v=3"; sc.async = true; sc.onload = one; sc.onerror = fail; document.head.appendChild(sc);
+      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/rain.css?v=4"; l.onload = one; l.onerror = fail; document.head.appendChild(l);
+      var sc = document.createElement("script"); sc.src = "js/rain.js?v=4"; sc.async = true; sc.onload = one; sc.onerror = fail; document.head.appendChild(sc);
     });
     return loading;
   }
 
-  /* Small front-view beach umbrella, same colors as the panel header umbrella (teal / cream / gold, dark teal outline). */
+  /* Keith's own umbrella artwork (Keith, Dec 16 2026: "Looking for something a little bit more lively no circle around it").
+     Used as-is, only resized: 140px WebP with a PNG fallback, shown at 66px. No circle, ring or background around it. */
   function umbrellaIcon() {
-    var L = 4, n = 8, w = (120 - L) / n, cols = ["#e8322a", "#ffd21f", "#0a7080", "#d6b03e"]; /* bright red, bright yellow, brand teal, brand gold (Keith, Dec 16 2026: "add a pop of red and yellow") */
-    var d = "M" + L + " 40 C 6 18, 30 4, 62 4 C 94 4, 118 18, 120 40";
-    for (var k = n - 1; k >= 0; k--) { var x0 = L + w * k; d += " Q" + (x0 + w / 2).toFixed(1) + " 48 " + x0.toFixed(1) + " 40"; }
-    d += " Z";
-    var s = '<svg class="rain-fab-ico" viewBox="0 0 124 104" aria-hidden="true" focusable="false">';
-    s += '<g class="rain-fab-drops" stroke="#3a6ea5" stroke-width="3.2" stroke-linecap="round" opacity="0.8"><path d="M14 70 l-2 8"/><path d="M108 66 l-2 8"/><path d="M22 88 l-2 8"/><path d="M100 86 l-2 8"/></g>';
-    s += '<path d="M62 44 V84 Q62 96 52 96 Q44 96 44 88" fill="none" stroke="#8a6a3a" stroke-width="4" stroke-linecap="round"/>';
-    s += '<clipPath id="rain-fab-clip"><path d="' + d + '"/></clipPath><g clip-path="url(#rain-fab-clip)">';
-    for (var i = 0; i < n; i++) {
-      var xa = L + w * i - 2, xb = xa + w + 4, bend = (i < 4 ? -1 : 1) * Math.abs(i - 3.5) * 2;
-      var ci = i % 4, cls = ci === 2 ? ' class="rain-fab-p-theme"' : ci === 3 ? ' class="rain-fab-p-accent"' : "";
-      s += '<path' + cls + ' d="M62 4 Q' + ((62 + xa) / 2 + bend).toFixed(1) + ' 24 ' + xa.toFixed(1) + ' 52 L' + xb.toFixed(1) + ' 52 Q' + ((62 + xb) / 2 + bend).toFixed(1) + ' 24 62 4 Z" fill="' + cols[ci] + '"/>';
-    }
-    s += '</g><path d="' + d + '" fill="none" stroke="#064e5c" stroke-width="3" stroke-linejoin="round"/>';
-    s += '<path d="M62 4 V0" stroke="#064e5c" stroke-width="3" stroke-linecap="round"/></svg>';
-    return s;
+    return '<picture><source srcset="assets/rain-umbrella-keith.webp" type="image/webp">' +
+      '<img class="rain-fab-ico" src="assets/rain-umbrella-keith.png" alt="" width="66" height="66" decoding="async" draggable="false"></picture>';
   }
 
   /* Sit just under the tour ? button, aligned with its right edge, so it follows the header height on every screen. */
@@ -205,9 +198,66 @@
     })();
   }
 
+
+  /* ---- Always-on "Planning for a rainy day?" entry in the Near My Beach House panel ---- */
+  var ENTRY_CSS = '.rain-entry{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:10px 0 4px;padding:6px 14px 6px 10px;' +
+    'border:2px solid var(--gold,#d6b03e);border-radius:14px;background:#fffdf5;color:var(--teal-dk,#064e5c);font:800 1rem "Nunito","Josefin Sans",system-ui,sans-serif;' +
+    'text-align:left;cursor:pointer;box-sizing:border-box}' +
+    '.rain-entry img{display:block;width:32px;height:32px;flex:none;filter:drop-shadow(0 1px 1px rgba(8,21,40,0.25))}' +
+    '.rain-entry span{flex:1}.rain-entry .rain-entry-go{flex:none;font-size:1.3rem;line-height:1;color:var(--gold,#d6b03e)}' +
+    '.rain-entry:focus-visible{outline:3px solid var(--teal,#0a7080);outline-offset:2px}';
+  function umbrellaImg(px, cls) {
+    return '<picture><source srcset="assets/rain-umbrella-keith.webp" type="image/webp">' +
+      '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="assets/rain-umbrella-keith.png" alt="" width="' + px + '" height="' + px + '" decoding="async" draggable="false"></picture>';
+  }
+  function addNearEntry() {
+    var panel = document.getElementById("rental-panel"), deals = document.getElementById("rental-deals");
+    if (!panel || document.getElementById("rain-entry-near")) return;
+    if (!document.getElementById("rain-entry-css")) { var st = document.createElement("style"); st.id = "rain-entry-css"; st.textContent = ENTRY_CSS; document.head.appendChild(st); }
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "rain-entry-near"; b.className = "rain-entry"; b.setAttribute("aria-haspopup", "dialog");
+    b.innerHTML = umbrellaImg(32) + '<span>Planning for a rainy day?</span><span class="rain-entry-go" aria-hidden="true">\u203a</span>';
+    var content = panel.querySelector(".rental-content") || panel;
+    if (deals && deals.parentNode === content) content.insertBefore(b, deals); else content.appendChild(b);
+    b.addEventListener("click", function () {
+      ga("rain_entry_tap", { location: "near_panel" });
+      openList();
+    });
+  }
+  /* Open the rainy-day list on request. Rainy wording only when today is rainy (or ?rain=1); otherwise the neutral header. */
+  function openList() {
+    var rainyDay = forced || !!(info && info.rainy);
+    function go(rainy, text) {
+      try { if (window.HBRental && window.HBRental.close) window.HBRental.close(); } catch (e) { /* ignore */ }
+      loadUi().then(function (ui) {
+        ui.show({ forced: forced, forecast: rainy ? (text || "") : "", dry: !rainy, alt: hdr !== "big", fromEntry: true });
+      }, function () { /* optional */ });
+    }
+    if (rainyDay) { go(true, info && info.text); return; }
+    forecast().then(function (f) { if (f && f.rainy) info = f; go(!!(f && f.rainy), f && f.text); }, function () { go(false, ""); });
+  }
+  function whenMapReady(fn) {
+    var t0 = Date.now();
+    (function poll() {
+      var st = document.documentElement.getAttribute("data-ready");
+      if (st === "error" || Date.now() - t0 > WAIT_MAX_MS) return;
+      if (st === "1") { fn(); return; }
+      setTimeout(poll, 300);
+    })();
+  }
+
   function setup() {
     hdr = /[?&]rainhdr=big(?:&|$)/.test(location.search) ? "big" : "small"; /* PREVIEW ONLY: ?rainhdr=big shows the larger header */
     forced = /[?&]rain=1(?:&|$)/.test(location.search);
+    var openFromLink = /[?&]rainlist=1(?:&|$)/.test(location.search);
+    addNearEntry();
+    if (openFromLink) {
+      try {
+        var u2 = new URL(location.href); u2.searchParams.delete("rainlist");
+        history.replaceState(history.state, "", u2.pathname + (u2.search || "") + u2.hash);
+      } catch (e) { /* ignore */ }
+      whenMapReady(openList);
+    }
     if (forced) {
       try {
         var u = new URL(location.href); u.searchParams.delete("rain");
