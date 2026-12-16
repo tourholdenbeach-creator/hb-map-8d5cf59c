@@ -229,27 +229,31 @@
     return t;
   }
 
+  /* Body layout (Keith, Dec 15 2026, after testing in Outlook on Android): the sign-up details first with the name at the top,
+     then the greeting sentence, the note, and "Thanks!" signed with the name. Blank optional lines are skipped. */
   function buildMailto(ev, email, f) {
     var title = (ev && ev.title) || "Event";
     var subject = "Sign-up: " + title + " \u2013 " + fmtShort(ev);
     var st = startTime(ev);
     var n = parseInt(f.count, 10) || 1;
-    var line = "Hi, I would like to sign up for the " + title + " on " + fmtShort(ev) + (st ? " at " + st : "") + (ev && ev.location ? " at " + ev.location : "") + ".";
-    var extras = [];
+    var body = [];
+    if (f.name) body.push("Name: " + f.name);
+    body.push("Number attending: " + n);
+    var bring = "", others = [];
     (f.extras || []).forEach(function (x) {
       if (!x.value) return;
-      if (x.key === "bring") extras.push("I'll be bringing " + x.value.replace(/^i(?:'ll| will)\s+be\s+bringing\s+/i, "").replace(/\.$/, ""));
-      else extras.push(x.label.replace(/:$/, "") + ": " + x.value);
+      if (x.key === "bring") bring = x.value.replace(/^i(?:'ll| will)\s+be\s+bringing\s+/i, "").replace(/\.$/, "");
+      else others.push(x.label.replace(/:$/, "") + ": " + x.value);
     });
-    line += " I will be attending with " + n + (n === 1 ? " person" : " people") + " total";
-    if (extras.length && extras[0].indexOf("I'll be bringing ") === 0) { line += ", and " + extras[0]; extras = extras.slice(1); }
-    line += ".";
-    var body = [line];
-    extras.forEach(function (x) { body.push(x + "."); });
-    if (f.name) body.push("Name: " + f.name);
+    if (bring) body.push("Bringing: " + bring);
     if (f.phone) body.push("Phone: " + f.phone);
-    if (f.note) body.push("Note: " + f.note);
-    body.push("", "Thanks!", "(Sent from The Holden Beach Family Map \u2013 holdenbeachfamilymap.com)");
+    others.forEach(function (x) { body.push(x); });
+    body.push("");
+    body.push("Hi, I would like to sign up for the " + title + " on " + fmtShort(ev) + (st ? " at " + st : "") + (ev && ev.location ? " at " + ev.location : "") + ".");
+    if (f.note) body.push(f.note);
+    body.push("", "Thanks!");
+    if (f.name) body.push(f.name);
+    body.push("", "(Sent from The Holden Beach Family Map \u2013 holdenbeachfamilymap.com)");
     var bodyText = body.join("\n");
     var href = "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(bodyText).replace(/%0A/g, "%0D%0A");
     return { href: href, subject: subject, body: bodyText, to: email };
