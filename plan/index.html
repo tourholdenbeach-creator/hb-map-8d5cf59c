@@ -1150,6 +1150,7 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .plan-include { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-weight: 800; min-height: 44px; }
   .plan-include input { width: 22px; height: 22px; flex: none; }
+  .plan-include[hidden] { display: none; }
   .plan-rows { list-style: none; margin: 0; padding: 0; }
   .plan-rows li { padding: 10px 0; border-bottom: 1px solid var(--line, #e3dcc8); }
   .plan-rows li:last-child { border-bottom: 0; }
@@ -1512,6 +1513,9 @@
   .sh-opt span { display: block; margin-top: 2px; font-size: .9rem; color: #4f6b78; }
   .sh-opt.sh-primary { border-color: #e8624a; background: #fff6f3; }
   .sh-shared { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #eef7f1; font-weight: 700; color: #1f5f49; }
+  .plan-share-privacy { margin: 8px 0 0; font-size: .9rem; color: #5d7079; }
+  .sh-addr { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 8px 4px; min-height: 44px; font-weight: 800; color: #12304b; }
+  .sh-addr input { width: 22px; height: 22px; flex: none; }
   .sh-close { display: block; width: 100%; min-height: 46px; margin-top: 4px; border: 0; border-radius: 10px; background: #e5eef2; color: #0b5d7a; font: inherit; font-weight: 800; cursor: pointer; }
   /* ---------- Trip postcards (Keith approved, Dec 15 2026) ---------- */
   .pc-wrap { margin-top: 14px; padding-top: 14px; border-top: 2px dashed #dcc09b; font-family: "Nunito", sans-serif; }
@@ -1617,7 +1621,7 @@
         <button type="button" class="plan-cancel" id="plan-rental-clear" hidden>Clear</button>
       </form>
       <p class="plan-err" id="plan-rental-msg" role="status"></p>
-      <label class="plan-include"><input type="checkbox" id="plan-include" checked> Include my rental address in the shared link</label>
+      <label class="plan-include" hidden><input type="checkbox" id="plan-include" checked> Include my rental address in the shared link</label>
       <p class="plan-links"><a href="../?rental=open">See beach accesses, parking and more near your rental on the map &rarr;</a></p>
     </section>
 
@@ -1732,12 +1736,12 @@
     </section>
 
     <section class="cal-card plan-card plan-summary" id="plan-share-box" aria-labelledby="plan-share-heading">
-      <h2 id="plan-share-heading">Share my trip</h2>
-      <p class="lead">One button for everything: invite family to add to the trip, send a view-only copy, or print a clean copy.</p>
+      <h2 id="plan-share-heading">Share trip details with family</h2>
       <div class="plan-actions plan-share-actions">
-        <button type="button" class="plan-show plan-share-my" id="plan-share-main">Share my trip</button>
+        <button type="button" class="plan-show plan-share-my" id="plan-share-main">Share trip details with family</button>
         <button type="button" class="plan-cancel" id="plan-print" hidden>Print itinerary</button>
       </div>
+      <p class="plan-share-privacy" id="plan-share-privacy">Sends your full itinerary. Only share with people you trust.</p>
       <p class="plan-preview-line" hidden><button type="button" class="plan-textlink" id="plan-preview">Preview what my family sees</button></p>
       <p class="plan-share-hint" id="plan-share-empty" hidden>Your itinerary has no places yet, so your family will see only the dates and add-ons. Add places above first.</p>
       <p class="plan-print-tip">Tip: when you print, choose Save as PDF to text the branded itinerary sheet to family.</p>
@@ -1769,12 +1773,12 @@
 <script src="../vendor/qrcode-generator/qrcode.js"></script>
 <script src="trip-pdf.js"></script>
 <script src="../js/signup-deadline.js?v=20261216k"></script>
-<script src="plan.js?v=20261216x"></script>
-<script src="postcard.js?v=20261216x" defer></script>
+<script src="plan.js?v=20261216y"></script>
+<script src="postcard.js?v=20261216y" defer></script>
 <script src="../js/plan-groups.js"></script>
 <script src="../js/plan-namegen.js?v=20261216h"></script>
 <script src="../js/plan-together.js?v=20261216p"></script>
-<script src="../js/plan-share.js?v=20261216u"></script>
+<script src="../js/plan-share.js?v=20261216y"></script>
 <script src="../js/plan-return.js?v=20261216n"></script>
 </body>
 </html>

@@ -319,7 +319,11 @@
   })();
 
   /* ---------- share link (everything in the URL, nothing stored on a server) ---------- */
-  function includeRental() { var c = $("plan-include"); return !c || c.checked; }
+  /* Privacy (Keith, Dec 16 2026): the beach house address (r=, rn=) stays off the shared trip link unless
+     "Include our beach house address" is checked in the "Who is this for?" sheet. Unchecked by default; remembered. */
+  var ADDR_KEY = "hb-plan-share-address-v1";
+  function includeRental() { try { return localStorage.getItem(ADDR_KEY) === "1"; } catch (e) { return false; } }
+  function setIncludeRental(on) { try { if (on) localStorage.setItem(ADDR_KEY, "1"); else localStorage.removeItem(ADDR_KEY); } catch (e) { /* private mode */ } }
   function shareUrl() {
     var url = new URL(location.href);
     url.searchParams.delete("r"); url.searchParams.delete("rn");
@@ -438,6 +442,9 @@
     print: function () { askTripName($("plan-print"), printItinerary); },
     url: function () { return shareUrl(); }, /* trip postcard: the same link Share my trip sends */
     prefetch: prefetchShort,
+    includeAddress: includeRental,
+    setIncludeAddress: setIncludeRental,
+    sharePostcard: function () { try { if (window.HBPostcard && window.HBPostcard.share) window.HBPostcard.share(); } catch (e) { /* ignore */ } },
     preview: function () { askTripName($("plan-preview"), function () { var u = new URL(shareUrl()); u.searchParams.set("preview", "1"); window.open(u.toString(), "_blank", "noopener"); }); }
   };
   $("plan-print").addEventListener("click", function () { askTripName($("plan-print"), printItinerary); });

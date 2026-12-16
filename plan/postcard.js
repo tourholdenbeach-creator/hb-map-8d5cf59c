@@ -364,5 +364,5 @@
       return /^data:image\/jpeg;base64,/.test(url) && url.length * 0.75 < 250000 ? url : "";
     });
   }
-  window.HBPostcard = { render: render, text: shareText, ogImage: ogImage };
+  window.HBPostcard = { render: render, text: shareText, ogImage: ogImage, share: share }; /* share: used by "Social media (public)" in the share sheet */
 })();
