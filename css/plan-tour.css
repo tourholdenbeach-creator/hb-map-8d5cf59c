@@ -1,0 +1,76 @@
+/* Guided tour of /plan/ (js/plan-tour.js). Planner brand colors: teal #0d5f68 / #064e5c, gold #e8b53e, cream #fffbf4. Nunito UI text. */
+.plan-title-row .plan-tour-help {
+  flex: none; margin-left: auto; align-self: flex-start; width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid #e8b53e; background: #fffbf4; color: #064e5c; cursor: pointer;
+  font-family: "Nunito", system-ui, sans-serif; font-weight: 800; font-size: 1.35rem; line-height: 1;
+  box-shadow: 0 2px 6px rgba(18,48,75,.14);
+}
+.plan-title-row .plan-tour-help[hidden] { display: none !important; }
+.plan-title-row .plan-tour-help:focus-visible { outline: 3px solid #e2694f; outline-offset: 2px; }
+body.sv-on .plan-tour-help, body.sv-on .hpt-root, body.sv-on .hpt-offer { display: none !important; }
+
+.hpt-root { position: fixed; inset: 0; z-index: 3300; pointer-events: none; }
+.hpt-catcher { position: fixed; inset: 0; pointer-events: auto; background: transparent; }
+.hpt-spot {
+  position: fixed; pointer-events: none;
+  box-shadow: 0 0 0 3px #e8b53e, 0 0 0 9px rgba(232,181,62,0.35), 0 0 0 200vmax rgba(8,21,40,0.66);
+  transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease;
+}
+.hpt-ripple { position: fixed; width: 44px; height: 44px; border-radius: 50%; pointer-events: none; border: 3px solid #f2e09c; opacity: 0; }
+.hpt-hand { position: fixed; width: 48px; height: 56px; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45)); transform-origin: 15px 4px; }
+.hpt-hand svg { display: block; }
+.hpt-hand.hpt-anim { animation: hpt-tap 1.6s ease-in-out infinite; }
+.hpt-ripple.hpt-anim { animation: hpt-ring 1.6s ease-out infinite; }
+@keyframes hpt-tap {
+  0%, 100% { transform: translate(10px, 14px) scale(1); }
+  35% { transform: translate(0, 0) scale(1); }
+  45% { transform: translate(0, 0) scale(0.9); }
+  60% { transform: translate(0, 0) scale(1); }
+}
+@keyframes hpt-ring {
+  0%, 38% { transform: scale(0.4); opacity: 0; }
+  45% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.hpt-card, .hpt-offer {
+  position: fixed; pointer-events: auto; box-sizing: border-box; background: #fffbf4; color: #12304b;
+  border-radius: 16px; border: 2px solid #e8b53e; box-shadow: 0 12px 34px rgba(0,0,0,0.38);
+  padding: 12px 14px;
+  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.hpt-card { transition: top .3s ease, left .3s ease; }
+.hpt-count { margin: 0 0 2px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #0d5f68; }
+.hpt-title, .hpt-offer-title {
+  margin: 0 0 4px; font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 400;
+  font-size: 1.3rem; line-height: 1.15; color: #064e5c;
+}
+.hpt-tip { margin: 0 0 10px; font-size: 0.98rem; line-height: 1.35; font-weight: 700; }
+.hpt-btns, .hpt-offer-btns { display: flex; align-items: center; gap: 8px; }
+.hpt-gap { flex: 1; }
+.hpt-card button, .hpt-offer button {
+  min-height: 44px; min-width: 44px; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 800; font-size: 0.95rem;
+}
+.hpt-next { border: 0; background: #064e5c; color: #fffbf4; padding: 0 18px; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18); }
+.hpt-back { border: 2px solid rgba(6,78,92,0.35); background: #fff; color: #064e5c; padding: 0 14px; }
+.hpt-skip { border: 0; background: transparent; color: #4c5a6a; padding: 0 10px; text-decoration: underline; text-underline-offset: 3px; }
+.hpt-next:focus-visible, .hpt-back:focus-visible, .hpt-skip:focus-visible { outline: 3px solid #e8b53e; outline-offset: 2px; }
+
+.hpt-offer {
+  z-index: 3300; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: min(380px, calc(100vw - 24px)); display: flex; gap: 12px; align-items: flex-start;
+  animation: hpt-rise .35s ease-out;
+}
+.hpt-offer-mark { flex: none; width: 48px; height: 48px; object-fit: contain; }
+.hpt-offer-body { flex: 1; min-width: 0; }
+.hpt-offer-title { font-size: 1.2rem; margin-bottom: 10px; }
+.hpt-offer-go { flex: 1; }
+@keyframes hpt-rise { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hpt-spot, .hpt-card { transition: none; }
+  .hpt-hand.hpt-anim, .hpt-ripple.hpt-anim, .hpt-offer { animation: none; }
+  .hpt-hand { transform: translate(6px, 8px); }
+  .hpt-ripple { opacity: 0.9; transform: scale(1.1); }
+}
+@media print { .plan-tour-help, .hpt-root, .hpt-offer { display: none !important; } }
