@@ -357,22 +357,41 @@
      short code and shares https://holdenbeachfamilymap.com/plan/?t=CODE. If that fails, the long link is shared. */
   var shortLinks = {}, shortPending = {};
   function shortKey(u) { try { var x = new URL(u); return x.search.replace(/^\?/, ""); } catch (e) { return ""; } }
+  /* Link previews (Keith, Dec 16 2026): the short link is https://trip.holdenbeachfamilymap.com/CODE, a Worker page
+     with the trip name, dates and a postcard-style picture for Facebook, Messenger and texts, which sends people on
+     to /plan/?t=CODE. The picture is drawn here (postcard style B, name and dates only) and sent with the link. */
+  var TRIP_LINK_RE = /^https:\/\/trip\.holdenbeachfamilymap\.com\/[0-9A-Za-z]{6,7}$/;
   function shortUrl(code) { return "https://holdenbeachfamilymap.com/plan/?t=" + code; }
-  function cachedShort(u) { var k = shortKey(u); return k && shortLinks[k] ? shortUrl(shortLinks[k]) : ""; }
+  function cachedShort(u) { var k = shortKey(u); return k && shortLinks[k] ? shortLinks[k] : ""; }
+  function previewImg(k) {
+    try {
+      if (!window.HBPostcard || !window.HBPostcard.ogImage) return Promise.resolve("");
+      return Promise.race([
+        window.HBPostcard.ogImage(k).then(function (v) { return v || ""; }, function () { return ""; }),
+        new Promise(function (res) { setTimeout(function () { res(""); }, 3500); })
+      ]);
+    } catch (e) { return Promise.resolve(""); }
+  }
   function makeShort(u) {
     var k = shortKey(u);
     if (!k) return Promise.resolve("");
-    if (shortLinks[k]) return Promise.resolve(shortUrl(shortLinks[k]));
+    if (shortLinks[k]) return Promise.resolve(shortLinks[k]);
     if (shortPending[k]) return shortPending[k];
-    var ctrl = null, timer = null;
-    try { ctrl = new AbortController(); timer = setTimeout(function () { ctrl.abort(); }, 6000); } catch (e) { ctrl = null; }
-    var opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ qs: k }) };
-    if (ctrl) opts.signal = ctrl.signal;
-    shortPending[k] = fetch(API.replace(/\/+$/, "") + "/api/short-trip", opts).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (timer) clearTimeout(timer);
-      if (j && j.ok && /^[0-9A-Za-z]{6,7}$/.test(j.code || "")) { shortLinks[k] = j.code; return shortUrl(j.code); }
-      return "";
-    }, function () { if (timer) clearTimeout(timer); return ""; }).then(function (v) { delete shortPending[k]; return v; });
+    shortPending[k] = previewImg(k).then(function (img) {
+      var ctrl = null, timer = null;
+      try { ctrl = new AbortController(); timer = setTimeout(function () { ctrl.abort(); }, 6000); } catch (e) { ctrl = null; }
+      var body = { qs: k }; if (img) body.img = img;
+      var opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+      if (ctrl) opts.signal = ctrl.signal;
+      return fetch(API.replace(/\/+$/, "") + "/api/short-trip", opts).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (timer) clearTimeout(timer);
+        if (j && j.ok && /^[0-9A-Za-z]{6,7}$/.test(j.code || "")) {
+          shortLinks[k] = TRIP_LINK_RE.test(j.link || "") ? j.link : shortUrl(j.code);
+          return shortLinks[k];
+        }
+        return "";
+      }, function () { if (timer) clearTimeout(timer); return ""; });
+    }).then(function (v) { delete shortPending[k]; return v; }, function () { delete shortPending[k]; return ""; });
     return shortPending[k];
   }
   function prefetchShort() { try { makeShort(shareUrl()); } catch (e) { /* long link is the fallback */ } }

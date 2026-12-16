@@ -251,16 +251,16 @@
     text(ctx, 110, 458 + ff + 14, sub, "nun", 28, GOLD, "la");
   }
 
-  async function render(canvas, style) {
+  async function render(canvas, style, over) {
     var img = await templateFor(style);
     await loadFonts();
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext("2d");
     ctx.drawImage(img, 0, 0, W, H);
-    var t = tripDates();
+    var t = over ? over.t : tripDates();
     var year = t ? Number(t.from.slice(0, 4)) : 2027;
     var sub = t ? datesText(t) : "Summer " + year;
-    var fam = tripName() || "Our Family";
+    var fam = (over ? over.fam : tripName()) || "Our Family";
     if (style === "A") drawA(ctx, fam, year, sub);
     else if (style === "C") drawC(ctx, fam, year, sub, rentalIncluded());
     else drawB(ctx, fam, year, sub);
@@ -346,5 +346,23 @@
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
-  window.HBPostcard = { render: render, text: shareText };
+  /* Link preview picture for a shared trip link (Keith, Dec 16 2026): style B with only the trip name and dates
+     taken from the link itself (tn, from, to), never the rental, guests, itinerary or notes. JPEG data URL, kept small. */
+  function ogImage(qs) {
+    var q; try { q = new URLSearchParams(String(qs || "").replace(/^\?/, "")); } catch (e) { q = new URLSearchParams(); }
+    var from = q.get("from") || "", to = q.get("to") || "", t = null;
+    if (isDay(from) || isDay(to)) {
+      if (!isDay(from)) from = to;
+      if (!isDay(to)) to = from;
+      if (to < from) { var x = from; from = to; to = x; }
+      t = { from: from, to: to };
+    }
+    var cv = document.createElement("canvas");
+    return render(cv, "B", { fam: cleanName(q.get("tn") || ""), t: t }).then(function (c) {
+      var url = "";
+      [0.84, 0.74, 0.62].some(function (qual) { url = c.toDataURL("image/jpeg", qual); return url.length * 0.75 < 240000; });
+      return /^data:image\/jpeg;base64,/.test(url) && url.length * 0.75 < 250000 ? url : "";
+    });
+  }
+  window.HBPostcard = { render: render, text: shareText, ogImage: ogImage };
 })();
