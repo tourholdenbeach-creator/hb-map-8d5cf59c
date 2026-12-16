@@ -44,6 +44,7 @@
     h += '<button type="button" class="sh-close" id="sh-close">Close</button></div>';
     d.innerHTML = h;
     document.body.appendChild(d);
+    try { if (!shared && window.HBPlanShare && window.HBPlanShare.prefetch) window.HBPlanShare.prefetch(); } catch (e) { /* long link is the fallback */ }
     d.addEventListener("click", function (e) { if (e.target === d) close(); });
     $("sh-close").addEventListener("click", close);
     var on = function (id, f) { var el = $(id); if (el) el.addEventListener("click", f); };

@@ -353,20 +353,64 @@
     });
     return url.origin + url.pathname + (out.length ? "?" + out.join("&") : "") + url.hash;
   }
-  function showShareUrl() { $("plan-share-url").textContent = shareUrl(); }
+  /* Short trip links (Dec 15 2026): the shared trip link is long, so sharing asks the helper Worker for a
+     short code and shares https://holdenbeachfamilymap.com/plan/?t=CODE. If that fails, the long link is shared. */
+  var shortLinks = {}, shortPending = {};
+  function shortKey(u) { try { var x = new URL(u); return x.search.replace(/^\?/, ""); } catch (e) { return ""; } }
+  function shortUrl(code) { return "https://holdenbeachfamilymap.com/plan/?t=" + code; }
+  function cachedShort(u) { var k = shortKey(u); return k && shortLinks[k] ? shortUrl(shortLinks[k]) : ""; }
+  function makeShort(u) {
+    var k = shortKey(u);
+    if (!k) return Promise.resolve("");
+    if (shortLinks[k]) return Promise.resolve(shortUrl(shortLinks[k]));
+    if (shortPending[k]) return shortPending[k];
+    var ctrl = null, timer = null;
+    try { ctrl = new AbortController(); timer = setTimeout(function () { ctrl.abort(); }, 6000); } catch (e) { ctrl = null; }
+    var opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ qs: k }) };
+    if (ctrl) opts.signal = ctrl.signal;
+    shortPending[k] = fetch(API.replace(/\/+$/, "") + "/api/short-trip", opts).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (timer) clearTimeout(timer);
+      if (j && j.ok && /^[0-9A-Za-z]{6,7}$/.test(j.code || "")) { shortLinks[k] = j.code; return shortUrl(j.code); }
+      return "";
+    }, function () { if (timer) clearTimeout(timer); return ""; }).then(function (v) { delete shortPending[k]; return v; });
+    return shortPending[k];
+  }
+  function prefetchShort() { try { makeShort(shareUrl()); } catch (e) { /* long link is the fallback */ } }
+  function showShareUrl() {
+    var u = shareUrl(), el = $("plan-share-url");
+    el.textContent = cachedShort(u) || u;
+    if (!cachedShort(u)) makeShort(u).then(function (su) { if (su && el.textContent && shareUrl() === u) el.textContent = su; });
+  }
   function shareTextWithLink() { return sharedShareText() + "\n" + shareUrl(); }
   function copyLink() {
     var url = shareUrl(), msg = $("plan-share-msg");
     showShareUrl();
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareTextWithLink()).then(function () { msg.textContent = "Link copied"; }, function () { msg.textContent = "Copy the link below."; });
-    else msg.textContent = "Copy the link below.";
+    if (!(navigator.clipboard && navigator.clipboard.writeText)) { msg.textContent = "Copy the link below."; return; }
+    var text = function (link) { return sharedShareText() + "\n" + link; };
+    var done = function () { msg.textContent = "Link copied"; }, fail = function () { msg.textContent = "Copy the link below."; };
+    var ready = cachedShort(url);
+    if (ready) { navigator.clipboard.writeText(text(ready)).then(done, fail); return; }
+    /* Safari only allows copying straight from the tap, so hand it a promise for the short link. */
+    if (window.ClipboardItem && navigator.clipboard.write && window.Blob) {
+      try {
+        var blobP = makeShort(url).then(function (su) { return new Blob([text(su || url)], { type: "text/plain" }); });
+        navigator.clipboard.write([new ClipboardItem({ "text/plain": blobP })]).then(done, function () {
+          makeShort(url).then(function (su) { navigator.clipboard.writeText(text(su || url)).then(done, fail); });
+        });
+        return;
+      } catch (e) { /* fall through */ }
+    }
+    makeShort(url).then(function (su) { navigator.clipboard.writeText(text(su || url)).then(done, fail); });
   }
   function doShare() {
     var url = shareUrl();
-    if (navigator.share) { navigator.share({ title: tripName() || sharedShareText(), text: sharedShareText(), url: url }).catch(function () {}); return; }
-    copyLink();
+    if (!navigator.share) { copyLink(); return; }
+    var send = function (link) { navigator.share({ title: tripName() || sharedShareText(), text: sharedShareText(), url: link }).catch(function () {}); };
+    var ready = cachedShort(url);
+    if (ready) { send(ready); return; } /* short link already made: share straight from the tap */
+    makeShort(url).then(function (su) { send(su || url); }, function () { send(url); });
   }
-  $("plan-share-main").addEventListener("click", function () { beaconChoices(true);
+  $("plan-share-main").addEventListener("click", function () { beaconChoices(true); prefetchShort();
     if (window.HBShareSheet) window.HBShareSheet.open(); else askTripName($("plan-share-main"), doShare);
   });
   /* One "Share my trip" sheet (Keith, Dec 15 2026): the sheet reuses the existing share, print and name prompt. */
@@ -374,6 +418,7 @@
     viewOnly: function () { beaconChoices(true); askTripName($("plan-share-main"), doShare); },
     print: function () { askTripName($("plan-print"), printItinerary); },
     url: function () { return shareUrl(); }, /* trip postcard: the same link Share my trip sends */
+    prefetch: prefetchShort,
     preview: function () { askTripName($("plan-preview"), function () { var u = new URL(shareUrl()); u.searchParams.set("preview", "1"); window.open(u.toString(), "_blank", "noopener"); }); }
   };
   $("plan-print").addEventListener("click", function () { askTripName($("plan-print"), printItinerary); });

@@ -22,6 +22,27 @@
 <meta name="twitter:description" content="Pick your dates and see events, the closest beach access, restaurants, rental add-ons and everyone&rsquo;s drive time &mdash; then share the plan with your family.">
 <meta name="twitter:image" content="https://holdenbeachfamilymap.com/assets/og-plan-v2.jpg">
 <meta name="theme-color" content="#064e5c">
+<script>
+/* Short trip links (Dec 15 2026): /plan/?t=CODE stands for a long shared trip link stored by the helper Worker.
+   Runs before every other script and swaps ?t=CODE for the stored query string, so the trip opens exactly
+   like the long link (shared view, palette, preview, rental). Long links are unchanged. If the lookup fails,
+   the page opens as the plain planner. */
+(function () {
+  try {
+    var m = /[?&]t=([0-9A-Za-z]{6,7})(?:&|$)/.exec(location.search);
+    if (!m || !window.XMLHttpRequest || !window.history || !history.replaceState) return;
+    var x = new XMLHttpRequest();
+    x.open("GET", "https://hb-seashells-api.tourholdenbeach.workers.dev/api/short-trip/" + m[1], false);
+    x.send(null);
+    if (x.status !== 200) return;
+    var j = JSON.parse(x.responseText);
+    if (!j || !j.ok || typeof j.qs !== "string" || !j.qs) return;
+    var extra = location.search.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^t=/.test(p); });
+    var qs = j.qs.replace(/^\?/, "") + (extra.length ? "&" + extra.join("&") : "");
+    history.replaceState(null, "", location.pathname + "?" + qs + location.hash);
+  } catch (e) { /* plain planner */ }
+})();
+</script>
 <script src="../js/map-colors.js?v=20261216r"></script>
 <title>Plan Your Holden Beach Vacation | Trip Planner &amp; Events</title>
 <link rel="icon" href="../favicon.ico">
@@ -1748,12 +1769,12 @@
 <script src="../vendor/qrcode-generator/qrcode.js"></script>
 <script src="trip-pdf.js"></script>
 <script src="../js/signup-deadline.js?v=20261216k"></script>
-<script src="plan.js?v=20261216t"></script>
-<script src="postcard.js?v=20261216t" defer></script>
+<script src="plan.js?v=20261216u"></script>
+<script src="postcard.js?v=20261216u" defer></script>
 <script src="../js/plan-groups.js"></script>
 <script src="../js/plan-namegen.js?v=20261216h"></script>
 <script src="../js/plan-together.js?v=20261216p"></script>
-<script src="../js/plan-share.js?v=20261216n"></script>
+<script src="../js/plan-share.js?v=20261216u"></script>
 <script src="../js/plan-return.js?v=20261216n"></script>
 </body>
 </html>
