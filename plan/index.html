@@ -1488,7 +1488,23 @@
   .sh-opt.sh-primary { border-color: #e8624a; background: #fff6f3; }
   .sh-shared { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #eef7f1; font-weight: 700; color: #1f5f49; }
   .sh-close { display: block; width: 100%; min-height: 46px; margin-top: 4px; border: 0; border-radius: 10px; background: #e5eef2; color: #0b5d7a; font: inherit; font-weight: 800; cursor: pointer; }
-  @media print { .tg-savebar, .sh-overlay { display: none !important; } }
+  /* ---------- Trip postcards (Keith approved, Dec 15 2026) ---------- */
+  .pc-wrap { margin-top: 14px; padding-top: 14px; border-top: 2px dashed #dcc09b; font-family: "Nunito", sans-serif; }
+  .pc-toggle { width: 100%; min-height: 50px; border: 2px solid #13808a; border-radius: 12px; background: #fff; color: #0d5f68; font: inherit; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+  .pc-toggle[aria-expanded="true"] { background: #eef7f7; }
+  .pc-panel { margin-top: 12px; }
+  .pc-panel[hidden] { display: none; }
+  .pc-styles { display: flex; gap: 6px; margin: 0 0 10px; }
+  .pc-style { flex: 1 1 0; min-height: 48px; padding: 6px 4px; border: 2px solid #c9d8de; border-radius: 12px; background: #f7fbfc; color: #12304b; font: inherit; font-size: .86rem; font-weight: 800; line-height: 1.2; cursor: pointer; }
+  .pc-style b { display: inline-block; min-width: 1.3em; margin-right: 2px; border-radius: 6px; background: #e5eef2; color: #0b5d7a; }
+  .pc-style.pc-on { border-color: #e2694f; background: #fff6f3; box-shadow: 0 0 0 2px #e2694f inset; }
+  .pc-style.pc-on b { background: #e2694f; color: #fff; }
+  .pc-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: 10px; box-shadow: 0 4px 14px rgba(11,31,51,.22); background: #fcf6ea; }
+  .pc-status { margin: 6px 0 0; font-size: .9rem; font-weight: 700; color: #4f6b78; }
+  .pc-status:empty { display: none; }
+  .pc-actions { margin-top: 10px; }
+  .pc-actions button { width: 100%; min-height: 50px; }
+  @media print { .tg-savebar, .sh-overlay, .pc-wrap { display: none !important; } }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://holdenbeachfamilymap.com/plan/#app", "name": "Plan My Beach Vacation", "description": "Plan a Holden Beach, NC family vacation: events for your dates, closest beach access, restaurants, rental add-ons and drive time from anywhere in the US.", "url": "https://holdenbeachfamilymap.com/plan/", "applicationCategory": "TravelApplication", "operatingSystem": "Any (web browser)", "image": "https://holdenbeachfamilymap.com/assets/og-plan-v2.jpg", "publisher": {"@type": "Organization", "name": "The Holden Beach Family Map", "url": "https://holdenbeachfamilymap.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Holden Beach Family Map", "item": "https://holdenbeachfamilymap.com/"}, {"@type": "ListItem", "position": 2, "name": "Plan My Beach Vacation", "item": "https://holdenbeachfamilymap.com/plan/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I plan a Holden Beach vacation?", "acceptedAnswer": {"@type": "Answer", "text": "Open Plan My Beach Vacation, pick your trip dates on the calendar, and add your rental address if you like. The page then shows the events during your stay, the closest beach access, nearby restaurants, rental add-ons and arrival help, and you can share the plan with your family."}}, {"@type": "Question", "name": "How far is Holden Beach from me?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Who's coming? section on this page. Enter the city, state or ZIP each traveling group is coming from, and it shows the approximate driving miles and drive time to your rental or to Holden Beach, with a Directions button that opens Google Maps."}}, {"@type": "Question", "name": "What events are happening at Holden Beach?", "acceptedAnswer": {"@type": "Answer", "text": "Pick your trip dates and the planner shows the community events and local specials on and around Holden Beach during your stay. You can also see all upcoming events on the Events page."}}, {"@type": "Question", "name": "Can several families coming from different places plan together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add each traveling group in Who's coming? to see everyone's approximate drive, then share one trip link so the whole family sees the same plan."}}]}]}</script>
 </head>
@@ -1729,6 +1745,7 @@
 <script src="trip-pdf.js"></script>
 <script src="../js/signup-deadline.js?v=20261216k"></script>
 <script src="plan.js?v=20261216n"></script>
+<script src="postcard.js?v=20261216r" defer></script>
 <script src="../js/plan-groups.js"></script>
 <script src="../js/plan-namegen.js?v=20261216h"></script>
 <script src="../js/plan-together.js?v=20261216p"></script>

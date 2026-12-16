@@ -373,6 +373,7 @@
   window.HBPlanShare = {
     viewOnly: function () { beaconChoices(true); askTripName($("plan-share-main"), doShare); },
     print: function () { askTripName($("plan-print"), printItinerary); },
+    url: function () { return shareUrl(); }, /* trip postcard: the same link Share my trip sends */
     preview: function () { askTripName($("plan-preview"), function () { var u = new URL(shareUrl()); u.searchParams.set("preview", "1"); window.open(u.toString(), "_blank", "noopener"); }); }
   };
   $("plan-print").addEventListener("click", function () { askTripName($("plan-print"), printItinerary); });
