@@ -313,8 +313,37 @@
     var DATA_URL = "../data/safety_stations.geojson";
     var LANDMARKS_URL = "../data/landmarks.geojson";
     var GITHUB_EDIT = "https://github.com/tourholdenbeach-creator/hb-map-8d5cf59c/edit/main/data/safety_stations.geojson";
-    var PIN_SALT = "hb-family-map-volunteer-v1";
-    var PIN_SHA256 = "9e8c498266eb9da98df2360b2454bcffd87a30c82972eba24a39198ad823954f";
+    /* Volunteer sign-in is checked by the Family Map Worker (Dec 16, 2026). The page keeps only a
+       session token issued by the Worker after the real PIN was checked; no PIN hash is stored here. */
+    var VOL_TOKEN_RE = /^vs_[A-Za-z0-9_-]{43}$/;
+    function volApi() {
+      var base = (window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev";
+      return String(base).replace(/\/+$/, "");
+    }
+    function volLogin(pin) {
+      return fetch(volApi() + "/api/volunteer-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: String(pin || "").trim() }),
+        cache: "no-store"
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return { status: res.status, ok: res.ok && !!(data && data.ok && data.token), token: data && data.token, error: data && data.error };
+        });
+      });
+    }
+    function volSessionOk(token) {
+      if (!VOL_TOKEN_RE.test(token || "")) return Promise.resolve(false);
+      return fetch(volApi() + "/api/volunteer-session", {
+        headers: { "X-Volunteer-Auth": token },
+        cache: "no-store"
+      }).then(function (res) { return res.ok; });
+    }
+    function volLoginMessage(r) {
+      if (r && r.status === 429) return (r.error || "Too many wrong PIN tries. Please wait 15 minutes and try again.");
+      if (r && r.status === 401) return "That PIN is not correct.";
+      return "Could not check the PIN right now. Please try again.";
+    }
     var PIN_STORAGE_KEY = "hb-volunteer-pin";
     var DRAFT_KEY = "hb-safety-stations-draft-v1";
     var MAILBOX_DRAFT_KEY = "hb-mailbox-gps-draft-v1";
@@ -1154,31 +1183,6 @@
     $("btn-mb-copy").addEventListener("click", function () { copyText(mailboxCsv(), "mb-copy-ok"); });
     $("btn-mb-json").addEventListener("click", function () { copyText(mailboxJson(), "mb-copy-ok"); });
 
-    function sha256Hex(str) {
-      var data = new TextEncoder().encode(str);
-      return crypto.subtle.digest("SHA-256", data).then(function (buf) {
-        var bytes = new Uint8Array(buf);
-        var hex = "";
-        for (var i = 0; i < bytes.length; i++) {
-          var h = bytes[i].toString(16);
-          hex += h.length === 1 ? "0" + h : h;
-        }
-        return hex;
-      });
-    }
-
-    function hashesEqual(a, b) {
-      var x = String(a || "");
-      var y = String(b || "");
-      if (x.length !== y.length) return false;
-      var out = 0;
-      for (var i = 0; i < x.length; i++) out |= x.charCodeAt(i) ^ y.charCodeAt(i);
-      return out === 0;
-    }
-
-    function pinDigest(pin) {
-      return sha256Hex(PIN_SALT + ":" + String(pin || "").trim());
-    }
 
     function revealTool() {
       var gate = $("pin-gate");
@@ -1210,13 +1214,13 @@
           showPinError("Enter the 4-digit volunteer PIN.");
           return;
         }
-        pinDigest(pin).then(function (digest) {
-          if (!hashesEqual(digest, PIN_SHA256)) {
-            showPinError("That PIN is not correct.");
+        volLogin(pin).then(function (r) {
+          if (!r.ok) {
+            showPinError(volLoginMessage(r));
             return;
           }
           showPinError("");
-          rememberUnlock(digest);
+          rememberUnlock(r.token);
           revealTool();
         }).catch(function () {
           showPinError("This browser can’t verify the PIN. Please try again in a current browser over https.");
@@ -1224,8 +1228,16 @@
       });
     }
 
-    if (savedUnlock() && hashesEqual(savedUnlock(), PIN_SHA256)) {
-      revealTool();
+    var savedTok = savedUnlock();
+    if (savedTok && !VOL_TOKEN_RE.test(savedTok)) {
+      try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) { /* old unlock format */ }
+      savedTok = "";
+    }
+    if (savedTok) {
+      volSessionOk(savedTok).then(function (ok) {
+        if (ok) revealTool();
+        else { try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {} }
+      }).catch(function () { /* offline: leave the PIN gate showing */ });
     }
     var pinInput = $("volunteer-pin");
     if (pinInput && !toolStarted) {

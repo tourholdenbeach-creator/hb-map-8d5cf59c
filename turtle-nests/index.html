@@ -341,8 +341,37 @@
     "use strict";
 
     var DATA_URL = "../data/turtle_nests.geojson";
-    var PIN_SALT = "hb-family-map-volunteer-v1";
-    var PIN_SHA256 = "9e8c498266eb9da98df2360b2454bcffd87a30c82972eba24a39198ad823954f";
+    /* Volunteer sign-in is checked by the Family Map Worker (Dec 16, 2026). The page keeps only a
+       session token issued by the Worker after the real PIN was checked; no PIN hash is stored here. */
+    var VOL_TOKEN_RE = /^vs_[A-Za-z0-9_-]{43}$/;
+    function volApi() {
+      var base = (window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev";
+      return String(base).replace(/\/+$/, "");
+    }
+    function volLogin(pin) {
+      return fetch(volApi() + "/api/volunteer-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: String(pin || "").trim() }),
+        cache: "no-store"
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return { status: res.status, ok: res.ok && !!(data && data.ok && data.token), token: data && data.token, error: data && data.error };
+        });
+      });
+    }
+    function volSessionOk(token) {
+      if (!VOL_TOKEN_RE.test(token || "")) return Promise.resolve(false);
+      return fetch(volApi() + "/api/volunteer-session", {
+        headers: { "X-Volunteer-Auth": token },
+        cache: "no-store"
+      }).then(function (res) { return res.ok; });
+    }
+    function volLoginMessage(r) {
+      if (r && r.status === 429) return (r.error || "Too many wrong PIN tries. Please wait 15 minutes and try again.");
+      if (r && r.status === 401) return "That PIN is not correct.";
+      return "Could not check the PIN right now. Please try again.";
+    }
     var PIN_STORAGE_KEY = "hb-volunteer-pin";
     var PIN_SESSION_KEY = "hb-volunteer-pin-session";
     var UNLOCKED_LEAD = "Two taps from the beach: Drop Nest at My GPS, then Publish Nest Live. The nest appears on the public map right away.";
@@ -1234,28 +1263,6 @@
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     });
 
-    function sha256Hex(str) {
-      if (!window.crypto || !crypto.subtle || !window.TextEncoder) {
-        return Promise.reject(new Error("secure-crypto"));
-      }
-      var data = new TextEncoder().encode(str);
-      return crypto.subtle.digest("SHA-256", data).then(function (buf) {
-        return Array.from(new Uint8Array(buf)).map(function (b) {
-          return ("0" + b.toString(16)).slice(-2);
-        }).join("");
-      });
-    }
-
-    function hashesEqual(a, b) {
-      if (!a || !b || a.length !== b.length) return false;
-      var diff = 0;
-      for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-      return diff === 0;
-    }
-
-    function pinDigest(pin) {
-      return sha256Hex(PIN_SALT + ":" + String(pin || "").trim());
-    }
 
     function sessionPin(pin) {
       if (arguments.length) {
@@ -1381,13 +1388,13 @@
           showPinError("Enter the 4-digit volunteer PIN.");
           return;
         }
-        pinDigest(pin).then(function (digest) {
-          if (!hashesEqual(digest, PIN_SHA256)) {
-            showPinError("That PIN is not correct.");
+        volLogin(pin).then(function (r) {
+          if (!r.ok) {
+            showPinError(volLoginMessage(r));
             return;
           }
           showPinError("");
-          rememberUnlock(digest);
+          rememberUnlock(r.token);
           sessionPin(pin);
           startTool();
         }).catch(function () {
@@ -1396,8 +1403,16 @@
       });
     }
 
-    if (savedUnlock() && hashesEqual(savedUnlock(), PIN_SHA256)) {
-      startTool();
+    var savedTok = savedUnlock();
+    if (savedTok && !VOL_TOKEN_RE.test(savedTok)) {
+      try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) { /* old unlock format */ }
+      savedTok = "";
+    }
+    if (savedTok) {
+      volSessionOk(savedTok).then(function (ok) {
+        if (ok) startTool();
+        else { try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {} }
+      }).catch(function () { /* offline: leave the PIN gate showing */ });
     }
 
     var pinInput = $("volunteer-pin");

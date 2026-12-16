@@ -11,7 +11,7 @@
   var PHONE_MQ = window.matchMedia("(max-width: 820px)");
   var TZ = "America/New_York";
   var API = (window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev";
-  var PIN_SALT = "hb-family-map-volunteer-v1";
+  var VOL_TOKEN_RE = /^vs_[A-Za-z0-9_-]{43}$/;
   var AUTH_KEY = "hb-events-volunteer-auth";
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MAP_CENTER = [33.9139, -78.2708];
@@ -570,6 +570,27 @@
     el.textContent = msg;
   }
 
+  /* Leaflet loads on first use of the location map (Dec 16, 2026), not on every page view. */
+  var leafletLoading = null;
+  function loadLeaflet() {
+    if (typeof L !== "undefined") return Promise.resolve(true);
+    if (leafletLoading) return leafletLoading;
+    leafletLoading = new Promise(function (resolve) {
+      if (!document.querySelector('link[href="../vendor/leaflet/leaflet.css"]')) {
+        var css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = "../vendor/leaflet/leaflet.css";
+        document.head.appendChild(css);
+      }
+      var js = document.createElement("script");
+      js.src = "../vendor/leaflet/leaflet.js";
+      js.onload = function () { resolve(typeof L !== "undefined"); };
+      js.onerror = function () { leafletLoading = null; resolve(false); };
+      document.head.appendChild(js);
+    });
+    return leafletLoading;
+  }
+
   function showEventMap() {
     var wrap = $("ev-map-wrap");
     if (wrap) wrap.hidden = false;
@@ -609,6 +630,10 @@
     if (!isFinite(lat) || !isFinite(lng)) return;
     setField("ev-lat", Number(lat).toFixed(6));
     setField("ev-lng", Number(lng).toFixed(6));
+    if (typeof L === "undefined") {
+      loadLeaflet().then(function (ok) { if (ok) placeEventMarker(lat, lng, opts); });
+      return;
+    }
     var map = showEventMap();
     if (!map) return;
     var ll = L.latLng(lat, lng);
@@ -815,9 +840,25 @@
 
   function signupBadge(ev) { return window.HBSignup ? window.HBSignup.badgeHtml(ev) : ""; }
 
+  function cardImageUrl(u) {
+    u = String(u || "");
+    /* Known event photos have a 600px copy saved with the site (Dec 16, 2026). Others load as posted. */
+    var m = u.match(/\/api\/event-image\/([A-Za-z0-9_-]+)$/);
+    return m && CARD_IMAGE_DIMS[m[1]] ? "card-images/" + m[1] + ".jpg" : u;
+  }
+  /* Known card-copy sizes (width x height) so the browser keeps the space before the photo arrives. */
+  var CARD_IMAGE_DIMS = { "4122626764536959": [600, 618], "1013775071327439": [600, 401] };
+  function cardImageDims(u) {
+    var m = String(u || "").match(/\/api\/event-image\/([A-Za-z0-9_-]+)$/);
+    var d = m && CARD_IMAGE_DIMS[m[1]];
+    return d ? ' width="' + d[0] + '" height="' + d[1] + '"' : "";
+  }
   function eventCardHtml(ev) {
-    var img = ev.imageUrl ? '<img class="card-img" src="' + escapeHtml(ev.imageUrl) + '" alt="" loading="lazy">'
-      : (ev.imageKind && /^[a-z]+$/.test(ev.imageKind) ? '<img class="card-img card-img-default" src="../assets/event-defaults/' + ev.imageKind + '.svg" alt="" loading="lazy">' : "");
+    /* Worker photos get a card-size copy (?w=600, at most 600 px wide). The first card's photo loads right away; later ones lazy. */
+    var cardImgN = (eventCardHtml.n = (eventCardHtml.n || 0) + 1);
+    var loadAttr = (cardImgN === 1 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"';
+    var img = ev.imageUrl ? '<img class="card-img" src="' + escapeHtml(cardImageUrl(ev.imageUrl)) + '" alt=""' + cardImageDims(ev.imageUrl) + loadAttr + '>'
+      : (ev.imageKind && /^[a-z]+$/.test(ev.imageKind) ? '<img class="card-img card-img-default" src="../assets/event-defaults/' + ev.imageKind + '.svg" alt="" loading="lazy" decoding="async">' : "");
     var tag = ev.source === "happenings" ? '<span class="source-tag">Holden Beach Happenings</span>' : "";
     var when = ev.whenLabel ? '<p class="when"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm13 8H4v10h16V10z"/></svg><span>' + escapeHtml(ev.whenLabel) + "</span></p>" : "";
     var loc = ev.location ? '<p class="where">' + escapeHtml(ev.location) + "</p>" : "";
@@ -935,6 +976,7 @@
       return;
     }
     host.hidden = false;
+    eventCardHtml.n = 0;
     host.innerHTML = list.map(function (ev) { return eventCardHtml(ev) ; }).join("");
     if (trip) {
       var cards = host.querySelectorAll("article.event-card");
@@ -956,6 +998,7 @@
     else { url.searchParams.delete("from"); url.searchParams.delete("to"); }
     url.searchParams.delete("plan");
     history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+    if (from && savedRental()) roadStart(function () { renderPublished(); });
     renderPublished();
     if (from && beacon && window.HBVisitBeacon) window.HBVisitBeacon(from, to || from);
     updatePlanLink();
@@ -1019,14 +1062,18 @@
   }
 
   /* ----------------------------- admin ----------------------------- */
-  function sha256Hex(str) {
-    if (!window.crypto || !crypto.subtle || !window.TextEncoder) {
-      return Promise.reject(new Error("secure-crypto"));
-    }
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function (buf) {
-      return Array.from(new Uint8Array(buf)).map(function (b) {
-        return ("0" + b.toString(16)).slice(-2);
-      }).join("");
+  /* Staff sign-in is checked by the Worker (Dec 16, 2026): the PIN is sent once to /api/volunteer-login,
+     which returns a session token. The token is what staff requests send in X-Volunteer-Auth. */
+  function staffLogin(pin) {
+    return fetch(API + "/api/volunteer-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: String(pin || "").trim() }),
+      cache: "no-store"
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        return { status: r.status, token: j && j.ok ? j.token : "", error: j && j.error };
+      });
     });
   }
 
@@ -1102,12 +1149,23 @@
     var btn = $("admin-unlock");
     if (!pin) { setAdminStatus("Enter the volunteer PIN."); return; }
     if (btn) btn.disabled = true;
-    sha256Hex(PIN_SALT + ":" + pin).then(function (digest) {
-      adminAuth = digest;
+    staffLogin(pin).then(function (lr) {
+      if (!lr.token) {
+        if (btn) btn.disabled = false;
+        adminAuth = "";
+        try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
+        if (lr.status === 429) setAdminStatus(lr.error || "Too many wrong PIN tries. Please wait 15 minutes and try again.");
+        else if (lr.status === 401) setAdminStatus("That PIN didn’t work. Use the same volunteer PIN as the turtle nest tools.");
+        else setAdminStatus("Could not verify the PIN right now. Try again.");
+        showAdmin(false);
+        return null;
+      }
+      adminAuth = lr.token;
       return fetch(API + "/events?status=pending", { headers: authHeaders(), cache: "no-store" });
     }).then(function (r) {
+      if (!r) return;
       if (btn) btn.disabled = false;
-      if (!r || !r.ok) {
+      if (!r.ok) {
         adminAuth = "";
         try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
         setAdminStatus("That PIN didn’t work. Use the same volunteer PIN as the turtle nest tools.");
@@ -1138,6 +1196,7 @@
   function restoreAdmin() {
     try { adminAuth = sessionStorage.getItem(AUTH_KEY) || ""; } catch (e) { adminAuth = ""; }
     if (!adminAuth) return;
+    if (!VOL_TOKEN_RE.test(adminAuth)) { lockAdmin(); return; } /* old saved unlock format */
     fetch(API + "/events?status=pending", { headers: authHeaders(), cache: "no-store" })
       .then(function (r) {
         if (!r.ok) { lockAdmin(); return; }
@@ -1440,8 +1499,10 @@
       var lat = parseFloat(field("ev-lat")), lng = parseFloat(field("ev-lng"));
       if (isFinite(lat) && isFinite(lng)) placeEventMarker(lat, lng, { reverse: false, pan: true });
       else {
-        showEventMap();
-        if (evMap) evMap.setView(MAP_CENTER, 15, { animate: false });
+        loadLeaflet().then(function () {
+          showEventMap();
+          if (evMap) evMap.setView(MAP_CENTER, 15, { animate: false });
+        });
         setLocStatus("Tap the map to drop a pin, then drag it to the right spot.", true);
       }
     });
@@ -1485,7 +1546,7 @@
     updatePreview();
   }
 
-  roadStart(function () { renderPublished(); });
+  if (tripDates() && savedRental()) roadStart(function () { renderPublished(); });
   bindAddEvent();
   fetch(CONFIG_URL, { cache: "no-store" })
     .then(function (res) { return res.ok ? res.json() : {}; })
