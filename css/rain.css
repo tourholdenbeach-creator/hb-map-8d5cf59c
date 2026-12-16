@@ -78,3 +78,13 @@ body.hb-rain-on #install-banner, body.hb-rain-on .ride-overlay { display: none !
 @media (prefers-reduced-motion: reduce) { .rain-fab-bounce, .rain-fab-label { animation: none; } }
 /* Step aside while the tour, a side panel, a business card or another pop-up is open. */
 body.hb-tour-on .rain-fab-wrap, body.hb-sheet-open .rain-fab-wrap, body.hb-rain-on .rain-fab-wrap, .rain-fab-wrap.is-covered { visibility: hidden; }
+
+/* ---- Umbrella button follows the map colors (Keith, Dec 16 2026). Bright red and bright yellow panels stay fixed; the theme panel
+   (teal by default) and the accent panel + ring (gold by default) follow the palette set by js/map-colors.js
+   (<html data-palette="sunny|nautical|beachday">; default = no attribute). CSS only, so it updates live when the visitor switches. ---- */
+.rain-fab { border-color: var(--rain-fab-ring, #d6b03e); }
+.rain-fab-ico .rain-fab-p-theme { fill: var(--rain-fab-theme, #0a7080); }
+.rain-fab-ico .rain-fab-p-accent { fill: var(--rain-fab-accent, #d6b03e); }
+html[data-palette="sunny"]    { --rain-fab-theme: #1f5a8a; --rain-fab-accent: #e6b325; --rain-fab-ring: #e6b325; }
+html[data-palette="nautical"] { --rain-fab-theme: #1d3a6b; --rain-fab-accent: #e8b923; --rain-fab-ring: #e8b923; }
+html[data-palette="beachday"] { --rain-fab-theme: #124a8c; --rain-fab-accent: #f0c419; --rain-fab-ring: #f0c419; }

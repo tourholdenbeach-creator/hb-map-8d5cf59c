@@ -106,8 +106,8 @@
       var left = 2, bad = false;
       function one() { if (--left === 0) { if (window.HBRain) res(window.HBRain); else rej(new Error("rain panel missing")); } }
       function fail() { if (!bad) { bad = true; loading = null; rej(new Error("rain panel did not load")); } }
-      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/rain.css?v=2"; l.onload = one; l.onerror = fail; document.head.appendChild(l);
-      var sc = document.createElement("script"); sc.src = "js/rain.js?v=2"; sc.async = true; sc.onload = one; sc.onerror = fail; document.head.appendChild(sc);
+      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/rain.css?v=3"; l.onload = one; l.onerror = fail; document.head.appendChild(l);
+      var sc = document.createElement("script"); sc.src = "js/rain.js?v=3"; sc.async = true; sc.onload = one; sc.onerror = fail; document.head.appendChild(sc);
     });
     return loading;
   }
@@ -124,7 +124,8 @@
     s += '<clipPath id="rain-fab-clip"><path d="' + d + '"/></clipPath><g clip-path="url(#rain-fab-clip)">';
     for (var i = 0; i < n; i++) {
       var xa = L + w * i - 2, xb = xa + w + 4, bend = (i < 4 ? -1 : 1) * Math.abs(i - 3.5) * 2;
-      s += '<path d="M62 4 Q' + ((62 + xa) / 2 + bend).toFixed(1) + ' 24 ' + xa.toFixed(1) + ' 52 L' + xb.toFixed(1) + ' 52 Q' + ((62 + xb) / 2 + bend).toFixed(1) + ' 24 62 4 Z" fill="' + cols[i % 4] + '"/>';
+      var ci = i % 4, cls = ci === 2 ? ' class="rain-fab-p-theme"' : ci === 3 ? ' class="rain-fab-p-accent"' : "";
+      s += '<path' + cls + ' d="M62 4 Q' + ((62 + xa) / 2 + bend).toFixed(1) + ' 24 ' + xa.toFixed(1) + ' 52 L' + xb.toFixed(1) + ' 52 Q' + ((62 + xb) / 2 + bend).toFixed(1) + ' 24 62 4 Z" fill="' + cols[ci] + '"/>';
     }
     s += '</g><path d="' + d + '" fill="none" stroke="#064e5c" stroke-width="3" stroke-linejoin="round"/>';
     s += '<path d="M62 4 V0" stroke="#064e5c" stroke-width="3" stroke-linecap="round"/></svg>';
