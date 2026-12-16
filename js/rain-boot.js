@@ -103,7 +103,7 @@
 
   /* Same test the tour starter uses: a shared link goes straight to what was shared. The button is small, so it may still show there,
      but it never covers anything. */
-  var loading = null, hdr = "small", btn = null, info = null, forced = false;
+  var loading = null, btn = null, info = null, forced = false;
 
   function loadUi() {
     if (window.HBRain) return Promise.resolve(window.HBRain);
@@ -112,8 +112,8 @@
       var left = 2, bad = false;
       function one() { if (--left === 0) { if (window.HBRain) res(window.HBRain); else rej(new Error("rain panel missing")); } }
       function fail() { if (!bad) { bad = true; loading = null; rej(new Error("rain panel did not load")); } }
-      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/rain.css?v=5"; l.onload = one; l.onerror = fail; document.head.appendChild(l);
-      var sc = document.createElement("script"); sc.src = "js/rain.js?v=5"; sc.async = true; sc.onload = one; sc.onerror = fail; document.head.appendChild(sc);
+      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/rain.css?v=6"; l.onload = one; l.onerror = fail; document.head.appendChild(l);
+      var sc = document.createElement("script"); sc.src = "js/rain.js?v=6"; sc.async = true; sc.onload = one; sc.onerror = fail; document.head.appendChild(sc);
     });
     return loading;
   }
@@ -171,7 +171,7 @@
       ga("rain_button_tap", { test: forced ? 1 : 0 });
       var lab = btn.querySelector(".rain-fab-label"); if (lab) lab.hidden = true;
       loadUi().then(function (ui) {
-        ui.show({ forced: forced, forecast: info && info.text || "", alt: hdr !== "big", fromButton: true });
+        ui.show({ forced: forced, forecast: info && info.text || "", fromButton: true });
       }, function () { /* optional */ });
     });
     if (withLabel) {
@@ -238,7 +238,7 @@
     function go(rainy, text) {
       try { if (window.HBRental && window.HBRental.close) window.HBRental.close(); } catch (e) { /* ignore */ }
       loadUi().then(function (ui) {
-        ui.show({ forced: forced, forecast: rainy ? (text || "") : "", dry: !rainy, alt: hdr !== "big", fromEntry: true });
+        ui.show({ forced: forced, forecast: rainy ? (text || "") : "", dry: !rainy, fromEntry: true });
       }, function () { /* optional */ });
     }
     if (rainyDay) { go(true, info && info.text); return; }
@@ -255,7 +255,6 @@
   }
 
   function setup() {
-    hdr = /[?&]rainhdr=big(?:&|$)/.test(location.search) ? "big" : "small"; /* PREVIEW ONLY: ?rainhdr=big shows the larger header */
     forced = /[?&]rain=1(?:&|$)/.test(location.search);
     var openFromLink = /[?&]rainlist=1(?:&|$)/.test(location.search);
     addNearEntry();

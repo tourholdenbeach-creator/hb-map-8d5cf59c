@@ -9,11 +9,13 @@
 .rain-card .bbs-sub { text-align: center; }
 
 /* Header art: Keith's real family (WebP) + SVG umbrella, clouds and CSS rain */
-.rain-hero { position: relative; height: 272px; margin: 0 0 4px; overflow: hidden; border-radius: 14px;
+.rain-hero { position: relative; height: 168px; margin: 0 0 4px; overflow: hidden; border-radius: 14px;
   background: linear-gradient(180deg, #dfe6ee 0%, #eef2f6 55%, #f7f1e4 100%); border: 1px solid #d8dde4; }
-.rain-fam { position: absolute; left: 50%; bottom: 0; height: 130px; width: auto; transform: translateX(-50%); }
-.rain-umb { position: absolute; left: 50%; top: 8px; width: 346px; height: auto; transform: translateX(-50%); z-index: 2;
-  filter: drop-shadow(0 3px 3px rgba(8,21,40,0.18)); }
+.rain-fam { position: absolute; left: 50%; bottom: 0; height: 124px; width: auto; transform: translateX(-62%); z-index: 2; }
+/* Keith's umbrella artwork, small (58px) and tilted, tucked at the family's upper right like it is held over them */
+.rain-umb-pic { position: absolute; left: 50%; top: 14px; margin-left: 34px; width: 58px; height: 58px; z-index: 4; transform: rotate(16deg);
+  filter: drop-shadow(0 2px 3px rgba(8,21,40,0.25)); }
+.rain-umb { display: block; width: 100%; height: 100%; }
 .rain-cloud { position: absolute; z-index: 1; opacity: 0.95; }
 .rain-cloud.c1 { left: -6px; top: 6px; width: 96px; }
 .rain-cloud.c2 { right: -8px; top: 14px; width: 84px; }
@@ -22,13 +24,6 @@
   transform: rotate(12deg); animation: rain-fall 1.5s linear infinite; }
 @keyframes rain-fall { from { transform: translateY(-10px) rotate(12deg); } to { transform: translateY(280px) rotate(12deg); } }
 @media (prefers-reduced-motion: reduce) { .rain-drops i { animation: none; top: auto; } .rain-drops i:nth-child(3n) { top: 22%; } .rain-drops i:nth-child(3n+1) { top: 48%; } .rain-drops i:nth-child(3n+2) { top: 70%; } }
-
-/* Default header: smaller, shorter header with the same family under the umbrella, so more of the list shows */
-.rain-hero-alt { height: 196px; }
-.rain-hero-alt .rain-fam { height: 92px; }
-.rain-hero-alt .rain-umb { top: 4px; width: 250px; }
-.rain-hero-alt .rain-cloud.c1 { left: -4px; top: 8px; width: 76px; }
-.rain-hero-alt .rain-cloud.c2 { right: -6px; top: 12px; width: 66px; }
 
 .rain-list { list-style: none; margin: 0; padding: 0; }
 .rain-biz { margin: 0 0 10px; padding: 8px 12px 12px; border: 1px solid #ded6c6; border-radius: 12px; background: #fff; }

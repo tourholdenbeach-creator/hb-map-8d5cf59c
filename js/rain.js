@@ -10,7 +10,7 @@
    and loaded; otherwise it falls back to the straight-line distance.
    HEADER ART: Keith's real illustrated family (assets/rain-family.webp, a resized copy of sales-kit/assets/family.png, the art postcard B
    uses) with a beach umbrella, cloud and rain drawn in code (SVG below). The people are never redrawn.
-   The smaller, shorter header is the default (the list matters more); PREVIEW ONLY: ?rainhdr=big shows the larger header. */
+   The header shows Keith's real family with his own umbrella artwork, small and tilted beside them (Dec 16 2026). */
 (function () {
   "use strict";
   var LEVELS = ["free", "basic", "featured", "premium"];
@@ -82,29 +82,6 @@
   }
 
   /* ---- Header art (all drawn in code) ---- */
-  /* Beach umbrella seen from the front: domed canopy, 8 panels (teal / cream / gold), scalloped lower edge, pole and a little finial. */
-  function umbrellaSvg(cls) {
-    var L = 4, Rr = 196, n = 8, w = (Rr - L) / n, cols = ["#0a7080", "#fffbf4", "#d6b03e", "#fffbf4"];
-    var d = "M" + L + " 72 C 8 34, 44 6, 100 6 C 156 6, 192 34, 196 72";
-    for (var k = n - 1; k >= 0; k--) { var x0 = L + w * k; d += " Q" + (x0 + w / 2).toFixed(1) + " 86 " + x0.toFixed(1) + " 72"; }
-    d += " Z";
-    var s = '<svg class="' + cls + '" viewBox="0 -9 200 160" aria-hidden="true" focusable="false">';
-    s += '<path d="M100 74 V232" stroke="#8a6a3a" stroke-width="4.5" stroke-linecap="round"/>';
-    s += '<path d="M100 74 V232" stroke="#c9a36a" stroke-width="1.6" stroke-linecap="round"/>';
-    s += '<clipPath id="rain-umb-' + cls + '"><path d="' + d + '"/></clipPath>';
-    s += '<g clip-path="url(#rain-umb-' + cls + ')">';
-    for (var i = 0; i < n; i++) {
-      var xa = L + w * i - 3, xb = xa + w + 6;
-      var bend = (i < 4 ? -1 : 1) * Math.abs(i - 3.5) * 3;
-      s += '<path d="M100 6 Q' + ((100 + xa) / 2 + bend).toFixed(1) + ' 40 ' + xa.toFixed(1) + ' 92 L' + xb.toFixed(1) + ' 92 Q' + ((100 + xb) / 2 + bend).toFixed(1) + ' 40 100 6 Z" fill="' + cols[i % 4] + '"/>';
-    }
-    s += "</g>";
-    s += '<path d="' + d + '" fill="none" stroke="#064e5c" stroke-width="2.6" stroke-linejoin="round"/>';
-    s += '<path d="M100 6 V-2" stroke="#064e5c" stroke-width="2.4" stroke-linecap="round"/>';
-    s += '<circle cx="100" cy="-3" r="3.6" fill="#d6b03e" stroke="#064e5c" stroke-width="1.6"/>';
-    s += "</svg>";
-    return s;
-  }
   function cloudSvg(cls) {
     return '<svg class="' + cls + '" viewBox="0 0 160 70" aria-hidden="true" focusable="false">' +
       '<path d="M30 62 C12 62 6 46 18 38 C16 24 32 14 44 22 C50 6 76 4 84 20 C96 12 114 20 112 32 C130 30 140 46 128 56 C124 61 118 62 112 62 Z" fill="#b9c3cf" stroke="#8d99a8" stroke-width="2" stroke-linejoin="round"/>' +
@@ -117,11 +94,15 @@
     }
     return h + "</div>";
   }
-  function heroHtml(alt) {
-    return '<div class="rain-hero' + (alt ? " rain-hero-alt" : "") + '" aria-hidden="true">' +
-      cloudSvg("rain-cloud c1") + (alt ? "" : cloudSvg("rain-cloud c2")) + dropsHtml() +
+  /* Header: Keith's real family art with his own umbrella artwork, small and tilted, tucked beside the family
+     (Keith, Dec 16 2026: "the umbrella's way too big and probably needs to match the one on the icon"). */
+  function heroHtml() {
+    return '<div class="rain-hero" aria-hidden="true">' +
+      cloudSvg("rain-cloud c1") + dropsHtml() +
       '<img class="rain-fam" src="assets/rain-family.webp" alt="" width="640" height="565" decoding="async">' +
-      umbrellaSvg("rain-umb") + "</div>";
+      '<picture class="rain-umb-pic"><source srcset="assets/rain-umbrella-keith.webp" type="image/webp">' +
+      '<img class="rain-umb" src="assets/rain-umbrella-keith.png" alt="" width="58" height="58" decoding="async"></picture>' +
+      "</div>";
   }
 
   function ensureBox() {
@@ -182,7 +163,7 @@
   function render() {
     var list = rows();
     var dry = !!(opts && opts.dry); /* opened from an always-on entry on a day that is not rainy: neutral header */
-    var h = heroHtml(!(opts && opts.alt === false)) + (dry
+    var h = heroHtml() + (dry
       ? '<h2 id="rain-title">Rainy day ideas</h2><p class="rain-ask">Indoor fun for your family</p>'
       : '<h2 id="rain-title">It\u2019s raining today!</h2><p class="rain-ask">Looking for activities for your family?</p>');
     if (opts && opts.forecast && !dry) h += '<p class="rain-fc">Today\u2019s forecast: ' + esc(opts.forecast) + '</p>';
