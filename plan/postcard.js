@@ -63,12 +63,11 @@
   }
   function rentalIncluded() { var c = $("plan-include"); return (!c || c.checked) && hasRental(); }
   /* People who see the postcard on social media can't tap the picture, so the text also tells them where to plan their own trip. No utm tags. */
-  var PLAN_OWN = "Plan your own Holden Beach trip at holdenbeachfamilymap.com/plan \ud83d\uddfa\ufe0f";
+  var PLAN_OWN = "Plan your family's beach trip like this family \ud83d\udc49 holdenbeachfamilymap.com/plan";
   function shareText() {
-    var t = tripDates(), n = tripName(), d = "";
-    if (t) d = ", " + datesText(t);
-    return (n ? n + " \u2013 our Holden Beach trip" : "Our Holden Beach trip") + d + " \ud83c\udfd6\ufe0f\n" +
-      PLAN_OWN;
+    /* Keith, Dec 16 2026: "<trip name> \u2013 <dates>", with the postcard's own fallbacks "Our Family" / "Summer 2027". */
+    var t = tripDates();
+    return (tripName() || "Our Family") + " \u2013 " + (t ? datesText(t) : "Summer 2027") + " \ud83c\udfd6\ufe0f\n" + PLAN_OWN;
   }
 
   /* ---------- assets, loaded on first open ---------- */
