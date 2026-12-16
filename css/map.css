@@ -2006,17 +2006,18 @@ html[data-palette="sunny"] .topbar    { background: linear-gradient(180deg, rgba
 html[data-palette="nautical"] .topbar { background: linear-gradient(180deg, rgba(14,35,68,0.96) 0%, rgba(14,35,68,0.88) 72%, rgba(14,35,68,0) 100%); }
 html[data-palette="beachday"] .topbar { background: linear-gradient(180deg, rgba(13,59,120,0.96) 0%, rgba(13,59,120,0.88) 72%, rgba(13,59,120,0) 100%); }
 .hb-colors.leaflet-control { margin-left: calc(14px + var(--safe-left)) !important; margin-bottom: 8px !important; position: relative; }
+/* Icon-only round-cornered button, same size and style as the locate button (Keith, Dec 15 2026). */
 .hb-colors-btn {
-  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: 12px;
-  background: var(--cream); color: var(--navy); cursor: pointer;
-  font-family: "Lilita One", system-ui, sans-serif; font-size: 16px; letter-spacing: 0.02em; box-shadow: var(--shadow);
+  display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0;
+  border: 0; border-radius: 16px; background: var(--cream); color: var(--navy); cursor: pointer; box-shadow: var(--shadow);
 }
+.hb-colors-btn:active { transform: scale(0.97); }
 .hb-colors-btn.on { background: var(--navy); color: var(--gold-hi); }
 .hb-colors-btn:focus-visible, .hb-colors-opt:focus-visible, .hb-colors-done:focus-visible { outline: 3px solid var(--gold, #d6b03e); outline-offset: 2px; }
-.hb-colors-dots { display: inline-grid; grid-template-columns: 10px 10px; gap: 2px; }
-.hb-colors-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(8,21,40,0.25); }
+.hb-colors-dots { display: inline-grid; grid-template-columns: 13px 13px; gap: 3px; }
+.hb-colors-dots i { display: block; width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(8,21,40,0.25); }
 .hb-colors-card {
-  position: absolute; left: 0; bottom: 52px; width: min(290px, calc(100vw - 28px));
+  position: absolute; left: 0; bottom: 60px; width: min(290px, calc(100vw - 28px));
   background: var(--cream); color: var(--navy); border-radius: 16px; box-shadow: var(--shadow);
   padding: 10px; z-index: 1200;
 }
@@ -2041,7 +2042,7 @@ html[data-palette="beachday"] .topbar { background: linear-gradient(180deg, rgba
 @media (min-width: 721px) {
   /* Desktop: the Key sits beside the zoom buttons; Map colors goes beside the Key. */
   .hb-colors.leaflet-control { position: fixed; left: calc(126px + var(--safe-left)); bottom: var(--dock); margin: 0 !important; }
-  .hb-colors-btn { min-height: 30px; font-size: 14px; border-radius: 10px; }
-  .hb-colors-card { bottom: 40px; }
+  .hb-colors-btn { width: 44px; height: 44px; border-radius: 14px; }
+  .hb-colors-card { bottom: 52px; }
 }
 

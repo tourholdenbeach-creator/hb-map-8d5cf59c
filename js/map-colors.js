@@ -81,8 +81,8 @@
             + '<span class="hb-colors-check" aria-hidden="true">\u2713</span></button>';
         }).join("");
         box.innerHTML =
-          '<button type="button" class="hb-colors-btn" aria-expanded="false" aria-controls="hb-colors-card">'
-          + '<span class="hb-colors-dots" aria-hidden="true"><i style="background:#66a6a5"></i><i style="background:#7ea2c3"></i><i style="background:#647ba6"></i><i style="background:#72b0bb"></i></span>Map colors</button>'
+          '<button type="button" class="hb-colors-btn" aria-expanded="false" aria-controls="hb-colors-card" aria-label="Map colors" title="Map colors">'
+          + '<span class="hb-colors-dots" aria-hidden="true"><i style="background:#66a6a5"></i><i style="background:#7ea2c3"></i><i style="background:#647ba6"></i><i style="background:#72b0bb"></i></span></button>'
           + '<div class="hb-colors-card" id="hb-colors-card" hidden role="group" aria-label="Map colors">'
           + '<p class="hb-colors-title">Map colors</p>' + rows
           + '<button type="button" class="hb-colors-done">Done</button></div>';
