@@ -80,42 +80,41 @@
     var ap = fitPx(A, CW, 22, 14, function (p) { return J(p, true); }); text(A, PX + PW / 2, 138 + Math.round(pp * 1.25) + 4, J(ap, true), GREY);
     x.textAlign = "left";
     var top = 138 + Math.round(pp * 1.25) + 40, bottom = 560, gap = 10;
-    /* Big sign-up deadline banner (Keith, Dec 15 2026): when an upcoming event's own text states a deadline, a large red
-       "SIGN UP BY FRI, JAN 8" band under the heading, readable in Facebook's small preview. Gray once every deadline has passed. */
-    var sus = [];
-    list.forEach(function (ev) { var i = window.HBSignup ? window.HBSignup.info(ev) : null; if (i) sus.push({ ev: ev, i: i }); });
-    if (sus.length) {
-      sus.sort(function (a, b) { return a.i.ymd < b.i.ymd ? -1 : a.i.ymd > b.i.ymd ? 1 : 0; });
-      var open = sus.filter(function (s) { return s.i.state === "open"; });
-      var pick = open.length ? open[0] : sus[sus.length - 1];
-      var short = function (ymd) { try { return new Date(ymd + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).toUpperCase(); } catch (e) { return ymd; } };
-      var isOpen = pick.i.state === "open";
-      var main = isOpen ? "SIGN UP BY " + short(pick.i.ymd) : "SIGN-UP CLOSED " + short(pick.i.ymd);
-      var sub = (pick.ev.title || "Event") + (sus.length > 1 ? "  + " + (sus.length - 1) + " more with sign-up" : "");
-      var bh = 92;
-      rr(CX, top, CW, bh, 16, isOpen ? "#c8102e" : "#eef0f2", isOpen ? "#8f0b20" : "#c9ced4");
-      x.textAlign = "center";
-      var mp = fitPx(main, CW - 36, 50, 28, L); text(main, PX + PW / 2, top + 8, L(mp), isOpen ? "#ffffff" : "#5b6470");
-      var sbp = fitPx(sub, CW - 36, 24, 15, function (p) { return J(p, true); }); text(sub, PX + PW / 2, top + 8 + Math.round(mp * 1.15) + 4, J(sbp, true), isOpen ? "#ffe3e8" : "#5b6470");
-      x.textAlign = "left";
-      top += bh + 12;
-    }
     if (!list.length) {
       rr(CX, top, CW, 120, 18, "#fff", "#ded6c6");
       text("No upcoming events are posted yet.", CX + 22, top + 30, J(28, true), NAVY);
       text("Check back soon.", CX + 22, top + 72, J(24), GREY);
     } else {
-      var n = Math.min(list.length, 3), rowH = 0;
+      var suOf = list.map(function (ev) { return window.HBSignup ? window.HBSignup.info(ev) : null; });
+      var n = Math.min(list.length, 3), rowH = 0, nFit = n;
       for (; n >= 1; n--) { rowH = Math.floor((bottom - top - gap * (n - 1)) / n); if (rowH >= 84 || n === 1) break; }
-      rowH = Math.min(rowH, sus.length ? 104 : 112);
+      /* Rows with a sign-up tag need more height: if a shown row has one and three rows would be short, show two. */
+      var anyTag = suOf.slice(0, n).some(function (s) { return !!s; });
+      if (anyTag && n > 2 && rowH < 124) { n = 2; rowH = Math.floor((bottom - top - gap) / 2); anyTag = suOf.slice(0, n).some(function (s) { return !!s; }); }
+      rowH = Math.min(rowH, anyTag ? 150 : 112);
       for (var i = 0; i < n; i++) {
         var ev = list[i], y = top + i * (rowH + gap);
         rr(CX, y, CW, rowH, 16, "#fff", "#ded6c6");
+        var su = suOf[i];
         var ts = fitPx(ev.title, CW - 40, rowH >= 100 ? 32 : 28, 20, L);
-        text(ev.title, CX + 20, y + 10, L(ts), NAVY);
-        var yy = y + 10 + Math.round(ts * 1.2) + 6;
+        text(ev.title, CX + 20, y + (su ? 8 : 10), L(ts), NAVY);
+        var yy = y + (su ? 8 : 10) + Math.round(ts * 1.2) + (su ? 4 : 6);
         if (ev.whenLabel) { var wp = fitPx(ev.whenLabel, CW - 40, rowH >= 100 ? 24 : 21, 14, function (p) { return J(p, true); }); text(ev.whenLabel, CX + 20, yy, J(wp, true), CORAL); yy += Math.round(wp * 1.25); }
-        if (ev.location && yy + 24 <= y + rowH) { var lp = fitPx(ev.location, CW - 40, 21, 13, function (p) { return J(p, false); }); text(ev.location, CX + 20, yy, J(lp), GREY); }
+        /* Sign-up deadline tag inside the event's own row, just under its date/time (Keith, Dec 15 2026): red pill
+           "SIGN UP BY FRI, JAN 8", gray "SIGN-UP CLOSED FRI, JAN 8" after the deadline. Only when the event's own text states one. */
+        if (su) {
+          var shortD = function (ymd) { try { return new Date(ymd + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).toUpperCase(); } catch (e) { return ymd; } };
+          var open = su.state === "open";
+          var st = (open ? "SIGN UP BY " : "SIGN-UP CLOSED ") + shortD(su.ymd);
+          var sp = fitPx(st, CW - 76, 27, 18, L);
+          x.font = L(sp); var tw = x.measureText(st).width;
+          var th = Math.round(sp * 1.2) + 10;
+          yy += 3;
+          rr(CX + 20, yy, tw + 30, th, th / 2, open ? "#c8102e" : "#eef0f2", open ? null : "#c9ced4");
+          text(st, CX + 35, yy + 5, L(sp), open ? "#ffffff" : "#5b6470");
+          yy += th + 5;
+        }
+        if (ev.location && yy + 24 <= y + rowH + 4) { var lp = fitPx(ev.location, CW - 40, 21, 13, function (p) { return J(p, false); }); text(ev.location, CX + 20, yy, J(lp), GREY); }
       }
       x.textAlign = "center";
       if (list.length > n) text("+ " + (list.length - n) + " more on the events page", PX + PW / 2, 566, J(20, true), GREY);
