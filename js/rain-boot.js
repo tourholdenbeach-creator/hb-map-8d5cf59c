@@ -114,7 +114,7 @@
 
   /* Small front-view beach umbrella, same colors as the panel header umbrella (teal / cream / gold, dark teal outline). */
   function umbrellaIcon() {
-    var L = 4, n = 8, w = (120 - L) / n, cols = ["#0a7080", "#fffbf4", "#d6b03e", "#fffbf4"];
+    var L = 4, n = 8, w = (120 - L) / n, cols = ["#e8322a", "#ffd21f", "#0a7080", "#d6b03e"]; /* bright red, bright yellow, brand teal, brand gold (Keith, Dec 16 2026: "add a pop of red and yellow") */
     var d = "M" + L + " 40 C 6 18, 30 4, 62 4 C 94 4, 118 18, 120 40";
     for (var k = n - 1; k >= 0; k--) { var x0 = L + w * k; d += " Q" + (x0 + w / 2).toFixed(1) + " 48 " + x0.toFixed(1) + " 40"; }
     d += " Z";
