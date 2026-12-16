@@ -10,7 +10,7 @@
    and loaded; otherwise it falls back to the straight-line distance.
    HEADER ART: Keith's real illustrated family (assets/rain-family.webp, a resized copy of sales-kit/assets/family.png, the art postcard B
    uses) with a beach umbrella, cloud and rain drawn in code (SVG below). The people are never redrawn.
-   PREVIEW ONLY: ?rainhdr=alt shows the alternate smaller, shorter header. */
+   The smaller, shorter header is the default (the list matters more); PREVIEW ONLY: ?rainhdr=big shows the larger header. */
 (function () {
   "use strict";
   var LEVELS = ["free", "basic", "featured", "premium"];
@@ -181,7 +181,7 @@
 
   function render() {
     var list = rows();
-    var h = heroHtml(opts && opts.alt) + '<h2 id="rain-title">It\u2019s raining today!</h2>' +
+    var h = heroHtml(!(opts && opts.alt === false)) + '<h2 id="rain-title">It\u2019s raining today!</h2>' +
       '<p class="rain-ask">Looking for activities for your family?</p>';
     if (opts && opts.forecast) h += '<p class="rain-fc">Today\u2019s forecast: ' + esc(opts.forecast) + '</p>';
     if (list.length) {

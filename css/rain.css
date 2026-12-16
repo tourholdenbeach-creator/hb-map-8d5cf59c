@@ -23,7 +23,7 @@
 @keyframes rain-fall { from { transform: translateY(-10px) rotate(12deg); } to { transform: translateY(280px) rotate(12deg); } }
 @media (prefers-reduced-motion: reduce) { .rain-drops i { animation: none; top: auto; } .rain-drops i:nth-child(3n) { top: 22%; } .rain-drops i:nth-child(3n+1) { top: 48%; } .rain-drops i:nth-child(3n+2) { top: 70%; } }
 
-/* Alternate (preview, ?rainhdr=alt): smaller, shorter header with the same family under the umbrella, so more of the list shows */
+/* Default header: smaller, shorter header with the same family under the umbrella, so more of the list shows */
 .rain-hero-alt { height: 196px; }
 .rain-hero-alt .rain-fam { height: 92px; }
 .rain-hero-alt .rain-umb { top: 4px; width: 250px; }
@@ -45,3 +45,36 @@
 body.hb-rain-on #install-banner, body.hb-rain-on .ride-overlay { display: none !important; }
 /* Keep the close X above the header art and easy to see on it. */
 .rain-card .bbs-x { z-index: 5; top: 16px; right: 20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,251,244,0.92); box-shadow: 0 1px 4px rgba(8,21,40,0.25); font-size: 1.6rem; }
+
+/* ---- Floating umbrella button (Keith, Dec 16 2026). Sits under the tour ? button at the top right; js/rain-boot.js sets top/right. ---- */
+.rain-fab-wrap { position: fixed; z-index: 1090; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.rain-fab { pointer-events: auto; position: relative; width: 54px; height: 54px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 3px solid var(--gold, #d6b03e); background: radial-gradient(circle at 50% 35%, #ffffff 0%, #fffbf4 60%, #eef2f6 100%);
+  box-shadow: 0 4px 12px rgba(8,21,40,0.28); display: flex; align-items: center; justify-content: center; }
+.rain-fab:focus-visible { outline: 3px solid var(--teal, #0a7080); outline-offset: 2px; }
+.rain-fab-bounce { display: block; width: 42px; height: 36px; animation: rain-fab-bounce 12s ease-in-out 1.2s infinite; transform-origin: 50% 100%; }
+.rain-fab-ico { display: block; width: 100%; height: 100%; overflow: visible; }
+/* A few gentle bounces when it appears, then rest, with one small bounce later in the loop. */
+@keyframes rain-fab-bounce {
+  0% { transform: translateY(0); }
+  4% { transform: translateY(-11px); }
+  8% { transform: translateY(0); }
+  11% { transform: translateY(-6px); }
+  14% { transform: translateY(0); }
+  16.5% { transform: translateY(-3px); }
+  19% { transform: translateY(0); }
+  70% { transform: translateY(0); }
+  73% { transform: translateY(-6px); }
+  76% { transform: translateY(0); }
+  78% { transform: translateY(-2px); }
+  80%, 100% { transform: translateY(0); }
+}
+.rain-fab-label { pointer-events: none; position: absolute; top: calc(100% + 9px); right: 0; padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+  background: var(--teal-dk, #064e5c); color: #fffbf4; font: 800 0.9rem "Nunito", "Josefin Sans", system-ui, sans-serif;
+  box-shadow: 0 3px 10px rgba(8,21,40,0.25); animation: rain-fab-label-in 0.35s ease-out both; }
+.rain-fab-label::after { content: ""; position: absolute; right: 22px; top: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+.rain-fab-label.is-leaving { opacity: 0; transition: opacity 0.5s ease; }
+@keyframes rain-fab-label-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .rain-fab-bounce, .rain-fab-label { animation: none; } }
+/* Step aside while the tour, a side panel, a business card or another pop-up is open. */
+body.hb-tour-on .rain-fab-wrap, body.hb-sheet-open .rain-fab-wrap, body.hb-rain-on .rain-fab-wrap, .rain-fab-wrap.is-covered { visibility: hidden; }
