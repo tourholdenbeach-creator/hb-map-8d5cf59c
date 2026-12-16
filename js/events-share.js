@@ -61,8 +61,14 @@
       var ok = document.execCommand("copy"); document.body.removeChild(ta); return ok;
     } catch (e) { return false; }
   }
+  /* Sign-up deadlines stated by upcoming events (Keith, Dec 15 2026), e.g. "⚠️ SIGN UP BY Fri, Jan 8 – Winter Potluck Social". */
+  function shareText() {
+    var lines = [];
+    try { if (window.HBSignup) lines = window.HBSignup.shareLines(window.HBEventsUpcoming ? window.HBEventsUpcoming() : []); } catch (e) { lines = []; }
+    return lines.length ? TEXT + "\n" + lines.join("\n") : TEXT;
+  }
   function copyFallback() {
-    var full = TEXT + "\n" + shareLink();
+    var full = shareText() + "\n" + shareLink();
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(full).then(function () { say("Link copied"); }, function () { say(legacyCopy(full) ? "Link copied" : shareLink()); });
     } else say(legacyCopy(full) ? "Link copied" : shareLink());
@@ -72,7 +78,7 @@
     say("");
     warmPicture();
     if (navigator.share) {
-      navigator.share({ title: TITLE, text: TEXT, url: shareLink() }).then(function () { say(""); }, function (e) {
+      navigator.share({ title: TITLE, text: shareText(), url: shareLink() }).then(function () { say(""); }, function (e) {
         if (e && e.name === "AbortError") return;
         copyFallback();
       });

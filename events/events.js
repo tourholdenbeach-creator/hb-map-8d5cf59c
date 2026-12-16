@@ -812,6 +812,8 @@
     return t < Date.now();
   }
 
+  function signupBadge(ev) { return window.HBSignup ? window.HBSignup.badgeHtml(ev) : ""; }
+
   function eventCardHtml(ev) {
     var img = ev.imageUrl ? '<img class="card-img" src="' + escapeHtml(ev.imageUrl) + '" alt="" loading="lazy">'
       : (ev.imageKind && /^[a-z]+$/.test(ev.imageKind) ? '<img class="card-img card-img-default" src="../assets/event-defaults/' + ev.imageKind + '.svg" alt="" loading="lazy">' : "");
@@ -827,7 +829,7 @@
       ? '<a class="map-link" href="../?layers=events&amp;event=' + encodeURIComponent(ev.id || "") + "&elat=" + encodeURIComponent(ev.lat) + "&elng=" + encodeURIComponent(ev.lng) + '">Show on the map</a>'
       : "";
     var biz = ev.business ? '<p class="biz">' + escapeHtml(ev.business) + "</p>" : "";
-    return '<article class="event-card">' + img + tag + biz + "<h3>" + escapeHtml(ev.title || "Event") + "</h3>" + when + loc + blurb + map + fb + "</article>";
+    return '<article class="event-card">' + img + tag + biz + "<h3>" + escapeHtml(ev.title || "Event") + "</h3>" + signupBadge(ev) + when + loc + blurb + map + fb + "</article>";
   }
 
   /* ---- Plan my visit (Keith, Dec 14 2026): ?from=YYYY-MM-DD&to=YYYY-MM-DD filters the list to those dates. Client-side only. ---- */

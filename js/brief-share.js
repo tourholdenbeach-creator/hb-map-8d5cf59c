@@ -275,11 +275,35 @@
     });
   }
 
+  /* Sign-up deadlines (Keith, Dec 15 2026): if an upcoming event's own text states a sign-up / RSVP deadline, the caption gets a
+     line such as "⚠️ SIGN UP BY Fri, Jan 8 – Winter Potluck Social" (or "Sign-up closed ..." once the deadline has passed).
+     Read from the same /events list as the events page; if anything fails the caption is unchanged. Never guesses a deadline. */
+  function signupLines() {
+    if (!window.HBSignup) return Promise.resolve([]);
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) { /* ignore */ } }, 6000) : null;
+    return fetch("https://hb-seashells-api.tourholdenbeach.workers.dev/events", ctrl ? { cache: "no-store", signal: ctrl.signal } : { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : { events: [] }; })
+      .then(function (d) {
+        var list = (d.events || []).filter(function (ev) { return ev.status === "published" && ev.title; });
+        list.sort(function (a, b) { return String(a.start || "").localeCompare(String(b.start || "")); });
+        return window.HBSignup.shareLines(list).slice(0, 3);
+      })
+      .catch(function () { return []; })
+      .then(function (l) { if (timer) clearTimeout(timer); return l; });
+  }
+  function withSignup(caption, lines) {
+    if (!lines || !lines.length) return caption;
+    var parts = String(caption).split("\n"), last = parts.pop();
+    var out = parts.concat(lines, [last]).join("\n");
+    return out.length <= 1500 ? out : caption;
+  }
   function build() {
     return gather().then(function (d) {
-      return draw(d).then(function (c) {
+      return Promise.all([draw(d), signupLines()]).then(function (a) {
+        var c = a[0];
         var url = c.toDataURL("image/jpeg", 0.9);
-        return { dataUrl: url, base64: url.split(",")[1], caption: buildCaption(d), canvas: c };
+        return { dataUrl: url, base64: url.split(",")[1], caption: withSignup(buildCaption(d), a[1]), canvas: c };
       });
     });
   }
@@ -367,5 +391,5 @@
     });
   }
 
-  window.HBBriefPost = { open: open, close: close, build: build, sendTo: sendTo, caption: function () { return gather().then(buildCaption); } };
+  window.HBBriefPost = { open: open, close: close, build: build, sendTo: sendTo, caption: function () { return Promise.all([gather().then(buildCaption), signupLines()]).then(function (a) { return withSignup(a[0], a[1]); }); } };
 })();

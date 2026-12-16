@@ -92,7 +92,7 @@
     var biz = ev.business && ev.business !== ev.title ? '<p class="biz">' + esc(ev.business) + "</p>" : "";
     /* Event cards also get "Add to my itinerary" (Keith, Dec 14 2026). */
     var add = ev.id ? itinBtn(eventItem(ev)) : "";
-    return '<article class="event-card">' + img + biz + "<h3>" + esc(ev.title || "Event") + "</h3>" + when + loc + blurb + map + fb + distLine(ev) + (add ? '<div class="plan-row-acts itin-acts">' + add + "</div>" : "") + "</article>";
+    return '<article class="event-card">' + img + biz + "<h3>" + esc(ev.title || "Event") + "</h3>" + (window.HBSignup ? window.HBSignup.badgeHtml(ev) : "") + when + loc + blurb + map + fb + distLine(ev) + (add ? '<div class="plan-row-acts itin-acts">' + add + "</div>" : "") + "</article>";
   }
 
 

@@ -2471,7 +2471,7 @@
     var pimg = ev.imageUrl ? ev.imageUrl : (ev.imageKind && /^[a-z]+$/.test(ev.imageKind) ? "assets/event-defaults/" + ev.imageKind + ".svg" : "");
     var picture = pimg ? '<img src="' + escapeHtml(pimg) + '" alt="" loading="lazy" style="display:block;width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin:0 0 8px">' : "";
     return '<div class="popup"' + (ev.id ? ' data-itin-key="e:' + escapeHtml(ev.id) + '" data-itin-name="' + escapeHtml(ev.title || "Event") + '" data-itin-type="Event"' : "") + '><div class="popup-kicker">Event</div>' + picture + tag + "<h2>" +
-      escapeHtml(ev.title || "Event") + "</h2>" + when + loc + fb + "</div>";
+      escapeHtml(ev.title || "Event") + "</h2>" + (window.HBSignup ? window.HBSignup.badgeHtml(ev) : "") + when + loc + fb + "</div>";
   }
 
   function hasEventCoords(ev) {

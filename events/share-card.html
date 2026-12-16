@@ -13,6 +13,7 @@
 </style>
 </head>
 <body>
+<script src="../js/signup-deadline.js?v=20261216i"></script>
 <canvas id="card" width="1200" height="630"></canvas>
 <script>
 /* 1200x630 share picture of the CURRENT upcoming events, drawn in the style of Today's Beach Brief
@@ -94,6 +95,15 @@
         text(ev.title, CX + 20, y + 10, L(ts), NAVY);
         var yy = y + 10 + Math.round(ts * 1.2) + 6;
         if (ev.whenLabel) { var wp = fitPx(ev.whenLabel, CW - 40, rowH >= 100 ? 24 : 21, 14, function (p) { return J(p, true); }); text(ev.whenLabel, CX + 20, yy, J(wp, true), CORAL); yy += Math.round(wp * 1.25); }
+        /* Sign-up deadline stated in the event's own text (Keith, Dec 15 2026): bold red "SIGN UP BY ...", gray "Sign-up closed ...". */
+        var su = window.HBSignup ? window.HBSignup.info(ev) : null;
+        if (su && yy + 22 <= y + rowH + 2) {
+          var st = su.badge, sp = fitPx(st, CW - 56, 20, 13, function (p) { return J(p, true); });
+          x.font = J(sp, true); var sw2 = x.measureText(st).width;
+          rr(CX + 20, yy - 1, sw2 + 18, Math.round(sp * 1.25) + 6, 6, su.state === "closed" ? "#eef0f2" : "#c8102e");
+          text(st, CX + 29, yy + 2, J(sp, true), su.state === "closed" ? "#5b6470" : "#ffffff");
+          yy += Math.round(sp * 1.25) + 10;
+        }
         if (ev.location && yy + 24 <= y + rowH) { var lp = fitPx(ev.location, CW - 40, 21, 13, function (p) { return J(p, false); }); text(ev.location, CX + 20, yy, J(lp), GREY); }
       }
       x.textAlign = "center";
