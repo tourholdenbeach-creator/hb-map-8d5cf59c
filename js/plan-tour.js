@@ -207,8 +207,15 @@
     running = false; target = null;
     if (root && root.parentNode) root.parentNode.removeChild(root);
     if (document.body.classList.contains("hb-plan-tour-on")) document.body.classList.remove("hb-plan-tour-on");
-    var b = helpBtn && visible(helpBtn) ? helpBtn : null;
+    /* Back to the top so the visitor starts planning (Keith, Dec 16 2026). Jump instantly: the site scrolls smoothly. */
+    try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
+    /* Put focus on the trip name on computers only; focusing it on a phone would pop up the keyboard. */
+    var touch = false;
+    try { touch = window.matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints || 0) > 0; } catch (e) { touch = true; }
+    var name = $("plan-trip-name");
+    var b = !touch && name && visible(name) && !sharedNow() ? name : (helpBtn && visible(helpBtn) ? helpBtn : null);
     if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    setTimeout(function () { if (window.scrollY > 0) { try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); } } }, 60);
   }
   function finish() { mark("done"); ga("plan_tour_complete", { source: source }); end(); }
   function skip() { mark("skipped"); ga("plan_tour_skip", { source: source, step: steps[idx] ? steps[idx].id : "", step_number: idx + 1 }); end(); }
