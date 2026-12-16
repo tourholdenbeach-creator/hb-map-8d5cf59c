@@ -1432,6 +1432,8 @@
   .plan-share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .plan-share-actions button { flex: 1 1 140px; min-height: 48px; }
   .plan-preview-line { margin: 10px 0 0; }
+  .plan-share-more { margin: 4px 0 0; font-size: .92rem; color: #8aa0aa; line-height: 1.2; }
+  .plan-share-more .plan-textlink { display: block; text-align: left; font-weight: 700; font-size: .92rem; color: #3f6f82; padding: 6px 0; }
   .plan-textlink { background: none; border: 0; padding: 8px 0; min-height: 44px; font: inherit; font-weight: 800; color: #0b5d7a; text-decoration: underline; cursor: pointer; }
 
   /* ---------- Plan together with family (Dec 15 2026) ---------- */
@@ -1742,7 +1744,8 @@
         <button type="button" class="plan-cancel" id="plan-print" hidden>Print itinerary</button>
       </div>
       <p class="plan-share-privacy" id="plan-share-privacy">Sends your full itinerary. Only share with people you trust.</p>
-      <p class="plan-preview-line" hidden><button type="button" class="plan-textlink" id="plan-preview">Preview what my family sees</button></p>
+      <p class="plan-share-more" id="plan-share-more"><button type="button" class="plan-textlink" id="plan-share-together">Invite family to add to the trip</button><button type="button" class="plan-textlink" id="plan-share-print">Print or save a clean copy</button><button type="button" class="plan-textlink" id="plan-preview">Preview what my family sees</button></p>
+      <p class="plan-preview-line" hidden></p>
       <p class="plan-share-hint" id="plan-share-empty" hidden>Your itinerary has no places yet, so your family will see only the dates and add-ons. Add places above first.</p>
       <p class="plan-print-tip">Tip: when you print, choose Save as PDF to text the branded itinerary sheet to family.</p>
       <p class="plan-share-msg" id="plan-share-msg" role="status"></p>
@@ -1778,7 +1781,7 @@
 <script src="../js/plan-groups.js"></script>
 <script src="../js/plan-namegen.js?v=20261216h"></script>
 <script src="../js/plan-together.js?v=20261216p"></script>
-<script src="../js/plan-share.js?v=20261216y"></script>
+<script src="../js/plan-share.js?v=20261216z"></script>
 <script src="../js/plan-return.js?v=20261216n"></script>
 </body>
 </html>

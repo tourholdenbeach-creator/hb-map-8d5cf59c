@@ -63,5 +63,14 @@
     on("sh-copy", function () { close(); window.HBTogether.copyInvite(); });
     on("sh-final", function () { close(); if (org) window.HBTogether.finalView(); else window.HBPlanShare.print(); });
   }
+  /* Small secondary links under the main share button (Keith, Dec 16 2026): same actions as the old sheet's options. */
+  (function () {
+    var t = $("plan-share-together"), pr = $("plan-share-print");
+    if (t) t.addEventListener("click", function () {
+      if (together()) { if (window.HBTogether && window.HBTogether.invite) window.HBTogether.invite(); return; }
+      openStartForm();
+    });
+    if (pr) pr.addEventListener("click", function () { window.HBPlanShare.print(); });
+  })();
   window.HBShareSheet = { open: open, close: close };
 })();
