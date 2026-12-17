@@ -848,6 +848,21 @@
   }
   /* Known card-copy sizes (width x height) so the browser keeps the space before the photo arrives. */
   var CARD_IMAGE_DIMS = { "4122626764536959": [600, 618], "1013775071327439": [600, 401] };
+  /* Larger copies for tablets, desktops and sharp phone screens (Dec 16, 2026). Never wider than the original. */
+  var CARD_IMAGE_LARGE = { "4122626764536959": ["card-images/4122626764536959-1024.jpg", 1024], "1013775071327439": ["card-images/1013775071327439-1200.jpg", 1200] };
+  function cardImageSrcset(u) {
+    var m = String(u || "").match(/\/api\/event-image\/([A-Za-z0-9_-]+)$/);
+    if (m && !CARD_IMAGE_DIMS[m[1]] && /^https:\/\/hb-seashells-api\.[a-z0-9-]+\.workers\.dev\/api\/event-image\//.test(u)) {
+      /* New photos saved by the Worker: it makes a 600px copy on first request (?w=600) and keeps it.
+         Larger screens get the stored original, which is never upscaled. */
+      return ' srcset="' + escapeHtml(u + "?w=600") + " 600w, " + escapeHtml(u) + " 1600w" + '" sizes="(min-width: 960px) 310px, (min-width: 700px) 32vw, calc(100vw - 72px)"';
+    }
+    if (!m || !CARD_IMAGE_DIMS[m[1]]) return "";
+    var big = CARD_IMAGE_LARGE[m[1]];
+    var set = "card-images/" + m[1] + ".jpg 600w" + (big ? ", " + big[0] + " " + big[1] + "w" : "");
+    /* Phones: photo spans the card. Wider screens: photo sits in the left column, about a third of the card. */
+    return ' srcset="' + set + '" sizes="(min-width: 960px) 310px, (min-width: 700px) 32vw, calc(100vw - 72px)"';
+  }
   function cardImageDims(u) {
     var m = String(u || "").match(/\/api\/event-image\/([A-Za-z0-9_-]+)$/);
     var d = m && CARD_IMAGE_DIMS[m[1]];
@@ -857,7 +872,7 @@
     /* Worker photos get a card-size copy (?w=600, at most 600 px wide). The first card's photo loads right away; later ones lazy. */
     var cardImgN = (eventCardHtml.n = (eventCardHtml.n || 0) + 1);
     var loadAttr = (cardImgN === 1 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"';
-    var img = ev.imageUrl ? '<img class="card-img" src="' + escapeHtml(cardImageUrl(ev.imageUrl)) + '" alt=""' + cardImageDims(ev.imageUrl) + loadAttr + '>'
+    var img = ev.imageUrl ? '<img class="card-img" src="' + escapeHtml(cardImageUrl(ev.imageUrl)) + '" alt=""' + cardImageDims(ev.imageUrl) + cardImageSrcset(ev.imageUrl) + loadAttr + '>' 
       : (ev.imageKind && /^[a-z]+$/.test(ev.imageKind) ? '<img class="card-img card-img-default" src="../assets/event-defaults/' + ev.imageKind + '.svg" alt="" loading="lazy" decoding="async">' : "");
     var tag = ev.source === "happenings" ? '<span class="source-tag">Holden Beach Happenings</span>' : "";
     var when = ev.whenLabel ? '<p class="when"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm13 8H4v10h16V10z"/></svg><span>' + escapeHtml(ev.whenLabel) + "</span></p>" : "";
