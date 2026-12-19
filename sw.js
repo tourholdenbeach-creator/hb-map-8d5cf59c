@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261216zi";
+var CACHE_VERSION = "20261218zj";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 /* Dec 16, 2026 (audit P1): map tiles live in one stable cache that does not change with CACHE_VERSION, so map areas a
    visitor has already seen stay available offline after every site update. Bump TILE_CACHE_VERSION only when the tile
@@ -32,6 +32,16 @@ var PRECACHE = [
   "./js/rental-suggest.js",
   "./js/brief.js",
   "./js/brief-share.js",
+  "./assets/brief/mom.webp",
+  "./assets/brief/dad.webp",
+  "./assets/brief/kids.webp",
+  "./assets/brief/grandpa.webp",
+  "./assets/brief/grandma.webp",
+  "./assets/brief/family.webp",
+  "./assets/brief/suitcase.webp",
+  "./assets/brief/umbrella.webp",
+  "./fonts/nunito-700.woff2",
+  "./fonts/nunito-800.woff2",
   "./js/pwa.js",
   "./js/refresh-map.js",
   "./js/share-spot.js",
