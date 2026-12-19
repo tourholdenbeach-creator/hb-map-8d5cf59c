@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261219zk";
+var CACHE_VERSION = "20261219zl";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 /* Dec 16, 2026 (audit P1): map tiles live in one stable cache that does not change with CACHE_VERSION, so map areas a
    visitor has already seen stay available offline after every site update. Bump TILE_CACHE_VERSION only when the tile
@@ -98,7 +98,8 @@ self.addEventListener("activate", function (event) {
          before those old caches are removed, so areas saved before this change are kept too. */
       var oldTiles = keys.filter(function (key) { return key !== TILES && key.indexOf("hb-tiles-") === 0; });
       /* Tiles re-saved with transparency on Dec 16, 2026 (audit M1): drop any older saved copy so the fixed tile is fetched. */
-      var replacedTiles = /\/tiles\/(?:palettes\/[^/]+\/)?illustrated\/11\/578\/818\.webp(?:\?|$)/;
+      /* Tiles re-saved with transparency on Dec 19, 2026: illustrated 12/1157/1637 (default + 3 palettes) had an opaque black strip at the east edge. */
+      var replacedTiles = /\/tiles\/(?:palettes\/[^/]+\/)?illustrated\/(?:11\/578\/818|12\/1157\/1637)\.webp(?:\?|$)/;
       return oldTiles.reduce(function (chain, key) {
         return chain.then(function () {
           return Promise.all([caches.open(key), caches.open(TILES)]).then(function (cs) {
