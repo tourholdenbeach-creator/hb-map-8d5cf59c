@@ -54,7 +54,12 @@
   .chart { width: 100%; height: 190px; display: block; }
   .legend span { display: inline-flex; align-items: center; gap: 4px; margin-right: 12px; font-size: 13px; font-weight: 700; }
   .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-  #map { height: 460px; border-radius: 12px; background: #08121f; }
+  #map { height: 640px; border-radius: 12px; background: #aad3df; }
+  /* Dec 19, 2026: expanded heat map. Bridge + 5-mile ring legend, and a taller map so the 5-mile radius fits. */
+  .hm-legend { background: rgba(255,255,255,.92); padding: 4px 8px; border-radius: 8px; font: 700 12px "Josefin Sans", sans-serif; color: #12384a; line-height: 1.5; max-width: calc(100vw - 130px); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .hm-legend i { display: inline-block; width: 18px; height: 0; border-top: 2px dashed #0b5d7a; vertical-align: middle; margin-right: 5px; }
+  .hm-legend b { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #0b5d7a; border: 2px solid #fff; box-shadow: 0 0 0 1px #0b5d7a; vertical-align: middle; margin: 0 9px 0 4px; }
+  .hm-bridge { background: none; border: 0; }
   .private { background: #fff3cd; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-bottom: 8px; }
   .refresh-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
   .refresh-btn { min-height: 46px; min-width: 132px; padding: 10px 18px; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #2a7f62; }
@@ -115,6 +120,7 @@
   .ev-pf { flex: 1; min-width: 0; }
   .ev-removed { margin-top: 14px; }
   .ev-removed summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
+  @media (max-width: 760px) { #map { height: 520px; } }
   @media (max-width: 520px) { .ev-photo { flex-direction: column; } .ev-two { flex-direction: column; gap: 0; } .ev-thumb { width: 64px; height: 64px; } }
 </style>
 <link rel="stylesheet" href="../css/brief-post.css">
@@ -451,14 +457,46 @@
     table("pagetable", ["What", "Detail", "Count"], pages, "No page data yet.");
   }
 
+  /* Dec 19, 2026: heat map expanded to at least 5 miles around the Holden Beach bridge (33.9138, -78.2683).
+     Before, it used only the island base tiles (lat 33.877-33.956, lng -78.390 to -78.229), opened framed on the island,
+     and could not zoom out past 11, so the mainland and the east end showed as blank dark space.
+     Now: OpenStreetMap underneath everywhere, Keith's illustrated art on top where it exists, zoom out to 9,
+     and the opening view frames a 6-mile radius around the bridge (plus any located spots farther out). */
+  var HM_BRIDGE = [33.9138, -78.2683];
+  var HM_MILE = 1609.344;
+  function hmRadiusBounds(miles) {
+    var dLat = miles * HM_MILE / 111320;
+    var dLng = miles * HM_MILE / (111320 * Math.cos(HM_BRIDGE[0] * Math.PI / 180));
+    return L.latLngBounds([HM_BRIDGE[0] - dLat, HM_BRIDGE[1] - dLng], [HM_BRIDGE[0] + dLat, HM_BRIDGE[1] + dLng]);
+  }
+  function hmBaseLayers(map, up) {
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      minZoom: 9, maxZoom: 18, maxNativeZoom: 19, noWrap: true,
+      attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    /* Illustrated context art around the island (both inlets, mainland); transparent outside the art. */
+    L.tileLayer(up + "tiles/illustrated-wide/{z}/{x}/{y}.webp", { minZoom: 9, maxZoom: 18, minNativeZoom: 11, maxNativeZoom: 16, noWrap: true, bounds: [[33.860, -78.435], [34.068, -78.185]], errorTileUrl: up + "tiles/clear.png" }).addTo(map);
+    L.circle(HM_BRIDGE, { radius: 5 * HM_MILE, color: "#0b5d7a", weight: 2, opacity: 0.85, dashArray: "7 7", fill: false, interactive: false }).addTo(map);
+    L.marker(HM_BRIDGE, { interactive: false, keyboard: false, icon: L.divIcon({ className: "hm-bridge", html: '<span style="display:block;width:10px;height:10px;border-radius:50%;background:#0b5d7a;border:2px solid #fff;box-shadow:0 0 0 1px #0b5d7a"></span>', iconSize: [14, 14], iconAnchor: [7, 7] }) }).addTo(map);
+    var lg = L.control({ position: "bottomleft" });
+    lg.onAdd = function () { var d = L.DomUtil.create("div", "hm-legend"); d.innerHTML = '<b></b>Holden Beach bridge <i></i>5 miles from the bridge'; return d; };
+    lg.addTo(map);
+  }
+  function hmFit(map, pts) {
+    var b = hmRadiusBounds(6);
+    (pts || []).forEach(function (p) { if (isFinite(p.lat) && isFinite(p.lng)) b.extend([p.lat, p.lng]); });
+    map.fitBounds(b, { padding: [12, 12] });
+  }
+
   function ensureMap() {
     if (map) return;
-    map = L.map("map", { minZoom: 11, maxZoom: 18, zoomControl: true, scrollWheelZoom: false });
-    L.tileLayer("../tiles/base/{z}/{x}/{y}.png", { minZoom: 11, maxZoom: 18, maxNativeZoom: 16, noWrap: true, bounds: [[33.877387, -78.390334], [33.955684, -78.228504]], errorTileUrl: "../tiles/empty.png" }).addTo(map);
-    map.fitBounds([[33.8990, -78.3700], [33.9205, -78.2300]]);
+    map = L.map("map", { minZoom: 9, maxZoom: 18, zoomControl: true, scrollWheelZoom: false });
+    hmBaseLayers(map, "../");
+    hmFit(map);
     dots = L.layerGroup().addTo(map);
   }
   function on(t) { return $("t-" + t).checked; }
+  var hmFitDays = null;
   var heatStale = false; /* set when the heat map was drawn while the dashboard was hidden */
   function renderHeat() {
     if ($("app").style.display === "none") { heatStale = true; return; } /* Instant Report is open: redraw when back */
@@ -474,6 +512,7 @@
       L.circleMarker([p.lat, p.lng], { radius: 4, color: "#fff", weight: 1, fillColor: COLORS[p.type], fillOpacity: 0.95 })
         .bindTooltip(({ rental: "Address lookup", nearme: "Near Me Now", open: "Map open" })[p.type] + ": " + p.count).addTo(dots);
     });
+    if (hmFitDays !== days) { hmFitDays = days; hmFit(map, data.points || []); } /* reframe per date range: 6 mi around the bridge, plus any spots farther out */
     var total = pts.reduce(function (s, p) { return s + p.count; }, 0);
     $("heatmeta").textContent = total + " located events at " + pts.length + " spots (rounded to about a block). Only visitors who allow location show here.";
   }
