@@ -461,7 +461,7 @@
      Before, it used only the island base tiles (lat 33.877-33.956, lng -78.390 to -78.229), opened framed on the island,
      and could not zoom out past 11, so the mainland and the east end showed as blank dark space.
      Now: OpenStreetMap underneath everywhere, Keith's illustrated art on top where it exists, zoom out to 9,
-     and the opening view frames a 6-mile radius around the bridge (plus any located spots farther out). */
+     and the opening view frames a 9-mile radius around the bridge (plus any located spots farther out). */
   var HM_BRIDGE = [33.9138, -78.2683];
   var HM_MILE = 1609.344;
   function hmRadiusBounds(miles) {
@@ -471,26 +471,26 @@
   }
   function hmBaseLayers(map, up) {
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      minZoom: 9, maxZoom: 18, maxNativeZoom: 19, noWrap: true,
+      minZoom: 8, maxZoom: 18, maxNativeZoom: 19, noWrap: true,
       attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
     }).addTo(map);
     /* Illustrated context art around the island (both inlets, mainland); transparent outside the art. */
-    L.tileLayer(up + "tiles/illustrated-wide/{z}/{x}/{y}.webp", { minZoom: 9, maxZoom: 18, minNativeZoom: 11, maxNativeZoom: 16, noWrap: true, bounds: [[33.860, -78.435], [34.068, -78.185]], errorTileUrl: up + "tiles/clear.png" }).addTo(map);
-    L.circle(HM_BRIDGE, { radius: 5 * HM_MILE, color: "#0b5d7a", weight: 2, opacity: 0.85, dashArray: "7 7", fill: false, interactive: false }).addTo(map);
+    L.tileLayer(up + "tiles/illustrated-wide/{z}/{x}/{y}.webp", { minZoom: 8, maxZoom: 18, minNativeZoom: 11, maxNativeZoom: 16, noWrap: true, bounds: [[33.860, -78.435], [34.068, -78.185]], errorTileUrl: up + "tiles/clear.png" }).addTo(map);
+    L.circle(HM_BRIDGE, { radius: 8 * HM_MILE, color: "#0b5d7a", weight: 2, opacity: 0.85, dashArray: "7 7", fill: false, interactive: false }).addTo(map);
     L.marker(HM_BRIDGE, { interactive: false, keyboard: false, icon: L.divIcon({ className: "hm-bridge", html: '<span style="display:block;width:10px;height:10px;border-radius:50%;background:#0b5d7a;border:2px solid #fff;box-shadow:0 0 0 1px #0b5d7a"></span>', iconSize: [14, 14], iconAnchor: [7, 7] }) }).addTo(map);
     var lg = L.control({ position: "bottomleft" });
-    lg.onAdd = function () { var d = L.DomUtil.create("div", "hm-legend"); d.innerHTML = '<b></b>Holden Beach bridge <i></i>5 miles from the bridge'; return d; };
+    lg.onAdd = function () { var d = L.DomUtil.create("div", "hm-legend"); d.innerHTML = '<b></b>Holden Beach bridge <i></i>8 miles from the bridge'; return d; };
     lg.addTo(map);
   }
   function hmFit(map, pts) {
-    var b = hmRadiusBounds(6);
+    var b = hmRadiusBounds(9);
     (pts || []).forEach(function (p) { if (isFinite(p.lat) && isFinite(p.lng)) b.extend([p.lat, p.lng]); });
     map.fitBounds(b, { padding: [12, 12] });
   }
 
   function ensureMap() {
     if (map) return;
-    map = L.map("map", { minZoom: 9, maxZoom: 18, zoomControl: true, scrollWheelZoom: false });
+    map = L.map("map", { minZoom: 8, maxZoom: 18, zoomControl: true, scrollWheelZoom: false });
     hmBaseLayers(map, "../");
     hmFit(map);
     dots = L.layerGroup().addTo(map);
@@ -512,7 +512,7 @@
       L.circleMarker([p.lat, p.lng], { radius: 4, color: "#fff", weight: 1, fillColor: COLORS[p.type], fillOpacity: 0.95 })
         .bindTooltip(({ rental: "Address lookup", nearme: "Near Me Now", open: "Map open" })[p.type] + ": " + p.count).addTo(dots);
     });
-    if (hmFitDays !== days) { hmFitDays = days; hmFit(map, data.points || []); } /* reframe per date range: 6 mi around the bridge, plus any spots farther out */
+    if (hmFitDays !== days) { hmFitDays = days; hmFit(map, data.points || []); } /* reframe per date range: 9 mi around the bridge, plus any spots farther out */
     var total = pts.reduce(function (s, p) { return s + p.count; }, 0);
     $("heatmeta").textContent = total + " located events at " + pts.length + " spots (rounded to about a block). Only visitors who allow location show here.";
   }
