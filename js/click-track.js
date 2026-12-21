@@ -1,13 +1,13 @@
 /* Private click tally for the Holden Beach Family Map.
    Counts meaningful taps (event + target, e.g. "biz_call" + "Pin 12: Ocean Side Grill") and sends them in small
-   batches to our own Worker (POST /api/track) every ~30 s and when the page is hidden. Per-day totals only.
+   batches to our own Worker (POST /api/track) every ~60 s (1 minute) and when the page is hidden. Per-day totals only.
    Never sends typed text, addresses, house numbers, or locations. Never sent to Google Analytics.
    Everything is wrapped so a logging failure can never break the map. */
 (function () {
   "use strict";
   if (window.HBClicks) return;
   var API = ((window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev").replace(/\/+$/, "") + "/api/track";
-  var FLUSH_MS = 30000, MAX_PER_PAGE = 400, MAX_ENTRIES = 60;
+  var FLUSH_MS = 60000, MAX_PER_PAGE = 400, MAX_ENTRIES = 60;
   var queue = {}, queued = 0, sent = 0;
 
   function clean(s, max) {

@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261220zn";
+var CACHE_VERSION = "20261221a";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 /* Dec 16, 2026 (audit P1): map tiles live in one stable cache that does not change with CACHE_VERSION, so map areas a
    visitor has already seen stay available offline after every site update. Bump TILE_CACHE_VERSION only when the tile
