@@ -2064,3 +2064,10 @@ html[data-palette="beachday"] .topbar { background: linear-gradient(180deg, rgba
 @media (max-width: 899px) {
   .status-row > #rental-chip.rental-chip { padding-top: 0; padding-bottom: 0; }
 }
+
+/* Dec 20, 2026 (audit W1): on the phone "Whole island" view (and some fractional phone pixel ratios) Leaflet's
+   mix-blend-mode: plus-lighter made the overlaps where map tiles meet show as thin pale lines. The illustrated tiles
+   meet edge to edge, so normal blending draws the same art without the pale seams. */
+.leaflet-container img.leaflet-tile {
+  mix-blend-mode: normal;
+}

@@ -30,18 +30,23 @@
    the page opens as the plain planner. */
 (function () {
   try {
-    var m = /[?&]t=([0-9A-Za-z]{6,7})(?:&|$)/.exec(location.search);
-    if (!m || !window.XMLHttpRequest || !window.history || !history.replaceState) return;
+    var t = /[?&]t=([^&]*)/.exec(location.search);
+    if (!t || !window.XMLHttpRequest || !window.history || !history.replaceState) return;
+    /* Dec 20, 2026 (audit W2): if the short link isn't found or can't be opened, still show the plain planner,
+       but tell the visitor the link didn't work (see the notice script near the end of this page). */
+    var missing = function () { window.HB_SHORT_TRIP_MISSING = decodeURIComponent(t[1] || "") || true; };
+    var m = /^([0-9A-Za-z]{6,7})$/.exec(t[1]);
+    if (!m) { missing(); return; }
     var x = new XMLHttpRequest();
     x.open("GET", "https://hb-seashells-api.tourholdenbeach.workers.dev/api/short-trip/" + m[1], false);
     x.send(null);
-    if (x.status !== 200) return;
+    if (x.status !== 200) { missing(); return; }
     var j = JSON.parse(x.responseText);
-    if (!j || !j.ok || typeof j.qs !== "string" || !j.qs) return;
+    if (!j || !j.ok || typeof j.qs !== "string" || !j.qs) { missing(); return; }
     var extra = location.search.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^t=/.test(p); });
     var qs = j.qs.replace(/^\?/, "") + (extra.length ? "&" + extra.join("&") : "");
     history.replaceState(null, "", location.pathname + "?" + qs + location.hash);
-  } catch (e) { /* plain planner */ }
+  } catch (e) { try { if (/[?&]t=/.test(location.search)) window.HB_SHORT_TRIP_MISSING = true; } catch (e2) { /* ignore */ } }
 })();
 </script>
 <script src="../js/map-colors.js?v=20261216r"></script>
@@ -1545,6 +1550,11 @@
   .pc-actions { margin-top: 10px; }
   .pc-actions button { width: 100%; min-height: 50px; }
   @media print { .tg-savebar, .sh-overlay, .pc-wrap { display: none !important; } }
+  /* Short trip link not found (Dec 20, 2026) */
+  .short-trip-missing { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; padding: 12px 14px; border: 2px solid #e0a526; border-radius: 12px; background: #fff8e6; color: #1f2d3d; font-family: "Nunito", sans-serif; }
+  .short-trip-missing[hidden] { display: none; }
+  .short-trip-missing p { margin: 0; flex: 1; line-height: 1.45; }
+  .short-trip-missing-x { flex: none; width: 36px; height: 36px; margin: -6px -6px 0 0; border: 0; border-radius: 50%; background: transparent; color: #1f2d3d; font-size: 1.5rem; line-height: 1; cursor: pointer; }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://holdenbeachfamilymap.com/plan/#app", "name": "Plan My Beach Vacation", "description": "Plan a Holden Beach, NC family vacation: events for your dates, closest beach access, restaurants, rental add-ons and drive time from anywhere in the US.", "url": "https://holdenbeachfamilymap.com/plan/", "applicationCategory": "TravelApplication", "operatingSystem": "Any (web browser)", "image": "https://holdenbeachfamilymap.com/assets/og-plan-v2.jpg", "publisher": {"@type": "Organization", "name": "The Holden Beach Family Map", "url": "https://holdenbeachfamilymap.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "The Holden Beach Family Map", "item": "https://holdenbeachfamilymap.com/"}, {"@type": "ListItem", "position": 2, "name": "Plan My Beach Vacation", "item": "https://holdenbeachfamilymap.com/plan/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I plan a Holden Beach vacation?", "acceptedAnswer": {"@type": "Answer", "text": "Open Plan My Beach Vacation, pick your trip dates on the calendar, and add your rental address if you like. The page then shows the events during your stay, the closest beach access, nearby restaurants, rental add-ons and arrival help, and you can share the plan with your family."}}, {"@type": "Question", "name": "How far is Holden Beach from me?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Who's coming? section on this page. Enter the city, state or ZIP each traveling group is coming from, and it shows the approximate driving miles and drive time to your rental or to Holden Beach, with a Directions button that opens Google Maps."}}, {"@type": "Question", "name": "What events are happening at Holden Beach?", "acceptedAnswer": {"@type": "Answer", "text": "Pick your trip dates and the planner shows the community events and local specials on and around Holden Beach during your stay. You can also see all upcoming events on the Events page."}}, {"@type": "Question", "name": "Can several families coming from different places plan together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add each traveling group in Who's coming? to see everyone's approximate drive, then share one trip link so the whole family sees the same plan."}}]}]}</script>
 </head>
@@ -1561,6 +1571,25 @@
   </div>
 </header>
 
+<script>
+/* Dec 20, 2026 (audit W2): friendly notice when a short trip link (/plan/?t=CODE) isn't found or no longer works. */
+(function () {
+  if (!window.HB_SHORT_TRIP_MISSING) return;
+  function show() {
+    var main = document.querySelector("main.plan-main");
+    if (!main || document.getElementById("short-trip-missing")) return;
+    var box = document.createElement("div");
+    box.id = "short-trip-missing";
+    box.className = "short-trip-missing plan-noprint";
+    box.setAttribute("role", "status");
+    box.innerHTML = '<p><strong>We couldn\u2019t open that trip link.</strong> It may have expired or been copied incompletely. You can start a new trip below, or ask the person who shared it to send the link again.</p>' +
+      '<button type="button" class="short-trip-missing-x" aria-label="Dismiss this message">\u00d7</button>';
+    box.querySelector("button").addEventListener("click", function () { box.hidden = true; });
+    main.insertBefore(box, main.firstChild);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+})();
+</script>
 <main class="plan-main">
   <div class="plan-intro">
     <div class="plan-title-row">

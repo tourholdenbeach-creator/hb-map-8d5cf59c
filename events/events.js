@@ -482,8 +482,18 @@
       contact: field("ev-contact"),
       source: adminAuth ? (parseFbUrl(field("ev-facebook")) && parseFbUrl(field("ev-facebook")).isGroup ? "happenings" : (field("ev-source") || "admin")) : "public",
       honeypot: field("ev-website"),
-      id: field("ev-edit-id") || editingId
+      id: field("ev-edit-id") || editingId,
+      /* Dec 20, 2026 (audit #3): send the chosen Action (add / update / delete) with the submission. */
+      action: requestAction().action,
+      actionLabel: requestAction().label
     };
+  }
+
+  function requestAction() {
+    var picked = document.querySelector('.action-picks input[name="action"]:checked');
+    var label = (picked && picked.value) || field("ev-action") || "Add new event / special";
+    var action = /^update/i.test(label) ? "update" : (/^delete/i.test(label) ? "delete" : "add");
+    return { action: action, label: label };
   }
 
   function fillCard(el, ev, opts) {
@@ -971,10 +981,29 @@
     return '<p class="event-dist">' + distText(d) + (r.source === "gps" ? " from your location" : " from your rental") + "</p>";
   }
 
+  var publishedLoadFailed = false;
+  /* Dec 20, 2026 (audit #2): when the events list can't be loaded, say so instead of "No upcoming events are posted yet." */
   function renderPublished() {
     var host = $("event-list");
     var empty = $("event-list-empty");
     if (!host) return;
+    if (publishedLoadFailed) {
+      host.hidden = true;
+      host.innerHTML = "";
+      if (empty) {
+        empty.hidden = false;
+        empty.setAttribute("role", "alert");
+        empty.innerHTML = 'We couldn\u2019t load the events list right now. Please check your connection and <button type="button" class="event-list-retry" id="event-list-retry">try again</button>.';
+        var retry = $("event-list-retry");
+        if (retry) retry.addEventListener("click", function () {
+          retry.disabled = true;
+          empty.textContent = "Loading events\u2026";
+          loadPublished();
+        });
+      }
+      return;
+    }
+    if (empty) empty.removeAttribute("role");
     var trip = tripDates();
     var list = trip ? publishedList.filter(function (ev) { return eventOverlaps(ev, trip); }) : publishedList;
     var active = $("plan-active"), txt = $("plan-active-text");
@@ -1061,8 +1090,10 @@
 
   function loadPublished() {
     return fetch(API + "/events", { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : { events: [] }; })
+      .then(function (r) { if (!r.ok) throw new Error("events " + r.status); return r.json(); })
       .then(function (data) {
+        if (!data || !Array.isArray(data.events)) throw new Error("events: unexpected reply");
+        publishedLoadFailed = false;
         publishedList = (data.events || []).filter(function (ev) { return ev.status === "published" && !eventIsPast(ev); });
         publishedList.sort(function (a, b) {
           return String(a.start || "").localeCompare(String(b.start || ""));
@@ -1073,7 +1104,7 @@
         var t0 = tripDates();
         if (t0 && window.HBVisitBeacon) window.HBVisitBeacon(t0.from, t0.to);
       })
-      .catch(function () { /* list stays empty */ });
+      .catch(function () { publishedLoadFailed = true; renderPublished(); });
   }
 
   /* ----------------------------- admin ----------------------------- */
