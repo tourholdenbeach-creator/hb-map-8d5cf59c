@@ -1,11 +1,12 @@
 /* Option A mobile layout for the visitor subpages Home (/visit/), Events (/events/) and Trip (/plan/).
    Dec 27, 2026. Phones only (max-width 720px); desktop (>=721px) is untouched.
    The slim header and bottom dock are added by js/subnav-option-a.js. Fonts: Lilita One + Nunito only. */
-@font-face { font-family: "Nunito"; src: url("../fonts/nunito-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 
 .sn-head, .sn-dock { display: none; }
 
 @media (max-width: 720px) {
+  /* Phones only: registering Nunito 800 on desktop would change Trip (/plan/) text, which has no Nunito otherwise. */
+  @font-face { font-family: "Nunito"; src: url("../fonts/nunito-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
   :root { --sn-safe: max(8px, env(safe-area-inset-bottom, 0px)); --sn-dock-h: 70px; }
 
   /* Slim one-line header: family logo + The Holden Beach Family Map */
