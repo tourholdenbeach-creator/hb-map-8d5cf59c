@@ -10,8 +10,9 @@
   var box = $("town-notices");
   if (!box) return;
   var notices = [], editingId = null, busy = false, loaded = false;
-  var SEV = [["urgent", "Urgent Alert"], ["weather", "Weather"], ["utility", "Water / Utility"], ["info", "Town Info"]];
+  var SEV = [["urgent", "Urgent Alert"], ["weather", "Weather"], ["utility", "Water / Utility"], ["info", "Town Info"], ["special", "Special Announcement"]];
   var DEFAULT_SOURCE = "Town of Holden Beach \u00b7 From the Mayor's Desk";
+  var SPECIAL_SOURCE = "The Holden Beach Family Map";
 
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function pin() { try { return sessionStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
@@ -47,8 +48,8 @@
 
   function shell() {
     box.innerHTML =
-      '<h2>Town Notices (PSA)</h2>' +
-      '<p class="muted">Paste a notice from the Town (for example a Mayor\u2019s Desk email). While it is <b>LIVE</b>, visitors see it on the map as a Public Service Announcement banner. They can tap it to read the full notice or dismiss it.</p>' +
+      '<h2>Town Notices &amp; Special Announcements</h2>' +
+      '<p class="muted">Paste a notice from the Town (for example a Mayor\u2019s Desk email), or choose <b>Special Announcement</b> to post your own announcement. While it is <b>LIVE</b>, visitors see it on the map as a banner. They can tap it to read the full text, and after they read it the banner shrinks to a small pill.</p>' +
       '<form id="tn-form" class="tn-admin-form" autocomplete="off">' +
         '<label>Title<input id="tn-title" maxlength="160" placeholder="Town Notice: Water Conservation"></label>' +
         '<label>Short banner summary<textarea id="tn-summary" rows="2" maxlength="300" placeholder="One or two short lines shown on the map banner"></textarea></label>' +
@@ -57,7 +58,8 @@
           '<label>Category<select id="tn-sev">' + SEV.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join("") + '</select></label>' +
           '<label>Notice date<input id="tn-date" maxlength="60"></label>' +
         '</div>' +
-        '<label>Source<input id="tn-source" maxlength="160"></label>' +
+        '<label>Source<input id="tn-source" maxlength="160" placeholder="Leave blank to show no source"></label>' +
+        '<p class="muted" id="tn-source-hint" style="margin:-6px 0 8px">You can edit or clear the source. For a Special Announcement it starts as \u201cThe Holden Beach Family Map\u201d.</p>' +
         '<label>Auto-expire (optional, Eastern Time)<input id="tn-exp" type="datetime-local"></label>' +
         '<p class="muted" style="margin:2px 0 8px">Leave auto-expire empty to keep it up until you turn it off.</p>' +
         '<div class="tn-admin-actions">' +
@@ -70,17 +72,31 @@
       '<div id="tn-list"><p class="muted">Loading\u2026</p></div>';
     $("tn-date").value = todayLabel();
     $("tn-source").value = DEFAULT_SOURCE;
+    $("tn-sev").addEventListener("change", onSevChange);
     $("tn-form").addEventListener("submit", onSubmit);
     $("tn-cancel").addEventListener("click", function () { resetForm(); msg(""); });
     $("tn-list").addEventListener("click", onListClick);
   }
   function msg(t, bad) { var m = $("tn-msg"); if (!m) return; m.textContent = t || ""; m.className = bad ? "sync-err" : "tn-ok"; }
+  function onSevChange() {
+    var src = $("tn-source").value.trim();
+    if ($("tn-sev").value === "special") {
+      if (!src || src === DEFAULT_SOURCE) $("tn-source").value = SPECIAL_SOURCE;
+    } else if (src === SPECIAL_SOURCE) {
+      $("tn-source").value = DEFAULT_SOURCE;
+    }
+  }
   function resetForm() {
     editingId = null;
     $("tn-title").value = ""; $("tn-summary").value = ""; $("tn-body").value = "";
     $("tn-sev").value = "urgent"; $("tn-date").value = todayLabel(); $("tn-source").value = DEFAULT_SOURCE; $("tn-exp").value = "";
     $("tn-publish").textContent = "Publish Live Now";
     $("tn-cancel").hidden = true;
+  }
+  function fbShare(n) {
+    var link = "https://holdenbeachfamilymap.com/?notice=" + encodeURIComponent(String(n.id));
+    var quote = String(n.title || "Town notice") + (n.summary ? " \u2014 " + String(n.summary) : "");
+    return "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(link) + "&quote=" + encodeURIComponent(quote);
   }
   function renderList() {
     var list = $("tn-list");
@@ -96,6 +112,7 @@
           '<button type="button" data-a="toggle">' + (n.active ? "Turn Off" : "Turn On") + '</button>' +
           '<button type="button" class="ghost" data-a="edit">Edit</button>' +
           '<button type="button" class="ghost tn-del" data-a="delete">Delete</button>' +
+          (st === "live" ? '<a class="tn-admin-fb" target="_blank" rel="noopener" href="' + esc(fbShare(n)) + '">Share on Facebook</a>' : '') +
         '</div></div>';
     }).join("");
   }

@@ -1,27 +1,49 @@
 /* Town Notices (Public Service Announcements) on the map — Dec 27, 2026.
    Keith: "whenever we get notices like this from the town ... Add it to the map as a public service announcement".
    Reads GET /api/notices from the Holden Beach API worker (active, unexpired notices only). Nothing is drawn when
-   there are no notices, when the request fails, or when the visitor dismissed every current notice.
-   A dismissal is remembered in localStorage by notice id + updated_at, so an edited or new notice shows again.
+   there are no notices or when the request fails.
+
+   UNREAD: the full "Public Service Announcement" banner.
+   READ / MINIMIZED (Keith, Dec 27 2026: "Can we make it minimize once they've read it"): once the visitor opens the
+   full notice and closes it (Close, ×, backdrop, Escape), or taps the × on the banner, the notice is marked read in
+   localStorage by notice id + updated_at. The banner then collapses into a small "Town Notice" pill below Today's
+   Beach Brief; tapping the pill opens the full notice again. A new or edited notice (new id or updated_at) shows the
+   full banner again.
+   SHARE (Keith, Dec 27 2026: "And also make it shareable via Facebook"): the notice sheet has a Share on Facebook
+   button linking to https://holdenbeachfamilymap.com/?notice=<id>. Opening /?notice=<id> opens that notice's sheet.
    Non-blocking and silent on errors. No analytics are sent. */
 (function () {
   "use strict";
   var API = "https://hb-seashells-api.tourholdenbeach.workers.dev/api/notices";
-  var KEY = "hb-town-notices-dismissed-v1";
-  var SEV = { urgent: "Urgent town alert", weather: "Weather notice", utility: "Water / utility notice", info: "Town notice" };
+  var SITE = "https://holdenbeachfamilymap.com/";
+  var KEY = "hb-town-notices-dismissed-v1"; /* read/minimized notices, keyed id@updated_at */
+  var SEV = { urgent: "Urgent town alert", weather: "Weather notice", utility: "Water / utility notice", info: "Town notice", special: "Special announcement" };
 
-  function dismissed() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
-  function saveDismissed(map) { try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (e) { /* private mode */ } }
+  function readMap() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function saveMap(map) { try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (e) { /* private mode */ } }
   function dkey(n) { return String(n.id) + "@" + String(n.updated_at || ""); }
 
-  var state = { all: [], shown: [], lastFocus: null };
+  var state = { all: [], unread: [], modal: [], lastFocus: null, openedFromLink: false, sheetOpen: false };
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function sevClass(s) { return "tn-sev-" + (SEV[s] ? s : "info"); }
+  function shareUrl(n) {
+    var link = SITE + "?notice=" + encodeURIComponent(String(n.id));
+    var quote = String(n.title || "Town notice") + " \u2014 " + String(n.summary || "");
+    return "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(link) + "&quote=" + encodeURIComponent(quote.replace(/\s+\u2014\s*$/, ""));
+  }
+  function linkedId() {
+    try {
+      var v = new URLSearchParams(window.location.search).get("notice");
+      return v && /^\d+$/.test(v.trim()) ? Number(v.trim()) : null;
+    } catch (e) { return null; }
+  }
 
   var MEGA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 10v4a1 1 0 0 0 1 1h2l1 5h2.2l-.9-5H10l8 4V5l-8 4H4a1 1 0 0 0-1 1zm17 0a2 2 0 0 1 0 4z"/></svg>';
+  var MEGA_SM = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 10v4a1 1 0 0 0 1 1h2l1 5h2.2l-.9-5H10l8 4V5l-8 4H4a1 1 0 0 0-1 1zm17 0a2 2 0 0 1 0 4z"/></svg>';
+  var FB = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.4V14h2.8v8h3.3z"/></svg>';
 
-  var banner, overlay, sheet, sheetBody, sheetHead;
+  var banner, pill, overlay, sheet, sheetBody, sheetHead, sheetFoot, shareSlot;
 
   function buildBanner() {
     var topbar = document.querySelector("header.topbar");
@@ -39,7 +61,7 @@
     ico.innerHTML = MEGA;
     var text = el("span", "tn-text");
     var badge = el("span", "tn-badge");
-    badge.appendChild(el("span", "", "PUBLIC SERVICE ANNOUNCEMENT"));
+    badge.appendChild(el("span", "tn-badge-text", "PUBLIC SERVICE ANNOUNCEMENT"));
     var count = el("span", "tn-count");
     count.id = "tn-count";
     count.hidden = true;
@@ -53,12 +75,26 @@
     var x = el("button", "tn-x", "\u00d7");
     x.type = "button";
     x.id = "tn-dismiss";
-    x.setAttribute("aria-label", "Dismiss this announcement");
+    x.setAttribute("aria-label", "Minimize this announcement");
+    x.title = "Minimize";
     banner.appendChild(open);
     banner.appendChild(x);
     topbar.appendChild(banner);
-    open.addEventListener("click", openSheet);
-    x.addEventListener("click", dismissAll);
+    open.addEventListener("click", function () { openSheet(state.unread.length ? state.unread : state.all, null); });
+    x.addEventListener("click", function () { markRead(state.unread); render(); });
+
+    /* Minimized pill, left-aligned just below the banner's spot (below Today's Beach Brief). */
+    pill = el("button", "tn-pill-min");
+    pill.type = "button";
+    pill.id = "tn-pill";
+    pill.hidden = true;
+    var pi = el("span", "tn-pill-ico");
+    pi.setAttribute("aria-hidden", "true");
+    pi.innerHTML = MEGA_SM;
+    pill.appendChild(pi);
+    pill.appendChild(el("span", "tn-pill-label", "Town Notice"));
+    pill.addEventListener("click", function () { openSheet(state.all, null); });
+    topbar.appendChild(pill);
     return banner;
   }
 
@@ -81,20 +117,34 @@
     sheetHead.appendChild(close);
     sheetBody = el("div", "tn-sheet-body");
     sheetBody.id = "tn-sheet-body";
-    var foot = el("div", "tn-sheet-foot");
+    sheetFoot = el("div", "tn-sheet-foot");
+    shareSlot = el("div", "tn-share-slot");
+    shareSlot.id = "tn-share-slot";
     var done = el("button", "tn-done", "Close");
     done.type = "button";
     done.id = "tn-done";
-    foot.appendChild(done);
+    sheetFoot.appendChild(shareSlot);
+    sheetFoot.appendChild(done);
     sheet.appendChild(sheetHead);
     sheet.appendChild(sheetBody);
-    sheet.appendChild(foot);
+    sheet.appendChild(sheetFoot);
     overlay.appendChild(sheet);
     document.body.appendChild(overlay);
     close.addEventListener("click", closeSheet);
     done.addEventListener("click", closeSheet);
     overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSheet(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && overlay && !overlay.hidden) closeSheet(); });
+  }
+
+  function shareLink(n, cls) {
+    var a = el("a", cls || "tn-share");
+    a.href = shareUrl(n);
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.setAttribute("aria-label", "Share on Facebook: " + (n.title || "Town notice"));
+    a.innerHTML = FB;
+    a.appendChild(el("span", "", "Share on Facebook"));
+    return a;
   }
 
   function isHeading(line, next) {
@@ -104,11 +154,15 @@
     return next !== undefined && next.trim() !== "" && t.split(/\s+/).length <= 6;
   }
 
-  function renderNotice(n) {
+  function renderNotice(n, withShare) {
     var art = el("article", "tn-notice");
+    art.id = "tn-notice-" + n.id;
+    art.setAttribute("data-notice-id", String(n.id));
     art.appendChild(el("h2", "", n.title || "Town notice"));
-    var meta = [n.source || "Town of Holden Beach", n.notice_date || ""].filter(Boolean).join(" · ");
-    art.appendChild(el("p", "tn-meta", meta));
+    var src = n.source == null ? "" : String(n.source).trim();
+    if (!src && n.severity !== "special") src = "Town of Holden Beach";
+    var meta = [src, n.notice_date || ""].filter(Boolean).join(" \u00b7 ");
+    if (meta) art.appendChild(el("p", "tn-meta", meta));
     var lines = String(n.body || "").replace(/\r\n?/g, "\n").split("\n");
     var para = [];
     function flush() { if (para.length) { art.appendChild(el("p", "", para.join("\n"))); para = []; } }
@@ -121,53 +175,113 @@
       para.push(line.trim());
     }
     flush();
+    if (withShare) {
+      var row = el("div", "tn-notice-share");
+      row.appendChild(shareLink(n, "tn-share tn-share-inline"));
+      art.appendChild(row);
+    }
     return art;
   }
 
   function render() {
     if (!banner) return;
-    var d = dismissed();
-    state.shown = state.all.filter(function (n) { return n && n.id != null && !d[dkey(n)]; });
-    if (!state.shown.length) { banner.hidden = true; if (overlay && !overlay.hidden) closeSheet(); return; }
-    var top = state.shown[0];
-    banner.className = "tn-banner " + sevClass(top.severity);
-    banner.querySelector(".tn-title").textContent = top.title || "Town notice";
-    banner.querySelector(".tn-summary").textContent = top.summary || "";
-    var count = banner.querySelector("#tn-count");
-    if (state.shown.length > 1) { count.hidden = false; count.textContent = "1 of " + state.shown.length; }
-    else { count.hidden = true; count.textContent = ""; }
-    banner.hidden = false;
+    var d = readMap();
+    state.unread = state.all.filter(function (n) { return n && n.id != null && !d[dkey(n)]; });
+    if (!state.all.length) {
+      banner.hidden = true; pill.hidden = true;
+      return;
+    }
+    if (state.unread.length) {
+      var top = state.unread[0];
+      banner.className = "tn-banner " + sevClass(top.severity);
+      var bt = banner.querySelector(".tn-badge-text");
+      if (bt) bt.textContent = top.severity === "special" ? "SPECIAL ANNOUNCEMENT" : "PUBLIC SERVICE ANNOUNCEMENT";
+      banner.querySelector(".tn-title").textContent = top.title || "Town notice";
+      banner.querySelector(".tn-summary").textContent = top.summary || "";
+      var count = banner.querySelector("#tn-count");
+      if (state.unread.length > 1) { count.hidden = false; count.textContent = "1 of " + state.unread.length; }
+      else { count.hidden = true; count.textContent = ""; }
+      banner.hidden = false;
+      pill.hidden = true;
+    } else {
+      banner.hidden = true;
+      var t0 = state.all[0];
+      pill.className = "tn-pill-min " + sevClass(t0.severity);
+      var specialOnly = state.all.every(function (n) { return n.severity === "special"; });
+      var label;
+      if (state.all.length > 1) label = specialOnly ? "Announcements (" + state.all.length + ")" : "Town Notices (" + state.all.length + ")";
+      else label = t0.severity === "special" ? "Announcement" : "Town Notice";
+      pill.querySelector(".tn-pill-label").textContent = label;
+      pill.setAttribute("aria-label", (state.all.length > 1 ? state.all.length + " town notices" : "Town notice") + ": read again");
+      pill.hidden = false;
+    }
   }
 
-  function openSheet() {
-    if (!state.shown.length) return;
+  function markRead(list) {
+    var d = readMap();
+    (list || []).forEach(function (n) { d[dkey(n)] = Date.now(); });
+    var keys = Object.keys(d);
+    if (keys.length > 40) keys.sort(function (a, b) { return d[a] - d[b]; }).slice(0, keys.length - 40).forEach(function (k) { delete d[k]; });
+    saveMap(d);
+  }
+
+  function openSheet(list, focusId) {
+    list = (list && list.length) ? list : state.all;
+    if (!list.length) return;
     if (!overlay) buildSheet();
+    state.modal = list.slice();
     state.lastFocus = document.activeElement;
+    var many = list.length > 1;
     sheetBody.innerHTML = "";
-    state.shown.forEach(function (n) { sheetBody.appendChild(renderNotice(n)); });
-    sheet.className = "tn-sheet " + sevClass(state.shown[0].severity);
-    sheetHead.querySelector(".tn-sheet-kicker").textContent = state.shown.length > 1 ? "Public Service Announcements" : "Public Service Announcement";
+    list.forEach(function (n) { sheetBody.appendChild(renderNotice(n, many)); });
+    shareSlot.innerHTML = "";
+    if (!many) shareSlot.appendChild(shareLink(list[0]));
+    sheet.className = "tn-sheet " + sevClass(list[0].severity);
+    var allSpecial = list.every(function (n) { return n.severity === "special"; });
+    sheetHead.querySelector(".tn-sheet-kicker").textContent = allSpecial
+      ? (many ? "Special Announcements" : "Special Announcement")
+      : (many ? "Public Service Announcements" : "Public Service Announcement");
     overlay.hidden = false;
+    state.sheetOpen = true;
     sheetBody.scrollTop = 0;
+    if (focusId != null) {
+      var target = document.getElementById("tn-notice-" + focusId);
+      if (target) {
+        sheetBody.scrollTop = Math.max(0, target.offsetTop - sheetBody.offsetTop - 6);
+        target.classList.add("tn-notice-focus");
+        target.setAttribute("tabindex", "-1");
+        try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) {} }
+        return;
+      }
+    }
     var c = document.getElementById("tn-close");
     if (c) c.focus();
   }
 
   function closeSheet() {
-    if (!overlay) return;
+    if (!overlay || overlay.hidden) return;
     overlay.hidden = true;
-    if (state.lastFocus && state.lastFocus.focus) { try { state.lastFocus.focus(); } catch (e) {} }
+    state.sheetOpen = false;
+    /* Closing the notice means it has been read: collapse to the small pill. */
+    markRead(state.modal.length ? state.modal : state.all);
+    render();
+    var back = (pill && !pill.hidden) ? pill : state.lastFocus;
+    if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) { try { back.focus(); } catch (e2) {} } }
   }
 
-  function dismissAll() {
-    var d = dismissed();
-    state.shown.forEach(function (n) { d[dkey(n)] = Date.now(); });
-    /* keep the list small */
-    var keys = Object.keys(d);
-    if (keys.length > 40) keys.sort(function (a, b) { return d[a] - d[b]; }).slice(0, keys.length - 40).forEach(function (k) { delete d[k]; });
-    saveDismissed(d);
-    if (overlay && !overlay.hidden) closeSheet();
-    render();
+  function maybeOpenLinked() {
+    if (state.openedFromLink) return;
+    var id = linkedId();
+    if (id == null) return;
+    var found = state.all.filter(function (n) { return Number(n.id) === id; })[0];
+    state.openedFromLink = true;
+    if (!found) return;
+    /* Show every active notice, scrolled to the shared one. */
+    var list = state.all.slice();
+    if (list.length > 1) {
+      list.sort(function (a, b) { return (Number(b.id) === id ? 1 : 0) - (Number(a.id) === id ? 1 : 0); });
+    }
+    openSheet(list, id);
   }
 
   function load() {
@@ -179,9 +293,10 @@
       .then(function (j) {
         if (timer) clearTimeout(timer);
         if (!j || !j.ok || !Array.isArray(j.notices)) return;
-        state.all = j.notices;
+        state.all = j.notices.filter(function (n) { return n && n.id != null; });
         if (!banner) buildBanner();
-        render();
+        if (!state.sheetOpen) render();
+        maybeOpenLinked();
       })
       .catch(function () { if (timer) clearTimeout(timer); });
   }

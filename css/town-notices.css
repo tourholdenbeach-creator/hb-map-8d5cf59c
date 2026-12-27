@@ -114,3 +114,53 @@
   .tn-read { padding: 0 9px; font-size: 0.76rem; }
 }
 @media (max-width: 380px) { .tn-badge { font-size: 0.66rem; } }
+
+/* Minimized "Town Notice" pill after the visitor has read the notice (Dec 27, 2026).
+   Left-aligned under Today's Beach Brief, same compact scale, in the notice's severity color. */
+.tn-pill-min {
+  display: flex; align-items: center; gap: 6px;
+  width: max-content; max-width: 100%;
+  margin: 6px 0 0; padding: 0 14px 0 11px;
+  min-height: 36px; height: 36px;
+  border: 2px solid #fffbf4; border-radius: 999px;
+  background: #c8102e; color: #fff;
+  box-shadow: 0 2px 8px rgba(8,21,40,0.3);
+  font-family: "Nunito", "Josefin Sans", system-ui, sans-serif;
+  font-weight: 800; font-size: 0.86rem; line-height: 1; white-space: nowrap;
+  cursor: pointer; pointer-events: auto; clear: both;
+}
+.tn-pill-min[hidden] { display: none; }
+.tn-pill-min.tn-sev-weather { background: #b45309; }
+.tn-pill-min.tn-sev-utility { background: #0b5c6a; }
+.tn-pill-min.tn-sev-info { background: #0b5d7a; }
+.tn-pill-min:active { transform: scale(0.98); }
+.tn-pill-min:focus-visible { outline: 3px solid #f2cf6a; outline-offset: 2px; }
+.tn-pill-ico { display: inline-flex; align-items: center; }
+
+/* Share on Facebook in the notice sheet footer, beside Close */
+.tn-sheet-foot { align-items: center; justify-content: space-between; gap: 10px; }
+.tn-share-slot { display: flex; min-width: 0; }
+.tn-share-slot:empty { display: none; }
+.tn-share-slot:empty + .tn-done { margin-left: auto; }
+.tn-share {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 0 14px; border-radius: 12px;
+  background: #1877f2; color: #fff !important; text-decoration: none;
+  font: 800 0.95rem "Nunito", "Josefin Sans", system-ui, sans-serif; white-space: nowrap;
+}
+.tn-share:visited { color: #fff; }
+.tn-share:focus-visible { outline: 3px solid #f2cf6a; outline-offset: 2px; }
+.tn-share svg { flex: none; }
+.tn-notice-share { margin: 2px 0 4px; }
+.tn-share-inline { min-height: 40px; font-size: 0.9rem; }
+.tn-notice-focus { outline: none; }
+.tn-notice.tn-notice-focus h2 { text-decoration: underline; text-decoration-color: #f2cf6a; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+@media (max-width: 360px) { .tn-share { padding: 0 10px; font-size: 0.86rem; } }
+
+/* Special Announcement (Keith posts these himself from /admin/): navy with a gold accent. */
+.tn-banner.tn-sev-special { border-color: #081528; background: #fffdf6; }
+.tn-sev-special .tn-ico { background: #081528; color: #f2cf6a; }
+.tn-sev-special .tn-badge { color: #081528; }
+.tn-sheet.tn-sev-special .tn-sheet-head { background: #081528; color: #f2cf6a; }
+.tn-sheet.tn-sev-special .tn-close { color: #f2cf6a; }
+.tn-pill-min.tn-sev-special { background: #081528; color: #f2cf6a; border-color: #f2cf6a; }
