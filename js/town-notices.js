@@ -29,7 +29,7 @@
   function sevClass(s) { return "tn-sev-" + (SEV[s] ? s : "info"); }
   function shareVersion(n) {
     var digits = String(n && n.updated_at || "").replace(/[^0-9]/g, "");
-    return digits ? digits.slice(0, 14) : "20261227k";
+    return "sq4-" + (digits ? digits.slice(0, 14) : "20261227l");
   }
   function shareUrl(n) {
     var link = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/notice/" + encodeURIComponent(String(n.id)) + "?v=" + encodeURIComponent(shareVersion(n));
