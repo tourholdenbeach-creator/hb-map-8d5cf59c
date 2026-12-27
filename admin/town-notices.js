@@ -93,8 +93,12 @@
     $("tn-publish").textContent = "Publish Live Now";
     $("tn-cancel").hidden = true;
   }
+  function shareVersion(n) {
+    var digits = String(n && n.updated_at || "").replace(/[^0-9]/g, "");
+    return digits ? digits.slice(0, 14) : "20261227k";
+  }
   function fbShare(n) {
-    var link = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/notice/" + encodeURIComponent(String(n.id));
+    var link = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/notice/" + encodeURIComponent(String(n.id)) + "?v=" + encodeURIComponent(shareVersion(n));
     var quote = String(n.title || "Town notice") + (n.summary ? " \u2014 " + String(n.summary) : "");
     return "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(link) + "&quote=" + encodeURIComponent(quote);
   }

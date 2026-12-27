@@ -27,8 +27,12 @@
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function sevClass(s) { return "tn-sev-" + (SEV[s] ? s : "info"); }
+  function shareVersion(n) {
+    var digits = String(n && n.updated_at || "").replace(/[^0-9]/g, "");
+    return digits ? digits.slice(0, 14) : "20261227k";
+  }
   function shareUrl(n) {
-    var link = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/notice/" + encodeURIComponent(String(n.id));
+    var link = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/notice/" + encodeURIComponent(String(n.id)) + "?v=" + encodeURIComponent(shareVersion(n));
     var quote = String(n.title || "Town notice") + " \u2014 " + String(n.summary || "");
     return "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(link) + "&quote=" + encodeURIComponent(quote.replace(/\s+\u2014\s*$/, ""));
   }
