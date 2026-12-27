@@ -1,0 +1,106 @@
+/* Option A mobile layout (Dec 27, 2026). Phones only; desktop (>=721px) is untouched.
+   Fonts: Lilita One + Nunito only. */
+@media (max-width: 720px) {
+  body.oa-mobile {
+    --oa-safe: max(8px, env(safe-area-inset-bottom, 0px));
+    --oa-dock-h: 70px;
+    --oa-dock-top: calc(var(--oa-safe) + var(--oa-dock-h));
+  }
+
+  /* ---- Top: 3 slim rows ---- */
+  body.oa-mobile .topbar { padding: calc(6px + var(--safe-top)) calc(12px + var(--safe-right)) 14px calc(12px + var(--safe-left)); }
+  body.oa-mobile .topbar-row { margin: 0 0 8px; min-height: 44px; gap: 8px; }
+  body.oa-mobile .brand { flex: 1 1 auto; min-width: 0; gap: 8px; }
+  body.oa-mobile .brand-mark { width: 40px; height: 40px; }
+  body.oa-mobile .brand h1 { font-size: 1.2rem; line-height: 1.1; white-space: nowrap; }
+  body.oa-mobile .topbar-row .tour-help-btn {
+    float: none; margin: 0 0 0 auto; flex: none; width: 44px; height: 44px;
+  }
+  body.oa-mobile .header-find { margin: 0; }
+  body.oa-mobile #search { height: 44px; }
+  body.oa-mobile .search-results {
+    position: relative; z-index: 2;
+    max-height: calc(100dvh - 250px - var(--oa-dock-top));
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+
+  /* Row 3: compact pill row */
+  body.oa-mobile .oa-chips { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 44px; }
+  body.oa-mobile .oa-chips #btn-brief {
+    margin: 0; float: none; flex: none; white-space: nowrap;
+    height: 40px; min-height: 40px; padding: 0 12px; font-size: 0.82rem; border-radius: 999px;
+  }
+  body.oa-mobile .oa-chips #tn-pill { margin: 0; flex: none; white-space: nowrap; height: 40px; min-height: 40px; }
+  body.oa-mobile .oa-chips .rain-fab-wrap {
+    position: static !important; margin-left: auto; flex: none;
+    width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+  }
+  body.oa-mobile .oa-chips .rain-fab-wrap.is-covered { visibility: hidden; }
+  body.oa-mobile .oa-chips .rain-fab,
+  body.oa-mobile .oa-chips .rain-fab-bounce,
+  body.oa-mobile .oa-chips .rain-fab-ico { width: 46px; height: 46px; }
+  body.oa-mobile .oa-chips .rain-fab-label { display: none; }
+  body.oa-mobile .topbar > .tn-banner { margin-top: 8px; max-width: none; }
+  body.oa-mobile .topbar > .status-row { clear: both; }
+
+  /* ---- Bottom dock ---- */
+  body.oa-mobile .oa-dock {
+    position: absolute; z-index: 1180;
+    left: 10px; right: 10px; bottom: var(--oa-safe);
+    height: var(--oa-dock-h);
+    background: #064e5c; border-radius: 24px;
+    border: 1.5px solid rgba(242, 224, 156, 0.55);
+    box-shadow: 0 8px 24px rgba(8, 21, 40, 0.35);
+    display: flex; align-items: center; justify-content: space-around; padding: 0 6px;
+  }
+  body.oa-mobile .oa-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    flex: 1 1 0; min-width: 0; height: 100%; cursor: pointer;
+  }
+  body.oa-mobile .oa-dock .home-btn,
+  body.oa-mobile .oa-dock .icon-btn {
+    width: 44px; height: 40px; padding: 0; margin: 0; border-radius: 12px; gap: 0;
+  }
+  body.oa-mobile .oa-dock .home-btn > span { display: none; }
+  body.oa-mobile .oa-dock .plan-btn-nav .plan-btn-art { width: 36px; height: 36px; }
+  body.oa-mobile .oa-lbl {
+    font-family: "Nunito", system-ui, sans-serif; font-weight: 800; font-size: 11px; line-height: 1;
+    color: #fffbf4; letter-spacing: 0.01em; white-space: nowrap; pointer-events: none;
+  }
+
+  /* Explore Near My Beach Rental, centered just above the dock */
+  body.oa-mobile .rental-hero.oa-bottom {
+    display: block; position: absolute; z-index: 1170;
+    left: 50%; transform: translateX(-50%);
+    width: min(300px, calc(100vw - 120px));
+    bottom: calc(var(--oa-dock-top) + 8px); margin: 0;
+  }
+  body.oa-mobile .rental-hero.oa-bottom .rental-hero-btn {
+    width: 100%; min-width: 0; height: 48px; min-height: 48px; padding: 6px 12px; gap: 6px;
+    border-radius: 24px; box-shadow: 0 8px 22px rgba(8, 21, 40, 0.32);
+  }
+  body.oa-mobile .rental-hero.oa-bottom .rental-hero-label { font-size: 0.86rem; white-space: nowrap; }
+  body.oa-mobile .rental-hero.oa-bottom svg { width: 20px; height: 20px; }
+
+  /* Map controls above the rental pill */
+  body.oa-mobile .leaflet-bottom.leaflet-left { bottom: calc(var(--oa-dock-top) + 66px) !important; }
+  body.oa-mobile #btn-locate { bottom: calc(var(--oa-dock-top) + 66px); }
+  body.oa-mobile #btn-island { bottom: calc(var(--oa-dock-top) + 126px); }
+  body.oa-mobile .refresh-map-wrap { bottom: calc(var(--oa-dock-top) + 68px); left: 50%; }
+  body.oa-mobile .leaflet-control-attribution { display: none !important; }
+  body.oa-mobile .toast { bottom: calc(var(--oa-dock-top) + 124px); }
+  body.oa-mobile .install-banner { bottom: calc(var(--oa-dock-top) + 124px); }
+  body.oa-mobile .spot-chooser { bottom: calc(var(--oa-dock-top) + 124px); }
+  body.oa-mobile .brief-tab { bottom: calc(var(--oa-dock-top) + 180px); }
+
+  /* Panels and sheets stay above the dock */
+  body.oa-mobile .layer-panel { max-height: calc(100dvh - var(--oa-dock-top) - 16px - var(--safe-top)); }
+  body.oa-mobile .popup-sheet { z-index: 1500; }
+}
+@media (max-width: 360px) {
+  body.oa-mobile .brand h1 { font-size: 1.02rem; }
+  body.oa-mobile .brand-mark { width: 36px; height: 36px; }
+  body.oa-mobile .oa-chips { gap: 6px; }
+  body.oa-mobile .oa-chips #btn-brief { padding: 0 9px; font-size: 0.78rem; }
+  body.oa-mobile .oa-chips #tn-pill { padding: 0 10px 0 8px; font-size: 0.8rem; }
+}
