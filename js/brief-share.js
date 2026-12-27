@@ -733,7 +733,7 @@
       [890, 930, 970].forEach(function (cx) { g.line([[cx, 440], [cx - 10, 470]], [40, 110, 200], 7); });
     }
     g.motif(season, [[120, 640, 1.2], [990, 600, 1]], [120, 180, 230]);
-    g.place("kids", { height: 680, x: 540, y: 990, anchor: "cb" });
+    g.place("kids", { height: 470, x: 545, y: 990, anchor: "cb" });
     g.rr([90, 520, 300, 800], 24, "#fff", [40, 90, 170], 5);
     g.text("TODAY", 195, 536, bdFontL(40), [40, 90, 170], "ma");
     g.text(g.temp(d), 195, 590, bdFontL(100), BDCORAL, "ma");
