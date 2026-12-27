@@ -122,6 +122,30 @@
   .ev-removed summary { font-weight: 700; cursor: pointer; padding: 8px 0; }
   @media (max-width: 760px) { #map { height: 520px; } }
   @media (max-width: 520px) { .ev-photo { flex-direction: column; } .ev-two { flex-direction: column; gap: 0; } .ev-thumb { width: 64px; height: 64px; } }
+
+  /* Town Notices (PSA) admin section, Dec 27 2026 */
+  .tn-admin-form label { display: block; font-weight: 700; margin: 0 0 10px; }
+  .tn-admin-form input, .tn-admin-form textarea, .tn-admin-form select { display: block; width: 100%; margin-top: 4px; font: 400 16px "Josefin Sans", system-ui, sans-serif; padding: 10px 12px; border: 2px solid #9bb8c4; border-radius: 10px; background: #fff; color: #12384a; }
+  .tn-admin-form textarea { resize: vertical; line-height: 1.4; }
+  .tn-admin-two { display: flex; gap: 10px; }
+  .tn-admin-two label { flex: 1; min-width: 0; }
+  .tn-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tn-admin-actions button { min-height: 44px; }
+  #tn-publish { background: #c8102e; }
+  #tn-msg { margin: 8px 0 0; font-weight: 700; }
+  .tn-ok { color: #1b6b3a; }
+  .tn-admin-item { border: 1px solid #d9e3e7; border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; background: #fbfdfe; }
+  .tn-admin-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tn-admin-sum { margin: 4px 0; line-height: 1.35; }
+  .tn-admin-meta { font-size: 13px; }
+  .tn-admin-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .tn-admin-btns button { min-height: 40px; }
+  .tn-del { color: #a3122a !important; border-color: #e3a3ad !important; }
+  .tn-pill { font: 700 12px "Josefin Sans", sans-serif; letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; color: #fff; }
+  .tn-pill-live { background: #1b8a3e; }
+  .tn-pill-off { background: #6b7785; }
+  .tn-pill-expired { background: #b45309; }
+  @media (max-width: 520px) { .tn-admin-two { flex-direction: column; gap: 0; } }
 </style>
 <link rel="stylesheet" href="../css/brief-post.css">
 </head>
@@ -153,7 +177,7 @@
   </div>
   <section id="sync-panel" class="card" hidden aria-live="polite"></section>
   <nav class="jump">
-    <a href="#overview">Overview</a><a href="#fbpost">Post Beach Brief</a><a href="#events-admin">Events</a><a href="#biz-access">Businesses</a><a href="#visit-demand">Visit demand</a><a href="#plan-data">Plan My Vacation data</a><a href="#devices">Devices</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
+    <a href="#overview">Overview</a><a href="#town-notices">Town Notices</a><a href="#fbpost">Post Beach Brief</a><a href="#events-admin">Events</a><a href="#biz-access">Businesses</a><a href="#visit-demand">Visit demand</a><a href="#plan-data">Plan My Vacation data</a><a href="#devices">Devices</a><a href="#trends">Trends</a><a href="#addresses">Address lookups</a><a href="#streets">Top streets</a>
     <a href="#clicks">Click reports</a><a href="#heat">Heat map</a><a href="#ga">Google Analytics</a>
   </nav>
   <p class="muted" id="meta"></p>
@@ -168,6 +192,8 @@
     <p class="muted">Builds today&rsquo;s Beach Brief graphic and posts it to the Holden Beach Family Map Facebook Page right now. It asks for your PIN first, and you can preview the graphic without posting. The daily automatic post is separate and is not affected.</p>
     <button type="button" id="fb-post-open">Post Beach Brief to Facebook&hellip;</button>
   </section>
+
+  <section id="town-notices" class="card"></section>
 
   <section id="events-admin" class="card"><h2>Events</h2><p class="muted">Loading…</p></section>
 
@@ -253,6 +279,7 @@
 <script src="business-access.js?v=20261216a"></script>
 <script src="sheet-sync.js?v=20261215zw"></script>
 <script src="events-admin.js?v=20261216a"></script>
+<script src="town-notices.js?v=20261227d"></script>
 <script src="visit-demand.js?v=20261215zw"></script>
 <script src="plan-data.js?v=20261215zw"></script>
 <script src="../js/brief.js"></script>

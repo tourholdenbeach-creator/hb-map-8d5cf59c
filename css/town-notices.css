@@ -1,0 +1,116 @@
+/* Town Notices — Public Service Announcement banner + notice sheet (Dec 27, 2026).
+   The banner is the last item inside the top bar, so it always sits just below the header controls
+   (logo, search, rental button, Beach Brief) and never covers them, on phones or desktop. */
+@font-face { font-family: "Nunito"; src: url("../fonts/nunito-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("../fonts/nunito-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+
+.tn-banner {
+  display: flex; align-items: stretch; gap: 6px;
+  margin: 8px 0 0; padding: 0;
+  background: #fffbf4; color: #081528;
+  border: 2px solid #c8102e; border-left-width: 7px; border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(8,21,40,0.28);
+  font-family: "Nunito", "Josefin Sans", system-ui, sans-serif;
+  clear: both; pointer-events: auto;
+  max-width: 760px;
+}
+.tn-banner[hidden] { display: none; }
+.tn-banner.tn-sev-weather { border-color: #b45309; }
+.tn-banner.tn-sev-utility { border-color: #0b5c6a; }
+.tn-banner.tn-sev-info { border-color: #0b5d7a; }
+@media (min-width: 800px) { .tn-banner { margin-left: auto; margin-right: auto; } }
+
+.tn-open {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px;
+  padding: 8px 4px 8px 10px; border: 0; background: transparent; color: inherit;
+  text-align: left; cursor: pointer; font: inherit; border-radius: 10px;
+}
+.tn-open:focus-visible, .tn-x:focus-visible, .tn-read:focus-visible, .tn-close:focus-visible, .tn-done:focus-visible { outline: 3px solid #f2cf6a; outline-offset: 2px; }
+.tn-ico {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #c8102e; color: #fff;
+}
+.tn-sev-weather .tn-ico { background: #b45309; }
+.tn-sev-utility .tn-ico { background: #0b5c6a; }
+.tn-sev-info .tn-ico { background: #0b5d7a; }
+.tn-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tn-badge {
+  font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 400;
+  font-size: 0.78rem; letter-spacing: 0.06em; color: #c8102e; line-height: 1.15;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.tn-sev-weather .tn-badge { color: #b45309; }
+.tn-sev-utility .tn-badge { color: #0b5c6a; }
+.tn-sev-info .tn-badge { color: #0b5d7a; }
+.tn-count { font-family: "Nunito", sans-serif; font-weight: 800; font-size: 0.72rem; letter-spacing: 0; color: #4c5a6a; background: #f1ead9; border-radius: 999px; padding: 1px 7px; }
+.tn-title { font-weight: 800; font-size: 0.95rem; line-height: 1.2; color: #081528; }
+.tn-summary {
+  font-weight: 700; font-size: 0.84rem; line-height: 1.25; color: #2b3645;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tn-read {
+  flex: none; align-self: center; display: inline-flex; align-items: center; min-height: 32px;
+  padding: 0 10px; border-radius: 999px; background: #081528; color: #fffbf4;
+  font-weight: 800; font-size: 0.8rem; white-space: nowrap;
+}
+.tn-x {
+  flex: none; width: 44px; min-height: 44px; border: 0; background: transparent; color: #4c5a6a;
+  font-size: 1.6rem; line-height: 1; cursor: pointer; border-radius: 0 12px 12px 0;
+}
+.tn-x:hover { color: #081528; background: #f1ead9; }
+@media (max-width: 520px) {
+  .tn-read { display: none; }
+  .tn-title { font-size: 0.9rem; }
+}
+
+/* Full notice sheet */
+.tn-overlay {
+  position: fixed; inset: 0; z-index: 4600;
+  background: rgba(8,21,40,0.6);
+  display: flex; align-items: flex-end; justify-content: center;
+  font-family: "Nunito", "Josefin Sans", system-ui, sans-serif;
+}
+.tn-overlay[hidden] { display: none; }
+@media (min-width: 700px) { .tn-overlay { align-items: center; padding: 24px; } }
+.tn-sheet {
+  position: relative; width: 100%; max-width: 620px;
+  max-height: min(88dvh, 820px);
+  background: #fffbf4; color: #081528;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -6px 30px rgba(8,21,40,0.35);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+@media (min-width: 700px) { .tn-sheet { border-radius: 20px; } }
+.tn-sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 10px 18px;
+  background: #c8102e; color: #fff;
+}
+@media (min-width: 700px) { .tn-sheet-head { padding-top: 12px; } }
+.tn-sheet.tn-sev-weather .tn-sheet-head { background: #b45309; }
+.tn-sheet.tn-sev-utility .tn-sheet-head { background: #0b5c6a; }
+.tn-sheet.tn-sev-info .tn-sheet-head { background: #0b5d7a; }
+.tn-sheet-kicker { font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 400; font-size: 1.15rem; letter-spacing: 0.05em; }
+.tn-close {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255,255,255,0.18); color: #fff; font-size: 1.8rem; line-height: 1;
+}
+.tn-sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 18px 8px; }
+.tn-notice + .tn-notice { margin-top: 18px; padding-top: 16px; border-top: 2px dashed #d9cfb8; }
+.tn-notice h2 { margin: 0 0 4px; font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 400; font-size: 1.35rem; line-height: 1.15; color: #081528; }
+.tn-meta { margin: 0 0 10px; font-size: 0.86rem; font-weight: 700; color: #4c5a6a; }
+.tn-notice h3 { margin: 12px 0 4px; font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 400; font-size: 1.05rem; color: #0b5c6a; }
+.tn-notice p { margin: 0 0 10px; font-size: 1rem; font-weight: 700; line-height: 1.45; color: #14202e; white-space: pre-line; }
+.tn-sheet-foot { padding: 8px 18px calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: flex-end; }
+.tn-done { min-height: 44px; padding: 0 22px; border: 0; border-radius: 12px; background: #081528; color: #fffbf4; font: 800 1rem "Nunito", sans-serif; cursor: pointer; }
+
+/* Phones: keep the banner compact (badge on one line, title on one line). */
+@media (max-width: 520px) {
+  .tn-badge { font-size: 0.72rem; white-space: nowrap; letter-spacing: 0.04em; }
+  .tn-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tn-open { gap: 8px; padding: 7px 2px 7px 8px; }
+  .tn-ico { width: 30px; height: 30px; }
+  .tn-read { padding: 0 9px; font-size: 0.76rem; }
+}
+@media (max-width: 380px) { .tn-badge { font-size: 0.66rem; } }
