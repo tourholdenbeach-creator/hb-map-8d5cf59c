@@ -2334,9 +2334,16 @@
       /* Premium first only among its own category; non-business results never move. */
       hits = premiumInCategory(hits, function (it) { return it.kind === "business" ? it.props : null; });
       hits = hits.slice(0, 40);
+      /* Dec 27, 2026: a street address typed in the main search ("296 ocean blvd w", "105 durham") offers the rental
+         address lookup instead of a dead-end "No matches". */
+      var addrQ = streetAddressQuery(raw);
+      list._addr = addrQ;
       if (!hits.length) {
         list._hits = [];
-        list.innerHTML = '<li class="search-empty">No matches for “' + escapeHtml(q) + '”</li>';
+        list._q = raw;
+        list.innerHTML = addrQ
+          ? rentalLookupRow(raw)
+          : '<li class="search-empty">No matches for “' + escapeHtml(q) + '”</li>';
         list.hidden = false;
         return;
       }
@@ -2354,8 +2361,43 @@
       list._rows = shareRows(hits);
       list.insertAdjacentHTML("afterbegin", '<li class="search-share-row" role="presentation"><span class="search-count">' + hits.length + (hits.length === 1 ? " result" : " results") + '</span>'
         + '<button type="button" class="search-share-btn" data-share="1">' + SHARE_ICON + ' Share</button></li>');
+      /* Address-like query that also matched places (for example businesses on that street): still offer the rental lookup. */
+      if (addrQ) list.insertAdjacentHTML("beforeend", rentalLookupRow(raw));
       list.hidden = false;
       loadShareLib().then(function () { if (list._q === raw) window.HBSearchShare.update(raw, list._rows); }, function () { /* the Share button copies the link instead */ });
+    }
+
+    /* Street-address-like: house number (optionally a letter or a range) followed by a street name. */
+    var ADDRESS_RE = /^\s*\d+[a-zA-Z]?(?:-\d+)?\s+[a-zA-Z]{2,}/;
+    function streetAddressQuery(raw) {
+      raw = String(raw || "").replace(/\s+/g, " ").trim();
+      return raw.length <= 80 && ADDRESS_RE.test(raw) ? raw : "";
+    }
+    function rentalLookupRow(raw) {
+      return '<li class="search-rental-row"><button type="button" role="option" data-rental-lookup="1">'
+        + '<div><div class="search-kicker">Beach rental</div>'
+        + '<div class="search-title">Look up rental address: ' + escapeHtml(raw) + "</div>"
+        + '<div class="search-sub">Find nearest beach access, parking &amp; distance</div>'
+        + "</div></button></li>";
+    }
+    function runRentalLookup(addr) {
+      hide();
+      try { input.blur(); } catch (er) { /* ignore */ }
+      if (window.HBRental && window.HBRental.lookup) { window.HBRental.lookup(addr); return; }
+      /* Fallback if an older rental script is cached: open the panel, fill the address and submit its form. */
+      if (window.HBRental && window.HBRental.open) window.HBRental.open();
+      var rin = $("rental-address"), form = $("rental-form");
+      if (rin) rin.value = addr;
+      if (form) {
+        if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true }));
+      }
+    }
+    function hasExactMatch(raw) {
+      var q = String(raw || "").replace(/\s+/g, " ").trim().toLowerCase();
+      return (list._hits || []).some(function (it) {
+        var n = String(it.props.name || it.props.map_label || "").replace(/\s+/g, " ").trim().toLowerCase();
+        return n === q;
+      });
     }
 
     function openItem(item) {
@@ -2377,6 +2419,29 @@
       clear.hidden = !input.value;
       showResults(input.value);
     });
+    /* Enter / the phone keyboard's Search key on a street address runs the rental lookup, unless a result is named
+       exactly what was typed. Other searches keep their current Enter behavior (nothing happens). */
+    var lastEnterLookup = 0;
+    function enterLookup(e) {
+      if (e.isComposing || e.keyCode === 229) return;
+      var addr = streetAddressQuery(input.value);
+      if (!addr) return;
+      if (list.hidden || list._q !== input.value.trim()) showResults(input.value);
+      if (hasExactMatch(addr)) return;
+      e.preventDefault();
+      /* Android can send both Enter and a "search" event for one press: run the lookup once. */
+      var now = Date.now();
+      if (now - lastEnterLookup < 800) return;
+      lastEnterLookup = now;
+      runRentalLookup(addr);
+    }
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.keyCode === 13) enterLookup(e);
+    });
+    input.addEventListener("search", function (e) {
+      /* Some Android keyboards fire "search" (and clear on the native x); only act while there is text. */
+      if (input.value.trim()) enterLookup(e);
+    });
     input.addEventListener("focus", function () {
       if (input.value.trim().length >= 2) showResults(input.value);
     });
@@ -2393,6 +2458,8 @@
         function () { toast("Sharing is not available right now."); });
     });
     list.addEventListener("click", function (e) {
+      var rb = e.target.closest("button[data-rental-lookup]");
+      if (rb) { runRentalLookup(list._addr || input.value.trim()); return; }
       var btn = e.target.closest("button[data-i]");
       if (!btn) return;
       var item = (list._hits || [])[Number(btn.getAttribute("data-i"))];

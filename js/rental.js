@@ -1354,7 +1354,15 @@
       if (!rental || !isFinite(rental.lat) || !isFinite(rental.lng)) return null;
       return { lat: rental.lat, lng: rental.lng, source: rental.source || "geocode" };
     },
-    apply: function (hit, typed) { applyRental(hit, typed); }
+    apply: function (hit, typed) { applyRental(hit, typed); },
+    /* Dec 27, 2026: main map search hands a typed street address here. Same flow as submitting the rental form. */
+    lookup: function (q) {
+      q = String(q || "").replace(/\s+/g, " ").trim();
+      setOpen(true);
+      var inp = $("rental-address");
+      if (inp) inp.value = q;
+      onFind(q);
+    }
   };
 
   function bootEvents() {
