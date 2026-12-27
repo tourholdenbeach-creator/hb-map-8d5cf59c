@@ -1,0 +1,97 @@
+/* Option A mobile layout for the visitor subpages Home (/visit/), Events (/events/) and Trip (/plan/).
+   Dec 27, 2026. Phones only (max-width 720px); desktop (>=721px) is untouched.
+   The slim header and bottom dock are added by js/subnav-option-a.js. Fonts: Lilita One + Nunito only. */
+@font-face { font-family: "Nunito"; src: url("../fonts/nunito-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+
+.sn-head, .sn-dock { display: none; }
+
+@media (max-width: 720px) {
+  :root { --sn-safe: max(8px, env(safe-area-inset-bottom, 0px)); --sn-dock-h: 70px; }
+
+  /* Slim one-line header: family logo + The Holden Beach Family Map */
+  .sn-head {
+    display: flex; align-items: center; gap: 10px;
+    position: sticky; top: 0; z-index: 40;
+    min-height: 56px; box-sizing: border-box;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 6px calc(12px + env(safe-area-inset-left, 0px));
+    background: #064e5c; color: #fffbf4;
+    box-shadow: 0 2px 8px rgba(8, 21, 40, 0.25);
+  }
+  .sn-head-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; color: #fffbf4; text-decoration: none; }
+  .sn-head-brand img { width: 40px; height: 40px; border-radius: 50%; flex: none; display: block; object-fit: cover; background: #fffbf4; }
+  .sn-head-title {
+    font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 400;
+    font-size: 1.2rem; line-height: 1.1; white-space: nowrap; color: #fffbf4;
+  }
+  .sn-head-extra { flex: none; display: flex; align-items: center; gap: 8px; }
+  .sn-head-extra:empty { display: none; }
+
+  /* Existing page headers: replaced by the slim header on phones */
+  body.sn-on header.top { display: none !important; }
+  /* Home (/visit/) has no header of its own; the big title stays as the page heading. */
+
+  /* Events: keep "Add Event" reachable, moved into the slim header */
+  .sn-head .events-add-button,
+  .sn-head .events-add-button:link,
+  .sn-head .events-add-button:visited {
+    display: inline-flex !important; align-items: center; justify-content: center;
+    min-height: 40px; padding: 0 14px !important; border-radius: 999px !important;
+    background: #e2694f !important; color: #fff !important; border: 2px solid #e2694f !important;
+    font: 800 13px "Nunito", sans-serif !important; text-decoration: none !important; white-space: nowrap;
+  }
+
+  /* Labeled dark-teal bottom dock */
+  .sn-dock {
+    position: fixed; z-index: 1180;
+    left: 10px; right: 10px; bottom: var(--sn-safe);
+    height: var(--sn-dock-h);
+    background: #064e5c; border-radius: 24px;
+    border: 1.5px solid rgba(242, 224, 156, 0.55);
+    box-shadow: 0 8px 24px rgba(8, 21, 40, 0.35);
+    display: flex; align-items: center; justify-content: space-around; padding: 0 6px;
+    box-sizing: border-box;
+  }
+  .sn-tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    flex: 1 1 0; min-width: 0; height: 100%; text-decoration: none; color: #fffbf4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sn-ico {
+    width: 44px; height: 40px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #fffbf4; color: #081528; box-shadow: 0 1px 4px rgba(8, 21, 40, 0.25);
+  }
+  .sn-ico svg { width: 22px; height: 22px; display: block; }
+  .sn-ico img { width: 36px; height: 36px; display: block; object-fit: contain; }
+  .sn-lbl {
+    font-family: "Nunito", system-ui, sans-serif; font-weight: 800; font-size: 11px; line-height: 1;
+    color: #fffbf4; letter-spacing: 0.01em; white-space: nowrap;
+  }
+  .sn-tab[aria-current="page"] .sn-ico { background: #f2cf6a; color: #064e5c; box-shadow: 0 0 0 2px #fffbf4, 0 1px 4px rgba(8, 21, 40, 0.25); }
+  .sn-tab[aria-current="page"] .sn-lbl { color: #f2cf6a; }
+  .sn-tab:focus-visible { outline: 3px solid #f2cf6a; outline-offset: -3px; border-radius: 14px; }
+
+  /* Room so the dock never covers the footer or the last card */
+  body.sn-on { padding-bottom: calc(var(--sn-dock-h) + var(--sn-safe) + 16px) !important; }
+  body.sn-on.tg-savebar-on { padding-bottom: calc(150px + var(--sn-dock-h) + var(--sn-safe)) !important; }
+
+  /* Bottom pop-ups on Trip sit above the dock instead of under it */
+  body.sn-on .hpt-offer, body.sn-on .hpt-pill { bottom: calc(var(--sn-dock-h) + var(--sn-safe) + 12px); }
+  body.sn-on .tg-toast { bottom: calc(var(--sn-dock-h) + var(--sn-safe) + 12px); }
+  body.sn-on .tg-savebar { bottom: calc(var(--sn-dock-h) + var(--sn-safe) + 10px); left: 10px; right: 10px; border-radius: 16px; }
+  body.sn-on #hb-plan-back, body.sn-on #hb-plan-back-x { bottom: calc(var(--sn-dock-h) + var(--sn-safe) + 12px) !important; }
+}
+/* Events: "Add Event" shares the slim header, so the title shrinks a little to stay on one line. */
+@media (max-width: 720px) {
+  .sn-head-has-extra .sn-head-title { font-size: 0.98rem; }
+  .sn-head-has-extra .sn-head-brand { gap: 8px; }
+  .sn-head-has-extra .sn-head-brand img { width: 36px; height: 36px; }
+}
+@media (max-width: 360px) {
+  .sn-head-has-extra .sn-head-title { font-size: 0.86rem; }
+}
+@media (max-width: 360px) {
+  .sn-head-title { font-size: 1.02rem; }
+  .sn-head-brand img { width: 36px; height: 36px; }
+}
+@media print { .sn-head, .sn-dock { display: none !important; } body.sn-on { padding-bottom: 0 !important; } }

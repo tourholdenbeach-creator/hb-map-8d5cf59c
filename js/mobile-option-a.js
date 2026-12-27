@@ -128,4 +128,18 @@
     new MutationObserver(function () { if (mq.matches) later(); }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+
+  /* Subpage dock "Directory" links to ../?open=directory: open the business directory once the map is ready. */
+  function openDirectoryFromLink() {
+    var want = false;
+    try { want = new URLSearchParams(location.search).get("open") === "directory"; } catch (e) { want = false; }
+    if (!want) return;
+    var tries = 0;
+    (function wait() {
+      var b = document.getElementById("btn-dir"), panel = document.getElementById("dir-panel");
+      if (b && panel && window.HBDirectory) { if (panel.hidden) b.click(); return; }
+      if (++tries < 60) setTimeout(wait, 150);
+    })();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", openDirectoryFromLink); else openDirectoryFromLink();
 })();

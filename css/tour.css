@@ -12,6 +12,9 @@
 }
 .hbt-hand { position: fixed; width: 48px; height: 56px; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45)); transform-origin: 15px 4px; }
 .hbt-hand svg { display: block; }
+/* Hand flipped to point upward at a target near the bottom of a phone screen. */
+.hbt-hand.hbt-hand-up svg { transform: scaleY(-1); }
+.hbt-hand.hbt-hand-up { transform-origin: 15px 52px; }
 .hbt-hand.hbt-anim { animation: hbt-tap 1.6s ease-in-out infinite; }
 .hbt-ripple.hbt-anim { animation: hbt-ring 1.6s ease-out infinite; }
 @keyframes hbt-tap {

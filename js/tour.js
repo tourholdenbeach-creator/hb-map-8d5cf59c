@@ -243,7 +243,9 @@
     placeAt(e, false);
   }
   function placeAt(target, isCard) {
-    var r = target.getBoundingClientRect(), pad = isCard ? 2 : 6;
+    /* Option A phones: dock buttons sit in a labeled tile; spotlight the whole tile (icon + label). */
+    var tile = !isCard && target.parentNode && target.parentNode.classList && target.parentNode.classList.contains("oa-item") ? target.parentNode : null;
+    var r = (tile || target).getBoundingClientRect(), pad = isCard ? 2 : 6;
     var vw = window.innerWidth, vh = window.innerHeight;
     spot.style.left = (r.left - pad) + "px"; spot.style.top = (r.top - pad) + "px";
     spot.style.width = (r.width + pad * 2) + "px"; spot.style.height = (r.height + pad * 2) + "px";
@@ -253,15 +255,38 @@
     /* Pointer: fingertip on the button. For wide targets aim a little left of centre so the tip text stays readable. */
     var px = r.width > 200 ? r.left + Math.min(r.width * 0.32, 120) : r.left + r.width * 0.64;
     var py = r.width > 200 ? r.top + r.height / 2 : r.bottom - 6; /* small buttons: touch the lower edge so the icon stays visible */
+    var flipHand = false;
+    if (tile) {
+      /* Dock tile: the hand comes from above and points down at the icon, so it never runs off the bottom of the screen. */
+      var ir = target.getBoundingClientRect();
+      flipHand = true;
+      py = r.top + 8; /* flipped hand sits above the tile, fingertip on its top edge */
+      px = ir.left + ir.width * 0.62;
+    } else if (!isCard && r.bottom > vh - 110 && r.top > 60) {
+      /* Target near the bottom (e.g. Explore Near My Beach Rental): the hand comes from above so it stays on screen. */
+      flipHand = true;
+      py = r.top + r.height / 2 + 26; /* fingertip (bottom of the flipped hand) lands mid-button */
+      px = r.right - 44;
+    }
     var cx = r.width > 200 ? px : r.left + r.width / 2, cy = r.top + r.height / 2;
     ripple.style.left = (cx - 22) + "px"; ripple.style.top = (cy - 22) + "px";
-    hand.style.left = (px - 15) + "px"; hand.style.top = (py - 4) + "px";
+    hand.style.left = (px - 15) + "px"; hand.style.top = (flipHand ? py - 52 : py - 4) + "px";
+    hand.classList.toggle("hbt-hand-up", flipHand);
     /* Tip card: below the target when there is room, else above. */
     var cw = Math.min(340, vw - 24);
     card.style.width = cw + "px";
     var ch = card.offsetHeight || 150;
     var below = r.bottom + 64;
-    var top = below + ch <= vh - 12 ? below : Math.max(12, r.top - ch - 20);
+    var limit = vh - 12;
+    var dock = document.getElementById("oa-dock");
+    if (dock && document.body.classList.contains("oa-mobile")) {
+      var dr = dock.getBoundingClientRect();
+      if (dr.height > 0 && r.bottom <= dr.top + 2) limit = Math.min(limit, dr.top - 10);
+    }
+    var top = below + ch <= limit ? below : Math.max(12, r.top - ch - 20);
+    if (top + ch > limit && r.top - ch - 20 >= 12) top = r.top - ch - 20;
+    if (top + ch > vh - 12) top = Math.max(12, vh - 12 - ch);
+    if (tile) top = Math.min(top, Math.max(12, r.top - 62 - ch)); /* leave room for the pointing hand above the dock tile */
     if (isCard) {
       /* Business card: tip sits in the map area above it (top of the screen if that space is short), pointer on the card. */
       top = r.top - ch - 16 >= 12 ? r.top - ch - 16 : 12;

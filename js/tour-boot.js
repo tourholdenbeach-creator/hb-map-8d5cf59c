@@ -17,11 +17,11 @@
       function one() { if (--left === 0) { if (window.HBTour) res(window.HBTour); else rej(new Error("tour missing")); } }
       function bad() { if (!failed) { failed = true; loading = null; rej(new Error("tour did not load")); } }
       var l = document.createElement("link");
-      l.rel = "stylesheet"; l.href = "css/tour.css?v=1";
+      l.rel = "stylesheet"; l.href = "css/tour.css?v=20261227o";
       l.onload = one; l.onerror = bad;
       document.head.appendChild(l);
       var s = document.createElement("script");
-      s.src = "js/tour.js?v=1"; s.async = true;
+      s.src = "js/tour.js?v=20261227o"; s.async = true;
       s.onload = one; s.onerror = bad;
       document.head.appendChild(s);
     });
