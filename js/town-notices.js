@@ -180,6 +180,10 @@
       row.appendChild(shareLink(n, "tn-share tn-share-inline"));
       art.appendChild(row);
     }
+    /* Keith, Dec 27 2026: short disclaimer at the bottom of every Town Notice (not Special Announcements). */
+    if (n.severity !== "special") {
+      art.appendChild(el("p", "tn-disclaimer", "Shared on behalf of the Town of Holden Beach. Not an official Town channel. Check with the Town of Holden Beach for official updates."));
+    }
     return art;
   }
 

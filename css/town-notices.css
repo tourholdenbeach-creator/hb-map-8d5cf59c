@@ -164,3 +164,11 @@
 .tn-sheet.tn-sev-special .tn-sheet-head { background: #081528; color: #f2cf6a; }
 .tn-sheet.tn-sev-special .tn-close { color: #f2cf6a; }
 .tn-pill-min.tn-sev-special { background: #081528; color: #f2cf6a; border-color: #f2cf6a; }
+
+/* Disclaimer at the bottom of each Town Notice (not Special Announcements), Dec 27 2026. */
+.tn-notice p.tn-disclaimer {
+  margin: 12px 0 2px; padding-top: 8px;
+  border-top: 1px solid #e3dccb;
+  font-size: 12px; font-weight: 700; line-height: 1.4;
+  color: #5b6775;
+}
