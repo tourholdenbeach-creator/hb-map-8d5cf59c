@@ -1,6 +1,6 @@
 /* Holden Beach Map service worker.
    Bump CACHE_VERSION whenever the app shell changes so updates deploy. */
-var CACHE_VERSION = "20261227a";
+var CACHE_VERSION = "20261227b";
 var SHELL = "hb-shell-" + CACHE_VERSION;
 /* Dec 16, 2026 (audit P1): map tiles live in one stable cache that does not change with CACHE_VERSION, so map areas a
    visitor has already seen stay available offline after every site update. Bump TILE_CACHE_VERSION only when the tile
@@ -159,7 +159,19 @@ self.addEventListener("fetch", function (event) {
      reload of Map Admin could still run an old admin script. Answer /admin/ requests network-first
      and bypass the browser's HTTP cache, so each reload gets the newest admin files. Not cached here. */
   if (/^\/admin(?:\/|$)/.test(path)) {
-    event.respondWith(fetch(req.url, { cache: "no-store", credentials: "same-origin" }).catch(function () { return fetch(req); }));
+    /* Dec 27, 2026: /admin (no trailing slash) is a 301 to /admin/ on GitHub Pages. fetch() follows that
+       redirect, and Chrome refuses a redirected response for a navigation, which showed ERR_FAILED.
+       Let the browser handle the /admin navigation itself, and turn any other redirected admin
+       navigation (for example /admin/heatmap) into a real redirect the browser can follow. */
+    if (req.mode === "navigate" && path === "/admin") return;
+    event.respondWith(
+      fetch(req.url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
+        if (req.mode === "navigate" && res.redirected) {
+          return Response.redirect(res.url, 302);
+        }
+        return res;
+      }).catch(function () { return fetch(req); })
+    );
     return;
   }
   /* Business owners' listing editor: always fresh from the network, never cached. */
