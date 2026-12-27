@@ -10,7 +10,7 @@
    Beach Brief; tapping the pill opens the full notice again. A new or edited notice (new id or updated_at) shows the
    full banner again.
    SHARE (Keith, Dec 27 2026: "And also make it shareable via Facebook"): the notice sheet has a Share on Facebook
-   button linking to https://hb-seashells-api.tourholdenbeach.workers.dev/share/notice/<id> (Facebook reads that page's bulletin preview, then people land on /?notice=<id>). Opening /?notice=<id> opens that notice's sheet.
+   button linking to https://holdenbeachfamilymap.com/share/notice/<id> (Facebook reads that page's bulletin preview, then people land on /?notice=<id>). Opening /?notice=<id> opens that notice's sheet.
    Non-blocking and silent on errors. No analytics are sent. */
 (function () {
   "use strict";
@@ -29,10 +29,10 @@
   function sevClass(s) { return "tn-sev-" + (SEV[s] ? s : "info"); }
   function shareVersion(n) {
     var digits = String(n && n.updated_at || "").replace(/[^0-9]/g, "");
-    return "sq4-" + (digits ? digits.slice(0, 14) : "20261227l");
+    return "fb5-" + (digits ? digits.slice(0, 14) : "20261227m");
   }
   function shareUrl(n) {
-    var link = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/notice/" + encodeURIComponent(String(n.id)) + "?v=" + encodeURIComponent(shareVersion(n));
+    var link = "https://holdenbeachfamilymap.com/share/notice/" + encodeURIComponent(String(n.id)) + "?v=" + encodeURIComponent(shareVersion(n));
     var quote = String(n.title || "Town notice") + " \u2014 " + String(n.summary || "");
     return "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(link) + "&quote=" + encodeURIComponent(quote.replace(/\s+\u2014\s*$/, ""));
   }
