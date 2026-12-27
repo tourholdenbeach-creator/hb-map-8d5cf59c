@@ -94,7 +94,7 @@
     $("tn-cancel").hidden = true;
   }
   function fbShare(n) {
-    var link = "https://holdenbeachfamilymap.com/?notice=" + encodeURIComponent(String(n.id));
+    var link = "https://hb-seashells-api.tourholdenbeach.workers.dev/share/notice/" + encodeURIComponent(String(n.id));
     var quote = String(n.title || "Town notice") + (n.summary ? " \u2014 " + String(n.summary) : "");
     return "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(link) + "&quote=" + encodeURIComponent(quote);
   }
