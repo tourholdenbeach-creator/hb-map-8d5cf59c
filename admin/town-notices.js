@@ -60,8 +60,8 @@
         '</div>' +
         '<label>Source<input id="tn-source" maxlength="160" placeholder="Leave blank to show no source"></label>' +
         '<p class="muted" id="tn-source-hint" style="margin:-6px 0 8px">You can edit or clear the source. For a Special Announcement it starts as \u201cThe Holden Beach Family Map\u201d.</p>' +
-        '<label>Auto-expire (optional, Eastern Time)<input id="tn-exp" type="datetime-local"></label>' +
-        '<p class="muted" style="margin:2px 0 8px">Leave auto-expire empty to keep it up until you turn it off.</p>' +
+        '<label>End time (Eastern Time)<input id="tn-exp" type="datetime-local"></label>' +
+        '<p class="muted" style="margin:2px 0 8px">Leave blank for 24 hours (default), or pick a custom end time.</p>' +
         '<div class="tn-admin-actions">' +
           '<button type="submit" id="tn-publish">Publish Live Now</button>' +
           '<button type="button" class="ghost" id="tn-cancel" hidden>Cancel edit</button>' +
