@@ -1,0 +1,119 @@
+/* SEO guide pages: /beach-access/, /directory/, /rainy-day/, /tides/. Dec 27, 2026.
+   Fonts: Lilita One (display headings) + Nunito (UI/body). Colors match the Family Map subpages. */
+@font-face { font-family: "Lilita One"; src: url("../fonts/lilita-one.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("../fonts/nunito-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root { --teal:#13808a; --teal-d:#0d5f68; --deep:#064e5c; --navy:#12304b; --sand:#f6ead3; --sand-l:#fcf6ea; --coral:#e2694f; --coral-d:#c4513a; --gold:#e8b53e; --ink:#1d2b38; --muted:#58697a; --line:#e6d6b8; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--sand-l); color: var(--ink); font: 17px/1.6 "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--teal-d); }
+h1, h2, h3 { font-family: "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 400; color: var(--navy); line-height: 1.15; margin: 0 0 .5em; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); }
+h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); margin-top: 0; }
+h3 { font-size: 1.25rem; }
+p { margin: 0 0 1em; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+/* Desktop top header, same as Events and Trip */
+header.top { background: #064e5c; color: #fffbf4; position: sticky; top: 0; z-index: 20; }
+header.top .events-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 82px; padding-top: 8px; padding-bottom: 8px; }
+.events-brand { display: flex; align-items: center; gap: 12px; color: #fffbf4; text-decoration: none; min-width: 0; }
+.events-brand img { width: 48px; height: 48px; object-fit: contain; flex: 0 0 48px; }
+.events-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.events-brand-text strong { font-family: "Lilita One", sans-serif; font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 400; color: #fffbf4; line-height: 1.15; }
+.events-brand-text span { font-family: "Nunito", sans-serif; font-weight: 700; font-size: clamp(.9rem, 2vw, 1.08rem); color: #f2e4c6; margin-top: 4px; }
+.top-links { display: flex; gap: 18px; align-items: center; }
+.top-links a { color: #fffbf4; text-decoration: none; font-weight: 800; font-size: .98rem; }
+.top-links a:hover { text-decoration: underline; }
+.top-links a[aria-current="page"] { color: #f2cf6a; }
+
+.hero { background: linear-gradient(180deg, #cdebf3 0%, #e6f4f6 100%); border-bottom: 1px solid var(--line); padding: 30px 0 26px; }
+.crumbs { font-size: .9rem; font-weight: 700; margin: 0 0 10px; color: var(--muted); }
+.crumbs a { color: var(--teal-d); }
+.hero .lead { font-size: 1.12rem; color: var(--navy); max-width: 44em; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; text-decoration: none; border-radius: 999px; padding: 12px 20px; font-size: 1rem; line-height: 1.2; text-align: center; }
+.btn-coral { background: var(--coral); color: #fff; }
+.btn-coral:hover { background: var(--coral-d); }
+.btn-teal { background: var(--teal); color: #fff; }
+.btn-teal:hover { background: var(--teal-d); }
+.btn-ghost { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+
+main.guide { padding: 28px 0 10px; }
+section.block { margin: 0 0 34px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px 20px 8px; box-shadow: 0 6px 20px rgba(18,48,75,.08); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 30px; padding: 0; list-style: none; }
+.facts li { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px; text-align: center; }
+.facts b { display: block; font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 1.9rem; color: var(--coral-d); line-height: 1.1; }
+.facts span { font-size: .92rem; font-weight: 700; color: var(--navy); }
+
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+caption { text-align: left; font-weight: 800; padding: 10px 12px; color: var(--navy); caption-side: top; }
+th, td { padding: 9px 12px; border-bottom: 1px solid #efe3cc; text-align: left; vertical-align: top; }
+thead th { background: var(--sand); color: var(--navy); font-weight: 800; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.yes { color: var(--teal-d); font-weight: 800; }
+.muted { color: var(--muted); }
+.note { font-size: .92rem; color: var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chips li { background: #eef6f6; border: 1px solid #cfe3e3; color: var(--teal-d); border-radius: 999px; padding: 1px 10px; font-size: .82rem; font-weight: 800; white-space: nowrap; }
+
+.biz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin: 0 0 22px; padding: 0; list-style: none; }
+.biz { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.biz h4, .biz .biz-name { margin: 0 0 2px; font-size: 1.05rem; font-weight: 800; color: var(--navy); font-family: "Nunito", sans-serif; }
+.biz .pin { display: inline-block; min-width: 26px; padding: 0 6px; margin-right: 6px; border-radius: 8px; background: var(--navy); color: #f2cf6a; font-size: .85rem; text-align: center; }
+.biz .meta { font-size: .9rem; color: var(--muted); margin: 0; }
+.biz .links { margin: 6px 0 0; font-size: .92rem; font-weight: 800; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.cat-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+.cat-jump a { display: inline-block; background: #fff; border: 1.5px solid var(--teal); color: var(--teal-d); border-radius: 999px; padding: 5px 13px; font-weight: 800; font-size: .92rem; text-decoration: none; }
+
+.tide-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 0 0 18px; }
+.tide-next div { background: var(--navy); color: #fff; border-radius: 16px; padding: 14px 16px; }
+.tide-next small { display: block; color: #f2e4c6; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: .78rem; }
+.tide-next strong { display: block; font-family: "Lilita One", sans-serif; font-weight: 400; font-size: 1.6rem; color: #f2cf6a; }
+.tide-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.tide-cols h3 { margin-bottom: 6px; }
+tr.is-next td { background: #fff3d6; font-weight: 800; }
+tr.is-past td { color: #8a97a3; }
+
+.faq details { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin: 0 0 10px; }
+.faq summary { font-weight: 800; color: var(--navy); cursor: pointer; }
+.faq details p { margin: 8px 0 2px; }
+
+.more-guides { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 0 0 10px; padding: 0; list-style: none; }
+.more-guides a { display: block; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; text-decoration: none; color: var(--navy); font-weight: 800; }
+.more-guides a small { display: block; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.more-guides a:hover { border-color: var(--teal); }
+
+footer.guide-foot { background: var(--deep); color: #fffbf4; margin-top: 30px; padding: 24px 0; }
+footer.guide-foot a { color: #fffbf4; }
+footer.guide-foot .tl { font-family: "Lilita One", sans-serif; font-size: 1.3rem; }
+footer.guide-foot p { margin: 4px 0 0; }
+.foot-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 0; font-weight: 700; }
+
+@media (max-width: 720px) {
+  .hero { padding: 20px 0 18px; }
+  .tide-cols { grid-template-columns: minmax(0, 1fr); }
+  th, td { padding: 8px 9px; }
+  table { font-size: .9rem; }
+  .card { padding: 16px 14px 6px; }
+}
+
+/* Phones: wide data tables become one card per row so nothing needs sideways scrolling */
+@media (max-width: 720px) {
+  .stack { border: 0; background: transparent; overflow: visible; }
+  .stack table, .stack tbody, .stack tr, .stack td { display: block; width: 100%; }
+  .stack caption { display: block; width: 100%; padding: 0 2px 8px; }
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .stack tr { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin: 0 0 10px; }
+  .stack td { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed #efe3cc; padding: 5px 0; text-align: right; }
+  .stack td:last-child { border-bottom: 0; }
+  .stack td::before { content: attr(data-label); font-weight: 800; color: var(--navy); text-align: left; flex: none; }
+  .stack td[data-label="Other"]:empty, .stack td[data-label="Other"]:has(> :empty) { display: none; }
+  .stack td .chips { justify-content: flex-end; }
+  .stack td[data-label="Access"], .stack td[data-label="Zone"], .stack td[data-label="Restroom"] { font-size: 1.05rem; }
+}
