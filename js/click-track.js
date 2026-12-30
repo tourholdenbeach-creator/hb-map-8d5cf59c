@@ -8,7 +8,11 @@
   if (window.HBClicks) return;
   var API = ((window.HB_CONFIG && window.HB_CONFIG.seashellsApiUrl) || "https://hb-seashells-api.tourholdenbeach.workers.dev").replace(/\/+$/, "") + "/api/track";
   var FLUSH_MS = 60000, MAX_PER_PAGE = 400, MAX_ENTRIES = 60;
+  /* Per-business events have their own cap so they cannot use up the 400-event legacy cap (Dec 30, 2026). */
+  var MAX_BIZ_PER_PAGE = 200, MAX_PINS_PER_PAGE = 200;
   var queue = {}, queued = 0, sent = 0;
+  var bizQueue = {}, bizQueued = 0, bizSent = 0;
+  var pinQueue = {}, pinQueued = 0, pinsSent = 0;
 
   function clean(s, max) {
     return String(s == null ? "" : s).replace(/[\u0000-\u001f<>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 80);
@@ -27,12 +31,26 @@
   function flush() {
     try {
       var keys = Object.keys(queue);
-      if (!keys.length) return;
-      var e = keys.slice(0, MAX_ENTRIES).map(function (k) { var p = k.split("\u0001"); return [p[0], p[1], Math.min(50, queue[k])]; });
-      keys.slice(0, MAX_ENTRIES).forEach(function (k) { delete queue[k]; });
+      var bizKeys = Object.keys(bizQueue);
+      var pins = Object.keys(pinQueue);
+      if (!keys.length && !bizKeys.length && !pins.length) return;
+      /* Legacy entries go first so per-business events cannot crowd them out of a batch. */
+      var takeLegacy = keys.slice(0, MAX_ENTRIES);
+      var room = MAX_ENTRIES - takeLegacy.length;
+      var takeBiz = bizKeys.slice(0, Math.max(0, room));
+      var e = takeLegacy.map(function (k) { var p = k.split("\u0001"); return [p[0], p[1], Math.min(50, queue[k])]; });
+      takeBiz.forEach(function (k) { var p = k.split("\u0001"); e.push([p[0], p[1], Math.min(50, bizQueue[k])]); });
+      takeLegacy.forEach(function (k) { delete queue[k]; });
+      takeBiz.forEach(function (k) { delete bizQueue[k]; });
       sent += queued; queued = 0;
+      bizSent += bizQueued; bizQueued = 0;
+      var pinList = pins.slice(0, 80); /* keep the request under the Worker 8000-character limit */
+      pinList.forEach(function (id) { delete pinQueue[id]; });
+      pinsSent += pinQueued; pinQueued = 0;
       /* tp = touch points: lets the Worker tell an iPad in desktop mode from a Mac (a number only, nothing identifying) */
-      var body = JSON.stringify({ e: e, tp: Math.max(0, Math.min(10, navigator.maxTouchPoints | 0)) });
+      var payload = { e: e, tp: Math.max(0, Math.min(10, navigator.maxTouchPoints | 0)) };
+      if (pinList.length) payload.p = pinList;
+      var body = JSON.stringify(payload);
       var ok = false;
       if (navigator.sendBeacon) {
         try { ok = navigator.sendBeacon(API, new Blob([body], { type: "text/plain" })); } catch (x) { ok = false; }
@@ -40,6 +58,7 @@
       if (!ok && window.fetch) {
         fetch(API, { method: "POST", body: body, headers: { "Content-Type": "text/plain" }, keepalive: true, credentials: "omit" }).catch(function () {});
       }
+      if (Object.keys(queue).length || Object.keys(bizQueue).length || Object.keys(pinQueue).length) setTimeout(flush, 1500);
     } catch (x) { /* ignore */ }
   }
 
@@ -84,7 +103,22 @@
     var id = k.slice(2);
     return BIZ_ID_RE.test(id) && !isTestBiz(id) ? id : "";
   }
-  function bizAdd(ev, id) { if (id && BIZ_ID_RE.test(id) && !isTestBiz(id)) add(ev, id); }
+  function bizAdd(ev, id) {
+    try {
+      if (!id || !BIZ_ID_RE.test(id) || isTestBiz(id)) return;
+      if (ev === "biz_pin_seen") { pinSeen(id); return; }
+      if (bizSent + bizQueued >= MAX_BIZ_PER_PAGE) return;
+      var k = ev + "\u0001" + clean(id, 100);
+      bizQueue[k] = (bizQueue[k] || 0) + 1;
+      bizQueued++;
+      if (Object.keys(queue).length + Object.keys(bizQueue).length >= MAX_ENTRIES) flush();
+    } catch (e) { /* ignore */ }
+  }
+  function pinSeen(id) {
+    if (pinQueue[id] || pinsSent + pinQueued >= MAX_PINS_PER_PAGE) return;
+    pinQueue[id] = 1;
+    pinQueued++;
+  }
 
   /* Business id for a tapped link/button: its own card, or the open Premium profile sheet. */
   function bizIdFor(el) {
@@ -181,8 +215,6 @@
       if (!t || !t.closest) return;
       var bizA = t.closest("a[href]");
       if (bizA) bizTap(bizA);
-      var profBtn = t.closest("[data-profile-open]");
-      if (profBtn) bizAdd("biz_profile", profBtn.getAttribute("data-profile-open") || "");
       var tr = t.closest("[data-track]");
       if (tr) {
         var v = String(tr.getAttribute("data-track") || "");
