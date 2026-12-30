@@ -99,6 +99,8 @@
       if (info.kind === "rental") window.HBClicks.add("outbound", appName.toLowerCase() + (info.name ? " | " + info.name : ""));
       else if (info.kind === "driving") window.HBClicks.add("popup_link", "driving directions: " + info.name + " | " + appName);
       else window.HBClicks.add("biz_directions", (info.name || "") + (info.name ? " | " : "") + appName);
+      /* Per-business analytics (Dec 29, 2026): the chooser stops the click before click-track.js sees it, so count it here. */
+      if (info.kind === "biz" && info.src && window.HBClicks.bizAdd && window.HBClicks.bizIdFor) window.HBClicks.bizAdd("biz_tap_directions", window.HBClicks.bizIdFor(info.src));
     } catch (e) { /* never break the map */ }
   }
 
@@ -138,7 +140,7 @@
   function open(a, forceChooser) {
     build();
     var href = a.href;
-    current = { href: href, info: parseDest(href), kind: kindOf(a), name: placeName(a) };
+    current = { href: href, info: parseDest(href), kind: kindOf(a), name: placeName(a), src: a };
     lastFocus = a;
     /* Remembered choice: go straight to that app (one tap). First-time visitors, and anyone who taps
        "Change map app", see the chooser. */

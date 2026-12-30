@@ -1073,6 +1073,7 @@
     if (!ov) {
       ov = document.createElement("div");
       ov.id = "biz-profile"; ov.className = "hbp-overlay"; ov.hidden = true;
+      ov.setAttribute("data-biz-id", "");
       ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
       ov.addEventListener("click", function (e) { if (e.target === ov || e.target.closest("[data-profile-close]")) closeProfile(); });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !couponOpen()) closeProfile(); });
@@ -1107,6 +1108,8 @@
     if (p.hours) h += '<h3 class="hbp-h">Hours</h3><p class="hbp-text hbp-hours">' + escapeHtml(p.hours) + "</p>";
     h += '<button type="button" class="hbp-done" data-profile-close>Back to the map</button></div></div>';
     ov.innerHTML = h;
+    ov.setAttribute("data-biz-id", id);
+    try { if (window.HBClicks && window.HBClicks.bizAdd) window.HBClicks.bizAdd("biz_profile", id); } catch (e) { /* ignore */ }
     ov.hidden = false;
     ov.scrollTop = 0;
     document.documentElement.classList.add("hbp-lock");

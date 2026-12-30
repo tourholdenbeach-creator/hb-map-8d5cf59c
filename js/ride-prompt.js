@@ -146,7 +146,7 @@
 
   function rowHtml(r) {
     var p = r.p, n = r.level;
-    var h = '<li class="biz-card ride-biz lvl-' + LEVELS[n] + (n >= 3 ? " premium" : "") + '">';
+    var h = '<li class="biz-card ride-biz lvl-' + LEVELS[n] + (n >= 3 ? " premium" : "") + '"' + (p.id ? ' data-itin-key="b:' + esc(p.id) + '"' : "") + ">";
     h += '<button type="button" class="ride-name" data-ride-open="' + esc(p.id) + '"><b>' + esc(p.name) + '</b>' + (n >= 3 ? ' <span class="biz-premium">Premium</span>' : "") + '</button>';
     h += '<span class="ride-meta">' + (p.pin != null ? "Pin " + esc(String(p.pin)) + (r.m != null ? " \u2022 " : "") : "") + (r.m != null ? esc(miles(r.m)) + (r.road ? " by road" : " straight line") + " from you" : "") + '</span>';
     if (n >= 2 && p.description) h += '<p class="ride-desc">' + esc(p.description) + '</p>';

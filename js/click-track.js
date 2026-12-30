@@ -68,6 +68,60 @@
     return "";
   }
 
+
+  /* ---- Per-business analytics (Dec 29, 2026) ----
+     Anonymous daily counts per business, sent in the same batch as the other taps (same POST /api/track).
+     Targets are the business id from the listing data (e.g. "biz-13-mermaids-island-grill"). No visitor ids, no cookies.
+     Events: biz_view (a business card was shown in an opened pin card), biz_pin_seen (its numbered pin was drawn on
+     the map screen, once per pin per page load), biz_profile (Premium full profile opened), biz_tap_call,
+     biz_tap_directions, biz_tap_website, biz_tap_facebook, biz_tap_instagram, biz_tap_menu, biz_tap_other.
+     Deal opens were already counted per business as deal_view + business id. The test listing #100 is never counted. */
+  var BIZ_ID_RE = /^biz-[a-z0-9][a-z0-9-]{0,90}$/;
+  function isTestBiz(id) { return /^biz-100-/.test(id); }
+  function bizIdOfCard(card) {
+    var k = card && card.getAttribute("data-itin-key") || "";
+    if (k.indexOf("b:") !== 0) return "";
+    var id = k.slice(2);
+    return BIZ_ID_RE.test(id) && !isTestBiz(id) ? id : "";
+  }
+  function bizAdd(ev, id) { if (id && BIZ_ID_RE.test(id) && !isTestBiz(id)) add(ev, id); }
+
+  /* Business id for a tapped link/button: its own card, or the open Premium profile sheet. */
+  function bizIdFor(el) {
+    var card = el.closest(".biz-card");
+    if (card) return bizIdOfCard(card);
+    var prof = el.closest("#biz-profile");
+    if (prof) { var pid = prof.getAttribute("data-biz-id") || ""; return isTestBiz(pid) ? "" : pid; }
+    return "";
+  }
+
+  function bizTapKind(a) {
+    var href = a.getAttribute("href") || "";
+    var cls = " " + (a.className || "") + " ";
+    var label = clean(a.textContent, 30).toLowerCase();
+    if (/^tel:/i.test(href)) return "biz_tap_call";
+    if (/ dirs /.test(cls) || (/google\.[a-z.]+\//.test(href) && /\/maps/.test(href))) return "biz_tap_directions";
+    if (/^mailto:/i.test(href)) return "biz_tap_other";
+    if (!/^https?:/i.test(href)) return "";
+    var host = hostOf(href);
+    if (label === "facebook" || /(^|\.)facebook\.com$|(^|\.)fb\.com$|(^|\.)fb\.me$/.test(host)) return "biz_tap_facebook";
+    if (label === "instagram" || /(^|\.)instagram\.com$/.test(host)) return "biz_tap_instagram";
+    if (label === "menu") return "biz_tap_menu";
+    if (label === "website") return "biz_tap_website";
+    return "biz_tap_other";
+  }
+
+  function bizTap(a) {
+    try {
+      if (!a.closest(".biz-card, #biz-profile")) return;
+      if (/\bbiz-claim\b|\bbiz-sample\b/.test(a.className || "")) return; /* owner links, not visitor actions */
+      var id = bizIdFor(a);
+      if (!id) return;
+      var kind = bizTapKind(a);
+      if (kind) bizAdd(kind, id);
+    } catch (e) { /* ignore */ }
+  }
+
   function hostOf(href) { try { return new URL(href, location.href).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
   function pathOf(href) { try { var u = new URL(href, location.href); return u.pathname + (u.hash && u.hash.length < 30 ? u.hash : ""); } catch (e) { return ""; } }
 
@@ -125,6 +179,10 @@
     try {
       var t = e.target;
       if (!t || !t.closest) return;
+      var bizA = t.closest("a[href]");
+      if (bizA) bizTap(bizA);
+      var profBtn = t.closest("[data-profile-open]");
+      if (profBtn) bizAdd("biz_profile", profBtn.getAttribute("data-profile-open") || "");
       var tr = t.closest("[data-track]");
       if (tr) {
         var v = String(tr.getAttribute("data-track") || "");
@@ -168,6 +226,7 @@
       if (pin) {
         var names = Array.prototype.map.call(root.querySelectorAll(".biz-card b"), function (b) { return clean(b.textContent, 40); });
         add("biz_open", "Pin " + pin + ": " + names.join(" / "));
+        Array.prototype.forEach.call(root.querySelectorAll(".biz-card"), function (card) { bizAdd("biz_view", bizIdOfCard(card)); });
         return;
       }
       if (root.querySelector(".turtle-popup")) return add("turtle_open", title || "nest");
@@ -178,11 +237,44 @@
     } catch (x) { /* ignore */ }
   }
 
+
+  /* Pin impressions: after the map settles (move/zoom/animation end), each numbered business pin whose icon is
+     actually drawn on screen (not hidden inside a cluster bubble, not outside the view) counts once per page load. */
+  var seenPins = {}, seenTimer = null;
+  function checkPinsSeen() {
+    try {
+      var H = window.HBMap, m = H && H.map, pins = H && H.state && H.state.pins;
+      if (!m || !pins || document.visibilityState === "hidden") return;
+      var size = m.getSize();
+      Object.keys(pins).forEach(function (k) {
+        if (seenPins[k] || Number(k) === 100) return;
+        var pin = pins[k], mk = pin.marker;
+        if (pin.dealMarker && pin.dealMarker._icon && pin.dealMarker._icon.isConnected) mk = pin.dealMarker;
+        var icon = mk && mk._icon;
+        if (!icon || !icon.isConnected) return;
+        var r = icon.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var mr = m.getContainer().getBoundingClientRect();
+        var cx = (r.left + r.right) / 2 - mr.left, cy = (r.top + r.bottom) / 2 - mr.top;
+        if (cx < 0 || cy < 0 || cx > size.x || cy > size.y) return;
+        seenPins[k] = 1;
+        (pin.items || []).forEach(function (it) { bizAdd("biz_pin_seen", it.props && it.props.id); });
+      });
+    } catch (e) { /* ignore */ }
+  }
+  function schedulePinsSeen() { clearTimeout(seenTimer); seenTimer = setTimeout(checkPinsSeen, 700); }
+
   function hookMap() {
     var tries = 0;
     (function wait() {
       var m = window.HBMap && window.HBMap.map;
-      if (m && m.on) { m.on("popupopen", onPopup); return; }
+      if (m && m.on) {
+        m.on("popupopen", onPopup);
+        m.on("moveend zoomend animationend overlayadd layeradd", schedulePinsSeen);
+        schedulePinsSeen();
+        setTimeout(schedulePinsSeen, 3000);
+        return;
+      }
       if (++tries < 120) setTimeout(wait, 500);
     })();
   }
@@ -197,5 +289,5 @@
     if (document.getElementById("map")) hookMap();
   } catch (x) { /* ignore */ }
 
-  window.HBClicks = { add: add, flush: flush };
+  window.HBClicks = { add: add, flush: flush, bizAdd: bizAdd, bizIdFor: bizIdFor };
 })();

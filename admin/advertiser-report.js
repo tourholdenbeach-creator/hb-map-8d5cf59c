@@ -109,6 +109,68 @@
     blocks.push({ t: "table", cols: ["", "Today so far", "Last 7 days", "Month to date"], rows: cmpRows, align: ["l", "r", "r", "r"] });
     blocks.push({ t: "caption", text: "Today is " + dayLabel(toDay, true) + " (a partial day). Last 7 days is " + rangeText(d7, toDay) + ". Month to date is " + rangeText(mStart, toDay) + ". Tracking began " + started.join(", ") + (anyAfterMonthStart ? ", so month to date covers only the tracked days." : ".") });
 
+    /* ---------- Per-business analytics (Dec 29, 2026) ---------- */
+    (function () {
+      var bz = d.biz || null;
+      blocks.push({ t: "h", text: "Businesses: listing views and action taps" });
+      if (!bz) { blocks.push({ t: "p", text: "Per-business numbers are not available from the server yet." }); return; }
+      var names = d._bizNames || {};
+      var ACT = { biz_tap_call: "call", biz_tap_directions: "dirs", biz_tap_website: "web", biz_tap_facebook: "fb", biz_tap_instagram: "ig", biz_tap_menu: "menu", biz_tap_other: "other", deal_view: "deal", biz_profile: "profile" };
+      var METRICS = ["view", "seen", "call", "dirs", "web", "fb", "ig", "menu", "other", "deal", "profile"];
+      var byBiz = {};
+      function zero() { var o = {}; METRICS.forEach(function (k) { o[k] = { today: 0, d7: 0, mtd: 0, all: 0 }; }); return o; }
+      (bz.rows || []).forEach(function (r) {
+        if (!r || !r.target || /^biz-100-/.test(r.target)) return;
+        var m = r.ev === "biz_view" ? "view" : r.ev === "biz_pin_seen" ? "seen" : ACT[r.ev];
+        if (!m) return;
+        var n = Number(r.n) || 0, day = String(r.day || "");
+        var o = byBiz[r.target] || (byBiz[r.target] = zero());
+        o[m].all += n;
+        if (day === toDay) o[m].today += n;
+        if (day >= d7 && day <= toDay) o[m].d7 += n;
+        if (day >= mStart && day <= toDay) o[m].mtd += n;
+      });
+      function label(id) { var b = names[id]; return b ? b.name + (b.pin != null ? " (Pin " + b.pin + ")" : "") : id.replace(/^biz-\d+-/, "").replace(/-/g, " "); }
+      function actions(o, p) { return o.call[p] + o.dirs[p] + o.web[p] + o.fb[p] + o.ig[p] + o.menu[p] + o.other[p] + o.deal[p] + o.profile[p]; }
+      var ids = Object.keys(byBiz);
+      var sinceTxt = bz.since ? dayLabel(bz.since, true) : null;
+      blocks.push({ t: "caption", text: (sinceTxt ? "Per-business tracking started " + sinceTxt + "." : "Per-business tracking started Dec 29, 2026; no per-business counts have been recorded yet.") + " Eastern Time days. Counts are listing views and taps, not unique people. Anonymous totals only. The test listing #100 is not included." });
+      if (!ids.length) { blocks.push({ t: "p", text: "No per-business views or taps recorded yet." }); return; }
+      var rows = ids.map(function (id) {
+        var o = byBiz[id];
+        return { id: id, name: label(id), view: o.view, seen: o.seen, o: o,
+          act: { today: actions(o, "today"), d7: actions(o, "d7"), mtd: actions(o, "mtd"), all: actions(o, "all") } };
+      });
+      function rank(list, key) {
+        return list.slice().sort(function (a, b) { return (b[key].all - a[key].all) || (b[key].mtd - a[key].mtd) || a.name.localeCompare(b.name); });
+      }
+      var P = ["today", "d7", "mtd", "all"];
+      var cols = ["Business", "Today", "Last 7 days", "Month to date", "Since start"];
+      var align = ["l", "r", "r", "r", "r"];
+      var viewRows = rank(rows.filter(function (r) { return r.view.all > 0; }), "view");
+      blocks.push({ t: "sh", text: "Listing views by business" });
+      blocks.push({ t: "caption", text: "How many times the business's card was shown because its pin card was opened. On a shared pin, each business listed on that pin gets a view." });
+      if (viewRows.length) blocks.push({ t: "biztable", key: "view", cols: cols, align: align, rows: viewRows.map(function (r) { return { name: r.name, v: P.map(function (p) { return r.view[p]; }) }; }) });
+      else blocks.push({ t: "p", text: "No listing views recorded yet." });
+
+      var seenRows = rank(rows.filter(function (r) { return r.seen.all > 0; }), "seen");
+      blocks.push({ t: "sh", text: "Pin shown on screen" });
+      blocks.push({ t: "caption", text: "How many map visits had the business's numbered pin drawn on the screen (not hidden in a cluster bubble). Counted once per pin per page load." });
+      if (seenRows.length) blocks.push({ t: "biztable", key: "seen", cols: cols, align: align, rows: seenRows.map(function (r) { return { name: r.name, v: P.map(function (p) { return r.seen[p]; }) }; }) });
+      else blocks.push({ t: "p", text: "No pin impressions recorded yet." });
+
+      var actRows = rank(rows.filter(function (r) { return r.act.all > 0; }), "act");
+      blocks.push({ t: "sh", text: "Action taps by business" });
+      blocks.push({ t: "caption", text: "Call, Directions, Website, Facebook, Instagram, Menu and other listing links, plus deal coupons opened" + (bz.deal_since ? " (deal opens counted since " + dayLabel(bz.deal_since, true) + ")" : "") + " and Premium full profiles opened." });
+      if (actRows.length) {
+        blocks.push({ t: "biztable", key: "act", cols: cols, align: align, rows: actRows.map(function (r) { return { name: r.name, v: P.map(function (p) { return r.act[p]; }) }; }) });
+        blocks.push({ t: "sh", text: "Action taps by type (since start)" });
+        var tcols = ["Business", "Call", "Directions", "Website", "Facebook", "Instagram", "Menu", "Deal", "Profile", "Other"];
+        blocks.push({ t: "biztable", key: "types", cols: tcols, align: tcols.map(function (c, i) { return i ? "r" : "l"; }),
+          rows: actRows.map(function (r) { var o = r.o; return { name: r.name, v: [o.call.all, o.dirs.all, o.web.all, o.fb.all, o.ig.all, o.menu.all, o.deal.all, o.profile.all, o.other.all] }; }) });
+      } else blocks.push({ t: "p", text: "No business action taps recorded yet." });
+    })();
+
     blocks.push({ t: "h", text: "Totals since tracking began" });
     blocks.push({ t: "metrics", items: [
       { v: fmt(T.page_views), l: "Page loads", s: tapFirst ? "Since " + dayLabel(tapFirst) : "" },
@@ -222,6 +284,43 @@
       fileName: "Holden-Beach-Family-Map-Instant-Report-" + first + "-to-" + last + ".pdf" };
   }
 
+  /* Per-business table: tap a column heading to sort (screen only; the PDF keeps the ranked order). */
+  function bizTableHtml(b) {
+    var wrap = el("div", "rpt-tablewrap biz" + (b.cols.length >= 6 ? " wide" : ""));
+    var sortCol = -1, dir = -1;
+    var rows = b.rows.slice();
+    function draw() {
+      wrap.innerHTML = "";
+      var t = el("table"), hr = el("tr");
+      b.cols.forEach(function (c, i) {
+        var th = el("th", b.align[i] === "r" ? "r" : "");
+        var btn = el("button", "biz-sort", c + (sortCol === i ? (dir < 0 ? " \u25BC" : " \u25B2") : ""));
+        btn.type = "button";
+        btn.setAttribute("aria-label", "Sort by " + c);
+        btn.addEventListener("click", function () {
+          if (sortCol === i) dir = -dir; else { sortCol = i; dir = i === 0 ? 1 : -1; }
+          rows.sort(function (a, z) {
+            if (i === 0) return dir * a.name.localeCompare(z.name);
+            return dir * (a.v[i - 1] - z.v[i - 1]) || a.name.localeCompare(z.name);
+          });
+          draw();
+        });
+        th.appendChild(btn); hr.appendChild(th);
+      });
+      t.appendChild(hr);
+      rows.forEach(function (r) {
+        var tr = el("tr");
+        tr.appendChild(el("td", "", r.name));
+        r.v.forEach(function (x) { tr.appendChild(el("td", "r", fmt(x))); });
+        t.appendChild(tr);
+      });
+      wrap.appendChild(t);
+      if (b.cols.length >= 6) wrap.appendChild(el("p", "rpt-cap screen-only", "Swipe the table sideways to see every column."));
+    }
+    draw();
+    return wrap;
+  }
+
   /* ---------- chart geometry shared by screen + PDF ---------- */
   function chartGeom(days, W, H) {
     var padL = 34, padR = 6, padT = 8, padB = 22, iw = W - padL - padR, ih = H - padT - padB;
@@ -270,6 +369,8 @@
         b.cols.forEach(function (c, i) { var th = el("th", b.align[i] === "r" ? "r" : "", c); hr.appendChild(th); }); t.appendChild(hr);
         b.rows.forEach(function (row, ri) { var tr = el("tr", b.boldLast && ri === b.rows.length - 1 ? "tot" : ""); row.forEach(function (c, i) { tr.appendChild(el("td", b.align[i] === "r" ? "r" : "", c)); }); t.appendChild(tr); });
         n.appendChild(t);
+      } else if (b.t === "biztable") {
+        n = bizTableHtml(b);
       } else if (b.t === "bars") {
         n = el("div", "rpt-bars"); var mx = 1; b.items.forEach(function (i) { mx = Math.max(mx, i.value); });
         b.items.forEach(function (i) {
@@ -331,6 +432,7 @@
       });
       return 98;
     }
+    if (b.t === "biztable") b = { t: "table", cols: b.cols, align: b.align, rows: b.rows.map(function (r) { return [r.name].concat(r.v.map(fmt)); }) };
     if (b.t === "table") {
       if (b.screenOnly) return 0;
       var rh = 24, cols = b.cols.length, cw0 = CW / cols, firstW = cols === 2 ? CW * 0.7 : cw0 * 1.3, restW = (CW - firstW) / Math.max(1, cols - 1);
@@ -475,9 +577,20 @@
     return fetch(API + "?days=400", { headers: { "X-Admin-Pin": pin }, cache: "no-store", credentials: "omit" })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; }); });
   }
-  function applyReport(res) {
+  var bizNamesPromise = null;
+  function loadBizNames() {
+    if (!bizNamesPromise) {
+      bizNamesPromise = fetch("../data/businesses.geojson", { cache: "no-store", credentials: "omit" }).then(function (r) { return r.json(); }).then(function (fc) {
+        var m = {};
+        ((fc && fc.features) || []).forEach(function (f) { var p = f && f.properties; if (p && p.id) m[p.id] = { name: String(p.name || p.id), pin: p.pin }; });
+        return m;
+      }).catch(function () { bizNamesPromise = null; return {}; });
+    }
+    return bizNamesPromise;
+  }
+  function applyReport(res, names) {
     if (res.status !== 200 || !res.body.ok) { $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", res.status === 401 ? "The PIN was not accepted. Go back, lock, and sign in again." : "Could not load the report. Go back and try again.")); setButtons(false); return; }
-    var now = new Date(); var m = build(res.body, now); st.model = m; st.loadedAt = now;
+    var now = new Date(); res.body._bizNames = names || {}; var m = build(res.body, now); st.model = m; st.loadedAt = now;
     if (m.empty) { $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", "No activity has been recorded yet, so there is nothing to report.")); setButtons(false); return; }
     renderHtml(m, $("rpt-body"));
     setButtons(false); $("rpt-print").disabled = false;
@@ -486,12 +599,13 @@
   function open() {
     $("app").style.display = "none"; $("report").hidden = false; window.scrollTo(0, 0);
     $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", "Loading the report\u2026")); setButtons(false); setStatus("");
-    fetchReport().then(applyReport).catch(function () { $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", "Could not reach the server.")); });
+    Promise.all([fetchReport(), loadBizNames()]).then(function (a) { applyReport(a[0], a[1]); }).catch(function () { $("rpt-body").innerHTML = ""; $("rpt-body").appendChild(el("p", "rpt-p", "Could not reach the server.")); });
   }
   /* Used by the admin Refresh button while the Instant Report is open. Keeps the current report on screen if the reload fails. */
   function reload() {
-    return fetchReport().then(function (res) {
-      if (res.status === 200 && res.body.ok) { setStatus(""); applyReport(res); return { status: res.status, ok: true }; }
+    return Promise.all([fetchReport(), loadBizNames()]).then(function (a) {
+      var res = a[0];
+      if (res.status === 200 && res.body.ok) { setStatus(""); applyReport(res, a[1]); return { status: res.status, ok: true }; }
       return { status: res.status, ok: false };
     }, function () { return { status: 0, ok: false }; });
   }
